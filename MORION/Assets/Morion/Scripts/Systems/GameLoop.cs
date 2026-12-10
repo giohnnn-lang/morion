@@ -11,8 +11,11 @@ namespace Morion
     // Connects combat outcomes to progression / inventory / save / HUD.
     public class GameLoop : MonoBehaviour
     {
-        public ItemData NoviceSword;
         public JobData[] Jobs;
+        public string[] StartingItemIds = { ItemDefinitions.NoviceSwordId, ItemDefinitions.NoviceShieldId };
+        public int StartingItemQuality = 55;
+        public ItemCatalog Catalog { get; private set; }
+        private readonly System.Random _lootRng = new();
         private PlayerController _player;
         private HudController _hud;
         public int SlimeKills { get; private set; }
@@ -22,6 +25,7 @@ namespace Morion
         {
             _player = player;
             _hud = FindFirstObjectByType<HudController>();
+            Catalog = ItemCatalog.Load();
             LoadJobs();
             _player.State.EnsureDefaultJob(Jobs);
             var body = GetComponent<Combatant>();
@@ -38,9 +42,13 @@ namespace Morion
                 ApplySave(save);
                 Log("저장 데이터 불러오기 완료");
             }
-            else if (NoviceSword != null)
+            else
             {
-                _player.State.EquipWeapon(new ItemInstance(NoviceSword, 55));
+                foreach (var id in StartingItemIds)
+                {
+                    var it = Catalog.Create(id, StartingItemQuality);
+                    if (it != null) _player.State.Equip(it, out _);
+                }
                 _player.ApplyEquipTint();
             }
             _player.ApplyJobVisual();
@@ -71,38 +79,39 @@ namespace Morion
                 var body = GetComponent<Combatant>();
                 body?.Heal(st.ComputeStats().MaxHP);
             }
-            // Rare drop: better sword from monsters (40%)
-            if (NoviceSword != null && Random.value < 0.4f)
+            foreach (var (id, q) in LootTable.Roll(ai.Data.Loot, _lootRng))
             {
-                var drop = new ItemInstance(NoviceSword, Random.Range(60, 96));
-                st.Inventory.Add(drop);
-                Log($"아이템 획득: {drop.Data.DisplayName} (품질 {drop.Quality}) — 자동 장착");
-                st.EquipWeapon(drop);
-                _player.ApplyEquipTint();
+                var drop = Catalog.Create(id, q);
+                if (drop != null) GiveItem(drop, "드롭");
+                else Debug.LogWarning($"[MORION] loot item id not in catalog: {id}");
             }
+        }
+
+        // Every item reward goes through here so pickup rules and messages stay consistent.
+        public void GiveItem(ItemInstance item, string source)
+        {
+            var st = _player.State;
+            string label = $"[{ItemData.RarityName(item.Data.Rarity)}] {item.Data.DisplayName} Q{item.Quality}";
+            switch (st.Pickup(item))
+            {
+                case GameState.PickupResult.Equipped: Log($"{source}: {label} 획득 — 빈 슬롯에 장착"); break;
+                case GameState.PickupResult.Better: Log($"{source}: {label} 획득 ▲ 더 좋은 장비! (I키로 장착)"); break;
+                case GameState.PickupResult.Sold: Log($"{source}: {label} — 가방이 가득 차 자동 판매 +{item.SellValue}G"); break;
+                default: Log($"{source}: {label} 획득 (가방)"); break;
+            }
+            _player.ApplyEquipTint();
         }
 
         void ApplySave(SaveData save)
         {
             var st = _player.State;
-            st.Level = Mathf.Max(1, save.Level); st.XP = save.XP; st.Gold = save.Gold;
+            int skipped = st.ApplyItems(save, Catalog);
+            if (skipped > 0) Debug.LogWarning($"[MORION] save had {skipped} unknown item ids (skipped)");
 
             LoadJobs();
             var savedJob = FindJob(save.JobId);
             if (savedJob != null) st.CurrentJob = savedJob;
             else st.EnsureDefaultJob(Jobs);
-
-            if (save.InventoryItemIds != null && NoviceSword != null)
-            {
-                for (int i = 0; i < save.InventoryItemIds.Length; i++)
-                {
-                    if (save.InventoryItemIds[i] == NoviceSword.Id)
-                        st.Inventory.Add(new ItemInstance(NoviceSword, save.InventoryItemQualities[i]));
-                }
-            }
-            string eqId = save.EquippedWeaponId;
-            if (!string.IsNullOrEmpty(eqId) && NoviceSword != null && eqId == NoviceSword.Id)
-                st.EquipWeapon(new ItemInstance(NoviceSword, save.EquippedWeaponQuality));
 
             var stats = st.ComputeStats();
             st.CurrentHP = Mathf.Clamp(save.HP, 0f, stats.MaxHP);
@@ -132,25 +141,17 @@ namespace Morion
         {
             var st = _player.State;
             st.Gold += quest.RewardGold;
-            if (NoviceSword != null)
-            {
-                var item = new ItemInstance(NoviceSword, quest.RewardItemQuality);
-                st.Inventory.Add(item);
-                st.EquipWeapon(item);
-                _player.ApplyEquipTint();
-            }
-            Log($"퀘스트 완료! {quest.Title} 보상: {quest.RewardGold}골드 + 강화 장비(품질 {quest.RewardItemQuality})");
+            Log($"퀘스트 완료! {quest.Title} 보상: {quest.RewardGold}골드");
+            var item = Catalog.Create(quest.RewardItemId, quest.RewardItemQuality);
+            if (item != null) GiveItem(item, "퀘스트 보상");
         }
 
-        public void GrantChestReward()
+        public void GrantChestReward(Interactable chest)
         {
-            if (NoviceSword == null) { Log("상자: (아이템 데이터 없음)"); return; }
-            var item = new ItemInstance(NoviceSword, 88);
-            _player.State.Inventory.Add(item);
-            _player.State.EquipWeapon(item);
-            _player.State.Gold += 30;
-            _player.ApplyEquipTint();
-            Log("보물상자! 전설급 목검(품질88) 장착 +30골드");
+            _player.State.Gold += chest.RewardGold;
+            Log($"보물상자! +{chest.RewardGold}골드");
+            var item = Catalog.Create(chest.RewardItemId, chest.RewardQuality);
+            if (item != null) GiveItem(item, "보물상자");
         }
 
         public void SwitchJobCycle()
@@ -184,8 +185,8 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
-            if (Input.GetKeyDown(KeyCode.E)) TryInteract();
+            if (!InventoryUI.IsOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
+            if (!InventoryUI.IsOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();
             if (Input.GetKeyDown(KeyCode.F9)) ReloadSave();
             _hud?.Refresh(_player);
@@ -238,6 +239,9 @@ namespace Morion
 
     public class Interactable : MonoBehaviour
     {
+        public string RewardItemId = "leaf_circlet";
+        public int RewardQuality = 88;
+        public int RewardGold = 30;
         public bool Consumed { get; private set; }
         public void Trigger(GameLoop loop)
         {
@@ -245,7 +249,7 @@ namespace Morion
             Consumed = true;
             var lid = transform.Find("Lid");
             if (lid != null) lid.localRotation = Quaternion.Euler(-100f, 0f, 0f);
-            loop.GrantChestReward();
+            loop.GrantChestReward(this);
         }
     }
 }

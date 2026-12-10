@@ -53,3 +53,28 @@
 - URP: `[URP] materials converted=23`, Preview_urp.png에서 핑크 없이 정상 렌더 (첫 렌더 셰이더 워밍업 필요 — 스크린샷 전 3회 웜업 렌더로 해결)
 - 디시메이션: 주인공 1,967,006 tris → 78,032 tris, 보스 979,968 → 73,368 tris (원본 FBX 보존, 게임용은 `Art/Decimated/`). Preview_decimated.png 검수 — 실루엣 유지, 머리카락 이음부에 텍스처 번짐 자국 소량 (게임 거리 확인 필요)
 - 빌드: 356MB → 236MB, `result=Succeeded errors=0`. 자기테스트 `OVERALL PASS` (morion_selftest_urp.log)
+
+---
+
+# GOAL 3
+
+- 제목: 데이터 기반 장비·인벤토리·드롭 시스템
+- 목표 문장: 아이템 1종(견습생 목검)·무조건 자동장착 구조를, SO 아이템 카탈로그 + 슬롯별 장비 + 몬스터별 드롭 테이블 + 인벤토리 UI(I키, 비교·장착·판매) + 세이브 v2(구버전 마이그레이션)로 교체해 "보상 → 장비 변경" 순환을 완성한다.
+- 상태: `COMPLETED`
+- 시작: 2026-12-10
+
+## 완료 기준 (검증 가능)
+- [x] 아이템 12종 SO 에셋(Resources/MorionItems), 슬롯 5종(무기·방패·머리·몸·장신구), 레벨 제한·판매가 포함
+- [x] 몬스터 4종(슬라임·여우·버섯·보스) MonsterData에 드롭 테이블, 기존 "40% 목검 자동장착" 제거
+- [x] 장착 규칙: 빈 슬롯만 자동장착, 그 외는 인벤토리 + "더 좋음" 안내, 레벨 미달 장착 거부, 교체 시 이전 장비는 인벤토리로
+- [x] 인벤토리 UI: I키 열기, 위/아래 선택, Enter 장착, X 판매, 선택 아이템과 현재 장비 스탯 비교 표시, 열려 있는 동안 이동·공격 입력 차단
+- [x] 세이브 v2(슬롯별 장비·인벤토리) 왕복 + v1 세이브 마이그레이션
+- [x] 방패 HD 표시가 방패 슬롯 장착 여부를 따름 (외형 변경)
+- [x] 자기테스트에 ITEMS/EQUIP/LOOT/SAVE2/MIGRATE 항목 추가, 빌드 + `OVERALL PASS`, 인벤토리 UI 캡처
+
+## 증거 (GOAL 3)
+- ItemSetup (숨김): `[ITEMS] items=12 lootTables=4 questReward=iron_longsword chest=leaf_circlet ui=True`
+- 인벤토리 UI 캡처: `MORION/Preview_inventory.png` (장착 5슬롯, 가방, ▲더 좋음, Lv 미달 빨간 표시, 스탯 비교)
+- 빌드 `result=Succeeded errors=0` (180MB). 자기테스트 exit 0, `OVERALL PASS`: ITEMS / EQUIP / LOOT(시드 5000회 20%→0.199) / SAVE2 / MIGRATE(v1) / KILL_LOOT(실제 씬에서 보스 처치→망토 100% 드롭, 시작 장비·방패 HD 표시)
+- 자기테스트는 별도 세이브 파일(`morion_selftest_save.json`) 사용 — 플레이어 세이브를 덮어쓰지 않음
+- 남은 확인: 실제 게임 창에서 I키 조작은 눈으로 아직 미확인

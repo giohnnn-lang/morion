@@ -6,12 +6,13 @@ namespace Morion
     // Player build args: -batchmode -nographics -morionSelfTest
     public class PrototypeAutoTest : MonoBehaviour
     {
-        void Start()
+        System.Collections.IEnumerator Start()
         {
             bool selfTest = false;
             foreach (var a in System.Environment.GetCommandLineArgs())
                 if (a == "-morionSelfTest") selfTest = true;
-            if (!selfTest) return;
+            if (!selfTest) yield break;
+            yield return null; // let PlayerController.Start -> GameLoop.Init run first
 
             var results = new System.Collections.Generic.List<string>();
             var state = new Systems.GameState();
@@ -76,10 +77,105 @@ namespace Morion
             foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include))
                 if (t.name == "EquipSwordHD") { swordOk = t.gameObject.activeInHierarchy; break; }
             results.Add($"SWORD attached={(swordOk ? "yes" : "no")} {(swordOk ? "PASS" : "FAIL")}");
+            ItemTests(results);
+            KillRewardTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
             if (Application.isBatchMode) Application.Quit(allPass ? 0 : 1);
+        }
+
+        static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // End-to-end in the real scene: starting kit worn, then killing the boss pays out its 100% loot entry.
+        static void KillRewardTest(System.Collections.Generic.List<string> results)
+        {
+            var player = FindAnyObjectByType<Player.PlayerController>();
+            var st = player != null ? player.State : null;
+            if (st == null) { results.Add("KILL_LOOT player state missing FAIL"); return; }
+            bool kitOk = st.EquippedWeapon?.Data.Id == Morion.Data.ItemDefinitions.NoviceSwordId
+                && st.GetEquipped(Morion.Data.ItemSlot.Shield)?.Data.Id == Morion.Data.ItemDefinitions.NoviceShieldId;
+            bool shieldShown = false;
+            foreach (var t in player.GetComponentsInChildren<Transform>(true))
+                if (t.name == "EquipShieldHD") shieldShown = t.gameObject.activeInHierarchy;
+
+            Combat.Combatant boss = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.Id == "slime_king") boss = ai.GetComponent<Combat.Combatant>();
+            if (boss == null) { results.Add("KILL_LOOT boss missing FAIL"); return; }
+            int gold0 = st.Gold;
+            boss.TakeDamage(99999f, Vector3.forward, 0f);
+            bool mantle = st.Inventory.Exists(i => i.Data.Id == "kings_mantle") || st.GetEquipped(Morion.Data.ItemSlot.Torso)?.Data.Id == "kings_mantle";
+            bool ok = kitOk && shieldShown && boss.IsDead && mantle && st.Gold > gold0;
+            results.Add($"KILL_LOOT kit={kitOk} shieldShown={shieldShown} bossDead={boss.IsDead} mantle={mantle} gold {gold0}->{st.Gold} bag={st.Inventory.Count} {Verdict(ok)}");
+        }
+
+        // GOAL 3: catalog, equip rules, loot tables, save v2 + v1 migration.
+        static void ItemTests(System.Collections.Generic.List<string> results)
+        {
+            var catalog = Systems.ItemCatalog.Load();
+            var slots = new System.Collections.Generic.HashSet<Morion.Data.ItemSlot>();
+            foreach (var d in catalog.All) slots.Add(d.Slot);
+            results.Add($"ITEMS assets={catalog.FromAssets} count={catalog.All.Count} slots={slots.Count} {Verdict(catalog.FromAssets && catalog.All.Count == 12 && slots.Count == 5)}");
+
+            // Equip rules
+            var st = new Systems.GameState();
+            st.EnsureDefaultJob(Morion.Data.JobDefinitions.CreateAll());
+            float atk0 = st.ComputeStats().Attack;
+            var r1 = st.Pickup(catalog.Create("novice_sword", 55));                 // empty slot -> equip
+            float atk1 = st.ComputeStats().Attack;
+            var r2 = st.Pickup(catalog.Create("iron_longsword", 80));               // better -> bag, flagged
+            bool lockedRefused = !st.Equip(catalog.Create("moonlit_blade", 90), out var why); // Lv.4 needed
+            var iron = st.Inventory.Find(i => i.Data.Id == "iron_longsword");
+            st.Level = 2;
+            bool swapped = st.Equip(iron, out _);
+            bool oldInBag = st.Inventory.Exists(i => i.Data.Id == "novice_sword") && !st.Inventory.Contains(iron);
+            float atk2 = st.ComputeStats().Attack;
+            int gold0 = st.Gold;
+            bool sold = st.Sell(st.Inventory.Find(i => i.Data.Id == "novice_sword")) && st.Gold > gold0;
+            bool equipOk = r1 == Systems.GameState.PickupResult.Equipped && atk1 > atk0
+                && r2 == Systems.GameState.PickupResult.Better && lockedRefused && swapped && oldInBag && atk2 > atk1 && sold;
+            results.Add($"EQUIP pickup={r1}/{r2} lockRefused={lockedRefused}({why}) swap={swapped} oldToBag={oldInBag} atk {atk0:0}->{atk1:0}->{atk2:0} sold={sold} {Verdict(equipOk)}");
+
+            // Loot: every monster has a table with known ids; seeded rates match the table
+            var monsters = Resources.FindObjectsOfTypeAll<Morion.Data.MonsterData>(); // the 4 assets the scene references
+            bool lootOk = monsters.Length == 4; string lootInfo = "";
+            foreach (var m in monsters)
+            {
+                if (m.Loot == null || m.Loot.Length == 0) { lootOk = false; lootInfo += $" {m.Id}:none"; continue; }
+                foreach (var e in m.Loot) if (catalog.Find(e.ItemId) == null) { lootOk = false; lootInfo += $" {m.Id}:bad({e.ItemId})"; }
+            }
+            var probe = new[] { new Morion.Data.LootEntry { ItemId = "fox_charm", Chance = 0.2f, QualityMin = 45, QualityMax = 90 } };
+            var rng = new System.Random(1234);
+            int hits = 0; bool qOk = true;
+            for (int i = 0; i < 5000; i++)
+                foreach (var (_, q) in Morion.Data.LootTable.Roll(probe, rng)) { hits++; qOk &= q >= 45 && q <= 90; }
+            float rate = hits / 5000f;
+            lootOk &= Mathf.Abs(rate - 0.2f) < 0.02f && qOk;
+            results.Add($"LOOT monsters={monsters.Length}{lootInfo} rate={rate:0.000} qRange={qOk} {Verdict(lootOk)}");
+
+            // Save v2 roundtrip (in memory, does not touch the player's save file)
+            st.Pickup(catalog.Create("fox_charm", 70));
+            st.Pickup(catalog.Create("leaf_circlet", 66));
+            st.Pickup(catalog.Create("moonlit_blade", 91)); // Lv.4 item -> stays in the bag
+            var json = JsonUtility.ToJson(st.ToSave(Vector3.zero));
+            var back = new Systems.GameState();
+            back.EnsureDefaultJob(Morion.Data.JobDefinitions.CreateAll());
+            int skipped = back.ApplyItems(Morion.Core.SaveSystem.Parse(json), catalog);
+            bool v2Ok = skipped == 0 && back.Inventory.Count >= 1 && back.Inventory.Exists(i => i.Data.Id == "moonlit_blade" && i.Quality == 91) && back.Equipped.Count == st.Equipped.Count && back.Inventory.Count == st.Inventory.Count
+                && back.EquippedWeapon?.Data.Id == "iron_longsword" && back.EquippedWeapon.Quality == 80
+                && Mathf.Approximately(back.ComputeStats().Attack, st.ComputeStats().Attack);
+            results.Add($"SAVE2 equipped={back.Equipped.Count}/{st.Equipped.Count} bag={back.Inventory.Count}/{st.Inventory.Count} skipped={skipped} {Verdict(v2Ok)}");
+
+            // v1 migration: weapon listed in both EquippedWeaponId and the inventory
+            string v1 = "{\"Version\":1,\"Level\":3,\"XP\":5,\"Gold\":99,\"EquippedWeaponId\":\"novice_sword\",\"EquippedWeaponQuality\":88," +
+                        "\"InventoryItemIds\":[\"novice_sword\",\"novice_sword\"],\"InventoryItemQualities\":[55,88]}";
+            var mig = new Systems.GameState();
+            var parsed = Morion.Core.SaveSystem.Parse(v1);
+            mig.ApplyItems(parsed, catalog);
+            bool migOk = parsed != null && parsed.Version == 1 && mig.Level == 3 && mig.Gold == 99
+                && mig.EquippedWeapon?.Quality == 88 && mig.Inventory.Count == 1 && mig.Inventory[0].Quality == 55;
+            results.Add($"MIGRATE v1 weaponQ={mig.EquippedWeapon?.Quality} bag={mig.Inventory.Count} {Verdict(migOk)}");
         }
     }
 }

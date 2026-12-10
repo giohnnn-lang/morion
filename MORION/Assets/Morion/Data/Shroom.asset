@@ -22,3 +22,16 @@ MonoBehaviour:
   SightRange: 9
   XPReward: 24
   GoldReward: 9
+  Loot:
+  - ItemId: mushroom_ring
+    Chance: 0.2
+    QualityMin: 45
+    QualityMax: 90
+  - ItemId: slime_jelly_vest
+    Chance: 0.1
+    QualityMin: 50
+    QualityMax: 85
+  - ItemId: star_staff
+    Chance: 0.06
+    QualityMin: 50
+    QualityMax: 85

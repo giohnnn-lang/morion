@@ -137,7 +137,7 @@ namespace MorionEditor
             var pbody = player.AddComponent<Combatant>();
             pbody.IsPlayer = true; pbody.MaxHP = 100f; pbody.DefenseStat = 4f;
             var pctl = player.AddComponent<PlayerController>();
-            var loop = player.AddComponent<GameLoop>(); loop.NoviceSword = sword;
+            player.AddComponent<GameLoop>(); // items come from Resources/MorionItems (ItemSetup)
             var autoTest = new GameObject("Systems"); autoTest.AddComponent<PrototypeAutoTest>();
 
             var visual = new GameObject("Visual"); visual.transform.SetParent(player.transform);

@@ -59,8 +59,10 @@ namespace Morion.Player
             _attackCd -= Time.deltaTime; _skillCd -= Time.deltaTime; _comboWindow -= Time.deltaTime;
             if (_comboWindow <= 0f) _comboStep = 0;
 
-            float h = Input.GetAxisRaw("Horizontal");
-            float v = Input.GetAxisRaw("Vertical");
+            // Inventory open: menu owns the keyboard (arrows/WS navigate), so no movement or attacks.
+            bool menu = Morion.InventoryUI.IsOpen;
+            float h = menu ? 0f : Input.GetAxisRaw("Horizontal");
+            float v = menu ? 0f : Input.GetAxisRaw("Vertical");
             Vector3 inputDir = new Vector3(h, 0f, v);
             bool hasInput = inputDir.sqrMagnitude > 0.01f;
 
@@ -74,13 +76,13 @@ namespace Morion.Player
             bool sprint = Input.GetKey(KeyCode.LeftShift);
 
             // Dodge
-            if (Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && _dodgeTimer <= 0f && hasInput)
+            if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && _dodgeTimer <= 0f && hasInput)
             {
                 _dodgeTimer = 0.28f; _dodgeDir = moveDir;
             }
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
-            if (Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) _vy = 5.2f;
+            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) _vy = 5.2f;
 
             _dodgeTimer -= Time.deltaTime;
             Vector3 velocity;
@@ -112,12 +114,12 @@ namespace Morion.Player
             }
 
             // Attack (mouse left / J)
-            if ((Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) && _attackCd <= 0f)
+            if (!menu && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) && _attackCd <= 0f)
             {
                 DoAttack(stats);
             }
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
-            if (Input.GetKeyDown(KeyCode.K))
+            if (!menu && Input.GetKeyDown(KeyCode.K))
             {
                 var caster = GetComponent<SkillCaster>();
                 if (caster != null) caster.TryCastBySlot(1);
@@ -170,25 +172,25 @@ namespace Morion.Player
 
         public void ApplyEquipTint()
         {
-            if (State?.EquippedWeapon?.Data != null)
-            {
-                var tint = State.EquippedWeapon.Data.Tint;
-                if (WeaponRenderer != null) WeaponRenderer.material.color = tint;
-                if (CapeRenderer != null) CapeRenderer.material.color = tint;
-            }
+            var weapon = State?.EquippedWeapon;
+            if (weapon?.Data != null && WeaponRenderer != null) WeaponRenderer.material.color = weapon.Data.Tint;
+            // Cape follows body armor when worn, otherwise the weapon color.
+            var torso = State?.GetEquipped(ItemSlot.Torso) ?? weapon;
+            if (torso?.Data != null && CapeRenderer != null) CapeRenderer.material.color = torso.Data.Tint;
             ApplyJobVisual();
         }
 
-        // Job-based prop visibility: sword prop for swordfighter, shield on back for mage (or when equipped).
+        // Equipment-driven props: HD sword shows for a swordfighter holding a weapon, HD shield only when a shield is equipped.
         public void ApplyJobVisual()
         {
             if (State == null) return;
             bool isSword = State.CurrentJob?.Id == JobDefinitions.SwordfighterId;
-            bool hasEquip = State.EquippedWeapon?.Data != null;
+            bool hasWeapon = State.EquippedWeapon?.Data != null;
+            bool hasShield = State.GetEquipped(ItemSlot.Shield)?.Data != null;
             foreach (var t in GetComponentsInChildren<Transform>(true))
             {
-                if (t.name == "EquipSwordHD") t.gameObject.SetActive(isSword);
-                else if (t.name == "EquipShieldHD") t.gameObject.SetActive(!isSword || hasEquip);
+                if (t.name == "EquipSwordHD") t.gameObject.SetActive(isSword && hasWeapon);
+                else if (t.name == "EquipShieldHD") t.gameObject.SetActive(hasShield);
             }
         }
     }

@@ -62,3 +62,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-10 (계속8) — 디시메이션 주인공 모션 검증 + 검 손잡이 (B-008)
 - 배치모드 포즈 캡처가 재스키닝되지 않는 착시를 발견, BakeMesh 프록시 캡처로 교체 후 걷기·베기 포즈 재검증: 줄인 주인공 메쉬 변형 정상.
 - 검 손잡이를 R_Hand 본에 정렬(`SwordGrip.AlignGrip`, ContentSetup 재실행 시에도 유지). 재빌드 180MB, 자기테스트 OVERALL PASS.
+
+## 2026-12-10 (계속9) — GOAL 3 장비·인벤토리·드롭 (COMPLETED)
+- 아이템 12종 SO(Resources/MorionItems, 5슬롯·레벨제한·판매가), 몬스터 4종 드롭 테이블, 퀘스트·상자 보상 아이템 지정.
+- 장착 규칙: 빈 슬롯만 자동장착, 나머지는 가방(▲더 좋음 안내), Lv 미달 거부, 교체 시 이전 장비 가방으로, 가방 24칸 초과 시 자동 판매.
+- 인벤토리 UI(I키, ↑↓/Enter/X, 스탯 비교), 열린 동안 이동·공격·스킬 입력 차단. 방패 HD는 방패 슬롯 장착 시만 표시.
+- 세이브 v2 + v1 마이그레이션. 자기테스트에 장비 항목 6개 추가, OVERALL PASS. 빌드 180MB.

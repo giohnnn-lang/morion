@@ -22,3 +22,16 @@ MonoBehaviour:
   SightRange: 10
   XPReward: 30
   GoldReward: 12
+  Loot:
+  - ItemId: fox_charm
+    Chance: 0.2
+    QualityMin: 45
+    QualityMax: 90
+  - ItemId: iron_longsword
+    Chance: 0.12
+    QualityMin: 50
+    QualityMax: 85
+  - ItemId: leaf_circlet
+    Chance: 0.1
+    QualityMin: 50
+    QualityMax: 90

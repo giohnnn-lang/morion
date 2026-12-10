@@ -157,7 +157,7 @@ namespace MorionEditor
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             var loop = Object.FindAnyObjectByType<Morion.GameLoop>();
-            if (loop != null) { loop.NoviceSword = sword; EditorUtility.SetDirty(loop); }
+            // GameLoop no longer references the sword asset; items load from Resources/MorionItems (ItemSetup)
             int slimeCount = 0;
             foreach (var ai in Object.FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsSortMode.None))
             {

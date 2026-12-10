@@ -17,4 +17,5 @@ MonoBehaviour:
   TargetMonsterId: slime
   RequiredKills: 3
   RewardGold: 150
+  RewardItemId: iron_longsword
   RewardItemQuality: 95

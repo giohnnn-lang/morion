@@ -22,3 +22,16 @@ MonoBehaviour:
   SightRange: 15
   XPReward: 150
   GoldReward: 200
+  Loot:
+  - ItemId: kings_mantle
+    Chance: 1
+    QualityMin: 70
+    QualityMax: 100
+  - ItemId: moonlit_blade
+    Chance: 0.5
+    QualityMin: 60
+    QualityMax: 95
+  - ItemId: guardian_shield
+    Chance: 0.5
+    QualityMin: 60
+    QualityMax: 95

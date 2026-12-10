@@ -7,15 +7,20 @@ namespace Morion.Core
     [Serializable]
     public class SaveData
     {
-        public int Version = 1;
+        public const int CurrentVersion = 2;
+        public int Version = CurrentVersion;
         public int Level = 1;
         public int XP;
         public int Gold = 50;
         public float HP = 100f;
         public float CurrentMP = 50f;
         public string JobId = "";
+        // v1 fields: only read when migrating an old save (v2 writes EquippedIds/EquippedQualities instead).
         public string EquippedWeaponId = "";
         public int EquippedWeaponQuality = 50;
+        // v2: one entry per equipped slot
+        public string[] EquippedIds = Array.Empty<string>();
+        public int[] EquippedQualities = Array.Empty<int>();
         public string[] InventoryItemIds = Array.Empty<string>();
         public int[] InventoryItemQualities = Array.Empty<int>();
         public Vector3 PlayerPosition;
@@ -23,7 +28,20 @@ namespace Morion.Core
 
     public static class SaveSystem
     {
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "morion_save.json");
+        // The self-test must never read or overwrite the player's real save: it gets its own file, wiped on first use.
+        static readonly bool SelfTest = Array.IndexOf(Environment.GetCommandLineArgs(), "-morionSelfTest") >= 0;
+        static bool _selfTestFileReset;
+
+        public static string SavePath
+        {
+            get
+            {
+                if (!SelfTest) return Path.Combine(Application.persistentDataPath, "morion_save.json");
+                string p = Path.Combine(Application.persistentDataPath, "morion_selftest_save.json");
+                if (!_selfTestFileReset) { _selfTestFileReset = true; if (File.Exists(p)) File.Delete(p); }
+                return p;
+            }
+        }
 
         public static bool Save(SaveData data)
         {
@@ -41,10 +59,19 @@ namespace Morion.Core
             if (!File.Exists(SavePath)) return false;
             try
             {
-                data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                return data != null && data.Version == 1;
+                data = Parse(File.ReadAllText(SavePath));
+                return data != null;
             }
             catch (Exception e) { Debug.LogError($"[Load] failed: {e.Message}"); return false; }
+        }
+
+        // Accepts v1 and v2 JSON. v1 has no "Version":2 and no EquippedIds; GameState migrates its single weapon field.
+        public static SaveData Parse(string json)
+        {
+            var data = JsonUtility.FromJson<SaveData>(json);
+            if (data == null || data.Version < 1 || data.Version > SaveData.CurrentVersion) return null;
+            if (!json.Contains("\"Version\"")) data.Version = 1;
+            return data;
         }
     }
 }

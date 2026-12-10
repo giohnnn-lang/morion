@@ -11,8 +11,11 @@ namespace Morion.Data
     {
         public string Id;
         public string DisplayName;
+        [TextArea] public string Description;
         public ItemSlot Slot;
         public Rarity Rarity;
+        public int RequiredLevel = 1;
+        public int SellPrice = 5;
         public StatBlock BaseBonus;
         public Color Tint = Color.white;
 
@@ -30,5 +33,22 @@ namespace Morion.Data
                 AttackSpeed = BaseBonus.AttackSpeed * q
             };
         }
+
+        // Single number used to compare two items of the same slot ("better" hint, sorting).
+        public static float Score(StatBlock s) =>
+            s.Attack * 3f + s.Defense * 2.5f + s.MaxHP * 0.4f + s.MaxMP * 0.3f
+            + s.CritChance * 150f + s.MoveSpeed * 10f + s.AttackSpeed * 50f;
+
+        public static string RarityName(Rarity r) => r switch
+        {
+            Rarity.Common => "일반", Rarity.Fine => "고급", Rarity.Rare => "희귀",
+            Rarity.Epic => "영웅", Rarity.Legendary => "전설", _ => "고유"
+        };
+
+        public static string SlotName(ItemSlot s) => s switch
+        {
+            ItemSlot.Weapon => "무기", ItemSlot.Shield => "방패", ItemSlot.Head => "머리",
+            ItemSlot.Torso => "몸", ItemSlot.Accessory => "장신구", _ => s.ToString()
+        };
     }
 }

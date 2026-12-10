@@ -18,8 +18,79 @@ namespace Morion.Systems
             CritChance = 0.05f, MoveSpeed = 5.5f, AttackSpeed = 1f
         };
 
-        public ItemInstance EquippedWeapon;
+        public const int InventoryCapacity = 24;
+        public static readonly ItemSlot[] EquipSlots = { ItemSlot.Weapon, ItemSlot.Shield, ItemSlot.Head, ItemSlot.Torso, ItemSlot.Accessory };
+
+        // Equipped items are NOT in Inventory; Inventory is the bag only.
+        public readonly System.Collections.Generic.Dictionary<ItemSlot, ItemInstance> Equipped = new();
         public readonly System.Collections.Generic.List<ItemInstance> Inventory = new();
+        public ItemInstance EquippedWeapon => GetEquipped(ItemSlot.Weapon);
+
+        public ItemInstance GetEquipped(ItemSlot slot) => Equipped.TryGetValue(slot, out var i) ? i : null;
+
+        public bool CanEquip(ItemInstance item, out string reason)
+        {
+            reason = null;
+            if (item?.Data == null) { reason = "아이템 없음"; return false; }
+            if (System.Array.IndexOf(EquipSlots, item.Data.Slot) < 0) { reason = "장착할 수 없는 부위"; return false; }
+            if (Level < item.Data.RequiredLevel) { reason = $"Lv.{item.Data.RequiredLevel} 필요"; return false; }
+            return true;
+        }
+
+        // Equip from anywhere (bag or new). The previously equipped item goes back to the bag.
+        public bool Equip(ItemInstance item, out string reason)
+        {
+            if (!CanEquip(item, out reason)) return false;
+            var slot = item.Data.Slot;
+            var prev = GetEquipped(slot);
+            Inventory.Remove(item);
+            Equipped[slot] = item;
+            if (prev != null) Inventory.Add(prev);
+            ClampVitals();
+            return true;
+        }
+
+        public bool Unequip(ItemSlot slot)
+        {
+            var cur = GetEquipped(slot);
+            if (cur == null || Inventory.Count >= InventoryCapacity) return false;
+            Equipped.Remove(slot);
+            Inventory.Add(cur);
+            ClampVitals();
+            return true;
+        }
+
+        public enum PickupResult { Equipped, Stored, Better, Sold }
+
+        // Loot/reward entry point: empty slot -> equip; otherwise store (flag if better); full bag -> auto-sell.
+        public PickupResult Pickup(ItemInstance item)
+        {
+            var slot = item.Data.Slot;
+            if (GetEquipped(slot) == null && CanEquip(item, out _)) { Equip(item, out _); return PickupResult.Equipped; }
+            if (Inventory.Count >= InventoryCapacity) { Gold += item.SellValue; return PickupResult.Sold; }
+            Inventory.Add(item);
+            return IsUpgrade(item) ? PickupResult.Better : PickupResult.Stored;
+        }
+
+        public bool IsUpgrade(ItemInstance item)
+        {
+            var cur = GetEquipped(item.Data.Slot);
+            return cur == null || ItemData.Score(item.Bonus) > ItemData.Score(cur.Bonus) + 0.01f;
+        }
+
+        public bool Sell(ItemInstance item)
+        {
+            if (item == null || !Inventory.Remove(item)) return false;
+            Gold += item.SellValue;
+            return true;
+        }
+
+        void ClampVitals()
+        {
+            var s = ComputeStats();
+            CurrentHP = UnityEngine.Mathf.Min(CurrentHP, s.MaxHP);
+            CurrentMP = UnityEngine.Mathf.Min(CurrentMP, s.MaxMP);
+        }
 
         public JobData CurrentJob;
         public readonly System.Collections.Generic.List<string> UnlockedJobIds = new() { JobDefinitions.SwordfighterId, JobDefinitions.MageId };
@@ -63,7 +134,7 @@ namespace Morion.Systems
                 s = BaseStats;
                 for (int i = 1; i < Level; i++) s += LevelCurve.GrowthPerLevel();
             }
-            if (EquippedWeapon?.Data != null) s += EquippedWeapon.Data.BonusAtQuality(EquippedWeapon.Quality);
+            foreach (var kv in Equipped) if (kv.Value?.Data != null) s += kv.Value.Bonus;
             s.CritChance = UnityEngine.Mathf.Clamp01(s.CritChance);
             return s;
         }
@@ -89,26 +160,62 @@ namespace Morion.Systems
             return levelsGained > 0;
         }
 
-        public void EquipWeapon(ItemInstance item)
-        {
-            EquippedWeapon = item;
-            if (!Inventory.Contains(item)) Inventory.Add(item);
-        }
-
         public SaveData ToSave(UnityEngine.Vector3 playerPos)
         {
             var ids = new string[Inventory.Count];
             var qs = new int[Inventory.Count];
             for (int i = 0; i < Inventory.Count; i++) { ids[i] = Inventory[i].Data.Id; qs[i] = Inventory[i].Quality; }
+            var eqIds = new System.Collections.Generic.List<string>();
+            var eqQs = new System.Collections.Generic.List<int>();
+            foreach (var slot in EquipSlots)
+            {
+                var e = GetEquipped(slot);
+                if (e?.Data == null) continue;
+                eqIds.Add(e.Data.Id); eqQs.Add(e.Quality);
+            }
             return new SaveData
             {
                 Level = Level, XP = XP, Gold = Gold, HP = CurrentHP, CurrentMP = CurrentMP,
                 JobId = CurrentJob?.Id ?? "",
-                EquippedWeaponId = EquippedWeapon?.Data?.Id ?? "",
-                EquippedWeaponQuality = EquippedWeapon?.Quality ?? 0,
+                EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(),
                 InventoryItemIds = ids, InventoryItemQualities = qs,
                 PlayerPosition = playerPos
             };
+        }
+
+        // Restores level/gold/items (vitals and job are applied by the caller). Unknown item ids are skipped.
+        // v1 saves listed the equipped weapon inside the inventory as well, so it is removed from the bag once.
+        public int ApplyItems(SaveData save, ItemCatalog catalog)
+        {
+            Level = UnityEngine.Mathf.Max(1, save.Level); XP = save.XP; Gold = save.Gold;
+            Equipped.Clear(); Inventory.Clear();
+            int skipped = 0;
+            if (save.InventoryItemIds != null)
+                for (int i = 0; i < save.InventoryItemIds.Length; i++)
+                {
+                    int q = save.InventoryItemQualities != null && i < save.InventoryItemQualities.Length ? save.InventoryItemQualities[i] : 50;
+                    var it = catalog.Create(save.InventoryItemIds[i], q);
+                    if (it != null) Inventory.Add(it); else skipped++;
+                }
+
+            if (save.Version >= 2)
+            {
+                for (int i = 0; i < (save.EquippedIds?.Length ?? 0); i++)
+                {
+                    int q = save.EquippedQualities != null && i < save.EquippedQualities.Length ? save.EquippedQualities[i] : 50;
+                    var it = catalog.Create(save.EquippedIds[i], q);
+                    if (it != null) Equipped[it.Data.Slot] = it; else skipped++;
+                }
+            }
+            else if (!string.IsNullOrEmpty(save.EquippedWeaponId))
+            {
+                var dup = Inventory.Find(x => x.Data.Id == save.EquippedWeaponId && x.Quality == save.EquippedWeaponQuality);
+                if (dup != null) Inventory.Remove(dup);
+                var w = catalog.Create(save.EquippedWeaponId, save.EquippedWeaponQuality);
+                if (w != null) Equipped[w.Data.Slot] = w; else skipped++;
+            }
+            while (Inventory.Count > InventoryCapacity) Inventory.RemoveAt(Inventory.Count - 1);
+            return skipped;
         }
     }
 
@@ -118,5 +225,7 @@ namespace Morion.Systems
         public ItemData Data;
         public int Quality; // 0..100
         public ItemInstance(ItemData data, int quality) { Data = data; Quality = quality; }
+        public StatBlock Bonus => Data.BonusAtQuality(Quality);
+        public int SellValue => UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(Data.SellPrice * (0.5f + Quality / 100f)));
     }
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e00b161830a5bf9439aeb77b8693069a, type: 3}
+  m_Name: slime_jelly_vest
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.ItemData
+  Id: slime_jelly_vest
+  DisplayName: "\uC824\uB9AC \uC870\uB07C"
+  Description: "\uC2AC\uB77C\uC784 \uC824\uB9AC\uB97C \uAD73\uD600 \uB9CC\uB4E0 \uB9D0\uB791\uD558\uACE0 \uC9C8\uAE34 \uC870\uB07C."
+  Slot: 5
+  Rarity: 1
+  RequiredLevel: 3
+  SellPrice: 40
+  BaseBonus:
+    MaxHP: 45
+    MaxMP: 0
+    Attack: 0
+    Defense: 5
+    CritChance: 0
+    MoveSpeed: 0
+    AttackSpeed: 0
+  Tint: {r: 0.5, g: 0.95, b: 0.55, a: 1}

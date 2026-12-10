@@ -22,3 +22,16 @@ MonoBehaviour:
   SightRange: 9
   XPReward: 18
   GoldReward: 6
+  Loot:
+  - ItemId: traveler_tunic
+    Chance: 0.15
+    QualityMin: 40
+    QualityMax: 80
+  - ItemId: novice_shield
+    Chance: 0.1
+    QualityMin: 50
+    QualityMax: 90
+  - ItemId: iron_longsword
+    Chance: 0.06
+    QualityMin: 40
+    QualityMax: 75

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e00b161830a5bf9439aeb77b8693069a, type: 3}
+  m_Name: traveler_tunic
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.ItemData
+  Id: traveler_tunic
+  DisplayName: "\uC5EC\uD589\uC790 \uD29C\uB2C9"
+  Description: "\uBA3C \uAE38\uC744 \uAC77\uB294 \uC5EC\uD589\uC790\uB4E4\uC774 \uC990\uACA8 \uC785\uB294 \uD29C\uB2C9."
+  Slot: 5
+  Rarity: 0
+  RequiredLevel: 1
+  SellPrice: 10
+  BaseBonus:
+    MaxHP: 20
+    MaxMP: 0
+    Attack: 0
+    Defense: 2
+    CritChance: 0
+    MoveSpeed: 0
+    AttackSpeed: 0
+  Tint: {r: 0.85, g: 0.78, b: 0.6, a: 1}

@@ -15,5 +15,6 @@ namespace Morion.Data
         public float SightRange = 10f;
         public int XPReward = 12;
         public int GoldReward = 5;
+        public LootEntry[] Loot;
     }
 }

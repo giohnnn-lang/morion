@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e00b161830a5bf9439aeb77b8693069a, type: 3}
+  m_Name: guardian_shield
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.ItemData
+  Id: guardian_shield
+  DisplayName: "\uC218\uD638\uC790\uC758 \uBC29\uD328"
+  Description: "\uB9C8\uC744 \uC218\uD638\uB300\uC758 \uBB38\uC7A5\uC774 \uC0C8\uACA8\uC9C4 \uBC29\uD328."
+  Slot: 1
+  Rarity: 2
+  RequiredLevel: 3
+  SellPrice: 70
+  BaseBonus:
+    MaxHP: 20
+    MaxMP: 0
+    Attack: 0
+    Defense: 8
+    CritChance: 0
+    MoveSpeed: 0
+    AttackSpeed: 0
+  Tint: {r: 0.45, g: 0.75, b: 0.95, a: 1}

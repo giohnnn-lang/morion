@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e00b161830a5bf9439aeb77b8693069a, type: 3}
+  m_Name: moonlit_blade
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.ItemData
+  Id: moonlit_blade
+  DisplayName: "\uB2EC\uBE5B \uAC80"
+  Description: "\uBC24\uC774 \uB418\uBA74 \uCE7C\uB0A0\uC5D0 \uC740\uC740\uD55C \uB2EC\uBE5B\uC774 \uB9FA\uD78C\uB2E4."
+  Slot: 0
+  Rarity: 2
+  RequiredLevel: 4
+  SellPrice: 80
+  BaseBonus:
+    MaxHP: 0
+    MaxMP: 0
+    Attack: 17
+    Defense: 0
+    CritChance: 0.06
+    MoveSpeed: 0
+    AttackSpeed: 0.05
+  Tint: {r: 0.65, g: 0.8, b: 1, a: 1}

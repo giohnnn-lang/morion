@@ -10,6 +10,7 @@ namespace Morion.Data
         public string TargetMonsterId = "slime";
         public int RequiredKills = 3;
         public int RewardGold = 150;
+        public string RewardItemId = "iron_longsword";
         public int RewardItemQuality = 95;
     }
 }
