@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.UI;
+using Morion.Player;
+
+namespace Morion
+{
+    public class HudController : MonoBehaviour
+    {
+        public Text StatsText;
+        public Text LogText;
+        public Text HelpText;
+        private string _lastLog = "";
+        private float _logTimer;
+
+        void Start()
+        {
+            if (HelpText != null)
+                HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격 · K 스킬 · E 상호작용 · F5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
+        }
+
+        public void PushLog(string msg)
+        {
+            _lastLog = msg; _logTimer = 4f;
+            if (LogText != null) LogText.text = msg;
+        }
+
+        public void Refresh(PlayerController player)
+        {
+            if (player == null || player.State == null) return;
+            _logTimer -= Time.deltaTime;
+            if (_logTimer <= 0f && LogText != null && LogText.text != "") LogText.text = "";
+            if (StatsText == null) return;
+            var st = player.State;
+            var s = st.ComputeStats();
+            var body = player.GetComponent<Combat.Combatant>();
+            float hp = body != null ? body.HP : st.CurrentHP;
+            string eq = st.EquippedWeapon?.Data != null ? $"{st.EquippedWeapon.Data.DisplayName} Q{st.EquippedWeapon.Quality}" : "맨손";
+            StatsText.text =
+                $"Lv.{st.Level}  XP {st.XP}/{Morion.Core.LevelCurve.XPToNext(st.Level)}\n" +
+                $"HP {Mathf.RoundToInt(hp)}/{Mathf.RoundToInt(s.MaxHP)}  MP {Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(s.MaxMP)}\n" +
+                $"공격 {Mathf.RoundToInt(s.Attack)}  방어 {Mathf.RoundToInt(s.Defense)}  치명 {Mathf.RoundToInt(s.CritChance * 100)}%\n" +
+                $"골드 {st.Gold}G   무기: {eq}";
+        }
+    }
+}

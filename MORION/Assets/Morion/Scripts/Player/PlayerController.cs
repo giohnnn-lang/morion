@@ -1,0 +1,168 @@
+using UnityEngine;
+using Morion.Systems;
+using Morion.Combat;
+
+namespace Morion.Player
+{
+    // Quarter-view character controller: move / jump / dodge / combo attack / skill.
+    // Input abstraction: swap implementation later for Input System without touching gameplay code.
+    public class PlayerController : MonoBehaviour
+    {
+        public GameState State;
+        public Transform WeaponSocket;      // procedural swing pivot (replaced by hero rig later)
+        public Renderer WeaponRenderer;     // tint changes on equip (visible proof)
+        public Renderer CapeRenderer;
+
+        private CharacterController _cc;
+        private Combatant _body;
+        private Animator _animator;
+        private float _vy;
+        private float _dodgeTimer;
+        private Vector3 _dodgeDir;
+        private float _attackCd;
+        private int _comboStep;
+        private float _comboWindow;
+        private float _skillCd;
+        private float _swingT = 1f;
+
+        void Awake()
+        {
+            _cc = GetComponent<CharacterController>();
+            _body = GetComponent<Combatant>();
+            _animator = GetComponentInChildren<Animator>();
+        }
+
+        void Start()
+        {
+            if (State == null) State = new GameState();
+            GetComponent<GameLoop>()?.Init(this);
+        }
+
+        public Vector3 FacingInputDir => transform.forward;
+
+        void Update()
+        {
+            if (State == null || (_body != null && _body.IsDead)) return;
+            var stats = State.ComputeStats();
+            _body.MaxHP = stats.MaxHP; _body.DefenseStat = stats.Defense;
+            State.CurrentHP = _body.HP; State.CurrentMP = _body.HP * 0f + State.CurrentMP;
+
+            _attackCd -= Time.deltaTime; _skillCd -= Time.deltaTime; _comboWindow -= Time.deltaTime;
+            if (_comboWindow <= 0f) _comboStep = 0;
+
+            float h = Input.GetAxisRaw("Horizontal");
+            float v = Input.GetAxisRaw("Vertical");
+            Vector3 inputDir = new Vector3(h, 0f, v);
+            bool hasInput = inputDir.sqrMagnitude > 0.01f;
+
+            // Camera-relative movement (cam yaw from QuarterViewCamera)
+            float camYaw = 0f;
+            var cam = FindFirstObjectByType<Morion.Camera.QuarterViewCamera>();
+            if (cam != null) camYaw = cam.YawRadians;
+            Vector3 moveDir = Quaternion.Euler(0f, camYaw * Mathf.Rad2Deg, 0f) * inputDir;
+            if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
+
+            bool sprint = Input.GetKey(KeyCode.LeftShift);
+
+            // Dodge
+            if (Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && _dodgeTimer <= 0f && hasInput)
+            {
+                _dodgeTimer = 0.28f; _dodgeDir = moveDir;
+            }
+            // Jump = Space tap without move input? Keep simple: Space double duty avoided:
+            // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
+            if (Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) _vy = 5.2f;
+
+            _dodgeTimer -= Time.deltaTime;
+            Vector3 velocity;
+            if (_dodgeTimer > 0f)
+            {
+                velocity = _dodgeDir * stats.MoveSpeed * 2.6f;
+                if (!hasInput) velocity = transform.forward * stats.MoveSpeed * 2.6f;
+            }
+            else
+            {
+                velocity = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f);
+            }
+
+            if (_cc.isGrounded && _vy < 0f) _vy = -1f;
+            _vy += Physics.gravity.y * Time.deltaTime;
+            velocity.y = _vy;
+            _cc.Move(velocity * Time.deltaTime);
+
+            if (_animator != null)
+            {
+                Vector3 flat = velocity; flat.y = 0f;
+                _animator.SetFloat("Speed", flat.magnitude / Mathf.Max(0.1f, stats.MoveSpeed));
+            }
+
+            if (hasInput && _dodgeTimer <= 0f)
+            {
+                Quaternion q = Quaternion.LookRotation(moveDir);
+                transform.rotation = Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 12f);
+            }
+
+            // Attack (mouse left / J)
+            if ((Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) && _attackCd <= 0f)
+            {
+                DoAttack(stats);
+            }
+            // Skill (K / mouse right in prototype) AoE burst
+            if ((Input.GetKeyDown(KeyCode.K)) && _skillCd <= 0f && State.CurrentMP >= 10f)
+            {
+                DoSkill(stats);
+            }
+            // Interact (E) handled by GameLoop scanning Interactables
+            // Procedural swing animation while hero rig pending
+            if (WeaponSocket != null)
+            {
+                _swingT += Time.deltaTime * 6f;
+                float a = _swingT < 1f ? Mathf.Sin(_swingT * Mathf.PI) : 0f;
+                WeaponSocket.localRotation = Quaternion.Euler(-110f * a, 0f, 30f * a * (_comboStep % 2 == 0 ? 1f : -1f));
+            }
+            // Wiggle visual: walk bob
+            var visual = transform.Find("Visual");
+            if (visual != null && hasInput && _cc.isGrounded)
+                visual.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * (sprint ? 12f : 9f))) * 0.06f, 0f);
+        }
+
+        void DoAttack(Morion.Core.StatBlock stats)
+        {
+            _animator?.SetTrigger("Attack");
+            _attackCd = 1f / Mathf.Max(0.5f, stats.AttackSpeed);
+            _comboStep = (_comboStep + 1) % 3;
+            _comboWindow = 0.9f;
+            _swingT = 0f;
+            float mult = 1f + _comboStep * 0.25f;
+            bool crit = Random.value < stats.CritChance;
+            float raw = stats.Attack * mult * (crit ? 1.8f : 1f);
+            HitSphere(transform.position + transform.forward * 1.4f, 1.6f, raw, crit ? "CRIT " : "");
+        }
+
+        void DoSkill(Morion.Core.StatBlock stats)
+        {
+            State.CurrentMP -= 10f; _skillCd = 6f; _swingT = 0f;
+            HitSphere(transform.position, 3.5f, stats.Attack * 2.2f, "SKILL ");
+            GetComponent<GameLoop>()?.Log("스킬: 별빛 회오리!");
+        }
+
+        void HitSphere(Vector3 center, float radius, float raw, string prefix)
+        {
+            foreach (var hit in Physics.OverlapSphere(center, radius))
+            {
+                var c = hit.GetComponent<Combatant>();
+                if (c == null || c.IsPlayer || c.IsDead) continue;
+                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, 7f);
+                GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
+            }
+        }
+
+        public void ApplyEquipTint()
+        {
+            if (State?.EquippedWeapon?.Data == null) return;
+            var tint = State.EquippedWeapon.Data.Tint;
+            if (WeaponRenderer != null) WeaponRenderer.material.color = tint;
+            if (CapeRenderer != null) CapeRenderer.material.color = tint;
+        }
+    }
+}

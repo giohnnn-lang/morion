@@ -1,0 +1,29 @@
+# MORION PROGRESS
+
+## 2026-12-10 — PHASE 0 착수
+- 작업 디렉터리 확인: `C:\Users\생산부 서버용\Desktop\백업\모리온` (빈 폴더, 기존 프로젝트 없음 → 백업 불필요)
+- 하드웨어: Windows 10 Pro, i5-10400, RAM 16GB, GTX 1050 Ti 4GB (VRAM 표기 4,293,918,720), C: 여유 214GB
+- 도구 확인:
+  - ✅ Unity 6000.6.12f1 `C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe` (Windows Standalone + WebGL 모듈만 설치)
+  - ✅ Blender 4.5.10 LTS `C:\Program Files\Blender Foundation\Blender 4.5\blender.exe` (PATH에는 없음)
+  - ✅ Claude Code 2.1.337, Git 2.55, GitHub CLI(계정 giohnnn-lang 로그인), Node v24.21.0, Python 3.12.10
+  - ✅ Tripo MCP (원격, `msapi.tripo3d.ai`) — 모델 목록 조회 성공, 기존 모델 존재 확인
+  - ❌ Gemini API 키/연결 없음 (환경변수·설정에 없음)
+  - ❌ Craft Anything 미설치
+  - ❌ Unity CLI(`unity`) 미설치, Unity MCP 미구성
+- 웹 조사 완료: CFHA Rune Tower/Corebound Labyrinth, Nymkin, Square Enix AI QA, Unity CLI/MCP 공식 문서, GitHub 오픈소스 후보 (상세: MORION_RESEARCH.md / MORION_REFERENCE_CATALOG.md)
+- Tripo 주인공 생성 시도 1회: ECONNRESET → idempotency 조회 found=false. **재제출하지 않음(BLOCKED)**. 플레이스홀더 캐릭터로 프로토타입 진행.
+- 설계 문서 8종 + 관리 문서 작성 중. Unity 프로젝트 생성 및 프로토타입 코드 착수 예정.
+
+## 2026-12-10 (계속) — 프로토타입 + 주인공 통합
+- Unity 프로젝트 `MORION/` 생성 (6000.6.12f1, 백그라운드 숨김 실행), uGUI 패키지 추가.
+- 프로토타입 시스템 구현: 쿼터뷰 카메라, 플레이어 이동/회피/점프/콤보/스킬, 몬스터 AI 3종, XP/레벨/골드, 인벤토리·장비(품질·틴트), 상자 상호작용, JSON 저장/불러오기, HUD.
+- 씬 빌드 + 미리보기 렌더 성공. Windows 빌드 성공, 헤드리스 자기테스트 PASS (LEVELUP/SAVE).
+- Tripo 주인공: HD v3.5 detailed 원본 생성 성공(196만 tris, 4K PBR) → 리깅 성공(78본) → 모션 4종(idle/walk/run/slash) 리턴겟 성공 → FBX 익스포트 → Unity 통합(1.65m 스케일, Animator+Controller, Speed/Attack 배선) → 전/후면 렌더 검수.
+- 재빌드(204MB) + 자기테스트 재PASS.
+- 남은 검증: 실제 플레이 중 애니메이션 전환 품질(눈으로), 게임용 리메시/LOD, URP·Input System 패키지 전환, Gemini/Craft 연결.
+- 모든 Unity/Blender 실행은 숨김 백그라운드로 수행함 (모니터에 창 표시 없음).
+
+## 상태 표기 규칙
+BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOCKED
+코드만 쓴 상태는 COMPLETED가 아니다. Unity 실행+테스트 통과 시에만 COMPLETED.

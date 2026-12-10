@@ -1,0 +1,11 @@
+# MORION CHANGELOG
+
+## 2026-12-10
+- 프로젝트 착수 (PHASE 0). 빈 작업 폴더 확인, 기존 프로젝트 없음.
+- 환경 점검 완료: Unity 6000.6.12f1, Blender 4.5.10 LTS, Claude Code 2.1.337, Git/gh, Node 24, Python 3.12, Tripo MCP 연결.
+- 사전 조사: CFHA Studio, Nymkin, Square Enix AI 사례, Unity CLI/MCP, GitHub 오픈소스 후보.
+- 설계 문서 세트 및 관리 문서 최초 작성.
+- Git 초기화 (로컬 커밋은 사용자 지시 시).
+- Unity 프로토타입 구축: 씬/전투/성장/장비/저장/HUD, Windows 빌드 + 헤드리스 자기테스트 PASS.
+- Tripo 주인공 HD 원본·리깅·모션4종·FBX 통합 완료 (전/후면 렌더 검수, Animator 배선).
+- 제작 프로그램 전량 숨김 백그라운드 실행으로 전환 (사용자 지시 반영).

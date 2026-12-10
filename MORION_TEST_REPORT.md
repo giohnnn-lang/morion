@@ -1,0 +1,26 @@
+# MORION TEST REPORT
+
+## 2026-12-10 PHASE 0 환경 검증
+| 항목 | 방법 | 결과 |
+|---|---|---|
+| Unity Editor 존재 | 파일 확인 | ✅ 6000.6.12f1 |
+| Blender | --version (숨김 실행) | ✅ 4.5.10 LTS |
+| Claude Code | --version | ✅ 2.1.337 |
+| GitHub CLI 로그인 | gh auth status | ✅ giohnnn-lang |
+| Tripo MCP 목록 조회 | tripo_list_model_assets | ✅ 성공 |
+| Tripo 주인공 Smart Mesh 생성 | text_to_model 1회 | ❌ ECONNRESET, 조회 found=false (BLOCKED) |
+| Tripo HD extreme 8K | text_to_model | ❌ entitlement_rejected (플랜 권한 없음) |
+| Tripo HD detailed 4K | text_to_model task 01a25df7-... | ✅ success (model 01a25dfa-4ed1-76bc-8dc2-16a940d782f5) |
+| Unity 씬 빌드 (숨김) | SceneBuilder.Build batchmode | ✅ scene MorionPrototype.unity + Preview_prototype.png 렌더 확인 |
+| Windows 빌드 (숨김) | WindowsBuilder.Build | ✅ result=Succeeded, errors=0, 약 97MB |
+| 헤드리스 자기테스트 | MORION.exe -batchmode -nographics -morionSelfTest | ✅ OVERALL PASS (LEVELUP atk10->12, SAVE roundtrip), exit 0 |
+| Tripo 리깅 | rig task 01a25dfc-... | ✅ success (78본) |
+| Tripo 모션 리턴겟 4종 | idle/walk/run/slash | ✅ 전부 success |
+| FBX 익스포트(애니메 베이크) | export 01a25e05-... | ✅ 59.9MB + 텍스처 ZIP 확보 |
+| 주인공 Unity 통합·렌더 | HeroineIntegrator (숨김) | ✅ 전/후면 Preview_heroine.png 검수 (SD 비율·헤어·망토·드레스 정상) |
+| 통합본 재빌드+자기테스트 | MORION.exe -morionSelfTest | ✅ result=Succeeded (204MB), OVERALL PASS, exit 0 |
+| 애니메이션 플레이 전환 눈검수 | - | ⏳ 미실시 (헤드리스라 정지 렌더까지만 확인) |
+| Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
+| Craft Anything | - | ⛔ 미실시 (미설치) |
+
+Unity 프로토타입 플레이 테스트 결과는 이 문서에 라운드별로 추가한다. 성공으로 보고하려면 실행 로그/캡처 증거를 첨부한다.

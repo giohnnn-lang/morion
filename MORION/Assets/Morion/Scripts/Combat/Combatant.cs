@@ -1,0 +1,61 @@
+using UnityEngine;
+using Morion.Systems;
+
+namespace Morion.Combat
+{
+    // HP / damage / knockback / death for player and monsters.
+    public class Combatant : MonoBehaviour
+    {
+        public float MaxHP = 30f;
+        public float DefenseStat;
+        public bool IsPlayer;
+        public bool IsDead { get; private set; }
+        public float HP { get; private set; }
+
+        private CharacterController _cc;
+        private Vector3 _knockVelocity;
+        public event System.Action<Combatant, float, bool> OnDamaged;
+        public event System.Action<Combatant> OnDied;
+
+        void Awake()
+        {
+            HP = MaxHP;
+            _cc = GetComponent<CharacterController>();
+        }
+
+        public void Init(float maxHP, float defense)
+        {
+            MaxHP = maxHP; DefenseStat = defense; HP = maxHP; IsDead = false;
+        }
+
+        public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f)
+        {
+            if (IsDead) return 0f;
+            float dmg = Mathf.Max(1f, raw - DefenseStat);
+            HP -= dmg;
+            if (_cc != null && knockback > 0f)
+            {
+                Vector3 dir = fromDirection; dir.y = 0f;
+                if (dir.sqrMagnitude > 0.001f) _knockVelocity = dir.normalized * knockback;
+            }
+            OnDamaged?.Invoke(this, dmg, false);
+            if (HP <= 0f && !IsDead)
+            {
+                IsDead = true; HP = 0f;
+                OnDied?.Invoke(this);
+            }
+            return dmg;
+        }
+
+        public void Heal(float amount) { if (!IsDead) HP = Mathf.Min(MaxHP, HP + amount); }
+
+        void Update()
+        {
+            if (_knockVelocity.sqrMagnitude > 0.01f)
+            {
+                if (_cc != null) _cc.Move(_knockVelocity * Time.deltaTime);
+                _knockVelocity = Vector3.Lerp(_knockVelocity, Vector3.zero, Time.deltaTime * 8f);
+            }
+        }
+    }
+}

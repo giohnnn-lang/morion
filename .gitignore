@@ -1,0 +1,15 @@
+# Unity
+**/Library/
+**/Logs/
+**/UserSettings/
+*.csproj
+*.sln
+# Builds
+**/Builds/
+# Logs at root
+unity_*.log
+blender_*.log
+morion_selftest*.log
+# OS
+Thumbs.db
+.DS_Store
