@@ -33,3 +33,4 @@
 - 절차적 SFX 7종(타격/치명/처치/획득/레벨업/시전/사망) 코드 합성+배선, SFX 테스트 PASS. 집 30k 감량은 구멍 발생으로 60k 유지 확정. GOAL 7 COMPLETED.
 - Esc 일시정지 메뉴(GOAL 8): 계속/저장/종료, timeScale 동결+입력 차단, PAUSE 테스트 PASS.
 - 집 메쉬 60k→48k 감량(목표 45k, 이음부 보호로 온전), LOD 재수입 후 파츠 복원 절차 확인.
+- WebGL 빌드 검증 성공(index.html+data 74MB+wasm 9.2MB). GOAL 8 COMPLETED.
