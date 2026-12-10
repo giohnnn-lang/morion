@@ -173,7 +173,7 @@
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] Esc로 일시정지 열기/닫기 (timeScale 0/1, MenuState 등록, 입력 차단), 자기테스트 PAUSE PASS
-  - [ ] 집 45k 감량 캡처에서 구멍 없음 확인 또는 실패 시 60k 유지 확정 기록
+  - [x] 집 45k 감량: 48,030 tris 달성, 이음부 보호로 캡처에서 구멍 없음 확인 (30k는 구멍 발생으로 폐기 확정)
   - [ ] WebGL 빌드 성공 (BuildsWebGL/MORION)
   - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
 - 차단 요소:
