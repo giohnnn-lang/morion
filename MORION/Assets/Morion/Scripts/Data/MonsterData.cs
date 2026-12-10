@@ -16,5 +16,8 @@ namespace Morion.Data
         public int XPReward = 12;
         public int GoldReward = 5;
         public LootEntry[] Loot;
+        [Tooltip("Seconds until the monster reappears at its home spot. 0 = never (bosses).")]
+        public float RespawnSeconds = 0f;
+        public Color DeathPuffColor = Color.white;
     }
 }

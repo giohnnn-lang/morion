@@ -220,7 +220,7 @@ namespace MorionEditor
             cc.height = targetH; cc.radius = targetH * 0.42f; cc.center = new Vector3(0, targetH * 0.5f, 0);
             var body = root.AddComponent<Combatant>(); body.MaxHP = data.MaxHP; body.DefenseStat = data.Defense;
             var ai = root.AddComponent<MonsterAI>(); ai.Data = data;
-            var visual = new GameObject("Visual"); visual.transform.SetParent(root.transform);
+            var visual = new GameObject("Visual"); visual.transform.SetParent(root.transform, false);
             var bounce = root.AddComponent<MonsterBounce>(); bounce.Visual = visual.transform;
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, visual.transform);
             inst.name = label + "Mesh";

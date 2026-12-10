@@ -161,7 +161,7 @@ namespace MorionEditor
                 mc.height = 1.0f; mc.radius = 0.55f; mc.center = new Vector3(0, 0.5f, 0);
                 var mb = m.AddComponent<Combatant>(); mb.MaxHP = 45f;
                 var ai = m.AddComponent<MonsterAI>(); ai.Data = slime;
-                var vm = new GameObject("Visual"); vm.transform.SetParent(m.transform);
+                var vm = new GameObject("Visual"); vm.transform.SetParent(m.transform, false);
                 Primitive(vm, "Body", PrimitiveType.Sphere, new Vector3(0, 0.55f, 0), new Vector3(1.1f, 0.85f, 1.1f), slimeMat);
                 Primitive(vm, "EyeL", PrimitiveType.Sphere, new Vector3(-0.25f, 0.75f, 0.45f), new Vector3(0.16f, 0.16f, 0.10f), hairMat);
                 Primitive(vm, "EyeR", PrimitiveType.Sphere, new Vector3(0.25f, 0.75f, 0.45f), new Vector3(0.16f, 0.16f, 0.10f), hairMat);

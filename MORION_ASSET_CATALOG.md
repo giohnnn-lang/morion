@@ -27,6 +27,7 @@
 | A-016 | 주인공 파츠 서브메쉬 + 틴트 머티리얼 | Tripo segment → label_parts.py → HeroineParts (Art/Heroine/Heroine_Tintable.mat, Heroine_tintable.png) | ✅ INTEGRATED | 망토(Torso)·머리핀(Head)·파우치(Accessory) 장비 색 연동 |
 | A-017 | 마을 상점 노점 | Tripo HD v3.5 detailed text-to-model → decimate_fbx.py 60k (Art/Village/MorionShopStall_HD_v1.fbx, 원본 ArtSource/TripoShop) | ✅ INTEGRATED | 상인 포포 상점, 카운터 -z(카메라 쪽) |
 | A-018 | 상점 데이터 / 드롭 연출 재질 | 자체 SO(Resources/MorionShops), URP Unlit 재질+빛기둥 그라데이션(Resources/MorionLoot) | ✅ INTEGRATED | 장비 8종 가격·품질 |
+| A-019 | 필드 나무 | Tripo HD v3.5 detailed → decimate_fbx.py 25k (Art/Village/MorionTree_HD_v1.fbx, 원본 ArtSource/TripoTree) | ✅ INTEGRATED | 18그루, 크기·방향 시드 변형 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

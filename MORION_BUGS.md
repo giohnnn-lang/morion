@@ -12,3 +12,5 @@
 | B-007 | 2026-12-10 | 같은 에디터 세션에서 스킨 메쉬 교체 직후 캡처하면 주인공이 안 보임 | RESOLVED | 렌더 문제 아님 (본/바인드포즈 정상). 새 세션 `LODBuilder.CaptureAfter`로 캡처하면 정상 |
 
 해결된 버그는 이 표에서 삭제하지 않고 해결일·방법을 남긴다.
+| B-009 | 캐릭터 몸체가 실제 위치(히트박스)와 다른 곳에 그려짐 — 슬라임은 원점 쪽, 여우·버섯은 약 10m, 주인공은 걷기 시작하면 4m, 이장 NPC는 원점 | SceneBuilder/ContentSetup이 Visual을 SetParent(월드 위치 유지)로 붙여 오프셋이 생겼고, HD 모델은 그 오프셋을 상쇄하도록 배치됨. 걷기/바운스가 Visual을 0으로 돌리는 순간 어긋남 | RESOLVED: FieldSetup으로 Visual 0 정렬 + HD 자식 보정, 빌더 코드 SetParent(..., false). 자기테스트 VISUAL_ALIGN(8개체) 추가 |
+| B-010 | 몬스터 사망 처리 함수가 이벤트에 연결되지 않아 죽은 몬스터가 제자리에 남음 | MonsterAI.HandleDeath 미구독 | RESOLVED: Awake에서 구독, 사망 연출+리스폰 구현, 자기테스트 DEATH |

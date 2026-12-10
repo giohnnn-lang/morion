@@ -35,3 +35,5 @@ MonoBehaviour:
     Chance: 0.06
     QualityMin: 50
     QualityMax: 85
+  RespawnSeconds: 30
+  DeathPuffColor: {r: 1, g: 0.45, b: 0.45, a: 1}

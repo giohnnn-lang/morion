@@ -9,8 +9,14 @@ namespace Morion
         System.Collections.IEnumerator Start()
         {
             bool selfTest = false;
-            foreach (var a in System.Environment.GetCommandLineArgs())
-                if (a == "-morionSelfTest") selfTest = true;
+            string shotsDir = null;
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "-morionSelfTest") selfTest = true;
+                if (args[i] == "-morionShots" && i + 1 < args.Length) shotsDir = args[i + 1];
+            }
+            if (shotsDir != null) { yield return null; yield return RuntimeShots.DeathSequence(shotsDir); Application.Quit(0); yield break; }
             if (!selfTest) yield break;
             yield return null; // let PlayerController.Start -> GameLoop.Init run first
 
@@ -77,9 +83,11 @@ namespace Morion
             foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include))
                 if (t.name == "EquipSwordHD") { swordOk = t.gameObject.activeInHierarchy; break; }
             results.Add($"SWORD attached={(swordOk ? "yes" : "no")} {(swordOk ? "PASS" : "FAIL")}");
+            VisualAlignTest(results);
             ItemTests(results);
             KillRewardTest(results);
             yield return FeelTest(results);
+            yield return DeathTest(results);
             IconTest(results);
             PartTintTest(results);
             ShopTest(results);
@@ -91,6 +99,63 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Monster death: hop/squash/puff then hidden (renderers + controller off); field monsters respawn alive at home.
+        static System.Collections.IEnumerator DeathTest(System.Collections.Generic.List<string> results)
+        {
+            Combat.MonsterAI slime = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.Id == "slime" && !ai.GetComponent<Combat.Combatant>().IsDead) { slime = ai; break; }
+            if (slime == null) { results.Add("DEATH no live slime FAIL"); yield break; }
+            var body = slime.GetComponent<Combat.Combatant>();
+            var home = slime.transform.position;
+            body.TakeDamage(99999f, Vector3.forward, 0f);
+            float t0 = Time.realtimeSinceStartup;
+            while (!slime.Vanished && Time.realtimeSinceStartup - t0 < 3f) yield return null;
+            float took = Time.realtimeSinceStartup - t0;
+            bool hidden = slime.Vanished;
+            foreach (var r in slime.GetComponentsInChildren<Renderer>()) hidden &= !r.enabled;
+            bool respawnData = slime.Data.RespawnSeconds > 0f;
+            slime.Respawn();
+            yield return new WaitForSeconds(0.5f);
+            bool alive = !body.IsDead && Mathf.Approximately(body.HP, body.MaxHP) && !slime.Vanished && slime.Respawns == 1;
+            bool visible = true;
+            foreach (var r in slime.GetComponentsInChildren<Renderer>()) visible &= r.enabled;
+            bool scaleOk = slime.transform.localScale.y > 0.5f; // pop-in finished (not left squashed)
+            bool ok = hidden && took < 2f && respawnData && alive && visible && scaleOk;
+            results.Add($"DEATH vanished={hidden} in {took:F2}s respawnData={respawnData} respawned={alive} visible={visible} scale={scaleOk} {Verdict(ok)}");
+        }
+
+        // B-009: every character's drawn body must sit on its controller (horizontal distance of render bounds center).
+        static void VisualAlignTest(System.Collections.Generic.List<string> results)
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            int n = 0;
+            void Check(Transform root, float tol)
+            {
+                Bounds? b = null;
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.enabled || r is ParticleSystemRenderer || r.name.StartsWith("Equip")) continue;
+                    if (b == null) b = r.bounds; else { var bb = b.Value; bb.Encapsulate(r.bounds); b = bb; }
+                }
+                if (b == null) return;
+                n++;
+                var d = b.Value.center - root.position; d.y = 0f;
+                if (d.magnitude > tol) bad.Add($"{root.name}:{d.magnitude:F1}m");
+            }
+            var player = FindAnyObjectByType<Morion.Player.PlayerController>();
+            if (player != null)
+            {
+                var vis = player.transform.Find("Visual");
+                if (vis != null) vis.localPosition = new Vector3(0f, 0.03f, 0f); // what the walk bob does
+                Check(player.transform, 0.8f);
+            }
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude)) Check(ai.transform, 1.5f);
+            var villager = GameObject.Find("Villager");
+            if (villager != null) Check(villager.transform, 0.8f);
+            results.Add($"VISUAL_ALIGN checked={n} off=[{string.Join(",", bad)}] {Verdict(bad.Count == 0 && n >= 7)}");
+        }
 
         // Shop: purchase rules on a fresh state, merchant + stock in the scene, window opens and blocks input.
         static void ShopTest(System.Collections.Generic.List<string> results)

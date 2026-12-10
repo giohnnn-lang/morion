@@ -92,3 +92,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 구매: 골드 부족·가방 가득 시 거부, 빈 슬롯이면 바로 장착. 상점 창에 아이콘·가격(부족 시 빨강)·▲·스탯 비교, 열린 동안 입력 차단(MenuState).
 - 드롭 연출: 처치 위치에서 희귀도 색 빛기둥 + 아이콘이 떠올랐다가 주인공에게 흡수.
 - 자기테스트 SHOP/LOOTFX 추가, 20항목 OVERALL PASS. 빌드 195MB.
+
+## 2026-12-10 (계속14) — GOAL 5 진행: 몬스터 사망·리스폰, 위치 버그 수정, HD 나무
+- 몬스터 사망 연출(튀어오름→회전→납작→먼지 퍼프→사라짐), 필드 몬스터 리스폰(슬라임 25s, 여우·버섯 30s, 보스 없음, 플레이어 6m 이내면 대기). MonsterData SO 값.
+- 실제 빌드 안에서 사망 장면 8프레임 캡처(`-morionShots`, MORION/Shots/death_sheet.png).
+- B-009 발견·수정: 몸체가 히트박스와 다른 곳에 그려지던 문제(슬라임·여우·버섯·주인공·이장). B-010: 사망 처리 미연결 수정.
+- Tripo HD 나무(490만→2.5만 tris) 18그루로 공 모양 임시 나무 교체(Preview_field_trees*.png).
+- 자기테스트 VISUAL_ALIGN/DEATH 추가, OVERALL PASS. 빌드 214MB.
