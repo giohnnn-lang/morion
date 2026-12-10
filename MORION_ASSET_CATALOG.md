@@ -38,6 +38,7 @@
 | A-027 | 던전 석벽 | Tripo HD v3.5 → decimate_fbx.py 5k → wall_merge.py 둘레 병합 (Art/Dungeon/MorionDungeonWalls_HD_v1.fbx, 원본 ArtSource/TripoDungeonWall) | ✅ INTEGRATED | 15세그먼트 단일 메쉬 74,985 tris, 프리미티브 벽은 충돌체만 유지. Preview_dungeon_hd*.png |
 | A-028 | 던전 기둥 | Tripo HD v3.5 → decimate_fbx.py 6k (Art/Dungeon/MorionPillar_HD_v1.fbx, 원본 ArtSource/TripoDungeonPillar) | ✅ INTEGRATED | 아레나 모서리 4개 배치(4.4m), 프리미티브 기둥/캡 렌더러 끔 |
 | A-029 | 던전 횃불 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Dungeon/MorionTorch_HD_v1.fbx, 원본 ArtSource/TripoDungeonTorch) | ✅ INTEGRATED | 3곳 배치(2.6m), 기존 점광원 유지, 프리미티브 폴/불꽃 렌더러 끔 |
+| A-030 | 동굴 입구 | Tripo HD v3.5 → decimate_fbx.py 12k (Art/Dungeon/MorionCave_HD_v1.fbx, 원본 ArtSource/TripoCave) | ✅ INTEGRATED | 기존 아치 위치(12,10)에 배치(3.9m), 공 모양 바위 렌더러 끔·충돌체 유지. Preview_cave_hd.png |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

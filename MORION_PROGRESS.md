@@ -142,3 +142,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 기둥(A-028) 6k×4, 횃불(A-029) 3k×3 인스턴스 배치, 프리미티브 기둥/캡/폴/불꽃 렌더러 끔(점광원 유지). `DungeonSetup.PlaceHD`, Preview_dungeon_hd*.png 검수(보스·석벽·기둥·횃불 정상).
 - 동굴 입구 HD는 Tripo 다운로드 서명 URL 전사 오류(2회 실패)로 제외 — 프리미티브 아치 유지, 후속 이관.
 - 최종 감사: 렌더러 98, 드로우콜 프록시 101, 총 1,189,967 tris. 빌드 239MB, 자기테스트 23항목 OVERALL PASS. GOAL 6 COMPLETED (.opencode/GOAL.md).
+
+## 2026-12-10 (계속23) — GOAL 7 착수: 동굴 입구 HD (COMPLETED)
+- GOAL 7 등록(.opencode/GOAL.md): 동굴 HD·집 감량·시전/콤보2 모션·절차적 SFX 백로그.
+- 동굴(A-030): 다운로드 서명 URL 만료(재발급 직후 다운로드로 해결) → 디시메이션 12k → PlaceHD 경유 배치, 공 바위 렌더러 끔. Preview_cave_hd.png 검수.
+- 빌드 242MB, 자기테스트 23항목 OVERALL PASS.

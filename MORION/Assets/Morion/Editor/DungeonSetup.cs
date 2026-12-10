@@ -284,7 +284,7 @@ namespace MorionEditor
             Shot(dc + new Vector3(-16f, 17f, -17f), dc + new Vector3(0, 1, 0), "Preview_dungeon_hd.png");
             Shot(dc + new Vector3(-7f, 4.5f, -13f), dc + new Vector3(0, 1.2f, 2f), "Preview_dungeon_hd_close.png");
             if (cave != null)
-                Shot(cave.transform.position + new Vector3(4.5f, 2.5f, 6f), cave.transform.position + new Vector3(0, 1.6f, 0), "Preview_cave_hd.png");
+                Shot(cave.transform.position + new Vector3(-9f, 7f, 10f), cave.transform.position + new Vector3(0, 1.2f, 0), "Preview_cave_hd.png");
             Debug.Log("[DUNGEON] PlaceHD done");
         }
     }
