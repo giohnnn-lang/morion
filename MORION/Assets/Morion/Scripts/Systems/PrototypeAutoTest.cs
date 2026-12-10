@@ -88,6 +88,7 @@ namespace Morion
             KillRewardTest(results);
             yield return FeelTest(results);
             yield return DeathTest(results);
+            yield return PlayerDeathTest(results);
             IconTest(results);
             PartTintTest(results);
             ShopTest(results);
@@ -114,6 +115,33 @@ namespace Morion
                 && Param("Jump") == "y" && Param("Dodge") == "y" && Param("Hurt") == "y" && Param("IsDead") == "y"
                 && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y";
             results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} {Verdict(ok)}");
+        }
+
+        // Player death: fall-down (IsDead) -> respawn at spawn with full HP, 10% gold lost, animator cleared.
+        static System.Collections.IEnumerator PlayerDeathTest(System.Collections.Generic.List<string> results)
+        {
+            var player = GameObject.Find("Player");
+            if (player == null) { results.Add("PLAYERDEATH no player FAIL"); yield break; }
+            var body = player.GetComponent<Combat.Combatant>();
+            var ctl = player.GetComponent<Player.PlayerController>();
+            var anim = player.GetComponentInChildren<Animator>(true);
+            var cc = player.GetComponent<CharacterController>();
+            ctl.State.Gold = 200;
+            if (cc != null) cc.enabled = false;
+            player.transform.position = new Vector3(5f, 0.1f, 5f);
+            if (cc != null) cc.enabled = true;
+            body.TakeDamage(99999f, Vector3.forward, 0f);
+            bool died = body.IsDead;
+            float t0 = Time.realtimeSinceStartup;
+            while (body.IsDead && Time.realtimeSinceStartup - t0 < 8f) yield return null;
+            float took = Time.realtimeSinceStartup - t0;
+            bool alive = !body.IsDead && body.HP > 0f;
+            var flat = player.transform.position; flat.y = 0f;
+            bool atSpawn = Vector2.Distance(new Vector2(flat.x, flat.z), new Vector2(0f, -4f)) < 1.5f; // spawn (0,0.1,-4)
+            bool goldOk = ctl.State.Gold == 180;
+            bool animOk = anim != null && !anim.GetBool("IsDead");
+            bool ok = died && alive && atSpawn && goldOk && animOk;
+            results.Add($"PLAYERDEATH died={died} respawned={alive} in {took:F2}s atSpawn={atSpawn} gold 200->{ctl.State.Gold} animCleared={animOk} {Verdict(ok)}");
         }
 
         // Monster death: hop/squash/puff then hidden (renderers + controller off); field monsters respawn alive at home.

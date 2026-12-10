@@ -124,3 +124,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - `HeroineClips.ExtendController`가 HeroineAnimator에 Jump/Dodge/Hurt 트리거·IsDead bool과 Jump(1.8x)/Dodge(2.2x)/Hurt(4x, 13.8s 클립을 짧게)/Dead 상태를 배선. PlayerController가 점프(Alt)·회피(Space)·피격(OnDamaged)·사망(OnDied→IsDead)에서 트리거 발사.
 - 포즈 캡처 검수(Preview_heroine_jump/dodge/hurt/death.png): 피격 웅크림, 사망 시 뒤로 쓰러져 눕는 동작 확인. 회피는 웅크림+팔 휘두르기로 읽힘(완전한 회전은 아님).
 - 자기테스트 ANIM 검사 추가(파라미터+클립 배선 확인), 21항목 OVERALL PASS. 빌드 252MB.
+
+## 2026-12-10 (계속20) — GOAL 6 착수: 플레이어 사망→리스폰 (COMPLETED)
+- `/goal` GOAL 6(완성 마감) 수립(.opencode/GOAL.md, GOAL 5 소급 완료 기록 포함), 사용자 지시대로 확인 없이 자율 진행.
+- PlayerController: 사망 시 IsDead 애니메이션(쓰러짐) 2.0초 후 스폰 지점(0,0.1,-4)으로 텔레포트 복귀, HP/MP 전부 회복, 골드 10% 차감, IsDead 해제(Dead→Idle 전이 추가), HUD 갱신. 몬스터 리스폰 패턴(CC 끄고 이동 후 켜기) 재사용.
+- 자기테스트 PLAYERDEATH 추가: 사망→2.00s 리스폰·스폰 복귀·골드 200→180·애니메이션 해제 PASS. 22항목 OVERALL PASS, 빌드 252MB.

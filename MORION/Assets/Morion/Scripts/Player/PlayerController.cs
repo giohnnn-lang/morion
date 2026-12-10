@@ -25,12 +25,18 @@ namespace Morion.Player
         private float _comboWindow;
         private float _skillCd;
         private float _swingT = 1f;
+        private Vector3 _spawnPos;
+        private Quaternion _spawnRot;
+        private float _respawnTimer = -1f;
+        const float RespawnDelay = 2.0f; // fall-down anim plays, then respawn at spawn (10% gold lost)
 
         void Awake()
         {
             _cc = GetComponent<CharacterController>();
             _body = GetComponent<Combatant>();
             _animator = GetComponentInChildren<Animator>();
+            _spawnPos = transform.position;
+            _spawnRot = transform.rotation;
         }
 
         void Start()
@@ -40,7 +46,7 @@ namespace Morion.Player
             if (_body != null)
             {
                 _body.OnDamaged += (self, dmg, crit) => _animator?.SetTrigger("Hurt");
-                _body.OnDied += self => _animator?.SetBool("IsDead", true);
+                _body.OnDied += self => { _animator?.SetBool("IsDead", true); _respawnTimer = RespawnDelay; };
             }
         }
 
@@ -48,7 +54,16 @@ namespace Morion.Player
 
         void Update()
         {
-            if (State == null || (_body != null && _body.IsDead)) return;
+            if (State == null) return;
+            if (_body != null && _body.IsDead)
+            {
+                if (_respawnTimer > 0f)
+                {
+                    _respawnTimer -= Time.deltaTime;
+                    if (_respawnTimer <= 0f) DoRespawn();
+                }
+                return;
+            }
             var stats = State.ComputeStats();
             if (_body != null)
             {
@@ -143,6 +158,25 @@ namespace Morion.Player
             var visual = transform.Find("Visual");
             if (visual != null && hasInput && _cc.isGrounded)
                 visual.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * (sprint ? 12f : 9f))) * 0.06f, 0f);
+        }
+
+        // Death flow: fall-down anim (IsDead) -> respawn at spawn point, full HP/MP, 10% gold lost.
+        void DoRespawn()
+        {
+            _respawnTimer = -1f;
+            if (_cc != null) _cc.enabled = false;
+            transform.SetPositionAndRotation(_spawnPos, _spawnRot);
+            if (_cc != null) _cc.enabled = true;
+            _vy = 0f; _dodgeTimer = 0f;
+            var stats = State.ComputeStats();
+            _body.Init(stats.MaxHP, stats.Defense);
+            State.CurrentHP = _body.HP;
+            State.CurrentMP = stats.MaxMP;
+            int lost = State.Gold / 10;
+            State.Gold -= lost;
+            _animator?.SetBool("IsDead", false);
+            GetComponent<GameLoop>()?.Log($"쓰러졌어요... 마을에서 다시 일어났어요 (골드 -{lost}G)");
+            FindAnyObjectByType<HudController>()?.Refresh(this);
         }
 
         void DoAttack(Morion.Core.StatBlock stats)

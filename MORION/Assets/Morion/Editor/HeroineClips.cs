@@ -104,6 +104,11 @@ namespace MorionEditor
                     var t = from.AddTransition(idle); t.hasExitTime = true; t.exitTime = exit;
                 }
             }
+            if (!dead.transitions.Any(t => t.destinationState == idle && t.conditions.Any(c => c.parameter == "IsDead")))
+            {
+                var t = dead.AddTransition(idle); t.hasExitTime = false;
+                t.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsDead");
+            }
             var any = sm.anyStateTransitions;
             if (!any.Any(t => t.destinationState == dead))
             {
