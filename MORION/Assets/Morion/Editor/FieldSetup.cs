@@ -2,6 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using Morion.Data;
 
 namespace MorionEditor
@@ -539,6 +540,86 @@ namespace MorionEditor
             Debug.Log($"[BUILD-WEBGL] result={report.summary.result} size={report.summary.totalSize} errors={report.summary.totalErrors} out={outPath}");
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 throw new System.Exception("WebGL build failed: " + report.summary.result);
+        }
+
+        // Minimap: top-down ortho camera (north-up) -> 256px RT asset -> HUD RawImage top-right.
+        public static void AddMinimap()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            const string rtPath = "Assets/Morion/Art/MinimapRT.renderTexture";
+            var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(rtPath);
+            if (rt == null)
+            {
+                rt = new RenderTexture(256, 256, 16);
+                rt.name = "MinimapRT";
+                AssetDatabase.CreateAsset(rt, rtPath);
+            }
+
+            var oldCam = GameObject.Find("MinimapCam");
+            if (oldCam != null) Object.DestroyImmediate(oldCam);
+            var camGo = new GameObject("MinimapCam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 14f;
+            cam.nearClipPlane = 1f;
+            cam.farClipPlane = 120f;
+            cam.backgroundColor = new Color(0.55f, 0.75f, 0.65f);
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.targetTexture = rt;
+            camGo.AddComponent<Morion.Systems.MinimapRig>();
+            var player = GameObject.Find("Player");
+            camGo.transform.position = new Vector3(player.transform.position.x, 40f, player.transform.position.z);
+            camGo.transform.rotation = Quaternion.LookRotation(Vector3.down, new Vector3(0f, 0f, -1f));
+
+            var canvas = GameObject.Find("HUDCanvas");
+            if (canvas == null) throw new System.Exception("[FIELD] HUDCanvas not found");
+            var oldMap = canvas.transform.Find("Minimap");
+            if (oldMap != null) Object.DestroyImmediate(oldMap.gameObject);
+            var frame = new GameObject("MinimapFrame", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(canvas.transform, false);
+            var fr = (RectTransform)frame.transform;
+            fr.anchorMin = fr.anchorMax = new Vector2(1f, 1f);
+            fr.sizeDelta = new Vector2(152f, 152f);
+            fr.anchoredPosition = new Vector2(-84f, -84f);
+            frame.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 0.85f);
+
+            var mapGo = new GameObject("Minimap", typeof(RectTransform), typeof(RawImage));
+            mapGo.transform.SetParent(frame.transform, false);
+            var mr = (RectTransform)mapGo.transform;
+            mr.anchorMin = Vector2.zero; mr.anchorMax = Vector2.one;
+            mr.offsetMin = new Vector2(4f, 4f); mr.offsetMax = new Vector2(-4f, -4f);
+            mr.localScale = new Vector3(-1f, 1f, 1f); // top-down cam (up=-Z) mirrors E-W; flip for north-up/east-right
+            mapGo.GetComponent<RawImage>().texture = rt;
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+
+            // HUD capture with minimap visible (ScreenSpaceCamera trick, like pause capture)
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceCamera;
+            var mainCam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var hudCanvas = canvas.GetComponent<Canvas>();
+            hudCanvas.worldCamera = mainCam;
+            hudCanvas.planeDistance = mainCam.nearClipPlane + 0.02f;
+            for (int w = 0; w < 4; w++) cam.Render(); // URP first-frame warmup (see URPSetup)
+            var rt2 = new RenderTexture(1280, 720, 24);
+            mainCam.targetTexture = rt2;
+            mainCam.Render(); mainCam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt2;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; mainCam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_minimap_hud.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt2);
+            // RT close-up
+            var tex2 = new Texture2D(256, 256, TextureFormat.RGB24, false);
+            prev = RenderTexture.active; RenderTexture.active = rt;
+            tex2.ReadPixels(new Rect(0, 0, 256, 256), 0, 0); tex2.Apply();
+            RenderTexture.active = prev;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_minimap.png")), tex2.EncodeToPNG());
+            Object.DestroyImmediate(tex2);
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); // discard capture-time canvas mode change
+            Debug.Log("[FIELD] minimap added + Preview_minimap_hud.png / Preview_minimap.png captured");
         }
 
         public static void CaptureOverview(string file)

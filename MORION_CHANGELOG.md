@@ -35,3 +35,4 @@
 - 집 메쉬 60k→48k 감량(목표 45k, 이음부 보호로 온전), LOD 재수입 후 파츠 복원 절차 확인.
 - WebGL 빌드 검증 성공(index.html+data 74MB+wasm 9.2MB). GOAL 8 COMPLETED.
 - 절차적 BGM 16초 루프+일시정지 볼륨 슬라이더(GOAL 9), BGM/PAUSE 테스트 PASS.
+- 미니맵(탑다운 추적 카메라→HUD): MINIMAP 테스트 PASS. GOAL 9 COMPLETED.

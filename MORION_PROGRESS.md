@@ -151,6 +151,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속28) — 미니맵 (COMPLETED, GOAL 9 완료)
+- 탑다운 직교 카메라(북쪽 위, 28m 범위)가 플레이어를 추적해 256px 렌더텍스처를 HUD 우상단 RawImage에 표시. 카메라 up=-Z는 동서를 거꾸로 만들어 RawImage 좌우반전으로 보정. `FieldSetup.AddMinimap`+`Systems/MinimapRig.cs`, Preview_minimap*.png 검수. 자기테스트 MINIMAP PASS, 27항목 OVERALL PASS, 빌드 242MB. GOAL 9 COMPLETED.
+
 ## 2026-12-11 (계속27) — GOAL 9 착수: 절차적 BGM + 볼륨 슬라이더 (COMPLETED)
 - `Systems/Bgm.cs`: 코드 합성 16초 루프(C-G-Am-F 패드+뮤직박스 멜로디), GameLoop.Init에서 재생 시작. 자기테스트 BGM PASS(length=16.0, loop).
 - PauseMenu에 볼륨 슬라이더 추가(AudioListener 볼륨 즉시 반영+PlayerPrefs 저장). PAUSE 테스트에 볼륨 검증 확장 PASS. 26항목 OVERALL PASS, 빌드 242MB.

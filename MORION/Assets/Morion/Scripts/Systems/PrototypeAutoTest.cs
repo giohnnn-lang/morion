@@ -98,6 +98,7 @@ namespace Morion
             SfxTest(results);
             PauseTest(results);
             BgmTest(results);
+            yield return MinimapTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -141,6 +142,34 @@ namespace Morion
             bool closed = !PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 1f) && !Morion.MenuState.AnyOpen;
             bool ok = opened && closed && volOk;
             results.Add($"PAUSE open={opened} vol={volOk} close={closed} {Verdict(ok)}");
+        }
+
+        // Minimap: ortho camera with RT follows the player (teleport check), HUD RawImage bound.
+        static System.Collections.IEnumerator MinimapTest(System.Collections.Generic.List<string> results)
+        {
+            var camGo = GameObject.Find("MinimapCam");
+            var cam = camGo != null ? camGo.GetComponent<UnityEngine.Camera>() : null;
+            var raw = GameObject.Find("HUDCanvas/MinimapFrame/Minimap");
+            var player = GameObject.Find("Player");
+            bool wired = cam != null && cam.orthographic && cam.targetTexture != null
+                && raw != null && raw.GetComponent<UnityEngine.UI.RawImage>()?.texture == cam.targetTexture;
+            bool follows = false;
+            if (cam != null && player != null)
+            {
+                var cc = player.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                player.transform.position = new Vector3(7f, 0.1f, 3f);
+                if (cc != null) cc.enabled = true;
+                yield return null; yield return null;
+                var cp = camGo.transform.position;
+                follows = Mathf.Abs(cp.x - 7f) < 0.5f && Mathf.Abs(cp.z - 3f) < 0.5f;
+                if (cc != null) cc.enabled = false;
+                player.transform.position = new Vector3(0f, 0.1f, -4f);
+                if (cc != null) cc.enabled = true;
+                yield return null;
+            }
+            bool ok = wired && follows;
+            results.Add($"MINIMAP wired={wired} follows={follows} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.

@@ -191,12 +191,16 @@
 
 - 제목: 배경음악·볼륨·미니맵
 - 목표 문장: 절차 합성 BGM 루프를 재생하고 일시정지 메뉴에서 볼륨을 조절할 수 있게 하며, 플레이어를 따라다니는 미니맵을 HUD에 표시한다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] BGM 클립 생성(16초 루프, 코드 합성) + 게임 시작 시 재생, 자기테스트 BGM PASS
   - [x] 일시정지 메뉴 볼륨 슬라이더 → AudioListener 볼륨 즉시 반영 + 저장(PlayerPrefs), PAUSE 테스트 확장 PASS
-  - [ ] 미니맵: 탑다운 카메라가 플레이어를 추적하고 HUD에 렌더텍스처 표시, 자기테스트 MINIMAP PASS, 캡처 검수
-  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+  - [x] 미니맵: 탑다운 카메라가 플레이어를 추적하고 HUD에 렌더텍스처 표시, 자기테스트 MINIMAP PASS, 캡처 검수
+  - [x] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+
+## 증거 (GOAL 9)
+- BGM: `BGM len=16.0 loop=True PASS`, PAUSE 볼륨 검증 PASS (morion_selftest_bgm.log), 커밋 0d5ab4c
+- 미니맵: `MINIMAP wired=True follows=True PASS` (morion_selftest_minimap.log), Preview_minimap_hud.png (북쪽 위·동쪽 오른쪽 확인), 빌드 242MB, 27항목 OVERALL PASS
 - 차단 요소:
   - 없음.
