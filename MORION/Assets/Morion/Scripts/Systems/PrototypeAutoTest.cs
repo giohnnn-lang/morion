@@ -97,6 +97,7 @@ namespace Morion
             AnimTest(results);
             SfxTest(results);
             PauseTest(results);
+            BgmTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -128,10 +129,26 @@ namespace Morion
             var pm = PauseMenu.Ensure();
             pm.TogglePause();
             bool opened = PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 0f) && Morion.MenuState.AnyOpen;
+            float volBefore = AudioListener.volume;
+            bool volOk = pm.VolumeSlider != null;
+            if (volOk)
+            {
+                pm.VolumeSlider.value = 0.3f;
+                volOk = Mathf.Approximately(AudioListener.volume, 0.3f);
+                pm.VolumeSlider.value = volBefore;
+            }
             pm.TogglePause();
             bool closed = !PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 1f) && !Morion.MenuState.AnyOpen;
-            bool ok = opened && closed;
-            results.Add($"PAUSE open={opened} close={closed} {Verdict(ok)}");
+            bool ok = opened && closed && volOk;
+            results.Add($"PAUSE open={opened} vol={volOk} close={closed} {Verdict(ok)}");
+        }
+
+        // BGM: procedural loop clip generated, source wired with loop on.
+        static void BgmTest(System.Collections.Generic.List<string> results)
+        {
+            var src = Systems.Bgm.Ensure();
+            bool ok = src != null && Systems.Bgm.Clip != null && Systems.Bgm.Clip.length > 15f && src.loop && src.clip == Systems.Bgm.Clip;
+            results.Add($"BGM len={(Systems.Bgm.Clip != null ? Systems.Bgm.Clip.length.ToString("F1") : "0")} loop={src.loop} {Verdict(ok)}");
         }
 
         // Procedural SFX: clips synthesize non-silent and playback calls do not throw headless.

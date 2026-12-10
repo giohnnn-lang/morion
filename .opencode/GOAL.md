@@ -184,3 +184,19 @@
 - 집 48k: unity_lod_import45.log (House 770010→48030), Preview_lod_House_after.png 온전 확인, 커밋 f6d9b8a
 - WebGL: `[BUILD-WEBGL] result=Succeeded size=117738588 errors=0` (unity_build_webgl2.log), BuildsWebGL/index.html + data.gz 74MB + wasm.gz 9.2MB 확인
 - Windows 최종: 빌드 242MB, 자기테스트 25항목 OVERALL PASS
+
+---
+
+# GOAL 9
+
+- 제목: 배경음악·볼륨·미니맵
+- 목표 문장: 절차 합성 BGM 루프를 재생하고 일시정지 메뉴에서 볼륨을 조절할 수 있게 하며, 플레이어를 따라다니는 미니맵을 HUD에 표시한다.
+- 상태: `IN_PROGRESS`
+- 시작: 2026-12-11
+- 완료 기준:
+  - [x] BGM 클립 생성(16초 루프, 코드 합성) + 게임 시작 시 재생, 자기테스트 BGM PASS
+  - [x] 일시정지 메뉴 볼륨 슬라이더 → AudioListener 볼륨 즉시 반영 + 저장(PlayerPrefs), PAUSE 테스트 확장 PASS
+  - [ ] 미니맵: 탑다운 카메라가 플레이어를 추적하고 HUD에 렌더텍스처 표시, 자기테스트 MINIMAP PASS, 캡처 검수
+  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+- 차단 요소:
+  - 없음.

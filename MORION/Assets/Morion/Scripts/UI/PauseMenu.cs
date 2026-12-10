@@ -11,6 +11,7 @@ namespace Morion
     {
         public static bool IsOpen { get; private set; }
         public static PauseMenu Instance { get; private set; }
+        public Slider VolumeSlider { get; private set; }
 
         private GameObject _panel;
         private Button[] _buttons;
@@ -106,7 +107,7 @@ namespace Morion
             _panel.transform.SetParent(transform, false);
             var rt = (RectTransform)_panel.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(440f, 320f);
+            rt.sizeDelta = new Vector2(440f, 384f);
             rt.anchoredPosition = Vector2.zero;
             var img = _panel.GetComponent<Image>();
             img.color = new Color(0.08f, 0.08f, 0.12f, 0.88f);
@@ -124,8 +125,9 @@ namespace Morion
                 r.anchoredPosition = pos;
             }
 
-            Text("Title", "일시정지", 34f, new Vector2(0f, 118f), Color.white);
-            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -132f), new Color(0.8f, 0.8f, 0.85f));
+            Text("Title", "일시정지", 34f, new Vector2(0f, 150f), Color.white);
+            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -168f), new Color(0.8f, 0.8f, 0.85f));
+            Text("VolLabel", "볼륨", 20f, new Vector2(-168f, -122f), Color.white);
 
             var labels = new[] { "계속하기", "저장하기", "종료하기" };
             _buttons = new Button[3];
@@ -138,7 +140,7 @@ namespace Morion
                 var r = (RectTransform)go.transform;
                 r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(280f, 52f);
-                r.anchoredPosition = new Vector2(0f, 52f - idx * 64f);
+                r.anchoredPosition = new Vector2(0f, 84f - idx * 64f);
                 go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.24f, 0.95f);
                 var btn = go.GetComponent<Button>();
                 btn.onClick.AddListener(() => { _cursor = idx; Activate(idx); });
@@ -161,6 +163,38 @@ namespace Morion
                 tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
                 tr.offsetMin = tr.offsetMax = Vector2.zero;
             }
+            // Volume slider (master AudioListener volume, persisted via Bgm.SavedVolume)
+            var sgo = new GameObject("Volume", typeof(RectTransform), typeof(Image), typeof(Slider));
+            sgo.transform.SetParent(_panel.transform, false);
+            var sr = (RectTransform)sgo.transform;
+            sr.anchorMin = sr.anchorMax = new Vector2(0.5f, 0.5f);
+            sr.sizeDelta = new Vector2(240f, 24f);
+            sr.anchoredPosition = new Vector2(40f, -122f);
+            sgo.GetComponent<Image>().color = new Color(0.25f, 0.27f, 0.34f, 1f);
+            var slider = sgo.GetComponent<Slider>();
+            slider.minValue = 0f; slider.maxValue = 1f; slider.wholeNumbers = false;
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(sgo.transform, false);
+            var fr = (RectTransform)fillGo.transform;
+            fr.anchorMin = new Vector2(0f, 0.25f); fr.anchorMax = new Vector2(1f, 0.75f);
+            fr.offsetMin = fr.offsetMax = Vector2.zero;
+            fillGo.GetComponent<Image>().color = new Color(1f, 0.85f, 0.3f, 1f);
+
+            var handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handleGo.transform.SetParent(sgo.transform, false);
+            var hr2 = (RectTransform)handleGo.transform;
+            hr2.anchorMin = hr2.anchorMax = new Vector2(0f, 0.5f);
+            hr2.sizeDelta = new Vector2(22f, 22f);
+            handleGo.GetComponent<Image>().color = Color.white;
+
+            slider.fillRect = fr;
+            slider.handleRect = hr2;
+            slider.targetGraphic = handleGo.GetComponent<Image>();
+            VolumeSlider = slider;
+            slider.SetValueWithoutNotify(Bgm.SavedVolume);
+            slider.onValueChanged.AddListener(v => Bgm.SavedVolume = v);
+
             _panel.SetActive(false);
         }
     }

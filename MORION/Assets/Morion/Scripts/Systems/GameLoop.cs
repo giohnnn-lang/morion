@@ -25,6 +25,7 @@ namespace Morion
         {
             _player = player;
             _hud = FindFirstObjectByType<HudController>();
+            Bgm.Ensure();
             Catalog = ItemCatalog.Load();
             if (HitFeedback.Instance == null) new GameObject("HitFeedback").AddComponent<HitFeedback>();
             LoadJobs();
