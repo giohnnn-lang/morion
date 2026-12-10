@@ -177,6 +177,7 @@ namespace Morion.Player
             // Cape follows body armor when worn, otherwise the weapon color.
             var torso = State?.GetEquipped(ItemSlot.Torso) ?? weapon;
             if (torso?.Data != null && CapeRenderer != null) CapeRenderer.material.color = torso.Data.Tint;
+            GetComponent<EquipPartTint>()?.Apply(State);
             ApplyJobVisual();
         }
 

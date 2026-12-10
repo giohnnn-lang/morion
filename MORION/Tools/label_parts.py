@@ -6,7 +6,7 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 args = sys.argv[sys.argv.index("--") + 1:]
 seg_fbx, lod_obj, out_txt = args
-GROUPS = {1: {2, 10, 11, 17, 19, 27}, 2: {46, 48, 52}, 3: {43, 45, 64}}
+GROUPS = {1: {2, 10, 11, 17, 19, 27}, 2: {46, 48, 52}, 3: {36, 43, 45}}
 part_group = {p: g for g, ps in GROUPS.items() for p in ps}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

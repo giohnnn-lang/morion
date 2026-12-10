@@ -27,7 +27,7 @@ namespace MorionEditor
             ("House", "Assets/Morion/Art/Village/MorionVillageHouse_HD_v1.fbx", "House_lod", 60000),
         };
 
-        static string WorkDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "MorionLOD"));
+        public static string WorkDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "MorionLOD"));
 
         static Mesh SourceMesh(string fbx)
         {
@@ -166,7 +166,7 @@ namespace MorionEditor
             }
         }
 
-        static Mesh ReadObj(string file)
+        public static Mesh ReadObj(string file)
         {
             var inv = CultureInfo.InvariantCulture;
             var v = new List<Vector3>(); var vt = new List<Vector2>(); var vn = new List<Vector3>();
@@ -263,7 +263,7 @@ namespace MorionEditor
             PrefabUtility.RecordPrefabInstancePropertyModifications(holder);
         }
 
-        static void Capture(Camera cam, Renderer target, string file, Vector3? viewDir = null)
+        public static void Capture(Camera cam, Renderer target, string file, Vector3? viewDir = null)
         {
             var b = target.bounds;
             var dir = (viewDir ?? new Vector3(1f, 0.55f, 1f)).normalized;

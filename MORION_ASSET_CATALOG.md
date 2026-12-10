@@ -24,6 +24,7 @@
 | A-013 | 직업 데이터 2종 (검사/마법사) | 자체 SO (Resources/MorionJobs) | ✅ INTEGRATED | Tab 전환, 직업별 스탯·성장·허용 스킬·배율, SaveData JobId 연동 |
 | A-014 | 디시메이션 게임용 메쉬 (주인공·보스·여우·버섯·집) | 자체 LODBuilder + Blender 4.5 Collapse (Art/Decimated) | ✅ INTEGRATED | 주인공 8만, 보스 7.5만, 여우 4만, 버섯 4만, 집 6만 tris (UV 이음부 보존). 원본 FBX 보존, 씬은 게임용 메쉬 사용 |
 | A-015 | 아이템 아이콘 12종 / 스킬 아이콘 8종 | Gemini(나노바나나) 시트 → slice_icons.py (Resources/MorionIcons, 원본 ArtSource/Gemini) | ✅ INTEGRATED | 인벤토리 그리드·핫바. 희귀도 테두리 = 데이터 등급 |
+| A-016 | 주인공 파츠 서브메쉬 + 틴트 머티리얼 | Tripo segment → label_parts.py → HeroineParts (Art/Heroine/Heroine_Tintable.mat, Heroine_tintable.png) | ✅ INTEGRATED | 망토(Torso)·머리핀(Head)·파우치(Accessory) 장비 색 연동 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

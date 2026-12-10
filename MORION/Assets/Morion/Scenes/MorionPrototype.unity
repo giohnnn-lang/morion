@@ -1050,6 +1050,7 @@ GameObject:
   - component: {fileID: 117438031}
   - component: {fileID: 117438030}
   - component: {fileID: 117438034}
+  - component: {fileID: 117438035}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1170,6 +1171,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9116ace68f2dec34ea75c243c84fd53d, type: 2}
   - {fileID: 11400000, guid: 873d34cff3c8f3f4b85a9cacfbbe9827, type: 2}
   HotbarText: {fileID: 1050881005}
+--- !u!114 &117438035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 117438028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f766ff7ce79067459279fc04798e234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Player.EquipPartTint
+  Target: {fileID: 1354828672}
+  Original: {fileID: 1580014241469138663, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+  Tintable: {fileID: 2100000, guid: 0fb61cb83c7c95b4388c03733564b86e, type: 2}
+  Parts:
+  - Name: Cape
+    Slot: 5
+    SubMesh: 1
+    Gain: 2.2
+  - Name: HairClip
+    Slot: 2
+    SubMesh: 2
+    Gain: 1.7392118
+  - Name: Pouch
+    Slot: 10
+    SubMesh: 3
+    Gain: 2.2
 --- !u!1 &126983259
 GameObject:
   m_ObjectHideFlags: 0
@@ -9181,6 +9210,22 @@ PrefabInstance:
       propertyPath: m_UpdateWhenOffscreen
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8869987027850164705, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8869987027850164705, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1580014241469138663, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+    - target: {fileID: 8869987027850164705, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1580014241469138663, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+    - target: {fileID: 8869987027850164705, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 1580014241469138663, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -9227,6 +9272,11 @@ Animator:
 --- !u!4 &1354828671 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -7342860975314937726, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
+  m_PrefabInstance: {fileID: 1354828667}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1354828672 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8869987027850164705, guid: 651b9a7905935b14da60be7dc19103d8, type: 3}
   m_PrefabInstance: {fileID: 1354828667}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1364792736

@@ -81,6 +81,7 @@ namespace Morion
             KillRewardTest(results);
             yield return FeelTest(results);
             IconTest(results);
+            PartTintTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -88,6 +89,32 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Heroine parts: cape/hair clip/pouch submeshes switch to the tinted material only while their slot is worn.
+        static void PartTintTest(System.Collections.Generic.List<string> results)
+        {
+            var tint = FindAnyObjectByType<Morion.Player.EquipPartTint>();
+            var player = FindAnyObjectByType<Morion.Player.PlayerController>();
+            var smr = tint != null ? tint.Target as SkinnedMeshRenderer : null;
+            int subs = smr != null && smr.sharedMesh != null ? smr.sharedMesh.subMeshCount : 0;
+            if (tint == null || player == null || subs != 4) { results.Add($"PARTS tint={tint != null} subMeshes={subs} FAIL"); return; }
+            var cat = Systems.ItemCatalog.Load();
+            var plain = new Systems.GameState();
+            tint.Apply(plain);
+            bool plainOk = !tint.IsTinted(1) && !tint.IsTinted(2) && !tint.IsTinted(3);
+            var worn = new Systems.GameState { Level = 10 };
+            worn.Equip(cat.Create("kings_mantle", 80), out _);
+            worn.Equip(cat.Create("fox_charm", 80), out _);
+            tint.Apply(worn);
+            bool wornOk = tint.IsTinted(1) && !tint.IsTinted(2) && tint.IsTinted(3);
+            var mpb = new MaterialPropertyBlock();
+            smr.GetPropertyBlock(mpb, 1);
+            var c = mpb.GetColor("_BaseColor");
+            bool colorOk = c.g > c.r && c.g > c.b; // mantle tint is green
+            player.ApplyEquipTint(); // back to the live state
+            bool ok = plainOk && wornOk && colorOk;
+            results.Add($"PARTS subMeshes={subs} plain={plainOk} worn={wornOk} capeColor={colorOk} {Verdict(ok)}");
+        }
 
         // Icons: every item/skill asset has an icon; inventory grid (24 cells) and hotbar (8 slots) build in the player.
         static void IconTest(System.Collections.Generic.List<string> results)

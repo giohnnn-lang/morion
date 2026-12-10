@@ -79,5 +79,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 인벤토리: 가방 6×4 아이콘 그리드(▲더 좋음·Lv 부족·품질 표시, 커서 강조), 장착 슬롯 아이콘, 선택 아이템 큰 아이콘 + 한 줄 스탯 비교. 방향키/WASD 이동.
 - 스킬 핫바: 하단 중앙 아이콘 8칸(키 번호, MP, 쿨다운 음영·초, 직업 잠금·Lv 잠금·마나 부족 상태색).
 - ItemData/SkillData에 Icon 필드(SO), `IconSetup.Run`으로 임포트 설정·연결·캡처. Preview_inventory.png / Preview_hotbar.png.
-- Tripo 파츠 분할(76파츠) → 디시메이션 주인공 면 라벨링(망토/머리핀/파우치) 완료, 장비 연동 색 변경은 다음 단계.
 - 자기테스트 ICONS 추가, 17항목 OVERALL PASS. 빌드 182MB.
+
+## 2026-12-10 (계속12) — 장비에 따라 주인공 망토·머리핀·파우치 색 변경
+- Tripo 파츠 분할(76파츠)을 게임용 주인공 메쉬 면에 매핑(`Tools/label_parts.py`, 오차 0.09%) → 서브메쉬 4개(몸 63,818 / 망토 11,416 / 머리핀 2,200 / 파우치 2,566 tris).
+- 파츠 위치 검사로 머리끈(64번)이 파우치로 잘못 묶인 것 발견 → 반대쪽 벨트 파우치(36번)로 교체.
+- 장착 시 회색조 틴트 머티리얼 + 아이템 Tint(서브메쉬별 PropertyBlock), 빈 슬롯은 원래 그림 머티리얼. 몸=Torso→망토, Head→머리핀, Accessory→파우치.
+- `HeroineParts.Run`(재실행 가능, OBJ 순서로 재분할), Preview_parts_{plain,royal,jelly}[_back].png 캡처. 자기테스트 PARTS PASS, 18항목 OVERALL PASS. 빌드 187MB.
