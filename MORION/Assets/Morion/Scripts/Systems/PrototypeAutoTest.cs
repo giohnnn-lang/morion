@@ -92,6 +92,7 @@ namespace Morion
             PartTintTest(results);
             ShopTest(results);
             LootFxTest(results);
+            AnimTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -99,6 +100,21 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Heroine animator: Jump/Dodge/Hurt triggers + IsDead bool wired, clips present in controller.
+        static void AnimTest(System.Collections.Generic.List<string> results)
+        {
+            var player = GameObject.Find("Player");
+            var anim = player != null ? player.GetComponentInChildren<Animator>(true) : null;
+            bool hasAnimator = anim != null && anim.runtimeAnimatorController != null;
+            string Param(string n) => hasAnimator && System.Array.Exists(anim.parameters, p => p.name == n) ? "y" : "n";
+            string Clip(string n) => hasAnimator && System.Array.Exists(anim.runtimeAnimatorController.animationClips,
+                c => c != null && c.name.ToLowerInvariant().Contains(n)) ? "y" : "n";
+            bool ok = hasAnimator
+                && Param("Jump") == "y" && Param("Dodge") == "y" && Param("Hurt") == "y" && Param("IsDead") == "y"
+                && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y";
+            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} {Verdict(ok)}");
+        }
 
         // Monster death: hop/squash/puff then hidden (renderers + controller off); field monsters respawn alive at home.
         static System.Collections.IEnumerator DeathTest(System.Collections.Generic.List<string> results)

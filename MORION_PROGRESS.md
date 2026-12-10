@@ -117,3 +117,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-10 (계속18) — 상인 포포 인물 (COMPLETED)
 - 포포(A-026): Tripo text-to-model(빨간 두건·청록 앞치마의 통통한 상인 여성, 2.5등신) → 디시메이션 40k → `FieldSetup.PlaceShopkeeper`가 ShopStall 루트 아래 PopoHD로 배치. 노점 카운터가 -Z를 향하므로 포포는 카운터 뒤쪽(z+0.85)에 1.58m로 서서 -Z(손님/카메라 쪽)를 바라봄. 초기 배치(+0.55, 1.45m)는 카운터 박스와 겹치고 옆을 봐서 위치·키·yaw(270°)를 조정해 수정. Preview_popo_front/back.png에서 얼굴(정면)과 카운터 간섭 없음 확인. 노점 루트 BoxCollider가 진입을 막으므로 포포 자체 충돌체 없음.
 - 재빌드 251MB, 자기테스트 20항목 OVERALL PASS (SHOP 포함).
+
+## 2026-12-10 (계속19) — 히로인 모션 4종 추가 (점프·피격·회피·사망) (COMPLETED)
+- Tripo 프리셋 리타겟 jump/hurt(히로인 리깅 모델 01a25dff-…에 부착), 회피·사망은 프리셋 flip/fall의 동작이 맞지 않아 text_to_motion(앞구르기 0.96s / 쓰러짐 2.96s) 생성 후 user_generated 리타겟으로 교체.
+- Anim8 FBX(8종 베이크)를 클립 소스로만 임포트하고 `HeroineClips.Extract`가 jump/hurt/dodge/death를 독립 `.anim`(Art/Heroine/Clips/)으로 추출(커스텀 클립은 이름이 프롬프트 문장이라 제외+길이로 식별), FBX 원본은 프로젝트에서 제거해 빌드 비대화 방지.
+- `HeroineClips.ExtendController`가 HeroineAnimator에 Jump/Dodge/Hurt 트리거·IsDead bool과 Jump(1.8x)/Dodge(2.2x)/Hurt(4x, 13.8s 클립을 짧게)/Dead 상태를 배선. PlayerController가 점프(Alt)·회피(Space)·피격(OnDamaged)·사망(OnDied→IsDead)에서 트리거 발사.
+- 포즈 캡처 검수(Preview_heroine_jump/dodge/hurt/death.png): 피격 웅크림, 사망 시 뒤로 쓰러져 눕는 동작 확인. 회피는 웅크림+팔 휘두르기로 읽힘(완전한 회전은 아님).
+- 자기테스트 ANIM 검사 추가(파라미터+클립 배선 확인), 21항목 OVERALL PASS. 빌드 252MB.

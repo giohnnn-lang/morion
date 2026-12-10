@@ -37,6 +37,11 @@ namespace Morion.Player
         {
             if (State == null) State = new GameState();
             GetComponent<GameLoop>()?.Init(this);
+            if (_body != null)
+            {
+                _body.OnDamaged += (self, dmg, crit) => _animator?.SetTrigger("Hurt");
+                _body.OnDied += self => _animator?.SetBool("IsDead", true);
+            }
         }
 
         public Vector3 FacingInputDir => transform.forward;
@@ -79,10 +84,11 @@ namespace Morion.Player
             if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && _dodgeTimer <= 0f && hasInput)
             {
                 _dodgeTimer = 0.28f; _dodgeDir = moveDir;
+                _animator?.SetTrigger("Dodge");
             }
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
-            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) _vy = 5.2f;
+            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) { _vy = 5.2f; _animator?.SetTrigger("Jump"); }
 
             _dodgeTimer -= Time.deltaTime;
             Vector3 velocity;

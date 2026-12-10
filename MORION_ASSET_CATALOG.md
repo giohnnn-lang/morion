@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | A-001 | 여성 주인공 원본 | Tripo HD v3.5 detailed, 2M faces, 4K PBR | ✅ GENERATED | model 01a25dfa-4ed1-76bc-8dc2-16a940d782f5, task 01a25df7-... 성공. extreme(8K)는 플랜 권한 거부로 detailed(4K) 채택 |
 | A-002 | 주인공 리깅(biped) | Tripo rig | ✅ GENERATED | rigged model 01a25dff-19d8-73b2-bd70-114c3e45ba28 (78본: 손가락·눈·얼굴 포함) |
-| A-003 | 기본 모션 세트 | Tripo 프리셋 리턴겟 | ✅ GENERATED (4/14) | idle/walk/run/slash 완료·FBX 베이크. 나머지(jump/hurt/dodge/death)는 추후 |
+| A-003 | 기본 모션 세트 | Tripo 프리셋+텍스트모션 리타겟 → HeroineClips 추출 (Art/Heroine/Clips/*.anim) | ✅ INTEGRATED (8/14) | idle/walk/run/slash + jump/hurt(프리셋), dodge/death(텍스트모션: 앞구르기/쓰러짐). HeroineClips로 독립 .anim 추출해 컨트롤러 배선(Jump/Dodge/Hurt 트리거, IsDead). flip/fall 프리셋은 동작이 맞지 않아 폐기 |
 | A-003b | 주인공 Unity 통합본 | FBX 59.9MB + 4K 텍스처 | ✅ INTEGRATED | 씬 HeroineHD, 1.65m, Animator 배선, 전/후면 렌더 검수. 게임용 리메시는 다음 단계 (원본 보존) |
 | A-004 | 몬스터 1종(슬라임계열) | Tripo HD | PLANNED | 주인공 검수 통과 후 |
 | A-005 | 기본 무기(목검)·방패 | Tripo HD 분리형 | PLANNED | 장비 교체 구조 전제 |
