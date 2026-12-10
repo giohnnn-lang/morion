@@ -35,6 +35,9 @@
 | A-024 | 덤불 산개 | Tripo HD v3.5 → decimate_fbx.py 2.5k → scatter_merge.py 14개 병합 (Art/Field/MorionBushScatter_v1.fbx, 원본 ArtSource/TripoBush) | ✅ INTEGRATED | 단일 메쉬 35k tris, Preview_field_bushes*.png |
 | A-025 | 길 울타리 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Field/MorionFence_HD_v1.fbx, 원본 ArtSource/TripoFence) | ✅ INTEGRATED | 중앙 길 양쪽 24세그먼트(광장 간격), 세그먼트별 BoxCollider, Preview_fence_close.png |
 | A-026 | 상인 포포 | Tripo HD v3.5 text-to-model → decimate_fbx.py 40k (Art/Shop/MorionPopo_HD_v1.fbx, 원본 ArtSource/TripoPopo) | ✅ INTEGRATED | 빨간 두건·앞치마 상인 여성 1.58m, 노점 카운터 뒤(+0.85)에 배치해 간섭 없이 얼굴·어깨 노출. Preview_popo_front/back.png |
+| A-027 | 던전 석벽 | Tripo HD v3.5 → decimate_fbx.py 5k → wall_merge.py 둘레 병합 (Art/Dungeon/MorionDungeonWalls_HD_v1.fbx, 원본 ArtSource/TripoDungeonWall) | ✅ INTEGRATED | 15세그먼트 단일 메쉬 74,985 tris, 프리미티브 벽은 충돌체만 유지. Preview_dungeon_hd*.png |
+| A-028 | 던전 기둥 | Tripo HD v3.5 → decimate_fbx.py 6k (Art/Dungeon/MorionPillar_HD_v1.fbx, 원본 ArtSource/TripoDungeonPillar) | ✅ INTEGRATED | 아레나 모서리 4개 배치(4.4m), 프리미티브 기둥/캡 렌더러 끔 |
+| A-029 | 던전 횃불 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Dungeon/MorionTorch_HD_v1.fbx, 원본 ArtSource/TripoDungeonTorch) | ✅ INTEGRATED | 3곳 배치(2.6m), 기존 점광원 유지, 프리미티브 폴/불꽃 렌더러 끔 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

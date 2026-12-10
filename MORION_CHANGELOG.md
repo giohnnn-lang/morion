@@ -28,3 +28,4 @@
 - 플레이어 사망→리스폰 흐름(GOAL 6): 쓰러짐 애니메이션 후 스폰 복귀·HP/MP 회복·골드 10% 차감. 자기테스트 PLAYERDEATH PASS, 22항목 OVERALL PASS.
 - 이장·포포 NPC 대기 모션(미세 호흡 bob)+자기테스트 NPCIDLE, 23항목 OVERALL PASS.
 - 성능 감사·감량(GOAL 6): 검/방패/나무/바위 디시메이션으로 총 167만→108만 tris, 드로우콜 113 유지, 빌드 228MB. 감사 도구 FieldSetup.AuditPerf 추가.
+- 던전 아레나 HD 교체(GOAL 6): 석벽 병합 메쉬(A-027)·기둥(A-028)·횃불(A-029) 배치, 프리미티브 충돌체 유지. 동굴 입구는 후속 이관. 드로우콜 101, 자기테스트 23항목 OVERALL PASS. GOAL 6 COMPLETED.

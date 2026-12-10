@@ -121,13 +121,21 @@
 
 - 제목: 완성 마감 — 사망 흐름·NPC 대기·던전 HD·성능 점검 (자율 계속 제작)
 - 목표 문장: 사용자 지시대로 묻지 않고 자동으로 계속 제작해, 플레이어 사망→리스폰 흐름, NPC 대기 모션, 던전 아레나 HD 교체, 성능 예산 점검까지 검증 가능한 상태로 마감한다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-10
 - 완료 기준:
-  - [ ] 플레이어 사망 시 쓰러짐 → 스폰 지점 리스폰(HP 전부 회복, 골드 10% 차감), IsDead 해제. 자기테스트 PLAYERDEATH PASS
-  - [ ] 이장·포포 대기 모션(미세 호흡 bob) 적용, VISUAL_ALIGN/SHOP PASS 유지
-  - [ ] 성능 감사 수치 기록(렌더러 수·총 트라이 추정) 및 예산(드로우콜 ≤150, 동시 트라이 ≤80만) 초과 시 감량 조치
-  - [ ] 던전 아레나 벽·기둥·횃불을 HD 모델로 교체(프리미티브 벽 제거), 캡처 검수
-  - [ ] 각 단계 Unity 빌드 성공 + 자기테스트 OVERALL PASS + 로컬 커밋
+  - [x] 플레이어 사망 시 쓰러짐 → 스폰 지점 리스폰(HP 전부 회복, 골드 10% 차감), IsDead 해제. 자기테스트 PLAYERDEATH PASS
+  - [x] 이장·포포 대기 모션(미세 호흡 bob) 적용, VISUAL_ALIGN/SHOP PASS 유지
+  - [x] 성능 감사 수치 기록(렌더러 수·총 트라이 추정) 및 예산(드로우콜 ≤150, 동시 트라이 ≤80만) 초과 시 감량 조치
+  - [x] 던전 아레나 벽·기둥·횃불을 HD 모델로 교체(프리미티브 벽 제거), 캡처 검수
+  - [x] 각 단계 Unity 빌드 성공 + 자기테스트 OVERALL PASS + 로컬 커밋
 - 차단 요소:
   - 없음. (결제·계정·삭제 등 승인 필요 작업 없음. Tripo 사용량은 plan 한도 내 소량씩 사용)
+  - 동굴 입구 HD는 다운로드 서명(URL) 전사 오류로 이번 패스에서 제외 — 프리미티브 아치 유지, 후속 작업으로 이관.
+
+## 증거 (GOAL 6)
+- 사망→리스폰: `PLAYERDEATH died=True respawned=True in 2.00s atSpawn=True gold 200->180 animCleared=True PASS` (morion_selftest_respawn.log), 커밋 ebad870
+- NPC 대기: `NPCIDLE vilRange=0.026 popoRange=0.047 PASS`, VISUAL_ALIGN PASS 유지, 커밋 47b74be
+- 성능 감사(`FieldSetup.AuditPerf`, unity_perf_audit*.log): 렌더러 110→98, 드로우콜 프록시 113→101(≤150), 총 트라이 1,675,838→1,084,966(감량)→던전 HD 적용 후 1,189,967. 감량: 검 294,872→8k, 방패 299,170→8k, 나무 25k→12k×18, 바위 15k→8k×10. 빌드 252MB→228MB, 커밋 bef2926
+- 던전 HD: 벽 병합 메쉬(15세그먼트, 74,985 tris, 단일 드로우콜), 기둥 6k×4, 횃불 3k×3. 프리미티브는 렌더러만 끄고 충돌체 유지. Preview_dungeon_hd*.png 검수. 빌드 239MB, BOSS/KILL_LOOT PASS, 커밋 본 커밋
+- 자기테스트 최종: 23항목 OVERALL PASS (morion_selftest_dungeonhd.log)

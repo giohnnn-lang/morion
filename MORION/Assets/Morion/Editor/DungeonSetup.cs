@@ -182,5 +182,110 @@ namespace MorionEditor
             catch (System.Exception e) { Debug.LogWarning($"[DUNGEON] preview skipped: {e.Message}"); }
             Debug.Log("[DUNGEON] integration done");
         }
+
+        static Bounds Measure(GameObject go)
+        {
+            var b = new Bounds();
+            bool first = true;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds);
+            }
+            return b;
+        }
+
+        static GameObject PlaceOne(GameObject prefab, Transform parent, Vector3 worldSpot, float targetH, string name)
+        {
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            inst.name = name;
+            var b0 = Measure(inst);
+            if (b0.size.y > 0.01f) inst.transform.localScale *= targetH / b0.size.y;
+            var b1 = Measure(inst);
+            inst.transform.position += new Vector3(worldSpot.x - b1.center.x, worldSpot.y - b1.min.y, worldSpot.z - b1.center.z);
+            return inst;
+        }
+
+        static void HideRenderers(GameObject root, string targetName)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != targetName) continue;
+                foreach (var r in t.GetComponents<Renderer>()) r.enabled = false;
+            }
+        }
+
+        // HD dressing: merged perimeter walls (single mesh), pillar + torch instances, cave arch.
+        // Primitive walls/pillars stay as invisible colliders; renderer off only.
+        public static void PlaceHD()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var dungeon = GameObject.Find("DungeonZone");
+            if (dungeon == null) throw new System.Exception("[DUNGEON] DungeonZone not found");
+            var old = dungeon.transform.Find("DungeonHD");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var holder = new GameObject("DungeonHD");
+            holder.transform.SetParent(dungeon.transform, false);
+
+            var wallPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Dungeon/MorionDungeonWalls_HD_v1.fbx");
+            if (wallPrefab == null) throw new System.Exception("[DUNGEON] missing walls fbx");
+            var walls = (GameObject)PrefabUtility.InstantiatePrefab(wallPrefab, holder.transform);
+            walls.name = "WallsHD";
+            foreach (var n in new[] { "WallNorth", "WallEast", "WallWest", "WallSouthL", "WallSouthR", "Lintel" })
+                HideRenderers(dungeon, n);
+
+            var pillarPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Dungeon/MorionPillar_HD_v1.fbx");
+            var torchPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Dungeon/MorionTorch_HD_v1.fbx");
+            if (pillarPrefab == null || torchPrefab == null) throw new System.Exception("[DUNGEON] missing pillar/torch fbx");
+            int pi = 0;
+            foreach (var (px, pz) in new[] { (-7f, -7f), (7f, -7f), (-7f, 7f), (7f, 7f) })
+                PlaceOne(pillarPrefab, holder.transform, dungeon.transform.position + new Vector3(px, 0f, pz), 4.4f, $"PillarHD_{pi++}");
+            HideRenderers(dungeon, "Pillar"); HideRenderers(dungeon, "PillarCap");
+            int ti = 0;
+            foreach (var (px, pz) in new[] { (-3f, -8.5f), (3f, -8.5f), (0f, 8.5f) })
+                PlaceOne(torchPrefab, holder.transform, dungeon.transform.position + new Vector3(px, 0f, pz), 2.6f, $"TorchHD_{ti++}");
+            HideRenderers(dungeon, "Pole"); HideRenderers(dungeon, "Flame");
+
+            // Cave entrance arch (field)
+            var cave = GameObject.Find("CaveEntrance");
+            if (cave != null)
+            {
+                var caveOld = GameObject.Find("CaveHD");
+                if (caveOld != null) Object.DestroyImmediate(caveOld);
+                var caveHolder = new GameObject("CaveHD");
+                caveHolder.transform.position = cave.transform.position;
+                var cavePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Dungeon/MorionCave_HD_v1.fbx");
+                if (cavePrefab != null)
+                {
+                    PlaceOne(cavePrefab, caveHolder.transform, cave.transform.position, 3.9f, "CaveArchHD");
+                    HideRenderers(cave, "RockL"); HideRenderers(cave, "RockR"); HideRenderers(cave, "RockTop");
+                }
+                else Debug.Log("[DUNGEON] cave HD skipped (fbx missing; primitive arch kept)");
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            void Shot(Vector3 from, Vector3 look, string file)
+            {
+                cam.transform.position = from; cam.transform.LookAt(look);
+                var rt = new RenderTexture(1280, 720, 24);
+                cam.targetTexture = rt;
+                cam.Render(); cam.Render();
+                var prev = RenderTexture.active; RenderTexture.active = rt;
+                var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+                RenderTexture.active = prev; cam.targetTexture = null;
+                File.WriteAllBytes(Path.GetFullPath(Path.Combine(Application.dataPath, "..", file)), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+                Debug.Log($"[DUNGEON] captured {file}");
+            }
+            var dc = dungeon.transform.position;
+            Shot(dc + new Vector3(-16f, 17f, -17f), dc + new Vector3(0, 1, 0), "Preview_dungeon_hd.png");
+            Shot(dc + new Vector3(-7f, 4.5f, -13f), dc + new Vector3(0, 1.2f, 2f), "Preview_dungeon_hd_close.png");
+            if (cave != null)
+                Shot(cave.transform.position + new Vector3(4.5f, 2.5f, 6f), cave.transform.position + new Vector3(0, 1.6f, 0), "Preview_cave_hd.png");
+            Debug.Log("[DUNGEON] PlaceHD done");
+        }
     }
 }
