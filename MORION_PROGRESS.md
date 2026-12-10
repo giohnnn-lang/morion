@@ -130,3 +130,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - PlayerController: 사망 시 IsDead 애니메이션(쓰러짐) 2.0초 후 스폰 지점(0,0.1,-4)으로 텔레포트 복귀, HP/MP 전부 회복, 골드 10% 차감, IsDead 해제(Dead→Idle 전이 추가), HUD 갱신. 몬스터 리스폰 패턴(CC 끄고 이동 후 켜기) 재사용.
 - 자기테스트 PLAYERDEATH 추가: 사망→2.00s 리스폰·스폰 복귀·골드 200→180·애니메이션 해제 PASS. 22항목 OVERALL PASS, 빌드 252MB.
 - NPC 대기 모션: 이장(QuestGiver)·포포(Shopkeeper) 메쉬에 미세 호흡 bob(±0.02~0.025m) 추가. 자기테스트 NPCIDLE PASS(범위 0.026/0.047), VISUAL_ALIGN 유지. 23항목 OVERALL PASS.
+
+## 2026-12-10 (계속21) — 성능 감사·감량 (COMPLETED)
+- 감사(`FieldSetup.AuditPerf`): 렌더러 110개, 드로우콜 프록시 113(예산 ≤150 충족), 총 1,675,838 tris(정적 합계, 예산 80만 초과).
+- 주범 발견: EquipSwordHD 294,872 tris(미감량), 방패 299,170 tris(장착 시), 나무 25k×18, 바위 15k×10.
+- 감량: 검·방패 → 8k씩, 나무 25k→12k, 바위 15k→8k (decimate_fbx, 텍스처 유지, 원본은 ArtSource/EquipOrig 백업). PlaceTrees/PlaceRocks 재배치, 포즈 캡처로 검·나무·바위 렌더 확인.
+- 결과: 총 1,084,966 tris(-35%), 드로우콜 113 유지, 빌드 252MB→228MB, 자기테스트 OVERALL PASS(SWORD 포함). 정적 합계는 여전히 80만 초과이나 게임 카메라 동시 렌더는 일부뿐 — 집(6만×3)·풀 산개(8.2만)가 다음 감량 후보.

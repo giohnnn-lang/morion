@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -440,6 +441,59 @@ namespace MorionEditor
             Shot(new Vector3(0f, 1.3f, -4.2f), new Vector3(0f, 0.15f, 0f), "Preview_popo_front.png");
             Shot(new Vector3(0f, 1.3f, 4.2f), new Vector3(0f, 0.15f, 0f), "Preview_popo_back.png");
             CaptureOverview("Preview_popo_overview.png");
+        }
+
+        // Performance audit: renderer/submesh counts (draw-call proxy) and triangle totals per top-level holder.
+        public static void AuditPerf()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            int renderers = 0, drawCalls = 0;
+            long totalTris = 0;
+            var byHolder = new System.Collections.Generic.Dictionary<string, long>();
+            string HolderOf(Transform t)
+            {
+                var cur = t;
+                while (cur.parent != null) cur = cur.parent;
+                return cur.name;
+            }
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!r.enabled) continue;
+                renderers++;
+                int subs = r.sharedMaterials != null ? r.sharedMaterials.Length : 1;
+                drawCalls += Mathf.Max(1, subs);
+                Mesh mesh = null;
+                var mf2 = r.GetComponent<MeshFilter>();
+                if (mf2 != null) mesh = mf2.sharedMesh;
+                else if (r is SkinnedMeshRenderer smr) mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                long tris = 0;
+                for (int i = 0; i < mesh.subMeshCount; i++) tris += mesh.GetIndexCount(i) / 3;
+                totalTris += tris;
+                var h = HolderOf(r.transform);
+                byHolder[h] = byHolder.TryGetValue(h, out var v) ? v + tris : tris;
+            }
+            Debug.Log($"[PERF] renderers={renderers} drawCallProxy={drawCalls} totalTris={totalTris}");
+            foreach (var kv in byHolder.OrderByDescending(k => k.Value).Take(12))
+                Debug.Log($"[PERF] {kv.Key}: {kv.Value} tris");
+            var top = new System.Collections.Generic.List<(string, long)>();
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!r.enabled) continue;
+                Mesh mesh = null;
+                var mf3 = r.GetComponent<MeshFilter>();
+                if (mf3 != null) mesh = mf3.sharedMesh;
+                else if (r is SkinnedMeshRenderer smr2) mesh = smr2.sharedMesh;
+                if (mesh == null) continue;
+                long tris = 0;
+                for (int i = 0; i < mesh.subMeshCount; i++) tris += mesh.GetIndexCount(i) / 3;
+                var path = r.name;
+                var pp = r.transform.parent;
+                while (pp != null) { path = pp.name + "/" + path; pp = pp.parent; }
+                top.Add((path, tris));
+            }
+            foreach (var kv in top.OrderByDescending(k => k.Item2).Take(10))
+                Debug.Log($"[PERF-TOP] {kv.Item2} tris {kv.Item1}");
         }
 
         public static void CaptureOverview(string file)

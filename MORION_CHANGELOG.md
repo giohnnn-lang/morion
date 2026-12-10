@@ -27,3 +27,4 @@
 - 히로인 모션 추가(A-003 4→8종): 점프·피격(프리셋 리타겟), 회피·사망(텍스트모션 리타겟)을 독립 클립으로 추출해 Animator 배선(트리거/IsDead). PlayerController에서 점프/회피/피격/사망 트리거. 자기테스트 ANIM 추가, 21항목 OVERALL PASS.
 - 플레이어 사망→리스폰 흐름(GOAL 6): 쓰러짐 애니메이션 후 스폰 복귀·HP/MP 회복·골드 10% 차감. 자기테스트 PLAYERDEATH PASS, 22항목 OVERALL PASS.
 - 이장·포포 NPC 대기 모션(미세 호흡 bob)+자기테스트 NPCIDLE, 23항목 OVERALL PASS.
+- 성능 감사·감량(GOAL 6): 검/방패/나무/바위 디시메이션으로 총 167만→108만 tris, 드로우콜 113 유지, 빌드 228MB. 감사 도구 FieldSetup.AuditPerf 추가.
