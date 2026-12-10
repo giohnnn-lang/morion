@@ -26,6 +26,9 @@
 | 보스/던전 통합 | DungeonSetup (숨김) | ✅ Preview_dungeon.png: 아레나+슬라임킹+왕관 배치 확인 (기둥캡 스케일 버그 수정) |
 | 마을집/방패 통합 | VillageEquipmentSetup (숨김) | ✅ Preview_village/shield.png: HD집 3채 직립, 방패 등에 휴대 검수 (FBX 회전 보존 수정) |
 | 최종 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS (BOSS monsters=4 hasBoss PASS 포함), 285MB, exit 0 |
+| 몬스터2종/검/퀘스트 통합 | ContentSetup (숨김) | ✅ Preview_monsters/sword/anim_walk/anim_slash.png 검수 (여우 배치, 검 휴대, Walk/Slash 포즈 변화) |
+| 통합본 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: BOSS monsters=6, QUEST assets=1 giver=yes, SWORD attached=yes, 356MB, exit 0 |
+| Walk 샘플 검 위치 | - | ⚠️ 에디터 샘플에서 검 위치 어긋남 소지 — 실제 플레이 Animator에서 재확인 필요 (정직 기록) |
 | Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
 | Craft Anything | - | ⛔ 미실시 (미설치) |
 

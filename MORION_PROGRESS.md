@@ -32,6 +32,12 @@
 - 보스 슬라임킹 HD 생성·FBX 통합: 던전 아레나(벽/입구/기둥/횃불/대좌) + 동굴 입구 표지, 보스 HP320/XP150/골드200, 젤리 펄스 애니메이션.
 - 마을 집 HD 3채 배치(구 테스트집 대체), 방패 HD 장비(착용 시 표시) 통합.
 - 렌더 검수: Preview_dungeon/village/shield.png. 재빌드(285MB) 자기테스트 OVERALL PASS (BOSS monsters=4 hasBoss PASS 포함).
+
+## 2026-12-10 (계속4) — 몬스터2종·검·퀘스트·애니메이션 캡처
+- 여우/버섯 몬스터 HD 생성·배치 (데이터 SO, MonsterBounce 절차 애니메이션, AI 추적/공격 연결).
+- HD 롱소드를 R_Hand에 부착 (휴대 자세 렌더 확인).
+- NPC 이장 퀘스트 구현: 대화(E)→슬라임 3처치→보고→보상(150골드+품질95 장비), 퀘스트 트래커 HUD.
+- 애니메이션 샘플 캡처(Walk/Slash) 눈검수 완료. 재빌드(356MB) 자기테스트 OVERALL PASS (QUEST/SWORD/BOSS monsters=6 포함).
 - 모든 Unity/Blender 실행은 숨김 백그라운드로 수행함 (모니터에 창 표시 없음).
 
 ## 상태 표기 규칙

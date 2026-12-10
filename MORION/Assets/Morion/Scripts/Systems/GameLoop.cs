@@ -14,6 +14,7 @@ namespace Morion
         public ItemData NoviceSword;
         private PlayerController _player;
         private HudController _hud;
+        public int SlimeKills { get; private set; }
         private readonly List<GameObject> _damageTexts = new();
 
         public void Init(PlayerController player)
@@ -46,6 +47,7 @@ namespace Morion
         {
             var ai = c.GetComponent<MonsterAI>();
             if (ai == null || ai.Data == null) return;
+            if (ai.Data.Id == "slime") SlimeKills++;
             var st = _player.State;
             st.Gold += ai.Data.GoldReward;
             bool leveled = st.GainXP(ai.Data.XPReward, out int lv);
@@ -90,9 +92,28 @@ namespace Morion
             var hits = Physics.OverlapSphere(transform.position, 2.6f);
             foreach (var h in hits)
             {
+                var npc = h.GetComponent<QuestGiver>();
+                if (npc != null) { npc.Talk(); return; }
+            }
+            foreach (var h in hits)
+            {
                 var chest = h.GetComponent<Interactable>();
                 if (chest != null && !chest.Consumed) { chest.Trigger(this); return; }
             }
+        }
+
+        public void GrantQuestReward(Morion.Data.QuestData quest)
+        {
+            var st = _player.State;
+            st.Gold += quest.RewardGold;
+            if (NoviceSword != null)
+            {
+                var item = new ItemInstance(NoviceSword, quest.RewardItemQuality);
+                st.Inventory.Add(item);
+                st.EquipWeapon(item);
+                _player.ApplyEquipTint();
+            }
+            Log($"퀘스트 완료! {quest.Title} 보상: {quest.RewardGold}골드 + 강화 장비(품질 {quest.RewardItemQuality})");
         }
 
         public void GrantChestReward()

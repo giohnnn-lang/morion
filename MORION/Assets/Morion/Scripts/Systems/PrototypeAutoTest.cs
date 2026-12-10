@@ -49,7 +49,14 @@ namespace Morion
             var ais = FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsInactive.Exclude);
             bool hasBoss = false;
             foreach (var ai in ais) if (ai.Data != null && ai.Data.XPReward >= 100) hasBoss = true;
-            results.Add($"BOSS monsters={ais.Length} hasBoss={hasBoss} {(ais.Length >= 4 && hasBoss ? "PASS" : "FAIL")}");
+            results.Add($"BOSS monsters={ais.Length} hasBoss={hasBoss} {(ais.Length >= 6 && hasBoss ? "PASS" : "FAIL")}");
+            var quests = Resources.LoadAll<Morion.Data.QuestData>("Quests");
+            var giver = FindAnyObjectByType<Systems.QuestGiver>();
+            results.Add($"QUEST assets={quests.Length} giver={(giver != null ? "yes" : "no")} {(quests.Length == 1 && giver != null ? "PASS" : "FAIL")}");
+            bool swordOk = false;
+            foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+                if (t.name == "EquipSwordHD") { swordOk = t.gameObject.activeInHierarchy; break; }
+            results.Add($"SWORD attached={(swordOk ? "yes" : "no")} {(swordOk ? "PASS" : "FAIL")}");
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");

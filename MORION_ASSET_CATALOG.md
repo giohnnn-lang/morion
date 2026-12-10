@@ -18,6 +18,9 @@
 | A-007 | 보스 슬라임킹 | Tripo HD detailed 98만 tris, 4K PBR | ✅ INTEGRATED | 던전 아레나 배치, 젤리 펄스+Boss AI, Preview_dungeon.png 검수 |
 | A-008 | 마을 집 HD | Tripo HD detailed, 4K PBR | ✅ INTEGRATED | 3채 배치(5.5m), 구 테스트집 비활성화, Preview_village.png 검수 |
 | A-009 | 방패 HD (장비) | Tripo HD detailed, 4K PBR | ✅ INTEGRATED | 등에 휴대, 착용 시 EquipShieldHD 활성화, Preview_shield.png 검수 |
+| A-010 | 몬스터: 풀숲 여우 | Tripo HD detailed | ✅ INTEGRATED | 필드 배치, 바운스 애니메이션, HP70/XP30 |
+| A-011 | 몬스터: 버섯 도령 | Tripo HD detailed | ✅ INTEGRATED | 필드 배치, 바운스 애니메이션, HP55/XP24 |
+| A-012 | 무기:HD 롱소드 | Tripo HD detailed | ✅ INTEGRATED | R_Hand 본체 부착(휴대 자세), Preview_sword.png 검수 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.
