@@ -165,6 +165,9 @@ namespace Morion.Player
             var tint = State.EquippedWeapon.Data.Tint;
             if (WeaponRenderer != null) WeaponRenderer.material.color = tint;
             if (CapeRenderer != null) CapeRenderer.material.color = tint;
+            // HD shield prop appears when equipment is worn (visible gear change)
+            var shield = transform.Find("Visual/EquipShieldHD");
+            if (shield != null) shield.gameObject.SetActive(true);
         }
     }
 }

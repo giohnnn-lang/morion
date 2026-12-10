@@ -23,6 +23,9 @@
 | 스킬 8종 통합 | SkillSetup (숨김) | ✅ SO 에셋 8종 + SkillCaster + 핫바 HUD 씬 배선 |
 | 스킬 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: SKILL_ASSETS resources=8 caster=8, SKILL_DEFS all8 (해금/데미지/필드 전수), exit 0 |
 | SO 스크립트 참조 수정 | 파일당 클래스 1개로 분리+에셋 재생성 | ✅ m_Script guid 정상화 후 재빌드 PASS (이전 multi-class 에셋은 플레이어에서 null이던 문제 해결) |
+| 보스/던전 통합 | DungeonSetup (숨김) | ✅ Preview_dungeon.png: 아레나+슬라임킹+왕관 배치 확인 (기둥캡 스케일 버그 수정) |
+| 마을집/방패 통합 | VillageEquipmentSetup (숨김) | ✅ Preview_village/shield.png: HD집 3채 직립, 방패 등에 휴대 검수 (FBX 회전 보존 수정) |
+| 최종 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS (BOSS monsters=4 hasBoss PASS 포함), 285MB, exit 0 |
 | Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
 | Craft Anything | - | ⛔ 미실시 (미설치) |
 

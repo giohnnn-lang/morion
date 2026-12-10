@@ -15,6 +15,9 @@
 | A-004 | 몬스터 1종(슬라임계열) | Tripo HD | PLANNED | 주인공 검수 통과 후 |
 | A-005 | 기본 무기(목검)·방패 | Tripo HD 분리형 | PLANNED | 장비 교체 구조 전제 |
 | A-006 | 마을/필드 배경 핵심 오브젝트 | Tripo HD + Blender | PLANNED | 수직 슬라이스 구역부터 |
+| A-007 | 보스 슬라임킹 | Tripo HD detailed 98만 tris, 4K PBR | ✅ INTEGRATED | 던전 아레나 배치, 젤리 펄스+Boss AI, Preview_dungeon.png 검수 |
+| A-008 | 마을 집 HD | Tripo HD detailed, 4K PBR | ✅ INTEGRATED | 3채 배치(5.5m), 구 테스트집 비활성화, Preview_village.png 검수 |
+| A-009 | 방패 HD (장비) | Tripo HD detailed, 4K PBR | ✅ INTEGRATED | 등에 휴대, 착용 시 EquipShieldHD 활성화, Preview_shield.png 검수 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

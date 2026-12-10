@@ -45,6 +45,11 @@ namespace Morion
                 skillOk = skillOk && unlockOk && dmgOk && fieldsOk;
             }
             results.Add($"SKILL_DEFS all8={(skillOk ? "PASS" : "FAIL")}");
+            // Boss presence (dungeon vertical slice)
+            var ais = FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsInactive.Exclude);
+            bool hasBoss = false;
+            foreach (var ai in ais) if (ai.Data != null && ai.Data.XPReward >= 100) hasBoss = true;
+            results.Add($"BOSS monsters={ais.Length} hasBoss={hasBoss} {(ais.Length >= 4 && hasBoss ? "PASS" : "FAIL")}");
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
