@@ -56,6 +56,13 @@ namespace Morion.Combat
 
         public void Heal(float amount) { if (!IsDead) HP = Mathf.Min(MaxHP, HP + amount); }
 
+        // Used when MaxHP changes (level/job): set health directly without healing/damage events.
+        public void SetHealth(float hp, float maxHP)
+        {
+            MaxHP = maxHP;
+            HP = Mathf.Clamp(hp, 0f, maxHP);
+        }
+
         void Update()
         {
             if (_knockVelocity.sqrMagnitude > 0.01f)

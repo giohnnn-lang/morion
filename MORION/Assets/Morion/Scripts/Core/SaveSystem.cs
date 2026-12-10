@@ -12,6 +12,8 @@ namespace Morion.Core
         public int XP;
         public int Gold = 50;
         public float HP = 100f;
+        public float CurrentMP = 50f;
+        public string JobId = "";
         public string EquippedWeaponId = "";
         public int EquippedWeaponQuality = 50;
         public string[] InventoryItemIds = Array.Empty<string>();

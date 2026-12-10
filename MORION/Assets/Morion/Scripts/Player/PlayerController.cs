@@ -1,6 +1,7 @@
 using UnityEngine;
 using Morion.Systems;
 using Morion.Combat;
+using Morion.Data;
 
 namespace Morion.Player
 {
@@ -44,8 +45,16 @@ namespace Morion.Player
         {
             if (State == null || (_body != null && _body.IsDead)) return;
             var stats = State.ComputeStats();
-            _body.MaxHP = stats.MaxHP; _body.DefenseStat = stats.Defense;
-            State.CurrentHP = _body.HP; State.CurrentMP = _body.HP * 0f + State.CurrentMP;
+            if (_body != null)
+            {
+                if (!Mathf.Approximately(_body.MaxHP, stats.MaxHP))
+                {
+                    float frac = _body.MaxHP > 0f ? Mathf.Clamp01(_body.HP / _body.MaxHP) : 1f;
+                    _body.SetHealth(stats.MaxHP * frac, stats.MaxHP);
+                }
+                _body.DefenseStat = stats.Defense;
+                State.CurrentHP = _body.HP;
+            }
 
             _attackCd -= Time.deltaTime; _skillCd -= Time.deltaTime; _comboWindow -= Time.deltaTime;
             if (_comboWindow <= 0f) _comboStep = 0;
@@ -137,14 +146,14 @@ namespace Morion.Player
             _swingT = 0f;
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
-            float raw = stats.Attack * mult * (crit ? 1.8f : 1f);
+            float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
             HitSphere(transform.position + transform.forward * 1.4f, 1.6f, raw, crit ? "CRIT " : "");
         }
 
         void DoSkill(Morion.Core.StatBlock stats)
         {
             State.CurrentMP -= 10f; _skillCd = 6f; _swingT = 0f;
-            HitSphere(transform.position, 3.5f, stats.Attack * 2.2f, "SKILL ");
+            HitSphere(transform.position, 3.5f, stats.Attack * 2.2f * (State.CurrentJob?.MeleeDamageMultiplier ?? 1f), "SKILL ");
             GetComponent<GameLoop>()?.Log("스킬: 별빛 회오리!");
         }
 
@@ -161,13 +170,26 @@ namespace Morion.Player
 
         public void ApplyEquipTint()
         {
-            if (State?.EquippedWeapon?.Data == null) return;
-            var tint = State.EquippedWeapon.Data.Tint;
-            if (WeaponRenderer != null) WeaponRenderer.material.color = tint;
-            if (CapeRenderer != null) CapeRenderer.material.color = tint;
-            // HD shield prop appears when equipment is worn (visible gear change)
-            var shield = transform.Find("Visual/EquipShieldHD");
-            if (shield != null) shield.gameObject.SetActive(true);
+            if (State?.EquippedWeapon?.Data != null)
+            {
+                var tint = State.EquippedWeapon.Data.Tint;
+                if (WeaponRenderer != null) WeaponRenderer.material.color = tint;
+                if (CapeRenderer != null) CapeRenderer.material.color = tint;
+            }
+            ApplyJobVisual();
+        }
+
+        // Job-based prop visibility: sword prop for swordfighter, shield on back for mage (or when equipped).
+        public void ApplyJobVisual()
+        {
+            if (State == null) return;
+            bool isSword = State.CurrentJob?.Id == JobDefinitions.SwordfighterId;
+            bool hasEquip = State.EquippedWeapon?.Data != null;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "EquipSwordHD") t.gameObject.SetActive(isSword);
+                else if (t.name == "EquipShieldHD") t.gameObject.SetActive(!isSword || hasEquip);
+            }
         }
     }
 }

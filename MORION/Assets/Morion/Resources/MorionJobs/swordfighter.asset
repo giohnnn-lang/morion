@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2596b5b301b16314aa1f3b471175bc44, type: 3}
+  m_Name: swordfighter
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.JobData
+  Id: swordfighter
+  DisplayName: "\uAC80\uC0AC"
+  Description: "\uAC80\uACFC \uBC29\uD328\uB85C \uC804\uC120\uC744 \uC9C0\uD0A4\uB294 \uADFC\uC811 \uC804\uBB38\uAC00. \uD68C\uC624\uB9AC \uBCA0\uAE30\xB7\uD30C\uC6CC \uC2AC\uB798\uC2DC\uAC00 \uAC15\uD558\uB2E4."
+  RequiredLevel: 1
+  BaseStats:
+    MaxHP: 130
+    MaxMP: 45
+    Attack: 14
+    Defense: 8
+    CritChance: 0.07
+    MoveSpeed: 5.4
+    AttackSpeed: 1.15
+  GrowthPerLevel:
+    MaxHP: 15
+    MaxMP: 2
+    Attack: 3.2
+    Defense: 1.6
+    CritChance: 0.004
+    MoveSpeed: 0
+    AttackSpeed: 0.015
+  AllowedSkillIds:
+  - whirlwind
+  - power_slash
+  - ice_nova
+  - shadow_strike
+  - barrier
+  BasicAttackMultiplier: 1.15
+  MeleeDamageMultiplier: 1.25
+  MagicDamageMultiplier: 0.75
+  HealMultiplier: 0.9
+  ShieldMultiplier: 1.15
+  MPCostMultiplier: 0.9
+  CooldownMultiplier: 0.95
+  AccentColor: {r: 0.55, g: 0.9, b: 1, a: 1}

@@ -28,6 +28,7 @@
 | 최종 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS (BOSS monsters=4 hasBoss PASS 포함), 285MB, exit 0 |
 | 몬스터2종/검/퀘스트 통합 | ContentSetup (숨김) | ✅ Preview_monsters/sword/anim_walk/anim_slash.png 검수 (여우 배치, 검 휴대, Walk/Slash 포즈 변화) |
 | 통합본 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: BOSS monsters=6, QUEST assets=1 giver=yes, SWORD attached=yes, 356MB, exit 0 |
+| 직업 전환 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: JOBS assets=2 defsOk=True switchMage=True fracOk=True mageSave=True back=True mageMP=110, exit 0 (morion_selftest_jobs.log) |
 | Walk 샘플 검 위치 | - | ⚠️ 에디터 샘플에서 검 위치 어긋남 소지 — 실제 플레이 Animator에서 재확인 필요 (정직 기록) |
 | Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
 | Craft Anything | - | ⛔ 미실시 (미설치) |

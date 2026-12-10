@@ -21,10 +21,48 @@ namespace Morion.Systems
         public ItemInstance EquippedWeapon;
         public readonly System.Collections.Generic.List<ItemInstance> Inventory = new();
 
+        public JobData CurrentJob;
+        public readonly System.Collections.Generic.List<string> UnlockedJobIds = new() { JobDefinitions.SwordfighterId, JobDefinitions.MageId };
+
+        public void EnsureDefaultJob(JobData[] available = null)
+        {
+            if (CurrentJob != null) return;
+            CurrentJob = JobDefinitions.FindById(available, JobDefinitions.SwordfighterId);
+            if (CurrentJob == null) CurrentJob = JobDefinitions.CreateAll()[0];
+        }
+
+        public bool IsJobUnlocked(JobData job)
+            => job != null && Level >= job.RequiredLevel && UnlockedJobIds.Contains(job.Id);
+
+        public bool SwitchJob(JobData job)
+        {
+            if (!IsJobUnlocked(job)) return false;
+            if (CurrentJob != null && CurrentJob.Id == job.Id) return false;
+
+            StatBlock before = ComputeStats();
+            float hpFrac = before.MaxHP > 0f ? UnityEngine.Mathf.Clamp01(CurrentHP / before.MaxHP) : 1f;
+            float mpFrac = before.MaxMP > 0f ? UnityEngine.Mathf.Clamp01(CurrentMP / before.MaxMP) : 1f;
+
+            CurrentJob = job;
+            StatBlock after = ComputeStats();
+            CurrentHP = after.MaxHP * hpFrac;
+            CurrentMP = after.MaxMP * mpFrac;
+            return true;
+        }
+
         public StatBlock ComputeStats()
         {
-            StatBlock s = BaseStats;
-            for (int i = 1; i < Level; i++) s += LevelCurve.GrowthPerLevel();
+            StatBlock s;
+            if (CurrentJob != null)
+            {
+                s = CurrentJob.BaseStats;
+                for (int i = 1; i < Level; i++) s += CurrentJob.GrowthPerLevel;
+            }
+            else
+            {
+                s = BaseStats;
+                for (int i = 1; i < Level; i++) s += LevelCurve.GrowthPerLevel();
+            }
             if (EquippedWeapon?.Data != null) s += EquippedWeapon.Data.BonusAtQuality(EquippedWeapon.Quality);
             s.CritChance = UnityEngine.Mathf.Clamp01(s.CritChance);
             return s;
@@ -64,7 +102,8 @@ namespace Morion.Systems
             for (int i = 0; i < Inventory.Count; i++) { ids[i] = Inventory[i].Data.Id; qs[i] = Inventory[i].Quality; }
             return new SaveData
             {
-                Level = Level, XP = XP, Gold = Gold, HP = CurrentHP,
+                Level = Level, XP = XP, Gold = Gold, HP = CurrentHP, CurrentMP = CurrentMP,
+                JobId = CurrentJob?.Id ?? "",
                 EquippedWeaponId = EquippedWeapon?.Data?.Id ?? "",
                 EquippedWeaponQuality = EquippedWeapon?.Quality ?? 0,
                 InventoryItemIds = ids, InventoryItemQualities = qs,

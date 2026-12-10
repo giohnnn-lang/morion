@@ -40,6 +40,11 @@
 - 애니메이션 샘플 캡처(Walk/Slash) 눈검수 완료. 재빌드(356MB) 자기테스트 OVERALL PASS (QUEST/SWORD/BOSS monsters=6 포함).
 - 모든 Unity/Blender 실행은 숨김 백그라운드로 수행함 (모니터에 창 표시 없음).
 
+## 2026-12-10 (계속5) — 직업 전환 시스템 (/goal 첫 목표 COMPLETED)
+- `/goal` 커스텀 커맨드(`.opencode/commands/goal.md`) 도입 후 첫 목표로 직업 전환 구현: JobData 에셋 2종(검사/마법사), Tab 전환, HP/MP 비율 유지, 직업별 성장·허용 스킬·배율(MP/쿨다운 포함), HUD 직업 표시, SaveData JobId 저장/복원.
+- JobSetup으로 씬 배선 후 재빌드(356MB) 자기테스트 OVERALL PASS (`JOBS assets=2 ... fracOk=True mageSave=True PASS`).
+- 다음 후속: URP 전환, 리메시/LOD 최적화, 추가 직업.
+
 ## 상태 표기 규칙
 BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOCKED
 코드만 쓴 상태는 COMPLETED가 아니다. Unity 실행+테스트 통과 시에만 COMPLETED.

@@ -12,6 +12,7 @@ namespace Morion
     public class GameLoop : MonoBehaviour
     {
         public ItemData NoviceSword;
+        public JobData[] Jobs;
         private PlayerController _player;
         private HudController _hud;
         public int SlimeKills { get; private set; }
@@ -21,6 +22,8 @@ namespace Morion
         {
             _player = player;
             _hud = FindFirstObjectByType<HudController>();
+            LoadJobs();
+            _player.State.EnsureDefaultJob(Jobs);
             var body = GetComponent<Combatant>();
             if (body != null) body.OnDamaged += (c, dmg, crit) => Log($"피격 -{Mathf.RoundToInt(dmg)} HP {Mathf.RoundToInt(c.HP)}");
 
@@ -40,8 +43,18 @@ namespace Morion
                 _player.State.EquipWeapon(new ItemInstance(NoviceSword, 55));
                 _player.ApplyEquipTint();
             }
+            _player.ApplyJobVisual();
             _hud?.Refresh(_player);
         }
+
+        public void LoadJobs()
+        {
+            if (Jobs != null && Jobs.Length > 0) return;
+            var loaded = Resources.LoadAll<JobData>("MorionJobs");
+            Jobs = loaded.Length > 0 ? loaded : JobDefinitions.CreateAll();
+        }
+
+        public JobData FindJob(string id) => JobDefinitions.FindById(Jobs, id);
 
         void HandleMonsterDeath(Combatant c)
         {
@@ -73,6 +86,12 @@ namespace Morion
         {
             var st = _player.State;
             st.Level = Mathf.Max(1, save.Level); st.XP = save.XP; st.Gold = save.Gold;
+
+            LoadJobs();
+            var savedJob = FindJob(save.JobId);
+            if (savedJob != null) st.CurrentJob = savedJob;
+            else st.EnsureDefaultJob(Jobs);
+
             if (save.InventoryItemIds != null && NoviceSword != null)
             {
                 for (int i = 0; i < save.InventoryItemIds.Length; i++)
@@ -84,6 +103,13 @@ namespace Morion
             string eqId = save.EquippedWeaponId;
             if (!string.IsNullOrEmpty(eqId) && NoviceSword != null && eqId == NoviceSword.Id)
                 st.EquipWeapon(new ItemInstance(NoviceSword, save.EquippedWeaponQuality));
+
+            var stats = st.ComputeStats();
+            st.CurrentHP = Mathf.Clamp(save.HP, 0f, stats.MaxHP);
+            st.CurrentMP = Mathf.Clamp(save.CurrentMP, 0f, stats.MaxMP);
+            var body = GetComponent<Combatant>();
+            body?.SetHealth(st.CurrentHP, stats.MaxHP);
+
             _player.ApplyEquipTint();
         }
 
@@ -127,8 +153,38 @@ namespace Morion
             Log("보물상자! 전설급 목검(품질88) 장착 +30골드");
         }
 
+        public void SwitchJobCycle()
+        {
+            if (_player == null || _player.State == null) return;
+            LoadJobs();
+            var st = _player.State;
+            st.EnsureDefaultJob(Jobs);
+
+            int idx = -1;
+            for (int i = 0; i < Jobs.Length; i++)
+                if (Jobs[i] != null && st.CurrentJob != null && Jobs[i].Id == st.CurrentJob.Id) { idx = i; break; }
+
+            for (int n = 1; n <= Jobs.Length; n++)
+            {
+                var cand = Jobs[(idx + n) % Jobs.Length];
+                if (cand == null) continue;
+                if (st.SwitchJob(cand))
+                {
+                    var stats = st.ComputeStats();
+                    var body = GetComponent<Combatant>();
+                    body?.SetHealth(st.CurrentHP, stats.MaxHP);
+                    _player.ApplyJobVisual();
+                    Log($"직업 전환: {cand.DisplayName} (공격 {Mathf.RoundToInt(stats.Attack)} · HP {Mathf.RoundToInt(stats.MaxHP)} · MP {Mathf.RoundToInt(stats.MaxMP)})");
+                    _hud?.Refresh(_player);
+                    return;
+                }
+            }
+            Log("전환 가능한 직업이 없습니다 (레벨/잠금 확인)");
+        }
+
         void Update()
         {
+            if (Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
             if (Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();
             if (Input.GetKeyDown(KeyCode.F9)) ReloadSave();

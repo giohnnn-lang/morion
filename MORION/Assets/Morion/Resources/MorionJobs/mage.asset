@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2596b5b301b16314aa1f3b471175bc44, type: 3}
+  m_Name: mage
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.JobData
+  Id: mage
+  DisplayName: "\uB9C8\uBC95\uC0AC"
+  Description: "\uC6D0\uAC70\uB9AC \uB9C8\uBC95\uACFC \uD68C\uBCF5\uC5D0 \uD2B9\uD654\uB410\uB2E4. \uD30C\uC774\uC5B4\uBCFC\xB7\uBA40\uD2F0 \uC560\uB85C\uC6B0\xB7\uC131\uC2A4\uB7EC\uC6B4 \uBE5B\uC774 \uAC15\uD558\uB2E4."
+  RequiredLevel: 1
+  BaseStats:
+    MaxHP: 95
+    MaxMP: 110
+    Attack: 8
+    Defense: 4
+    CritChance: 0.06
+    MoveSpeed: 5.2
+    AttackSpeed: 0.95
+  GrowthPerLevel:
+    MaxHP: 9
+    MaxMP: 9
+    Attack: 2.4
+    Defense: 0.8
+    CritChance: 0.005
+    MoveSpeed: 0
+    AttackSpeed: 0.01
+  AllowedSkillIds:
+  - fireball
+  - multi_shot
+  - ice_nova
+  - holy_light
+  - barrier
+  BasicAttackMultiplier: 0.8
+  MeleeDamageMultiplier: 0.7
+  MagicDamageMultiplier: 1.55
+  HealMultiplier: 1.35
+  ShieldMultiplier: 1
+  MPCostMultiplier: 1
+  CooldownMultiplier: 0.9
+  AccentColor: {r: 1, g: 0.75, b: 0.45, a: 1}

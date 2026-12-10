@@ -94,14 +94,17 @@ namespace Morion
             var st = _player.State;
             var loop = GetComponent<GameLoop>();
             if (!SkillData.IsUnlocked(s, st.Level)) { loop?.Log($"{s.DisplayName}: Lv.{s.RequiredLevel}에서 해금"); return false; }
+            var job = st.CurrentJob;
+            if (job != null && !job.AllowsSkill(s)) { loop?.Log($"{s.DisplayName}: {job.DisplayName} 스킬이 아님 (Tab으로 직업 전환)"); return false; }
             if (CooldownRemaining(s) > 0f) { loop?.Log($"{s.DisplayName}: 쿨다운 {CooldownRemaining(s):F1}초"); return false; }
-            if (st.CurrentMP < s.MPCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(s.MPCost)})"); return false; }
+            float mpCost = job != null ? job.GetEffectiveMPCost(s) : s.MPCost;
+            if (st.CurrentMP < mpCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(mpCost)})"); return false; }
 
-            st.CurrentMP -= s.MPCost;
-            _cdEnd[s.Id] = Time.time + s.CooldownSeconds;
+            st.CurrentMP -= mpCost;
+            _cdEnd[s.Id] = Time.time + (job != null ? job.GetEffectiveCooldown(s) : s.CooldownSeconds);
             var stats = st.ComputeStats();
             bool crit = Random.value < stats.CritChance;
-            float dmg = SkillData.ComputeDamage(s, stats, crit);
+            float dmg = SkillData.ComputeDamage(s, stats, crit) * (job != null ? job.GetDamageMultiplier(s) : 1f);
             string pfx = crit ? "CRIT " : "";
 
             switch (s.Kind)
@@ -130,12 +133,12 @@ namespace Morion
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.DashStrike:
-                    if (!DashStrike(s, dmg, pfx)) { SpendRefund(s); return false; }
+                    if (!DashStrike(s, dmg, pfx)) { SpendRefund(s, mpCost); return false; }
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.Heal:
                 {
-                    float amount = s.HealBase + stats.Attack * 1.5f;
+                    float amount = (s.HealBase + stats.Attack * 1.5f) * (job != null ? job.HealMultiplier : 1f);
                     float before = _body.HP;
                     _body.Heal(amount);
                     SpawnFlash(transform.position + Vector3.up * 1.2f, 1.2f, s.EffectColor);
@@ -144,7 +147,7 @@ namespace Morion
                 }
                 case SkillKind.Shield:
                 {
-                    float amount = s.HealBase + stats.Attack * 1.0f;
+                    float amount = (s.HealBase + stats.Attack * 1.0f) * (job != null ? job.ShieldMultiplier : 1f);
                     _body.Shield += amount;
                     SpawnShield(s);
                     loop?.Log($"{s.DisplayName}! 보호막 +{Mathf.RoundToInt(amount)} ({s.Duration:F0}초)");
@@ -154,9 +157,9 @@ namespace Morion
             return true;
         }
 
-        void SpendRefund(SkillData s)
+        void SpendRefund(SkillData s, float mpCost)
         {
-            _player.State.CurrentMP += s.MPCost;
+            _player.State.CurrentMP += mpCost;
             _cdEnd.Remove(s.Id);
             GetComponent<GameLoop>()?.Log($"{s.DisplayName}: 사정거리 내 적 없음");
         }
@@ -276,16 +279,19 @@ namespace Morion
         {
             if (HotbarText == null || _player == null || _player.State == null) return;
             var st = _player.State;
+            var job = st.CurrentJob;
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("[ 스킬 ]  숫자키 1-8");
+            sb.AppendLine($"[ 스킬 ] {job?.DisplayName ?? "-"} · 숫자키 1-8 · Tab 직업전환");
             foreach (var s in Skills)
             {
                 string state;
-                if (!SkillData.IsUnlocked(s, st.Level)) state = $"Lv.{s.RequiredLevel} 잠금";
+                float effMp = job != null ? job.GetEffectiveMPCost(s) : s.MPCost;
+                if (job != null && !job.AllowsSkill(s)) state = "직업잠금";
+                else if (!SkillData.IsUnlocked(s, st.Level)) state = $"Lv.{s.RequiredLevel} 잠금";
                 else if (CooldownRemaining(s) > 0f) state = $"쿨 {CooldownRemaining(s):F1}s";
-                else if (st.CurrentMP < s.MPCost) state = "마나부족";
+                else if (st.CurrentMP < effMp) state = "마나부족";
                 else state = "READY";
-                sb.AppendLine($"{s.Slot}. {s.DisplayName}  [{state}]  MP{Mathf.RoundToInt(s.MPCost)}");
+                sb.AppendLine($"{s.Slot}. {s.DisplayName}  [{state}]  MP{Mathf.RoundToInt(effMp)}");
             }
             HotbarText.text = sb.ToString();
         }

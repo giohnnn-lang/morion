@@ -1086,6 +1086,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Morion.GameLoop
   NoviceSword: {fileID: 11400000, guid: 63c888382f8a54247b46d1f23a1184c4, type: 2}
+  Jobs:
+  - {fileID: 11400000, guid: eaeae1de629f7b747ac8c576ab4cd032, type: 2}
+  - {fileID: 11400000, guid: 2baa391963840934788b3ae8b8bf9cc7, type: 2}
 --- !u!114 &117438031
 MonoBehaviour:
   m_ObjectHideFlags: 0
