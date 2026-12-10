@@ -160,6 +160,11 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속32) — 보스 HP 바 (COMPLETED)
 - `UI/BossBarUI.cs`: 보스(XP보상≥100) 20m 이내 접근 시 상단 중앙 HP 바 표시, GameLoop.Init에서 Ensure. 자기테스트 BOSSBAR PASS(근접 표시·복귀 후 숨김). 30항목 OVERALL PASS.
 
+## 2026-12-11 (계속37) — 서쪽 구역 확장 (COMPLETED, GOAL 12 완료)
+- 가로 dirt 길(32x3.5m)+울타리 24세그먼트(충돌체 포함)+표지판 HD(A-031) 배치, 나무 22그루·바위 13개로 증설, 서쪽 풀30·덤불8 산개, 몬스터 복제 배치(슬라임2·여우·버섯). `FieldSetup.PlaceWestZone`(Preview_westzone.png 검수).
+- 산개 좌표 버그 수정: Blender→Unity FBX 왕복이 X를 거울반전해 서쪽 풀이 동쪽에 배치됐던 것을 발견, scatter_merge.py 부호 수정 후 마을/서쪽 4종 전부 재생성(제외 구역도 이제 정확).
+- 감사: 렌더러 139, 드로우콜 프록시 142(≤150), 총 1,461,507 tris(정적 합계). WESTZONE 테스트 PASS, 33항목 OVERALL PASS, 빌드 252MB. GOAL 12 COMPLETED.
+
 ## 2026-12-11 (계속36) — 날씨 시스템 (COMPLETED)
 - `Systems/WeatherSystem.cs`: Clear/Rain 랜덤 타이머 전환, 플레이어를 따라다니는 비 파티클(스트레치 렌더+URP 파티클 머티리얼)+절차적 노이즈 루프 오디오. GameLoop.Init에서 Ensure. Preview_weather_rain.png 검수(파랑 빗줄기). WEATHER 테스트 PASS, 29항목 OVERALL PASS.
 

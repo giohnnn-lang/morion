@@ -254,12 +254,17 @@
 
 - 제목: 미니맵 마커·날씨·서쪽 구역 확장
 - 목표 문장: 미니맵에 퀘스트/상점/던전 마커를 표시하고, 비 날씨 연출을 적용하며, 서쪽 벌판에 길·울타리·표지판·몬스터를 배치해 탐험 범위를 넓힌다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] 미니맵 마커 3종(퀘스트·상점·던전) 위치 갱신·프레임 내 클램프 (MINIMAP 테스트 확장 PASS)
   - [x] 날씨 시스템: Clear/Rain 상태, 비 파티클+노이즈 루프, 강제 전환 테스트 (WEATHER 테스트 PASS)
-  - [ ] 서쪽 구역: 가로길·울타리·표지판·나무/바위/풀·몬스터 배치, 캡처 검수 (WESTZONE 테스트 PASS)
-  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+  - [x] 서쪽 구역: 가로길·울타리·표지판·나무/바위/풀·몬스터 배치, 캡처 검수 (WESTZONE 테스트 PASS)
+  - [x] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
 - 차단 요소:
   - 없음.
+
+## 증거 (GOAL 12)
+- 마커: `MINIMAP ... markers=True PASS`, Preview_minimap_hud.png, 커밋 0884a04
+- 날씨: `WEATHER rain=True clear=True PASS`, Preview_weather_rain.png, 커밋 08ad71a
+- 서쪽: `WESTZONE monsters=4 fences=24 signpost=True PASS`, Preview_westzone.png, 감사 드로우콜 142/렌더러 139, 빌드 252MB, 33항목 OVERALL PASS

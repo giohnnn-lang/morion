@@ -165,6 +165,7 @@ namespace MorionEditor
             {
                 new Vector3(-17f, 0, -4f), new Vector3(16f, 0, -9f), new Vector3(-16f, 0, 14f), new Vector3(15f, 0, 13f),
                 new Vector3(-7f, 0, 17f), new Vector3(9f, 0, 18f), new Vector3(-18f, 0, -16f), new Vector3(18f, 0, 3f),
+                new Vector3(-24f, 0, -11f), new Vector3(-29f, 0, 6f), new Vector3(-32f, 0, -4f), new Vector3(-22f, 0, 10f),
             };
             PlaceProps("Assets/Morion/Art/Village/MorionTree_HD_v1.fbx", "Tree", 4.6f, 0.45f, 3f, extra, 7);
             EditorSceneManager.MarkSceneDirty(scene);
@@ -176,7 +177,7 @@ namespace MorionEditor
         {
             URPSetup.ConvertMaterials();
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            var extra = new[] { new Vector3(-12f, 0, 9f), new Vector3(13f, 0, -2f), new Vector3(-6f, 0, -14f), new Vector3(4f, 0, 15f) };
+            var extra = new[] { new Vector3(-12f, 0, 9f), new Vector3(13f, 0, -2f), new Vector3(-6f, 0, -14f), new Vector3(4f, 0, 15f), new Vector3(-26f, 0, -12f), new Vector3(-30f, 0, 3f), new Vector3(-23f, 0, -6f) };
             PlaceProps("Assets/Morion/Art/Village/MorionRock_HD_v1.fbx", "Rock", 1.3f, 0.7f, 1.2f, extra, 11);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -314,6 +315,113 @@ namespace MorionEditor
         public static void PlaceGrass() => PlaceScatter("Assets/Morion/Art/Field/MorionGrassScatter_v1.fbx", "FieldGrassHD", "Preview_field_grass.png");
 
         public static void PlaceBushes() => PlaceScatter("Assets/Morion/Art/Field/MorionBushScatter_v1.fbx", "FieldBushHD", "Preview_field_bushes.png");
+
+        public static void PlaceGrassWest() => PlaceScatter("Assets/Morion/Art/Field/MorionGrassWestScatter_v1.fbx", "FieldGrassWestHD", "Preview_field_grass_west.png");
+
+        public static void PlaceBushesWest() => PlaceScatter("Assets/Morion/Art/Field/MorionBushWestScatter_v1.fbx", "FieldBushWestHD", "Preview_field_bushes_west.png");
+
+        // West zone: E-W dirt path + fences, signpost at the junction, cloned monsters in the west field.
+        public static void PlaceWestZone()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var old = GameObject.Find("WestZone");
+            if (old != null) Object.DestroyImmediate(old);
+            var holder = new GameObject("WestZone");
+
+            // dirt path strip (Plane is 10x10 units: scale 3.2 x 0.35 = 32x3.5 m)
+            var pathMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Morion/Materials/Path.mat");
+            var path = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            path.name = "WestPath";
+            path.transform.SetParent(holder.transform);
+            path.transform.localPosition = new Vector3(-17f, 0.02f, -2f);
+            path.transform.localScale = new Vector3(3.2f, 1f, 0.35f);
+            if (pathMat != null) path.GetComponent<Renderer>().sharedMaterial = pathMat;
+            path.GetComponent<Collider>().enabled = false;
+
+            // fences along both sides (yaw 90 so segment length runs E-W)
+            var fencePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Field/MorionFence_HD_v1.fbx");
+            if (fencePrefab == null) throw new System.Exception("[FIELD] missing fence fbx");
+            int fc = 0;
+            for (float x = -31.5f; x <= -6.4f; x += 2.2f)
+            {
+                foreach (float z in new[] { -4.1f, 0.1f })
+                {
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(fencePrefab, holder.transform);
+                    inst.name = $"FenceW_{fc++}";
+                    inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * inst.transform.localRotation;
+                    var b0 = MeasureMesh(inst);
+                    float len = Mathf.Max(b0.size.x, b0.size.z);
+                    inst.transform.localScale *= 2.2f / Mathf.Max(0.01f, len);
+                    var b1 = MeasureMesh(inst);
+                    inst.transform.position += new Vector3(x - b1.center.x, -b1.min.y, z - b1.center.z);
+                    var b2 = MeasureMesh(inst);
+                    var box = inst.AddComponent<BoxCollider>();
+                    var s = inst.transform.lossyScale;
+                    box.size = new Vector3(b2.size.x / s.x, b2.size.y / s.y, b2.size.z / s.z);
+                    box.center = inst.transform.InverseTransformPoint(b2.center);
+                }
+            }
+            Debug.Log($"[FIELD] west fences={fc}");
+
+            // signpost at the junction (southwest corner of the crossing)
+            var signPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Field/MorionSignpost_HD_v1.fbx");
+            if (signPrefab == null) throw new System.Exception("[FIELD] missing signpost fbx");
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(signPrefab, holder.transform);
+                inst.name = "WestSignpost";
+                var b0 = MeasureMesh(inst);
+                if (b0.size.y > 0.01f) inst.transform.localScale *= 1.9f / b0.size.y;
+                var b1 = MeasureMesh(inst);
+                var spot = new Vector3(-3.4f, 0f, -4.4f);
+                inst.transform.position += new Vector3(spot.x - b1.center.x, -b1.min.y, spot.z - b1.center.z);
+                var col = inst.AddComponent<BoxCollider>();
+                var b2 = MeasureMesh(inst);
+                var s2 = inst.transform.lossyScale;
+                col.size = new Vector3(b2.size.x / s2.x, b2.size.y / s2.y, b2.size.z / s2.z);
+                col.center = inst.transform.InverseTransformPoint(b2.center);
+            }
+
+            // monsters: clone existing field monsters into the west field
+            Morion.Combat.MonsterAI FindMon(string id)
+            {
+                foreach (var ai in Object.FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (ai.Data != null && ai.Data.Id == id) return ai;
+                return null;
+            }
+            void CloneMon(string id, Vector3 pos, string name)
+            {
+                var src = FindMon(id);
+                if (src == null) throw new System.Exception($"[FIELD] source monster {id} not found");
+                var clone = Object.Instantiate(src.gameObject);
+                clone.name = name;
+                clone.transform.SetParent(holder.transform, false);
+                clone.transform.position = pos;
+                clone.SetActive(true);
+                Debug.Log($"[FIELD] west monster {name} ({id}) at {pos}");
+            }
+            CloneMon("slime", new Vector3(-24f, 0.1f, 5f), "WestSlime1");
+            CloneMon("slime", new Vector3(-29f, 0.1f, -7f), "WestSlime2");
+            CloneMon("fox", new Vector3(-26f, 0.1f, 1.8f), "WestFox");
+            CloneMon("shroom", new Vector3(-27f, 0.1f, 7f), "WestShroom");
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            cam.transform.position = new Vector3(-17f, 13f, -16f);
+            cam.transform.LookAt(new Vector3(-24f, 0f, -1f));
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int i = 0; i < 4; i++) cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_westzone.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            Debug.Log("[FIELD] captured Preview_westzone.png");
+        }
 
         // Wooden fence segments along both sides of the central path (x=+-2.7), with a gap at the plaza.
         public static void PlaceFence()

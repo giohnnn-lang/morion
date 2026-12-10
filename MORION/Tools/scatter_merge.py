@@ -9,9 +9,14 @@ import sys
 
 import bpy
 
-src, dst, count, seed, hmin, hmax = sys.argv[sys.argv.index("--") + 1:]
+args = sys.argv[sys.argv.index("--") + 1:]
+src, dst, count, seed, hmin, hmax = args[:6]
 count, seed = int(count), int(seed)
 hmin, hmax = float(hmin), float(hmax)
+# optional range: <xMin> <xMax> <zMin> <zMax> (Unity coords, defaults to the village field)
+x_lo, x_hi, z_lo, z_hi = (-19.0, 19.0, -19.0, 19.0)
+if len(args) >= 10:
+    x_lo, x_hi, z_lo, z_hi = (float(args[6]), float(args[7]), float(args[8]), float(args[9]))
 rng = random.Random(seed)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -44,8 +49,12 @@ RECTS = [
 ]
 
 
+if x_lo < -19.5:
+    RECTS.append((-34.0, -3.9, -1.5, -0.1))  # west path strip
+
+
 def excluded(ux, uz):
-    if abs(ux) > 19.5 or abs(uz) > 19.5:
+    if ux < x_lo - 0.5 or ux > x_hi + 0.5 or uz < z_lo - 0.5 or uz > z_hi + 0.5:
         return True
     for x0, z0, x1, z1 in RECTS:
         if x0 <= ux <= x1 and z0 <= uz <= z1:
@@ -61,7 +70,7 @@ copies = []
 tries = 0
 while len(copies) < count and tries < count * 60:
     tries += 1
-    ux, uz = rng.uniform(-19, 19), rng.uniform(-19, 19)
+    ux, uz = rng.uniform(x_lo, x_hi), rng.uniform(z_lo, z_hi)
     if excluded(ux, uz):
         continue
     if any((ux - px) ** 2 + (uz - pz) ** 2 < 1.1 ** 2 for px, pz in placed):
@@ -74,8 +83,9 @@ while len(copies) < count and tries < count * 60:
     s = h / proto_h
     ob.scale = (s, s, s)
     ob.rotation_euler = (0, 0, rng.uniform(0, 6.28318))
-    # Blender placement (x, -z); sink so the base sits 0.03 below ground
-    ob.location = (ux, -uz, -min(zs) * s - 0.03)
+    # Blender placement: FBX round-trip mirrors X in Unity (Blender +X -> Unity -X), Y -> Unity -Z.
+    # Negate both so authored Unity coords land correctly; sink so the base sits 0.03 below ground.
+    ob.location = (-ux, -uz, -min(zs) * s - 0.03)
     copies.append(ob)
 
 print(f"[SCATTER] placed={len(copies)} of {count} tries={tries} proto_h={proto_h:.3f}", flush=True)

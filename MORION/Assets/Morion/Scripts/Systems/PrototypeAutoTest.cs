@@ -104,6 +104,7 @@ namespace Morion
             PotionTest(results);
             DayNightTest(results);
             WeatherTest(results);
+            WestZoneTest(results);
             VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
@@ -323,6 +324,20 @@ namespace Morion
             bool saved = st2.RedPotions == 1 && st2.BluePotions == 1;
             bool ok = used && healed && refused && saved;
             results.Add($"POTION used={used} healed={healed} refusedFull={refused} saveRoundtrip={saved} {Verdict(ok)}");
+        }
+
+        // West zone: >=3 monsters west of x=-18, fence run + signpost under WestZone.
+        static void WestZoneTest(System.Collections.Generic.List<string> results)
+        {
+            int westMonsters = 0;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.transform.position.x < -18f) westMonsters++;
+            var zone = GameObject.Find("WestZone");
+            int fences = 0;
+            if (zone != null) foreach (Transform c in zone.transform) if (c.name.StartsWith("FenceW_")) fences++;
+            bool sign = zone != null && zone.transform.Find("WestSignpost") != null;
+            bool ok = westMonsters >= 3 && fences >= 20 && sign;
+            results.Add($"WESTZONE monsters={westMonsters} fences={fences} signpost={sign} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
