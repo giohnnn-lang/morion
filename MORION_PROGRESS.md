@@ -129,3 +129,4 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - `/goal` GOAL 6(완성 마감) 수립(.opencode/GOAL.md, GOAL 5 소급 완료 기록 포함), 사용자 지시대로 확인 없이 자율 진행.
 - PlayerController: 사망 시 IsDead 애니메이션(쓰러짐) 2.0초 후 스폰 지점(0,0.1,-4)으로 텔레포트 복귀, HP/MP 전부 회복, 골드 10% 차감, IsDead 해제(Dead→Idle 전이 추가), HUD 갱신. 몬스터 리스폰 패턴(CC 끄고 이동 후 켜기) 재사용.
 - 자기테스트 PLAYERDEATH 추가: 사망→2.00s 리스폰·스폰 복귀·골드 200→180·애니메이션 해제 PASS. 22항목 OVERALL PASS, 빌드 252MB.
+- NPC 대기 모션: 이장(QuestGiver)·포포(Shopkeeper) 메쉬에 미세 호흡 bob(±0.02~0.025m) 추가. 자기테스트 NPCIDLE PASS(범위 0.026/0.047), VISUAL_ALIGN 유지. 23항목 OVERALL PASS.

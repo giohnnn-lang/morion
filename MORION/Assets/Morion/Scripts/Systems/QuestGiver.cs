@@ -19,15 +19,23 @@ namespace Morion.Systems
         private QState _state = QState.NotAccepted;
         private int _lineIndex;
         private GameLoop _loop;
+        private Transform _bob;
+        private float _bobBaseY;
 
         void Start()
         {
             var player = GameObject.FindWithTag("Player");
             if (player != null) _loop = player.GetComponent<GameLoop>();
+            _bob = transform.Find("Visual/MorionVillager_HD_v1");
+            if (_bob != null) _bobBaseY = _bob.localPosition.y;
             RefreshQuestText();
         }
 
-        void Update() { RefreshQuestText(); }
+        void Update()
+        {
+            RefreshQuestText();
+            if (_bob != null) _bob.localPosition = new Vector3(_bob.localPosition.x, _bobBaseY + Mathf.Sin(Time.time * 1.6f) * 0.02f, _bob.localPosition.z);
+        }
 
         void RefreshQuestText()
         {

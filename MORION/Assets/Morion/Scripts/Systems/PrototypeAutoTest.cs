@@ -89,6 +89,7 @@ namespace Morion
             yield return FeelTest(results);
             yield return DeathTest(results);
             yield return PlayerDeathTest(results);
+            yield return NpcIdleTest(results);
             IconTest(results);
             PartTintTest(results);
             ShopTest(results);
@@ -142,6 +143,25 @@ namespace Morion
             bool animOk = anim != null && !anim.GetBool("IsDead");
             bool ok = died && alive && atSpawn && goldOk && animOk;
             results.Add($"PLAYERDEATH died={died} respawned={alive} in {took:F2}s atSpawn={atSpawn} gold 200->{ctl.State.Gold} animCleared={animOk} {Verdict(ok)}");
+        }
+
+        // NPC idle bob: villager + shopkeeper meshes breathe (local Y oscillates over ~2s).
+        static System.Collections.IEnumerator NpcIdleTest(System.Collections.Generic.List<string> results)
+        {
+            var vil = GameObject.Find("Villager/Visual/MorionVillager_HD_v1");
+            var popo = GameObject.Find("ShopStall/PopoHD");
+            if (vil == null || popo == null) { results.Add($"NPCIDLE vil={(vil != null ? "y" : "n")} popo={(popo != null ? "y" : "n")} FAIL"); yield break; }
+            float vMin = vil.transform.localPosition.y, vMax = vMin, pMin = popo.transform.localPosition.y, pMax = pMin;
+            float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 1.6f)
+            {
+                vMin = Mathf.Min(vMin, vil.transform.localPosition.y); vMax = Mathf.Max(vMax, vil.transform.localPosition.y);
+                pMin = Mathf.Min(pMin, popo.transform.localPosition.y); pMax = Mathf.Max(pMax, popo.transform.localPosition.y);
+                yield return null;
+            }
+            float vRange = vMax - vMin, pRange = pMax - pMin;
+            bool ok = vRange > 0.01f && pRange > 0.01f;
+            results.Add($"NPCIDLE vilRange={vRange:F3} popoRange={pRange:F3} {Verdict(ok)}");
         }
 
         // Monster death: hop/squash/puff then hidden (renderers + controller off); field monsters respawn alive at home.
