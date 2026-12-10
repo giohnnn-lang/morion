@@ -106,3 +106,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 이장(A-022): Tripo text-to-model로 흰머리 이장 생성 → 디시메이션 41k → `PlaceVillager`가 Villager/Visual 아래 1.55m로 배치(플레이스홀더 Body/Head 비활성), 메시 꼭짓점 기준 MeasureMesh로 중심·바닥 정렬. 넓은 밀짚모자 v1은 쿼터뷰 카메라에서 얼굴이 가려져 폐기하고 모자 없는 v2로 교체, v2는 yaw 90°로 정면(+Z) 향하게 배치. Preview_villager_close.png 검수.
 - 참고: Gemini CLI(0.72.0)에는 이미지 모델이 없어 4뷰 계획 대신 히로인과 같은 Tripo text-to-model 경로 사용. 상자 텍스처링 단독 작업은 1회 실패해 텍스처 포함 생성으로 대체.
 - 재빌드 231MB, 자기테스트 20항목 OVERALL PASS (VISUAL_ALIGN checked=8 포함). 모든 Unity/Blender 실행은 숨김 백그라운드(batchmode + -quit)로 수행.
+
+## 2026-12-10 (계속17) — 필드 개선: 풀·덤불·울타리·땅 색 (COMPLETED)
+- 풀·꽃(A-023): Tripo HD 풀밭 모델(꽃 포함) → 디시메이션 1.5k → 신규 `Tools/scatter_merge.py`가 경로(|x|<2.4)·집 3채·던전·상점·상자·이장·몬스터 스폰을 회피하며 55개(높이 0.30~0.50m, 시드 42)를 하나의 메쉬로 병합(82k tris, 드로우콜 1). `FieldSetup.PlaceGrass`, Preview_field_grass*.png 검수. 주의: FBX 텍스처 참조 이름(MorionGrass_HD_v1_basecolor.jpg) 그대로 복사해야 함.
+- 덤불(A-024): 같은 파이프라인, 14개(0.70~1.15m, 시드 7), 단일 메쉬 35k tris. `PlaceBushes`, Preview_field_bushes*.png.
+- 울타리(A-025): Tripo HD 울타리 세그먼트 → 디시메이션 3k → `PlaceFence`가 중앙 길 양쪽(x=±2.7, 광장 |z|<1.8 간격) 24세그먼트를 2.2m 간격으로 배치해 세그먼트별 BoxCollider 부여. Preview_fence_close.png 검수.
+- 땅·길 색 + 스케일 버그 수정: Unity Plane 프리미티브는 10x10 유닛이라 기존 Path 스케일(4,1,30)이 40x300m 시트가 되어 필드 전체를 덮고 있었음(기존 크림색 필드의 정체). Path 스케일을 (0.4,1,3)=4x30m으로 수정하고 Ground (0.30,0.58,0.28)/Path (0.76,0.62,0.40)로 색 보정. `FixGroundColors`, Preview_field_ground*.png 검수.
+- 재빌드 247MB, 자기테스트 20항목 OVERALL PASS.

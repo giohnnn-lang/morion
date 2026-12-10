@@ -31,6 +31,9 @@
 | A-020 | 필드 바위 | Tripo HD v3.5 detailed → decimate_fbx.py 15k (Art/Village/MorionRock_HD_v1.fbx, 원본 ArtSource/TripoRock) | ✅ INTEGRATED | 10개(기존 6 + 추가 4), 크기·방향 시드 변형, Preview_field_rocks*.png |
 | A-021 | 보물상자 | Tripo HD v3.5 textured → decimate_fbx.py 20k → split_lid_fbx.py 0.55 (Art/Chest/MorionChest_HD_v1.fbx, 원본 ArtSource/TripoChest) | ✅ INTEGRATED | Base/Lid 분리, 뒷쪽 림 경첩 피벗으로 기존 Interactable 열림 연출 유지. Preview_chest*.png |
 | A-022 | NPC 이장 | Tripo HD v3.5 text-to-model → decimate_fbx.py 41k (Art/Villager/MorionVillager_HD_v1.fbx, 원본 ArtSource/TripoVillager2) | ✅ INTEGRATED | 흰머리·콧수염 이장 1.55m, 플레이스홀더 Body/Head 비활성화. Preview_villager_close.png (넓은 밀짚모자 v1은 폐기) |
+| A-023 | 풀·꽃 산개 | Tripo HD v3.5 → decimate_fbx.py 1.5k → scatter_merge.py 55개 병합 (Art/Field/MorionGrassScatter_v1.fbx, 원본 ArtSource/TripoGrass) | ✅ INTEGRATED | 단일 메쉬 82k tris/드로우콜 1, 경로·건물·던전 회피 배치, Preview_field_grass*.png |
+| A-024 | 덤불 산개 | Tripo HD v3.5 → decimate_fbx.py 2.5k → scatter_merge.py 14개 병합 (Art/Field/MorionBushScatter_v1.fbx, 원본 ArtSource/TripoBush) | ✅ INTEGRATED | 단일 메쉬 35k tris, Preview_field_bushes*.png |
+| A-025 | 길 울타리 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Field/MorionFence_HD_v1.fbx, 원본 ArtSource/TripoFence) | ✅ INTEGRATED | 중앙 길 양쪽 24세그먼트(광장 간격), 세그먼트별 BoxCollider, Preview_fence_close.png |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

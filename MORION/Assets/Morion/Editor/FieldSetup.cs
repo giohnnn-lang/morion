@@ -288,6 +288,113 @@ namespace MorionEditor
             Debug.Log("[FIELD] captured Preview_villager_close.png");
         }
 
+        // Merged scatter meshes (Blender scatter_merge.py): vertices already in field coords, one draw call.
+        static void PlaceScatter(string fbx, string holderName, string preview)
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var old = GameObject.Find(holderName);
+            if (old != null) Object.DestroyImmediate(old);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (prefab == null) throw new System.Exception($"[FIELD] missing {fbx}");
+            var holder = new GameObject(holderName);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder.transform);
+            inst.name = holderName + "_mesh";
+            var b = MeasureMesh(inst);
+            Debug.Log($"[FIELD] {holderName} bounds size={b.size} center={b.center} min={b.min}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            CaptureOverview(preview);
+        }
+
+        public static void PlaceGrass() => PlaceScatter("Assets/Morion/Art/Field/MorionGrassScatter_v1.fbx", "FieldGrassHD", "Preview_field_grass.png");
+
+        public static void PlaceBushes() => PlaceScatter("Assets/Morion/Art/Field/MorionBushScatter_v1.fbx", "FieldBushHD", "Preview_field_bushes.png");
+
+        // Wooden fence segments along both sides of the central path (x=+-2.7), with a gap at the plaza.
+        public static void PlaceFence()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var old = GameObject.Find("FenceHD");
+            if (old != null) Object.DestroyImmediate(old);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Field/MorionFence_HD_v1.fbx");
+            if (prefab == null) throw new System.Exception("[FIELD] missing MorionFence_HD_v1.fbx");
+            var holder = new GameObject("FenceHD");
+            const float segLen = 2.2f;
+            const float yawDeg = 0f;
+            int placed = 0;
+            for (float z = -13.2f; z <= 13.3f; z += segLen)
+            {
+                if (Mathf.Abs(z) < 1.8f) continue;
+                foreach (float x in new[] { -2.7f, 2.7f })
+                {
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder.transform);
+                    inst.name = $"Fence_{placed}";
+                    inst.transform.localRotation = Quaternion.Euler(0f, yawDeg, 0f) * inst.transform.localRotation;
+                    var b0 = MeasureMesh(inst);
+                    float len = Mathf.Max(b0.size.x, b0.size.z);
+                    inst.transform.localScale *= segLen / Mathf.Max(0.01f, len);
+                    var b1 = MeasureMesh(inst);
+                    inst.transform.position += new Vector3(x - b1.center.x, -b1.min.y, z - b1.center.z);
+                    var b2 = MeasureMesh(inst);
+                    var box = inst.AddComponent<BoxCollider>();
+                    var s = inst.transform.lossyScale;
+                    box.size = new Vector3(b2.size.x / s.x, b2.size.y / s.y, b2.size.z / s.z);
+                    box.center = inst.transform.InverseTransformPoint(b2.center);
+                    placed++;
+                }
+            }
+            Debug.Log($"[FIELD] fence segments={placed}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            cam.transform.position = new Vector3(-1.5f, 2.0f, 5.5f); cam.transform.LookAt(new Vector3(2.7f, 0.6f, 2.5f));
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int w = 0; w < 4; w++) cam.Render();
+            var prevRt = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prevRt; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_fence_close.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            Debug.Log("[FIELD] captured Preview_fence_close.png");
+        }
+
+        // Deepen ground/path colors for contrast (pale washed-out planes read as one cream sheet from the game camera).
+        public static void FixGroundColors()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            foreach (var (matName, col) in new[]
+            {
+                ("Ground", new Color(0.30f, 0.58f, 0.28f)),
+                ("Path", new Color(0.76f, 0.62f, 0.40f)),
+            })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Morion/Materials/{matName}.mat");
+                if (m == null) throw new System.Exception($"[FIELD] missing material {matName}");
+                Debug.Log($"[FIELD] {matName} shader={m.shader.name} before color={m.color}");
+                m.color = col;
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", col);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.05f);
+                EditorUtility.SetDirty(m);
+            }
+            AssetDatabase.SaveAssets();
+            // Unity's Plane primitive is 10x10 units: the authored Path scale (4,1,30) made a 40x300 m
+            // sheet covering the whole field (that cream sheet WAS the path). Shrink to a real 4x30 m path.
+            var pathGo = GameObject.Find("Path");
+            if (pathGo != null)
+            {
+                pathGo.transform.localScale = new Vector3(0.4f, 1f, 3f);
+                EditorUtility.SetDirty(pathGo.transform);
+                Debug.Log($"[FIELD] Path scale fixed to {pathGo.transform.localScale} pos={pathGo.transform.position}");
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            CaptureOverview("Preview_field_ground.png");
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
