@@ -169,12 +169,18 @@
 
 - 제목: 마감 다듬기 — 일시정지 메뉴·집 45k·WebGL 검증
 - 목표 문장: Esc 일시정지 메뉴(계속/저장/종료)를 완성하고, 집 메쉬 45k 중간 감량을 캡처로 검증하며, WebGL 빌드가 성공하는지 확인한다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] Esc로 일시정지 열기/닫기 (timeScale 0/1, MenuState 등록, 입력 차단), 자기테스트 PAUSE PASS
   - [x] 집 45k 감량: 48,030 tris 달성, 이음부 보호로 캡처에서 구멍 없음 확인 (30k는 구멍 발생으로 폐기 확정)
-  - [ ] WebGL 빌드 성공 (BuildsWebGL/MORION)
-  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+  - [x] WebGL 빌드 성공 (BuildsWebGL/)
+  - [x] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
 - 차단 요소:
   - 없음.
+
+## 증거 (GOAL 8)
+- 일시정지: `PAUSE open=True close=True PASS` (morion_selftest_pause.log) + Preview_pause.png, 커밋 1981f72
+- 집 48k: unity_lod_import45.log (House 770010→48030), Preview_lod_House_after.png 온전 확인, 커밋 f6d9b8a
+- WebGL: `[BUILD-WEBGL] result=Succeeded size=117738588 errors=0` (unity_build_webgl2.log), BuildsWebGL/index.html + data.gz 74MB + wasm.gz 9.2MB 확인
+- Windows 최종: 빌드 242MB, 자기테스트 25항목 OVERALL PASS

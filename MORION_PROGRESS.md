@@ -151,6 +151,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속26) — WebGL 빌드 검증 (COMPLETED, GOAL 8 완료)
+- `FieldSetup.BuildWebGL`: 성공, 총 117,738,588 bytes, 오류 0. BuildsWebGL/index.html + data.gz(74MB) + wasm.gz(9.2MB) 확인. 브라우저 실행은 범위 외(빌드 성공이 기준).
+- Windows 빌드 242MB + 자기테스트 25항목 OVERALL PASS 유지. GOAL 8 COMPLETED.
+
 ## 2026-12-11 (계속25) — 집 45k 감량 성공 (COMPLETED)
 - LOD 타겟 60000→45000 재실행: House 770010→48030 tris(이음부 보호 유지), Preview_lod_House_after.png에서 구멍 없이 온전함 확인. LOD Import 후 HeroineParts.Run 재실행 필수(파츠 4서브메시 복원) — 자기테스트 PARTS PASS, 25항목 OVERALL PASS, 빌드 242MB.
 

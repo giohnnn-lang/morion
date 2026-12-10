@@ -522,6 +522,25 @@ namespace MorionEditor
             Debug.Log("[FIELD] captured Preview_pause.png");
         }
 
+        // WebGL build verification (GOAL 8): success + output presence is the criterion (browser run is out of scope).
+        public static void BuildWebGL()
+        {
+            URPSetup.ConvertMaterials();
+            var outPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "BuildsWebGL"));
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/Morion/Scenes/MorionPrototype.unity" },
+                locationPathName = outPath,
+                targetGroup = UnityEditor.BuildTargetGroup.WebGL,
+                target = UnityEditor.BuildTarget.WebGL,
+                options = UnityEditor.BuildOptions.None
+            };
+            var report = UnityEditor.BuildPipeline.BuildPlayer(opts);
+            Debug.Log($"[BUILD-WEBGL] result={report.summary.result} size={report.summary.totalSize} errors={report.summary.totalErrors} out={outPath}");
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new System.Exception("WebGL build failed: " + report.summary.result);
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();

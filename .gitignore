@@ -6,6 +6,7 @@
 *.sln
 # Builds
 **/Builds/
+**/BuildsWebGL/
 # Logs at root
 unity_*.log
 blender_*.log
