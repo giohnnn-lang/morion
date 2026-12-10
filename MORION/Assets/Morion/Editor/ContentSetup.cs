@@ -103,6 +103,7 @@ namespace MorionEditor
                     float s = longest > 0.001f ? 0.95f / longest : 1f;
                     swordInst.transform.localScale = Vector3.one * s;
                     foreach (var col in swordInst.GetComponentsInChildren<Collider>()) col.enabled = false;
+                    SwordGrip.AlignGrip(swordInst.transform, hand); // FBX pivot is mesh center; put the grip in the hand (B-008)
                     Debug.Log($"[CONTENT] sword attached to R_Hand scale={s:F2} bounds={Measure(swordInst).size}");
                 }
                 else Debug.LogWarning($"[CONTENT] sword/hand missing hand={hand != null} prefab={swordPrefab != null}");

@@ -58,3 +58,7 @@
 ## 상태 표기 규칙
 BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOCKED
 코드만 쓴 상태는 COMPLETED가 아니다. Unity 실행+테스트 통과 시에만 COMPLETED.
+
+## 2026-12-10 (계속8) — 디시메이션 주인공 모션 검증 + 검 손잡이 (B-008)
+- 배치모드 포즈 캡처가 재스키닝되지 않는 착시를 발견, BakeMesh 프록시 캡처로 교체 후 걷기·베기 포즈 재검증: 줄인 주인공 메쉬 변형 정상.
+- 검 손잡이를 R_Hand 본에 정렬(`SwordGrip.AlignGrip`, ContentSetup 재실행 시에도 유지). 재빌드 180MB, 자기테스트 OVERALL PASS.

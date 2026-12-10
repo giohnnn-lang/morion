@@ -149,9 +149,20 @@ namespace MorionEditor
                 var clip = clips.FirstOrDefault(c => c.name == clipName);
                 if (clip == null) throw new System.Exception("[LOD] missing clip " + clipName);
                 clip.SampleAnimation(heroine, time);
-                var fwd = heroine.transform.forward;
-                Capture(cam, smr, $"Preview_pose_{clipName}_{time:F1}_front.png", fwd * 1.4f + Vector3.up * 0.4f + heroine.transform.right * 0.5f);
-                Debug.Log($"[LOD] pose {clipName}@{time:F1} bounds={smr.bounds.size}");
+                // Batchmode Render() does not re-skin after SampleAnimation, so render a baked copy of the pose.
+                var baked = new Mesh();
+                smr.BakeMesh(baked, true);
+                var proxy = new GameObject("PosedProxy");
+                proxy.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                proxy.AddComponent<MeshFilter>().sharedMesh = baked;
+                var pr = proxy.AddComponent<MeshRenderer>();
+                pr.sharedMaterials = smr.sharedMaterials;
+                smr.enabled = false;
+                Capture(cam, pr, $"Preview_pose_{clipName}_{time:F1}.png");
+                Capture(cam, pr, $"Preview_pose_{clipName}_{time:F1}_side.png", new Vector3(-1f, 0.4f, 0.2f));
+                Debug.Log($"[LOD] pose {clipName}@{time:F1} bakedBounds={pr.bounds.size}");
+                smr.enabled = true;
+                Object.DestroyImmediate(proxy); Object.DestroyImmediate(baked);
             }
         }
 
