@@ -243,6 +243,9 @@ namespace MorionEditor
     {
         public static void Build()
         {
+            // FBX sub-materials regenerate as Standard on reimport; convert to URP Lit in this session before building.
+            int converted = URPSetup.ConvertMaterials();
+            Debug.Log($"[BUILD] URP materials converted={converted}");
             string outPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "MORION.exe"));
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             var opts = new BuildPlayerOptions

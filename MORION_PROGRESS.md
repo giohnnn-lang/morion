@@ -45,6 +45,11 @@
 - JobSetup으로 씬 배선 후 재빌드(356MB) 자기테스트 OVERALL PASS (`JOBS assets=2 ... fracOk=True mageSave=True PASS`).
 - 다음 후속: URP 전환, 리메시/LOD 최적화, 추가 직업.
 
+## 2026-12-10 (계속6) — URP 전환 + 디시메이션 리메시 (/goal GOAL 2 COMPLETED)
+- URP 17.3.0 패키지 추가, 파이프라인/렌더러 에셋(`Settings/URP_*`) 생성·할당, 머티리얼 23종 Lit 변환, 카메라 데이터 추가. 프리뷰 렌더로 핑크 없음 확인 (첫 렌더 워밍업 이슈는 3회 웜업 렌더로 해결, 빌드 시에도 변환 강제).
+- 정점 클러스터링 디시메이터(`LODBuilder`)로 주인공 196.7만→7.8만 tris, 보스 98만→7.3만 tris 게임용 메쉬 교체 (원본 FBX 보존). 빌드 356MB→236MB, 자기테스트 OVERALL PASS.
+- 알려진 이슈: 디시메이션 후 머리 이음부 텍스처 번짐 소량 — 게임 카메라 거리에서 재확인 필요.
+
 ## 상태 표기 규칙
 BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOCKED
 코드만 쓴 상태는 COMPLETED가 아니다. Unity 실행+테스트 통과 시에만 COMPLETED.

@@ -22,6 +22,7 @@
 | A-011 | 몬스터: 버섯 도령 | Tripo HD detailed | ✅ INTEGRATED | 필드 배치, 바운스 애니메이션, HP55/XP24 |
 | A-012 | 무기:HD 롱소드 | Tripo HD detailed | ✅ INTEGRATED | R_Hand 본체 부착(휴대 자세), Preview_sword.png 검수 |
 | A-013 | 직업 데이터 2종 (검사/마법사) | 자체 SO (Resources/MorionJobs) | ✅ INTEGRATED | Tab 전환, 직업별 스탯·성장·허용 스킬·배율, SaveData JobId 연동 |
+| A-014 | 디시메이션 게임용 메쉬 (주인공·보스) | 자체 LODBuilder (Art/Decimated) | ✅ INTEGRATED | 주인공 196.7만→7.8만 tris, 보스 98만→7.3만 tris. 원본 FBX 보존, 씬은 게임용 메쉬 사용 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

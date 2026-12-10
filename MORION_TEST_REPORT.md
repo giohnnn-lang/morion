@@ -29,6 +29,9 @@
 | 몬스터2종/검/퀘스트 통합 | ContentSetup (숨김) | ✅ Preview_monsters/sword/anim_walk/anim_slash.png 검수 (여우 배치, 검 휴대, Walk/Slash 포즈 변화) |
 | 통합본 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: BOSS monsters=6, QUEST assets=1 giver=yes, SWORD attached=yes, 356MB, exit 0 |
 | 직업 전환 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: JOBS assets=2 defsOk=True switchMage=True fracOk=True mageSave=True back=True mageMP=110, exit 0 (morion_selftest_jobs.log) |
+| URP 전환 | URPSetup.Convert (숨김) | ✅ Preview_urp.png: 핑크 머티리얼 없음, 주인공·집·나무 정상 렌더 (첫 프레임 셰이더 워밍업 이슈 → 3회 웜업 렌더로 해결) |
+| 디시메이션 리메시 | LODBuilder (숨김) | ✅ 주인공 1,967,006→78,032 tris, 보스 979,968→73,368 tris. Preview_decimated.png: 실루엣 유지, 머리 이음부 텍스처 번짐 소량 |
+| URP 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS 전 항목 (JOBS 포함), 236MB (356MB에서 감소), exit 0 |
 | Walk 샘플 검 위치 | - | ⚠️ 에디터 샘플에서 검 위치 어긋남 소지 — 실제 플레이 Animator에서 재확인 필요 (정직 기록) |
 | Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
 | Craft Anything | - | ⛔ 미실시 (미설치) |

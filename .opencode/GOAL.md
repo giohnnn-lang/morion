@@ -32,3 +32,24 @@
 
 ## 완료 이력
 - (이전 목표 없음 — `/goal` 커맨드 최초 생성 후 첫 목표)
+
+---
+
+# GOAL 2
+
+- 제목: URP 전환 + 대용량 메쉬 리메시 최적화
+- 목표 문장: Built-in RP에서 URP로 전환해 핑크 머티리얼 없이 정상 렌더링하고, 주인공/보스 등 대형 메쉬를 디시메이션한 게임용 메쉬로 대체해 빌드 크기와 렌더 부하를 줄인다 (원본 에셋은 보관).
+- 상태: `COMPLETED`
+- 시작: 2026-12-10
+
+## 완료 기준 (검증 가능)
+- [x] `com.unity.render-pipelines.universal` 패키지 resolve 성공, GraphicsSettings에 URP 파이프라인 자산 할당
+- [x] 씬 머티리얼이 URP Lit로 변환되고 미리보기 렌더에서 핑크 머티리얼이 없음
+- [x] 주인공(196만 tris)·보스(98만 tris) 등 대형 메쉬가 디시메이션 게임용 메쉬(약 8만 이하)로 씬에서 교체됨 (원본 FBX 보존)
+- [x] Unity Windows 빌드 성공 + `-morionSelfTest` `OVERALL PASS` 유지
+- [x] 빌드 크기/메쉬 트라이 수가 문서에 기록됨
+
+## 증거 (GOAL 2)
+- URP: `[URP] materials converted=23`, Preview_urp.png에서 핑크 없이 정상 렌더 (첫 렌더 셰이더 워밍업 필요 — 스크린샷 전 3회 웜업 렌더로 해결)
+- 디시메이션: 주인공 1,967,006 tris → 78,032 tris, 보스 979,968 → 73,368 tris (원본 FBX 보존, 게임용은 `Art/Decimated/`). Preview_decimated.png 검수 — 실루엣 유지, 머리카락 이음부에 텍스처 번짐 자국 소량 (게임 거리 확인 필요)
+- 빌드: 356MB → 236MB, `result=Succeeded errors=0`. 자기테스트 `OVERALL PASS` (morion_selftest_urp.log)
