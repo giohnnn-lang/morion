@@ -27,6 +27,7 @@ namespace Morion
             _hud = FindFirstObjectByType<HudController>();
             Bgm.Ensure();
             BossBarUI.Ensure();
+            WeatherSystem.Ensure();
             Catalog = ItemCatalog.Load();
             if (HitFeedback.Instance == null) new GameObject("HitFeedback").AddComponent<HitFeedback>();
             LoadJobs();

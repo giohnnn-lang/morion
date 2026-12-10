@@ -103,6 +103,7 @@ namespace Morion
             DustTest(results);
             PotionTest(results);
             DayNightTest(results);
+            WeatherTest(results);
             VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
@@ -244,6 +245,22 @@ namespace Morion
             bool ok = noonSun > 0.8f && nightSun < 0.35f && nightTorchBoost >= noonTorch2;
             results.Add($"DAYNIGHT noonSun={noonSun:F2} nightSun={nightSun:F2} torchNoon={noonTorch2:F1} torchNight={nightTorchBoost:F1} {Verdict(ok)}");
             cycle.Apply(0.08f);
+        }
+
+        // Weather: ForceState(Rain) starts particles+audio clip; ForceState(Clear) stops emission.
+        static void WeatherTest(System.Collections.Generic.List<string> results)
+        {
+            var w = Systems.WeatherSystem.Ensure();
+            w.ForceState(Systems.WeatherSystem.WeatherState.Rain);
+            bool rainOk = w.State == Systems.WeatherSystem.WeatherState.Rain
+                && w.RainParticles != null && w.RainParticles.isPlaying
+                && w.RainParticles.emission.rateOverTime.constant > 0f
+                && w.RainAudio != null && w.RainAudio.clip != null && w.RainAudio.loop
+                && w.RainAudio.clip.length > 1.5f;
+            w.ForceState(Systems.WeatherSystem.WeatherState.Clear);
+            bool clearOk = w.State == Systems.WeatherSystem.WeatherState.Clear && !w.RainParticles.isEmitting;
+            bool ok = rainOk && clearOk;
+            results.Add($"WEATHER rain={rainOk} clear={clearOk} {Verdict(ok)}");
         }
 
         // Boss HP bar: hidden far away, shown (mostly full) near the boss, hidden again after returning.

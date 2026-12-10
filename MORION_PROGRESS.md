@@ -160,6 +160,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속32) — 보스 HP 바 (COMPLETED)
 - `UI/BossBarUI.cs`: 보스(XP보상≥100) 20m 이내 접근 시 상단 중앙 HP 바 표시, GameLoop.Init에서 Ensure. 자기테스트 BOSSBAR PASS(근접 표시·복귀 후 숨김). 30항목 OVERALL PASS.
 
+## 2026-12-11 (계속36) — 날씨 시스템 (COMPLETED)
+- `Systems/WeatherSystem.cs`: Clear/Rain 랜덤 타이머 전환, 플레이어를 따라다니는 비 파티클(스트레치 렌더+URP 파티클 머티리얼)+절차적 노이즈 루프 오디오. GameLoop.Init에서 Ensure. Preview_weather_rain.png 검수(파랑 빗줄기). WEATHER 테스트 PASS, 29항목 OVERALL PASS.
+
 ## 2026-12-11 (계속35) — 미니맵 마커 (COMPLETED)
 - 퀘스트(금색, Ready 시 펄스)·상점(파랑)·던전 입구(보라) 마커를 플레이어 기준 상대위치로 프레임 가장자리에 클램프 표시. MINIMAP 테스트에 마커 경계 검사 추가 PASS, Preview_minimap_hud.png 검수.
 

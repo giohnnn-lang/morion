@@ -802,6 +802,36 @@ namespace MorionEditor
             AssetDatabase.SaveAssets();
         }
 
+        // Rain visual check in edit mode: temp WeatherSystem, simulate particles, render village overview.
+        public static void CaptureWeather()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var go = new GameObject("WeatherCapture");
+            var w = go.AddComponent<Morion.Systems.WeatherSystem>();
+            w.ForceState(Morion.Systems.WeatherSystem.WeatherState.Rain);
+            var player = GameObject.Find("Player");
+            if (w.RainParticles != null)
+            {
+                w.RainParticles.transform.position = player.transform.position + new Vector3(0f, 13f, 0f);
+                w.RainParticles.Simulate(1.6f, true, true);
+            }
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            cam.transform.position = new Vector3(-4f, 15f, -24f);
+            cam.transform.LookAt(new Vector3(0f, 0f, -2f));
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int i = 0; i < 4; i++) cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_weather_rain.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            Object.DestroyImmediate(go);
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); // discard temp objects
+            Debug.Log("[FIELD] captured Preview_weather_rain.png");
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
