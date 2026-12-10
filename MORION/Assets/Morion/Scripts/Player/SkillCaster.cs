@@ -17,6 +17,7 @@ namespace Morion
         private PlayerController _player;
         private Combatant _body;
         private CharacterController _cc;
+        private Animator _animator;
         private readonly Dictionary<string, float> _cdEnd = new();
 
         class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public Color Col; public bool Crit; }
@@ -101,6 +102,7 @@ namespace Morion
             if (st.CurrentMP < mpCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(mpCost)})"); return false; }
 
             st.CurrentMP -= mpCost;
+            (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
             _cdEnd[s.Id] = Time.time + (job != null ? job.GetEffectiveCooldown(s) : s.CooldownSeconds);
             var stats = st.ComputeStats();
             bool crit = Random.value < stats.CritChance;

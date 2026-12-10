@@ -181,7 +181,8 @@ namespace Morion.Player
 
         void DoAttack(Morion.Core.StatBlock stats)
         {
-            _animator?.SetTrigger("Attack");
+            int swing = _comboStep;
+            _animator?.SetTrigger(swing == 1 ? "Attack2" : "Attack");
             _attackCd = 1f / Mathf.Max(0.5f, stats.AttackSpeed);
             _comboStep = (_comboStep + 1) % 3;
             _comboWindow = 0.9f;

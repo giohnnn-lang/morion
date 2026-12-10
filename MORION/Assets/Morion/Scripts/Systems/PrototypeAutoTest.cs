@@ -114,8 +114,10 @@ namespace Morion
                 c => c != null && c.name.ToLowerInvariant().Contains(n)) ? "y" : "n";
             bool ok = hasAnimator
                 && Param("Jump") == "y" && Param("Dodge") == "y" && Param("Hurt") == "y" && Param("IsDead") == "y"
-                && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y";
-            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} {Verdict(ok)}");
+                && Param("Cast") == "y" && Param("Attack2") == "y"
+                && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y"
+                && Clip("cast") == "y" && Clip("attack2") == "y";
+            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} {Verdict(ok)}");
         }
 
         // Player death: fall-down (IsDead) -> respawn at spawn with full HP, 10% gold lost, animator cleared.

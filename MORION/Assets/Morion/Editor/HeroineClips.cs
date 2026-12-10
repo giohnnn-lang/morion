@@ -28,7 +28,7 @@ namespace MorionEditor
             // distinguish death (~3s) vs dodge (~1s) by elimination + length.
             AnimationClip FindExact(string w) => clips.FirstOrDefault(c => c.name.Equals(w, System.StringComparison.OrdinalIgnoreCase));
             AnimationClip FindLoose(string w) => clips.FirstOrDefault(c => !c.name.StartsWith("__preview__") && c.name.ToLowerInvariant().Contains(w));
-            var known = new System.Collections.Generic.HashSet<string> { "idle", "walk", "run", "slash", "jump", "hurt", "flip", "fall" };
+            var known = new System.Collections.Generic.HashSet<string> { "idle", "walk", "run", "slash", "jump", "hurt", "flip", "fall", "cast_a_spell", "chop" };
             var customs = clips.Where(c => !c.name.StartsWith("__preview__") && !known.Contains(c.name.ToLowerInvariant()))
                                .OrderBy(c => c.length).ToList();
             var dodgeSrc = customs.FirstOrDefault();
@@ -40,6 +40,8 @@ namespace MorionEditor
                 ("hurt", FindExact("hurt") ?? FindLoose("hurt")),
                 ("dodge", dodgeSrc),
                 ("death", deathSrc),
+                ("cast", FindExact("cast_a_spell") ?? FindLoose("cast")),
+                ("attack2", FindExact("chop") ?? FindLoose("chop")),
             };
             foreach (var (w, src) in wantedMap)
             {
@@ -68,6 +70,8 @@ namespace MorionEditor
                 ("Dodge", AnimatorControllerParameterType.Trigger),
                 ("Hurt", AnimatorControllerParameterType.Trigger),
                 ("IsDead", AnimatorControllerParameterType.Bool),
+                ("Cast", AnimatorControllerParameterType.Trigger),
+                ("Attack2", AnimatorControllerParameterType.Trigger),
             })
             {
                 if (!HasParam(n)) controller.AddParameter(n, t);
@@ -91,13 +95,17 @@ namespace MorionEditor
             var dodge = GetOrAdd("Dodge", LoadClip("dodge")); dodge.speed = 2.2f;
             var hurt = GetOrAdd("Hurt", LoadClip("hurt")); hurt.speed = 4.0f;
             var dead = GetOrAdd("Dead", LoadClip("death"));
+            var cast = GetOrAdd("Cast", LoadClip("cast")); cast.speed = 1.4f;
+            var attack2 = GetOrAdd("Attack2", LoadClip("attack2")); attack2.speed = 1.2f;
             foreach (var from in new[] { idle, walk, run })
             {
                 if (!HasTrans(from, "Jump", jump)) { var t = from.AddTransition(jump); t.hasExitTime = false; t.AddCondition(AnimatorConditionMode.If, 0f, "Jump"); }
                 if (!HasTrans(from, "Dodge", dodge)) { var t = from.AddTransition(dodge); t.hasExitTime = false; t.AddCondition(AnimatorConditionMode.If, 0f, "Dodge"); }
                 if (!HasTrans(from, "Hurt", hurt)) { var t = from.AddTransition(hurt); t.hasExitTime = false; t.AddCondition(AnimatorConditionMode.If, 0f, "Hurt"); }
+                if (!HasTrans(from, "Cast", cast)) { var t = from.AddTransition(cast); t.hasExitTime = false; t.AddCondition(AnimatorConditionMode.If, 0f, "Cast"); }
+                if (!HasTrans(from, "Attack2", attack2)) { var t = from.AddTransition(attack2); t.hasExitTime = false; t.AddCondition(AnimatorConditionMode.If, 0f, "Attack2"); }
             }
-            foreach (var (from, exit) in new[] { (jump, 0.85f), (dodge, 0.85f), (hurt, 0.12f) })
+            foreach (var (from, exit) in new[] { (jump, 0.85f), (dodge, 0.85f), (hurt, 0.12f), (cast, 0.85f), (attack2, 0.85f) })
             {
                 if (!from.transitions.Any(t => t.destinationState == idle))
                 {
@@ -128,7 +136,7 @@ namespace MorionEditor
             if (hero == null) { Debug.LogError("[HCLIPS] HeroineHD not found"); return; }
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
             var basePos = hero.transform.position;
-            foreach (var (name, atSec) in new[] { ("jump", 0.9f), ("dodge", 0.32f), ("hurt", 0.6f), ("death", 2.6f) })
+            foreach (var (name, atSec) in new[] { ("jump", 0.9f), ("dodge", 0.32f), ("hurt", 0.6f), ("death", 2.6f), ("cast", 0.8f), ("attack2", 0.4f) })
             {
                 var clip = LoadClip(name);
                 if (clip == null) { Debug.LogError($"[HCLIPS] missing clip {name}"); continue; }
