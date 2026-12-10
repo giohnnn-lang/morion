@@ -25,6 +25,9 @@ namespace Morion.Player
         private float _comboWindow;
         private float _skillCd;
         private float _swingT = 1f;
+        private bool _wasGrounded = true;
+        private float _stepTimer;
+        public int DustPuffs { get; private set; }
         private Vector3 _spawnPos;
         private Quaternion _spawnRot;
         private float _respawnTimer = -1f;
@@ -117,10 +120,21 @@ namespace Morion.Player
                 velocity = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f);
             }
 
+            float vyBefore = _vy;
             if (_cc.isGrounded && _vy < 0f) _vy = -1f;
             _vy += Physics.gravity.y * Time.deltaTime;
             velocity.y = _vy;
             _cc.Move(velocity * Time.deltaTime);
+            // footstep + landing dust
+            bool groundedNow = _cc.isGrounded;
+            if (groundedNow && !_wasGrounded && vyBefore < -2f) EmitDust(7);
+            _wasGrounded = groundedNow;
+            Vector3 flatNow = velocity; flatNow.y = 0f;
+            if (groundedNow && flatNow.magnitude > 0.5f)
+            {
+                _stepTimer -= Time.deltaTime;
+                if (_stepTimer <= 0f) { EmitDust(2); _stepTimer = sprint ? 0.16f : 0.24f; }
+            }
 
             if (_animator != null)
             {
@@ -158,6 +172,13 @@ namespace Morion.Player
             var visual = transform.Find("Visual");
             if (visual != null && hasInput && _cc.isGrounded)
                 visual.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * (sprint ? 12f : 9f))) * 0.06f, 0f);
+        }
+
+        public void EmitDust(int count)
+        {
+            DustPuffs += count;
+            var hf = HitFeedback.Instance;
+            if (hf != null) hf.Burst(transform.position + Vector3.up * 0.12f, count, new Color(0.78f, 0.70f, 0.55f, 1f));
         }
 
         // Death flow: fall-down anim (IsDead) -> respawn at spawn point, full HP/MP, 10% gold lost.

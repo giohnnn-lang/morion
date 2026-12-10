@@ -151,6 +151,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속33) — 발자국·착지 먼지 (COMPLETED)
+- PlayerController: 이동 중 지면 접지 시 주기적 먼지(EmitDust→HitFeedback.Burst), 착지 시 큰 먼지. DUST 테스트 PASS(카운터 증가). 31항목 OVERALL PASS.
+
 ## 2026-12-11 (계속32) — 보스 HP 바 (COMPLETED)
 - `UI/BossBarUI.cs`: 보스(XP보상≥100) 20m 이내 접근 시 상단 중앙 HP 바 표시, GameLoop.Init에서 Ensure. 자기테스트 BOSSBAR PASS(근접 표시·복귀 후 숨김). 30항목 OVERALL PASS.
 

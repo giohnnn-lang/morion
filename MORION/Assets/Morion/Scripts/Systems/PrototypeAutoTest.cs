@@ -100,6 +100,7 @@ namespace Morion
             BgmTest(results);
             yield return MinimapTest(results);
             yield return BossBarTest(results);
+            DustTest(results);
             DayNightTest(results);
             VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
@@ -257,6 +258,21 @@ namespace Morion
             bool hiddenFar = !bar.BarVisible;
             bool ok = shownNear && hiddenFar;
             results.Add($"BOSSBAR shownNear={shownNear} fill={bar.FillAmount:F2} hiddenFar={hiddenFar} {Verdict(ok)}");
+        }
+
+        // Footstep/landing dust: EmitDust increments the counter and bursts via HitFeedback.
+        static void DustTest(System.Collections.Generic.List<string> results)
+        {
+            var ctl = FindAnyObjectByType<Player.PlayerController>();
+            bool ok = false;
+            if (ctl != null)
+            {
+                int before = ctl.DustPuffs;
+                ctl.EmitDust(3);
+                ctl.EmitDust(2);
+                ok = ctl.DustPuffs == before + 5 && Combat.HitFeedback.Instance != null;
+            }
+            results.Add($"DUST counter={(ctl != null ? ctl.DustPuffs.ToString() : "missing")} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
