@@ -2,6 +2,8 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using Morion.Data;
 
@@ -676,6 +678,59 @@ namespace MorionEditor
             Shot(0.78f, dc + new Vector3(-16f, 17f, -17f), dc + new Vector3(0, 1, 0), "Preview_daynight_night.png");
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); // discard capture-time sun changes
             Debug.Log("[FIELD] day/night added + captures done");
+        }
+
+        // Global post volume: gentle bloom (torches/loot glow) + slight vignette. Profile asset persists in project.
+        public static void AddPostVolume()
+        {
+            const string profilePath = "Assets/Morion/Art/PostProfile.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+            bool hasBloom = profile != null && profile.TryGet(out Bloom _);
+            if (profile == null || !hasBloom)
+            {
+                // Components must be added BEFORE CreateAsset or they serialize as null sub-asset refs.
+                if (profile == null) profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                else profile.components.Clear();
+                var newBloom = profile.Add<Bloom>();
+                newBloom.active = true;
+                newBloom.threshold.overrideState = true; newBloom.threshold.value = 1.05f;
+                newBloom.intensity.overrideState = true; newBloom.intensity.value = 0.55f;
+                newBloom.scatter.overrideState = true; newBloom.scatter.value = 0.6f;
+                var newVig = profile.Add<Vignette>();
+                newVig.active = true;
+                newVig.intensity.overrideState = true; newVig.intensity.value = 0.22f;
+                AssetDatabase.AddObjectToAsset(newBloom, profile);
+                AssetDatabase.AddObjectToAsset(newVig, profile);
+                if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath) == null)
+                    AssetDatabase.CreateAsset(profile, profilePath);
+                EditorUtility.SetDirty(profile);
+                AssetDatabase.SaveAssets();
+                profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+                Debug.Log($"[FIELD] post profile rebuilt, reload TryGetBloom={profile.TryGet(out Bloom _)} components={profile.components.Count}");
+            }
+            if (!profile.TryGet(out Bloom bloom)) bloom = profile.Add<Bloom>();
+            bloom.active = true;
+            bloom.threshold.overrideState = true; bloom.threshold.value = 1.05f;
+            bloom.intensity.overrideState = true; bloom.intensity.value = 0.55f;
+            bloom.scatter.overrideState = true; bloom.scatter.value = 0.6f;
+            if (!profile.TryGet(out Vignette vig)) vig = profile.Add<Vignette>();
+            vig.active = true;
+            vig.intensity.overrideState = true; vig.intensity.value = 0.22f;
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var old = GameObject.Find("PostVolume");
+            if (old != null) Object.DestroyImmediate(old);
+            var go = new GameObject("PostVolume");
+            var vol = go.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = profile;
+            EditorUtility.SetDirty(vol);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[FIELD] post volume added (bloom+vignette)");
         }
 
         public static void CaptureOverview(string file)

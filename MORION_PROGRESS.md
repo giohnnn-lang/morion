@@ -151,6 +151,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속31) — GOAL 11 착수: 그래픽 품질+블룸 (COMPLETED)
+- PauseMenu 품질 버튼(QualitySettings 순환, PlayerPrefs 저장·Ensure 시 적용) + PAUSE 테스트 확장 PASS.
+- URP 볼륨(블룸 임계 1.05/세기 0.55 + 비네트 0.22) PostProfile에 적용. 프로필 컴포넌트는 AddObjectToAsset으로 명시 등록해야 디스크/빌드에 남음(첫 시도 null 직렬화 실패→수정). VOLUME 테스트 PASS(comps=2), 밤 던전 캡처에서 횃불 글로우 확인. 29항목 OVERALL PASS.
+
 ## 2026-12-11 (계속30) — 낮/밤 사이클 (COMPLETED, GOAL 10 완료)
 - `Systems/DayNightCycle.cs`를 Sun에 부착: 420초 주기, 태양 고도/세기/색(황혼 주황→정오→밤 파랑), 밤에 횃불 강화(9.9→30.6)+깜빡임, RenderSettings ambientIntensity 연동. 시작 시각 0.08(아침). `FieldSetup.AddDayNight`로 정오/황혼/밤 캡처 검수(Preview_daynight_*.png). 자기테스트 DAYNIGHT PASS(noonSun 1.18/nightSun 0.10), 28항목 OVERALL PASS, 빌드 242MB. GOAL 10 COMPLETED.
 

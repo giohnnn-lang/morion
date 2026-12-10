@@ -100,6 +100,7 @@ namespace Morion
             BgmTest(results);
             yield return MinimapTest(results);
             DayNightTest(results);
+            VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -145,7 +146,13 @@ namespace Morion
             pm.Activate(3);
             bool fsOk = pm.FullscreenText.Contains("전체화면") && pm.FullscreenText != fsBefore;
             pm.Activate(3); // toggle back
-            volOk = volOk && resOk && fsOk;
+            int qBefore = QualitySettings.GetQualityLevel();
+            string qTextBefore = pm.QualityText;
+            pm.Activate(4);
+            bool qOk = QualitySettings.GetQualityLevel() != qBefore && pm.QualityText.Contains("품질") && pm.QualityText != qTextBefore;
+            QualitySettings.SetQualityLevel(qBefore, true);
+            pm.RefreshSettingLabels();
+            volOk = volOk && resOk && fsOk && qOk;
             pm.TogglePause();
             bool closed = !PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 1f) && !Morion.MenuState.AnyOpen;
             bool ok = opened && closed && volOk;
@@ -191,6 +198,16 @@ namespace Morion
             }
             bool ok = wired && follows && arrowOk;
             results.Add($"MINIMAP wired={wired} follows={follows} arrowEast={arrowOk} {Verdict(ok)}");
+        }
+
+        // Post volume: global volume present with an active bloom override in its profile.
+        static void VolumeTest(System.Collections.Generic.List<string> results)
+        {
+            var vol = FindFirstObjectByType<UnityEngine.Rendering.Volume>();
+            int compCount = vol != null && vol.sharedProfile != null ? vol.sharedProfile.components.Count : -1;
+            bool hasBloom = vol != null && vol.sharedProfile != null && vol.sharedProfile.TryGet(out UnityEngine.Rendering.Universal.Bloom bloom) && bloom.active;
+            bool ok = vol != null && vol.isGlobal && vol.sharedProfile != null && hasBloom;
+            results.Add($"VOLUME present={(vol != null ? "y" : "n")} profile={(vol != null && vol.sharedProfile != null ? "y" : "n")} comps={compCount} bloom={(hasBloom ? "y" : "n")} {Verdict(ok)}");
         }
 
         // Day/night: noon sun bright, night sun dim + torch boost higher; restore morning after.
