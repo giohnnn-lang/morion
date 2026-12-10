@@ -138,6 +138,13 @@ namespace Morion
                 volOk = Mathf.Approximately(AudioListener.volume, 0.3f);
                 pm.VolumeSlider.value = volBefore;
             }
+            string resBefore = pm.ResolutionText, fsBefore = pm.FullscreenText;
+            pm.Activate(2);
+            bool resOk = pm.ResolutionText.Contains("해상도") && pm.ResolutionText != resBefore;
+            pm.Activate(3);
+            bool fsOk = pm.FullscreenText.Contains("전체화면") && pm.FullscreenText != fsBefore;
+            pm.Activate(3); // toggle back
+            volOk = volOk && resOk && fsOk;
             pm.TogglePause();
             bool closed = !PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 1f) && !Morion.MenuState.AnyOpen;
             bool ok = opened && closed && volOk;

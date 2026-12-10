@@ -36,3 +36,4 @@
 - WebGL 빌드 검증 성공(index.html+data 74MB+wasm 9.2MB). GOAL 8 COMPLETED.
 - 절차적 BGM 16초 루프+일시정지 볼륨 슬라이더(GOAL 9), BGM/PAUSE 테스트 PASS.
 - 미니맵(탑다운 추적 카메라→HUD): MINIMAP 테스트 PASS. GOAL 9 COMPLETED.
+- 미니맵 플레이어 방향 화살표 + 일시정지 설정(해상도·전체화면) (GOAL 10).

@@ -16,9 +16,16 @@ namespace Morion
         private GameObject _panel;
         private Button[] _buttons;
         private GameObject[] _highlights;
+        private Text[] _btnLabels;
         private int _cursor;
         private PlayerController _player;
         private GameLoop _loop;
+        private int _resIndex = 2;
+        private bool _fullscreen;
+        static readonly (int w, int h)[] Resolutions = { (1920, 1080), (1600, 900), (1280, 720), (960, 540) };
+
+        public string ResolutionText => _btnLabels != null && _btnLabels.Length > 2 ? _btnLabels[2].text : "";
+        public string FullscreenText => _btnLabels != null && _btnLabels.Length > 3 ? _btnLabels[3].text : "";
 
         public static PauseMenu Ensure()
         {
@@ -72,17 +79,40 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) _cursor--;
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) _cursor++;
-            _cursor = Mathf.Clamp(_cursor, 0, 2);
+            _cursor = Mathf.Clamp(_cursor, 0, 4);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space))
                 Activate(_cursor);
             Redraw();
         }
 
-        void Activate(int i)
+        public void Activate(int i)
         {
             if (i == 0) Close();
             else if (i == 1) { _loop?.SaveNow(); Redraw(); }
+            else if (i == 2)
+            {
+                _resIndex = (_resIndex + 1) % Resolutions.Length;
+                var (w, h) = Resolutions[_resIndex];
+                Screen.SetResolution(w, h, _fullscreen);
+                PlayerPrefs.SetInt("morion_res", _resIndex);
+                PlayerPrefs.Save();
+                RefreshSettingLabels();
+            }
+            else if (i == 3)
+            {
+                _fullscreen = !_fullscreen;
+                Screen.fullScreen = _fullscreen;
+                RefreshSettingLabels();
+            }
             else Application.Quit();
+        }
+
+        void RefreshSettingLabels()
+        {
+            if (_btnLabels == null) return;
+            var (w, h) = Resolutions[_resIndex];
+            if (_btnLabels.Length > 2) _btnLabels[2].text = $"해상도: {w}x{h}";
+            if (_btnLabels.Length > 3) _btnLabels[3].text = $"전체화면: {(_fullscreen ? "켜짐" : "꺼짐")}";
         }
 
         void Redraw()
@@ -107,7 +137,7 @@ namespace Morion
             _panel.transform.SetParent(transform, false);
             var rt = (RectTransform)_panel.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(440f, 384f);
+            rt.sizeDelta = new Vector2(440f, 480f);
             rt.anchoredPosition = Vector2.zero;
             var img = _panel.GetComponent<Image>();
             img.color = new Color(0.08f, 0.08f, 0.12f, 0.88f);
@@ -125,14 +155,16 @@ namespace Morion
                 r.anchoredPosition = pos;
             }
 
-            Text("Title", "일시정지", 34f, new Vector2(0f, 150f), Color.white);
-            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -168f), new Color(0.8f, 0.8f, 0.85f));
-            Text("VolLabel", "볼륨", 20f, new Vector2(-168f, -122f), Color.white);
+            Text("Title", "일시정지", 34f, new Vector2(0f, 198f), Color.white);
+            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -222f), new Color(0.8f, 0.8f, 0.85f));
+            Text("VolLabel", "볼륨", 20f, new Vector2(-168f, -188f), Color.white);
 
-            var labels = new[] { "계속하기", "저장하기", "종료하기" };
-            _buttons = new Button[3];
-            _highlights = new GameObject[3];
-            for (int i = 0; i < 3; i++)
+            _resIndex = Mathf.Clamp(PlayerPrefs.GetInt("morion_res", 2), 0, Resolutions.Length - 1);
+            _fullscreen = Screen.fullScreen;
+            _buttons = new Button[5];
+            _highlights = new GameObject[5];
+            _btnLabels = new Text[5];
+            for (int i = 0; i < 5; i++)
             {
                 int idx = i;
                 var go = new GameObject("Btn" + idx, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -140,7 +172,7 @@ namespace Morion
                 var r = (RectTransform)go.transform;
                 r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
                 r.sizeDelta = new Vector2(280f, 52f);
-                r.anchoredPosition = new Vector2(0f, 84f - idx * 64f);
+                r.anchoredPosition = new Vector2(0f, 128f - idx * 64f);
                 go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.24f, 0.95f);
                 var btn = go.GetComponent<Button>();
                 btn.onClick.AddListener(() => { _cursor = idx; Activate(idx); });
@@ -157,7 +189,9 @@ namespace Morion
                 var tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
                 tgo.transform.SetParent(go.transform, false);
                 var t = tgo.GetComponent<Text>();
-                t.text = labels[idx]; t.font = font; t.fontSize = 24; t.color = Color.white;
+                t.text = idx == 0 ? "계속하기" : idx == 1 ? "저장하기" : idx == 4 ? "종료하기" : "…";
+                t.font = font; t.fontSize = 24; t.color = Color.white;
+                _btnLabels[idx] = t;
                 t.alignment = TextAnchor.MiddleCenter;
                 var tr = (RectTransform)tgo.transform;
                 tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
@@ -169,7 +203,7 @@ namespace Morion
             var sr = (RectTransform)sgo.transform;
             sr.anchorMin = sr.anchorMax = new Vector2(0.5f, 0.5f);
             sr.sizeDelta = new Vector2(240f, 24f);
-            sr.anchoredPosition = new Vector2(40f, -122f);
+            sr.anchoredPosition = new Vector2(40f, -188f);
             sgo.GetComponent<Image>().color = new Color(0.25f, 0.27f, 0.34f, 1f);
             var slider = sgo.GetComponent<Slider>();
             slider.minValue = 0f; slider.maxValue = 1f; slider.wholeNumbers = false;
@@ -195,6 +229,7 @@ namespace Morion
             slider.SetValueWithoutNotify(Bgm.SavedVolume);
             slider.onValueChanged.AddListener(v => Bgm.SavedVolume = v);
 
+            RefreshSettingLabels();
             _panel.SetActive(false);
         }
     }

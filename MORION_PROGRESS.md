@@ -151,6 +151,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속29) — 일시정지 설정 확장 (COMPLETED)
+- PauseMenu에 해상도 순환(1920x1080~960x540, PlayerPrefs 저장)·전체화면 토글 버튼 추가, 라벨 갱신. PAUSE 테스트에 설정 검증 포함 PASS, Preview_pause.png 검수(슬라이더 포함 새 레이아웃). 27항목 OVERALL PASS.
+
 ## 2026-12-11 (계속28) — 미니맵 (COMPLETED, GOAL 9 완료)
 - 탑다운 직교 카메라(북쪽 위, 28m 범위)가 플레이어를 추적해 256px 렌더텍스처를 HUD 우상단 RawImage에 표시. 카메라 up=-Z는 동서를 거꾸로 만들어 RawImage 좌우반전으로 보정. `FieldSetup.AddMinimap`+`Systems/MinimapRig.cs`, Preview_minimap*.png 검수. 자기테스트 MINIMAP PASS, 27항목 OVERALL PASS, 빌드 242MB. GOAL 9 COMPLETED.
 
