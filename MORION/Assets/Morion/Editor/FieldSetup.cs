@@ -591,6 +591,24 @@ namespace MorionEditor
             mr.localScale = new Vector3(-1f, 1f, 1f); // top-down cam (up=-Z) mirrors E-W; flip for north-up/east-right
             mapGo.GetComponent<RawImage>().texture = rt;
 
+            var arrowGo = new GameObject("PlayerArrow", typeof(RectTransform), typeof(RawImage));
+            arrowGo.transform.SetParent(frame.transform, false);
+            var ar = (RectTransform)arrowGo.transform;
+            ar.anchorMin = ar.anchorMax = new Vector2(0.5f, 0.5f);
+            ar.sizeDelta = new Vector2(30f, 30f);
+            ar.anchoredPosition = Vector2.zero;
+            var arrowImg = arrowGo.GetComponent<RawImage>();
+            arrowImg.color = new Color(1f, 0.3f, 0.2f, 1f);
+            arrowImg.raycastTarget = false;
+            const string arrowTexPath = "Assets/Morion/Art/MinimapArrow.asset";
+            var arrowTex = AssetDatabase.LoadAssetAtPath<Texture2D>(arrowTexPath);
+            if (arrowTex == null)
+            {
+                arrowTex = Morion.Systems.MinimapRig.MakeArrowTexture();
+                AssetDatabase.CreateAsset(arrowTex, arrowTexPath);
+            }
+            arrowImg.texture = arrowTex;
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();

@@ -168,8 +168,21 @@ namespace Morion
                 if (cc != null) cc.enabled = true;
                 yield return null;
             }
-            bool ok = wired && follows;
-            results.Add($"MINIMAP wired={wired} follows={follows} {Verdict(ok)}");
+            bool arrowOk = false;
+            var arrow = GameObject.Find("HUDCanvas/MinimapFrame/PlayerArrow");
+            if (arrow != null && player != null)
+            {
+                var savedRot = player.transform.rotation;
+                player.transform.rotation = Quaternion.LookRotation(Vector3.right);
+                yield return null; yield return null;
+                float z = arrow.GetComponent<RectTransform>().eulerAngles.z;
+                float diff = Mathf.Abs(Mathf.DeltaAngle(z, 270f));
+                arrowOk = diff < 6f;
+                player.transform.rotation = savedRot;
+                yield return null;
+            }
+            bool ok = wired && follows && arrowOk;
+            results.Add($"MINIMAP wired={wired} follows={follows} arrowEast={arrowOk} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
