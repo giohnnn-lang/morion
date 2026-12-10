@@ -127,6 +127,24 @@ namespace MorionEditor
             return spots.Count;
         }
 
+        // Exact world bounds from mesh vertices (Renderer.bounds can be stale right after a rotation/scale change).
+        static Bounds MeasureMesh(GameObject go)
+        {
+            var b = new Bounds();
+            bool first = true;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = mf.transform.localToWorldMatrix;
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    var p = m.MultiplyPoint3x4(v);
+                    if (first) { b = new Bounds(p, Vector3.zero); first = false; }
+                    else b.Encapsulate(p);
+                }
+            }
+            return b;
+        }
+
         static Bounds Measure(GameObject go)
         {
             var rs = go.GetComponentsInChildren<Renderer>();
@@ -159,6 +177,115 @@ namespace MorionEditor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             CaptureOverview("Preview_field_rocks.png");
+        }
+
+        // HD treasure chest: the FBX is split into ChestBase/ChestLid (Blender split at the rim).
+        // The lid mesh is re-parented under a new "Lid" pivot at the back rim hinge, so the existing
+        // Interactable.Trigger rotation (-100 deg X) opens the HD lid exactly as it did the placeholder.
+        public static void PlaceChest()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var chest = GameObject.Find("TreasureChest");
+            if (chest == null) throw new System.Exception("[FIELD] TreasureChest not found");
+            // remove previous HD instance / placeholder parts (Interactable on the root stays)
+            var prev = chest.transform.Find("MorionChest_HD_v1");
+            if (prev != null) Object.DestroyImmediate(prev.gameObject);
+            var oldLid = chest.transform.Find("Lid");
+            if (oldLid != null) Object.DestroyImmediate(oldLid.gameObject);
+            var oldBase = chest.transform.Find("Base");
+            if (oldBase != null) Object.DestroyImmediate(oldBase.gameObject);
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Chest/MorionChest_HD_v1.fbx");
+            if (prefab == null) throw new System.Exception("[FIELD] missing MorionChest_HD_v1.fbx");
+            chest.transform.rotation = Quaternion.identity;
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, chest.transform);
+            inst.name = "MorionChest_HD_v1";
+            const float targetHeight = 0.85f;
+            const float rimFrac = 0.55f;
+            var b0 = Measure(inst);
+            inst.transform.localScale *= targetHeight / Mathf.Max(0.01f, b0.size.y);
+            var b1 = Measure(inst);
+            // ground + center on the chest origin, lock side facing +Z
+            inst.transform.position += new Vector3(chest.transform.position.x - b1.center.x, chest.transform.position.y - b1.min.y, chest.transform.position.z - b1.center.z);
+
+            Transform lidMesh = null;
+            foreach (var t in inst.GetComponentsInChildren<Transform>())
+                if (t.name.Contains("ChestLid")) lidMesh = t;
+            if (lidMesh == null) throw new System.Exception("[FIELD] ChestLid mesh not found in HD chest prefab");
+            var lb = Measure(lidMesh.gameObject);
+            var rimY = chest.transform.position.y + targetHeight * rimFrac;
+            var pivot = new GameObject("Lid");
+            pivot.transform.SetParent(chest.transform, false);
+            pivot.transform.position = new Vector3(b1.center.x, rimY, lb.min.z);
+            lidMesh.SetParent(pivot.transform, true);
+            pivot.transform.localRotation = Quaternion.identity;
+            EditorUtility.SetDirty(pivot); EditorUtility.SetDirty(lidMesh);
+            Debug.Log($"[FIELD] chest HD placed bounds={b1.size} hinge={pivot.transform.position} lidTris={lidMesh.GetComponentsInChildren<MeshFilter>().Length} renderers={lidMesh.GetComponentsInChildren<Renderer>().Length}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            CaptureOverview("Preview_chest.png");
+            // close-up from the front (+Z) to verify the lock side and the lid seam
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var cp = chest.transform.position;
+            cam.transform.position = cp + new Vector3(1.6f, 1.5f, 2.8f); cam.transform.LookAt(cp + new Vector3(0f, 0.45f, 0f));
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int w = 0; w < 4; w++) cam.Render();
+            var prevRt = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prevRt; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_chest_close.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            Debug.Log("[FIELD] captured Preview_chest_close.png");
+        }
+
+        // HD villager (이장): HD mesh under Villager/Visual, placeholder Body/Head deactivated,
+        // normalized to 1.55 m, grounded on the NPC root, facing +Z (verified by close capture).
+        public static void PlaceVillager()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var villager = GameObject.Find("Villager");
+            if (villager == null) throw new System.Exception("[FIELD] Villager not found");
+            var visual = villager.transform.Find("Visual");
+            if (visual == null) throw new System.Exception("[FIELD] Villager/Visual not found");
+            visual.localPosition = Vector3.zero; visual.localRotation = Quaternion.identity;
+            var prev = visual.Find("MorionVillager_HD_v1");
+            if (prev != null) Object.DestroyImmediate(prev.gameObject);
+            foreach (var n in new[] { "Body", "Head" })
+            {
+                var p = visual.Find(n);
+                if (p != null && p.gameObject.activeSelf) { p.gameObject.SetActive(false); EditorUtility.SetDirty(p.gameObject); }
+            }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Villager/MorionVillager_HD_v1.fbx");
+            if (prefab == null) throw new System.Exception("[FIELD] missing MorionVillager_HD_v1.fbx");
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, visual);
+            inst.name = "MorionVillager_HD_v1";
+            inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * inst.transform.localRotation; // v2 model front is +X at yaw 180; yaw 90 faces +Z (keep FBX root conversion rotation)
+            const float targetHeight = 1.55f;
+            var b0 = MeasureMesh(inst);
+            inst.transform.localScale *= targetHeight / Mathf.Max(0.01f, b0.size.y);
+            var b1 = MeasureMesh(inst);
+            inst.transform.position += new Vector3(villager.transform.position.x - b1.center.x, villager.transform.position.y - b1.min.y, villager.transform.position.z - b1.center.z);
+            var b2 = MeasureMesh(inst);
+            Debug.Log($"[FIELD] villager HD placed bounds(pre)={b1.size} bounds(post)={b2.size} center(post)={b2.center} root={villager.transform.position}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var cp = villager.transform.position;
+            cam.transform.position = cp + new Vector3(1.5f, 1.4f, 2.6f); cam.transform.LookAt(cp + new Vector3(0f, 0.8f, 0f));
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int w = 0; w < 4; w++) cam.Render();
+            var prevRt = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prevRt; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_villager_close.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            Debug.Log("[FIELD] captured Preview_villager_close.png");
         }
 
         public static void CaptureOverview(string file)

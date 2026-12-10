@@ -99,3 +99,10 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - B-009 발견·수정: 몸체가 히트박스와 다른 곳에 그려지던 문제(슬라임·여우·버섯·주인공·이장). B-010: 사망 처리 미연결 수정.
 - Tripo HD 나무(490만→2.5만 tris) 18그루로 공 모양 임시 나무 교체(Preview_field_trees*.png).
 - 자기테스트 VISUAL_ALIGN/DEATH 추가, OVERALL PASS. 빌드 214MB.
+
+## 2026-12-10 (계속16) — HD 바위·보물상자·이장 NPC (COMPLETED)
+- 바위(A-020): Tripo 익스포트 다운로드 → decimate_fbx.py 498만→1.5만 tris → `FieldSetup.PlaceRocks` 10개 배치(기존 Rock 플레이스홀더 6 + 신규 4), Preview_field_rocks*.png 검수.
+- 보물상자(A-021): Tripo HD 텍스트→모델(텍스처 포함) → 디시메이션 20k → `Tools/split_lid_fbx.py`로 림 높이 55%에서 Base/Lid 분리. `PlaceChest`가 HD 상자를 TreasureChest에 배치하고 Lid 메시를 뒷쪽 림 경첩 피벗(새 "Lid") 아래로 옮겨, 기존 Interactable의 -100° 열림 회전이 그대로 작동. Preview_chest_close.png에서 자물쇠 앞면(+Z)·림 이음 확인.
+- 이장(A-022): Tripo text-to-model로 흰머리 이장 생성 → 디시메이션 41k → `PlaceVillager`가 Villager/Visual 아래 1.55m로 배치(플레이스홀더 Body/Head 비활성), 메시 꼭짓점 기준 MeasureMesh로 중심·바닥 정렬. 넓은 밀짚모자 v1은 쿼터뷰 카메라에서 얼굴이 가려져 폐기하고 모자 없는 v2로 교체, v2는 yaw 90°로 정면(+Z) 향하게 배치. Preview_villager_close.png 검수.
+- 참고: Gemini CLI(0.72.0)에는 이미지 모델이 없어 4뷰 계획 대신 히로인과 같은 Tripo text-to-model 경로 사용. 상자 텍스처링 단독 작업은 1회 실패해 텍스처 포함 생성으로 대체.
+- 재빌드 231MB, 자기테스트 20항목 OVERALL PASS (VISUAL_ALIGN checked=8 포함). 모든 Unity/Blender 실행은 숨김 백그라운드(batchmode + -quit)로 수행.
