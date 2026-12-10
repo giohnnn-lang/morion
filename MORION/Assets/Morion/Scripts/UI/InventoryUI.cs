@@ -8,8 +8,9 @@ using Morion.Systems;
 
 namespace Morion
 {
-    // I: open/close · ↑↓ or W/S: select · Enter: equip · X: sell.
-    // Shows equipped slots, the bag, and the selected item's stat change versus what is worn in that slot.
+    // I: open/close · arrows or WASD: move in the bag grid · Enter: equip · X: sell.
+    // Shows equipped slots (icon rows), the bag as a 6x4 icon grid, and the selected item's
+    // stat change versus what is worn in that slot.
     public class InventoryUI : MonoBehaviour
     {
         public static bool IsOpen { get; private set; }
@@ -23,6 +24,35 @@ namespace Morion
         private GameLoop _loop;
         private int _cursor;
         private GameState _preview; // editor capture only
+
+        public const int Cols = 6, Rows = 4;
+        const float Cell = 76f, Step = 84f;
+        private IconSlot[] _cells;
+        private IconSlot[] _equipSlots;
+        private Text[] _equipLabels;
+        private IconSlot _detailIcon;
+        public int CellCount => _cells?.Length ?? 0;
+        public Texture DetailIconTexture => _detailIcon?.Icon.texture;
+
+        // Icon widgets are built from code under Panel the first time they are needed.
+        void EnsureLayout()
+        {
+            if (_cells != null || Panel == null) return;
+            var p = Panel.transform;
+            var tl = new Vector2(0, 1);
+            _cells = new IconSlot[Cols * Rows];
+            for (int i = 0; i < _cells.Length; i++)
+                _cells[i] = IconSlot.Create($"Cell{i}", p, tl, new Vector2(370 + (i % Cols) * Step, -92 - (i / Cols) * Step), Cell);
+            _equipSlots = new IconSlot[GameState.EquipSlots.Length];
+            _equipLabels = new Text[_equipSlots.Length];
+            for (int i = 0; i < _equipSlots.Length; i++)
+            {
+                _equipSlots[i] = IconSlot.Create($"Equip{i}", p, tl, new Vector2(24, -92 - i * 66), 60);
+                var lr = IconSlot.Rect($"EquipLabel{i}", p, tl, new Vector2(94, -92 - i * 66), new Vector2(250, 60));
+                _equipLabels[i] = IconSlot.Label("Text", lr, 16, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one);
+            }
+            _detailIcon = IconSlot.Create("DetailIcon", p, tl, new Vector2(24, -440), 128);
+        }
 
         GameState State => _player != null && _player.State != null ? _player.State : _preview;
 
@@ -57,8 +87,10 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
 
             var bag = State.Inventory;
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) _cursor--;
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) _cursor++;
+            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) _cursor--;
+            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) _cursor++;
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) _cursor -= Cols;
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) _cursor += Cols;
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) EquipSelected();
             if (Input.GetKeyDown(KeyCode.X)) SellSelected();
             _cursor = bag.Count == 0 ? 0 : Mathf.Clamp(_cursor, 0, bag.Count - 1);
@@ -109,49 +141,77 @@ namespace Morion
         {
             var st = State;
             if (st == null) return;
+            EnsureLayout();
 
-            var eq = new StringBuilder("<b>장착 중</b>\n");
-            foreach (var slot in GameState.EquipSlots)
+            if (EquipText != null) EquipText.text = $"<b>장착 중</b>   <color=#FFD966>골드 {st.Gold}G</color>";
+            for (int i = 0; i < GameState.EquipSlots.Length && _equipSlots != null; i++)
             {
+                var slot = GameState.EquipSlots[i];
                 var e = st.GetEquipped(slot);
-                eq.Append($"{ItemData.SlotName(slot),-4} : {(e != null ? Colored(e) : "<color=#888888>(비어 있음)</color>")}\n");
+                var es = _equipSlots[i];
+                es.Set(IconLibrary.Item(e?.Data), e != null ? IconLibrary.RarityColor(e.Data.Rarity) * 0.9f : new Color(0.3f, 0.3f, 0.36f), Color.white);
+                es.SetShade(0f);
+                es.TopLeft.text = ""; es.TopRight.text = ""; es.Bottom.text = e != null ? $"Q{e.Quality}" : "";
+                _equipLabels[i].text = $"<color=#AFA8C8>{ItemData.SlotName(slot)}</color>\n" +
+                    (e != null ? Colored(e) : "<color=#777777>(비어 있음)</color>");
             }
-            eq.Append($"\n골드 {st.Gold}G");
-            if (EquipText != null) EquipText.text = eq.ToString();
 
             var bag = st.Inventory;
-            var sb = new StringBuilder($"<b>가방 {bag.Count}/{GameState.InventoryCapacity}</b>\n");
-            if (bag.Count == 0) sb.Append("<color=#888888>비어 있음 — 몬스터·상자·퀘스트에서 장비를 얻으세요</color>");
-            for (int i = 0; i < bag.Count; i++)
+            if (BagText != null)
+                BagText.text = $"<b>가방 {bag.Count}/{GameState.InventoryCapacity}</b>   <size=14><color=#9C96B4><color=#7CFF7C>▲</color> 더 좋은 장비 · <color=#FF7070>Lv</color> 레벨 부족</color></size>";
+            for (int i = 0; _cells != null && i < _cells.Length; i++)
             {
-                var it = bag[i];
-                string mark = st.IsUpgrade(it) ? " <color=#7CFF7C>▲</color>" : "";
-                string lvl = st.Level < it.Data.RequiredLevel ? $" <color=#FF7070>Lv.{it.Data.RequiredLevel}</color>" : "";
-                sb.Append(i == _cursor ? "<color=#FFE680>▶ </color>" : "   ");
-                sb.Append($"[{ItemData.SlotName(it.Data.Slot)}] {Colored(it)}{mark}{lvl}\n");
+                var c = _cells[i];
+                var it = i < bag.Count ? bag[i] : null;
+                bool sel = it != null && i == _cursor;
+                if (it == null)
+                {
+                    c.Set(null, new Color(0.22f, 0.21f, 0.28f), Color.white);
+                    c.TopLeft.text = c.TopRight.text = c.Bottom.text = "";
+                    c.SetShade(0f);
+                    c.Root.localScale = Vector3.one;
+                    continue;
+                }
+                bool lowLv = st.Level < it.Data.RequiredLevel;
+                var frame = sel ? new Color(1f, 0.93f, 0.55f) : IconLibrary.RarityColor(it.Data.Rarity) * 0.85f;
+                c.Set(IconLibrary.Item(it.Data), frame, lowLv ? new Color(0.55f, 0.5f, 0.5f) : Color.white);
+                c.TopRight.text = st.IsUpgrade(it) ? "<color=#7CFF7C>▲</color>" : "";
+                c.TopLeft.text = lowLv ? $"<color=#FF7070>Lv{it.Data.RequiredLevel}</color>" : "";
+                c.Bottom.text = $"Q{it.Quality}";
+                c.SetShade(0f);
+                c.Root.localScale = sel ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+                if (sel) c.Root.SetAsLastSibling();
             }
-            if (BagText != null) BagText.text = sb.ToString();
 
-            if (DetailText != null) DetailText.text = Detail(st, Selected);
+            var cur = Selected;
+            if (_detailIcon != null)
+            {
+                _detailIcon.Set(IconLibrary.Item(cur?.Data), cur != null ? IconLibrary.RarityColor(cur.Data.Rarity) : new Color(0.3f, 0.3f, 0.36f), Color.white);
+                _detailIcon.SetShade(0f);
+                _detailIcon.TopLeft.text = _detailIcon.TopRight.text = _detailIcon.Bottom.text = "";
+            }
+            if (DetailText != null) DetailText.text = Detail(st, cur);
         }
 
         static string Detail(GameState st, ItemInstance it)
         {
-            if (it == null) return "↑↓ 선택 · Enter 장착 · X 판매 · I/Esc 닫기";
+            if (it == null) return "방향키/WASD 선택 · Enter 장착 · X 판매 · I/Esc 닫기";
             var cur = st.GetEquipped(it.Data.Slot);
             StatBlock a = it.Bonus, b = cur?.Bonus ?? default;
             var sb = new StringBuilder();
             sb.Append($"<b>{Colored(it)}</b>  [{ItemData.RarityName(it.Data.Rarity)} · {ItemData.SlotName(it.Data.Slot)} · Lv.{it.Data.RequiredLevel}]\n");
             sb.Append($"<i>{it.Data.Description}</i>\n");
             sb.Append(cur != null ? $"현재 장착: {Colored(cur)}\n" : "현재 장착: 없음\n");
-            Line(sb, "공격", a.Attack, b.Attack, 1f, "");
-            Line(sb, "방어", a.Defense, b.Defense, 1f, "");
-            Line(sb, "HP", a.MaxHP, b.MaxHP, 1f, "");
-            Line(sb, "MP", a.MaxMP, b.MaxMP, 1f, "");
-            Line(sb, "치명", a.CritChance, b.CritChance, 100f, "%");
-            Line(sb, "이동", a.MoveSpeed, b.MoveSpeed, 1f, "");
-            Line(sb, "공속", a.AttackSpeed, b.AttackSpeed, 100f, "%");
-            sb.Append($"판매가 {it.SellValue}G   ·   Enter 장착 · X 판매");
+            var stats = new StringBuilder();
+            Line(stats, "공격", a.Attack, b.Attack, 1f, "");
+            Line(stats, "방어", a.Defense, b.Defense, 1f, "");
+            Line(stats, "HP", a.MaxHP, b.MaxHP, 1f, "");
+            Line(stats, "MP", a.MaxMP, b.MaxMP, 1f, "");
+            Line(stats, "치명", a.CritChance, b.CritChance, 100f, "%");
+            Line(stats, "이동", a.MoveSpeed, b.MoveSpeed, 1f, "");
+            Line(stats, "공속", a.AttackSpeed, b.AttackSpeed, 100f, "%");
+            sb.Append(stats).Append('\n');
+            sb.Append($"<color=#FFD966>판매가 {it.SellValue}G</color>   ·   Enter 장착 · X 판매");
             return sb.ToString();
         }
 

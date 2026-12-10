@@ -73,3 +73,11 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - HitFeedback(전 데미지 공통): 히트스톱(일반/치명/처치 단계), 카메라 흔들림(실시간 기준), 가산 섬광(몬스터 흰색·주인공 빨간색), 몸체 찌그러짐 펀치, 불꽃 파편. 수치는 `Resources/MorionFeel/HitFeel.asset`(SO).
 - 데미지 이벤트에 치명타·처치 여부 추가. 파티클 Play/Emit 순서 버그 수정.
 - Preview_hit_before/after.png 캡처, 자기테스트 FEEL PASS, OVERALL PASS. 테스트용 실행 바로가기 `MORION 테스트 실행.lnk` (git 제외).
+
+## 2026-12-10 (계속11) — 아이템·스킬 아이콘 (Gemini) + 주인공 파츠 분할
+- Gemini(나노바나나)로 아이템 12종·스킬 8종 아이콘 시트 생성 → `Tools/slice_icons.py`로 워터마크 제거·자동 분할(256px PNG, Resources/MorionIcons). 희귀도 테두리 색이 데이터 등급과 일치.
+- 인벤토리: 가방 6×4 아이콘 그리드(▲더 좋음·Lv 부족·품질 표시, 커서 강조), 장착 슬롯 아이콘, 선택 아이템 큰 아이콘 + 한 줄 스탯 비교. 방향키/WASD 이동.
+- 스킬 핫바: 하단 중앙 아이콘 8칸(키 번호, MP, 쿨다운 음영·초, 직업 잠금·Lv 잠금·마나 부족 상태색).
+- ItemData/SkillData에 Icon 필드(SO), `IconSetup.Run`으로 임포트 설정·연결·캡처. Preview_inventory.png / Preview_hotbar.png.
+- Tripo 파츠 분할(76파츠) → 디시메이션 주인공 면 라벨링(망토/머리핀/파우치) 완료, 장비 연동 색 변경은 다음 단계.
+- 자기테스트 ICONS 추가, 17항목 OVERALL PASS. 빌드 182MB.

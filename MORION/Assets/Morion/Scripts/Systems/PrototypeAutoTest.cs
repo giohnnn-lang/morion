@@ -80,6 +80,7 @@ namespace Morion
             ItemTests(results);
             KillRewardTest(results);
             yield return FeelTest(results);
+            IconTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -87,6 +88,22 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Icons: every item/skill asset has an icon; inventory grid (24 cells) and hotbar (8 slots) build in the player.
+        static void IconTest(System.Collections.Generic.List<string> results)
+        {
+            int items = 0, itemIcons = 0, skills = 0, skillIcons = 0;
+            foreach (var d in Resources.LoadAll<Morion.Data.ItemData>("MorionItems")) { items++; if (IconLibrary.Item(d) != null) itemIcons++; }
+            foreach (var s in Resources.LoadAll<Morion.Data.SkillData>("MorionSkills")) { skills++; if (IconLibrary.Skill(s) != null) skillIcons++; }
+            var inv = FindAnyObjectByType<InventoryUI>(FindObjectsInactive.Include);
+            int cells = 0;
+            if (inv != null) { inv.SetOpen(true); cells = inv.CellCount; inv.SetOpen(false); }
+            var caster = FindAnyObjectByType<SkillCaster>();
+            if (caster != null) caster.RefreshHotbarNow();
+            int slots = caster != null ? caster.HotbarSlotCount : 0;
+            bool ok = items == 12 && itemIcons == items && skills == 8 && skillIcons == skills && cells == InventoryUI.Cols * InventoryUI.Rows && slots == 8;
+            results.Add($"ICONS items={itemIcons}/{items} skills={skillIcons}/{skills} invCells={cells} hotbar={slots} {Verdict(ok)}");
+        }
 
         // Hit feel: a crit on a live slime triggers hit stop, shake, flash, sparks, punch; all recover in real time.
         static System.Collections.IEnumerator FeelTest(System.Collections.Generic.List<string> results)

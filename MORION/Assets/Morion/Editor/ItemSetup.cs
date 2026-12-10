@@ -31,6 +31,9 @@ namespace MorionEditor
                 var existing = AssetDatabase.LoadAssetAtPath<ItemData>(path);
                 if (existing != null) { EditorUtility.CopySerialized(def, existing); existing.name = def.Id; EditorUtility.SetDirty(existing); Object.DestroyImmediate(def); }
                 else AssetDatabase.CreateAsset(def, path);
+                var saved = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+                saved.Icon = IconSetup.LoadIcon("Items", saved.Id);
+                EditorUtility.SetDirty(saved);
                 items++;
             }
 
@@ -92,7 +95,7 @@ namespace MorionEditor
             panel.transform.SetParent(root.transform, false);
             var prt = (RectTransform)panel.transform;
             prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = new Vector2(980, 560);
+            prt.sizeDelta = new Vector2(1000, 600);
             panel.GetComponent<Image>().color = new Color(0.10f, 0.09f, 0.16f, 0.92f);
 
             Text MakeText(string name, Vector2 pos, Vector2 size, int fontSize)
@@ -108,10 +111,10 @@ namespace MorionEditor
                 return t;
             }
             var title = MakeText("Title", new Vector2(24, -14), new Vector2(900, 36), 26);
-            title.text = "<b>인벤토리</b>  <size=16><color=#BBBBBB>I/Esc 닫기 · ↑↓ 선택 · Enter 장착 · X 판매</color></size>";
-            ui.EquipText = MakeText("Equipped", new Vector2(24, -60), new Vector2(330, 260), 18);
-            ui.BagText = MakeText("Bag", new Vector2(370, -60), new Vector2(590, 300), 17);
-            ui.DetailText = MakeText("Detail", new Vector2(24, -360), new Vector2(930, 190), 17);
+            title.text = "<b>인벤토리</b>  <size=16><color=#BBBBBB>I/Esc 닫기 · 방향키/WASD 선택 · Enter 장착 · X 판매</color></size>";
+            ui.EquipText = MakeText("Equipped", new Vector2(24, -58), new Vector2(330, 30), 18);
+            ui.BagText = MakeText("Bag", new Vector2(370, -58), new Vector2(610, 30), 18);
+            ui.DetailText = MakeText("Detail", new Vector2(166, -440), new Vector2(810, 150), 17);
             ui.Panel = panel;
             panel.SetActive(false);
             return ui;

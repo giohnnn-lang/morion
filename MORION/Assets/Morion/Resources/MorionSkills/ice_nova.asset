@@ -26,3 +26,4 @@ MonoBehaviour:
   SlowFactor: 0.4
   HealBase: 0
   EffectColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  Icon: {fileID: 2800000, guid: e5b410274f13ae84a99fd6dca2eb74d7, type: 3}

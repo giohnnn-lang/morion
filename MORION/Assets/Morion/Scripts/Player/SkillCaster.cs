@@ -275,25 +275,79 @@ namespace Morion
             }
         }
 
+        // Hotbar: a row of icon slots at the bottom center (key, cooldown shade, lock/mana state, name)
+        // plus a one-line header in HotbarText. Built from code under the HUD canvas on first use.
+        private IconSlot[] _slots;
+        private Text[] _slotNames;
+        public int HotbarSlotCount => _slots?.Length ?? 0;
+        const float SlotSize = 62f, SlotStep = 72f;
+
+        void EnsureHotbar()
+        {
+            if (_slots != null || HotbarText == null || Skills == null) return;
+            var canvas = HotbarText.canvas != null ? HotbarText.canvas.transform : HotbarText.transform.parent;
+            var row = IconSlot.Rect("SkillHotbarRow", canvas, new Vector2(0.5f, 0f), new Vector2(0, 128), new Vector2(SlotStep * Skills.Length, SlotSize + 22));
+            _slots = new IconSlot[Skills.Length];
+            _slotNames = new Text[Skills.Length];
+            for (int i = 0; i < Skills.Length; i++)
+            {
+                float x = (i - (Skills.Length - 1) * 0.5f) * SlotStep;
+                _slots[i] = IconSlot.Create($"Skill{i}", row, new Vector2(0.5f, 1f), new Vector2(x, 0), SlotSize);
+                var nr = IconSlot.Rect($"Name{i}", row, new Vector2(0.5f, 0f), new Vector2(x, 0), new Vector2(SlotStep, 20));
+                _slotNames[i] = IconSlot.Label("Text", nr, 12, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one);
+            }
+            var hr = HotbarText.rectTransform;
+            hr.SetParent(row, false);
+            hr.anchorMin = hr.anchorMax = hr.pivot = new Vector2(0.5f, 1f);
+            hr.anchoredPosition = new Vector2(0, 24); hr.sizeDelta = new Vector2(SlotStep * Skills.Length, 22);
+            HotbarText.alignment = TextAnchor.MiddleCenter;
+            HotbarText.fontSize = 14;
+            HotbarText.supportRichText = true;
+        }
+
+        public void RefreshHotbarNow() => UpdateHotbar();
+
+        // Editor capture: draw the hotbar for a given state without a running player.
+        private Morion.Systems.GameState _preview;
+        Morion.Systems.GameState HotbarState => _player != null && _player.State != null ? _player.State : _preview;
+        public void PreviewHotbar(Morion.Systems.GameState st, string cooldownId, float remaining)
+        {
+            _preview = st;
+            if (Skills == null || Skills.Length == 0) LoadSkills();
+            if (cooldownId != null) _cdEnd[cooldownId] = Time.time + remaining;
+            UpdateHotbar();
+        }
+
         void UpdateHotbar()
         {
-            if (HotbarText == null || _player == null || _player.State == null) return;
-            var st = _player.State;
+            var st = HotbarState;
+            if (HotbarText == null || st == null) return;
+            EnsureHotbar();
             var job = st.CurrentJob;
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"[ 스킬 ] {job?.DisplayName ?? "-"} · 숫자키 1-8 · Tab 직업전환");
-            foreach (var s in Skills)
+            HotbarText.text = $"<b>{job?.DisplayName ?? "-"}</b> · 숫자키 1-8 · Tab 직업전환";
+            for (int i = 0; _slots != null && i < Skills.Length; i++)
             {
-                string state;
+                var s = Skills[i];
+                var slot = _slots[i];
                 float effMp = job != null ? job.GetEffectiveMPCost(s) : s.MPCost;
-                if (job != null && !job.AllowsSkill(s)) state = "직업잠금";
-                else if (!SkillData.IsUnlocked(s, st.Level)) state = $"Lv.{s.RequiredLevel} 잠금";
-                else if (CooldownRemaining(s) > 0f) state = $"쿨 {CooldownRemaining(s):F1}s";
-                else if (st.CurrentMP < effMp) state = "마나부족";
-                else state = "READY";
-                sb.AppendLine($"{s.Slot}. {s.DisplayName}  [{state}]  MP{Mathf.RoundToInt(effMp)}");
+                float cd = CooldownRemaining(s);
+                bool jobLock = job != null && !job.AllowsSkill(s);
+                bool lvLock = !SkillData.IsUnlocked(s, st.Level);
+                bool noMp = st.CurrentMP < effMp;
+                Color frame, tint;
+                string bottom = "";
+                if (jobLock) { frame = new Color(0.25f, 0.24f, 0.3f); tint = new Color(0.32f, 0.32f, 0.36f); bottom = "<color=#9A94B0>직업</color>"; }
+                else if (lvLock) { frame = new Color(0.3f, 0.28f, 0.34f); tint = new Color(0.4f, 0.38f, 0.42f); bottom = $"<color=#FF8A8A>Lv.{s.RequiredLevel}</color>"; }
+                else if (cd > 0f) { frame = new Color(0.55f, 0.55f, 0.62f); tint = new Color(0.75f, 0.75f, 0.8f); bottom = $"{cd:F1}"; }
+                else if (noMp) { frame = new Color(0.35f, 0.5f, 0.95f); tint = new Color(0.55f, 0.62f, 1f); bottom = "<color=#9CC0FF>MP</color>"; }
+                else { frame = new Color(1f, 0.86f, 0.45f); tint = Color.white; }
+                slot.Set(IconLibrary.Skill(s), frame, tint);
+                slot.SetShade(cd > 0f && !jobLock && !lvLock ? cd / Mathf.Max(0.01f, s.CooldownSeconds) : 0f);
+                slot.TopLeft.text = s.Slot.ToString();
+                slot.TopRight.text = $"<size=11><color=#A8D0FF>{Mathf.RoundToInt(effMp)}</color></size>";
+                slot.Bottom.text = bottom;
+                _slotNames[i].text = jobLock || lvLock ? $"<color=#8A84A0>{s.DisplayName}</color>" : s.DisplayName;
             }
-            HotbarText.text = sb.ToString();
         }
     }
 }

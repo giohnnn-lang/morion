@@ -41,3 +41,4 @@
 Unity 프로토타입 플레이 테스트 결과는 이 문서에 라운드별로 추가한다. 성공으로 보고하려면 실행 로그/캡처 증거를 첨부한다.
 | 장비·인벤토리·드롭 (GOAL 3) | 빌드 자기테스트 (헤드리스) | ✅ ITEMS/EQUIP/LOOT/SAVE2/MIGRATE/KILL_LOOT 전부 PASS, OVERALL PASS exit 0. Preview_inventory.png UI 캡처 |
 | 전투 타격감 | FeelSetup 캡처 + 빌드 자기테스트 | ✅ Preview_hit_after.png 섬광·불꽃 확인. FEEL hitStop/shake/flash/sparks/punch/recovered 전부 True, OVERALL PASS |
+| 아이템·스킬 아이콘 | IconSetup 캡처 + 빌드 자기테스트 | ✅ Preview_inventory.png(6×4 그리드·장착 슬롯·상세 아이콘), Preview_hotbar.png(쿨다운 3.2s·직업/Lv 잠금·MP 부족 표시) 육안 확인. ICONS items 12/12 skills 8/8 invCells 24 hotbar 8, OVERALL PASS exit 0 |

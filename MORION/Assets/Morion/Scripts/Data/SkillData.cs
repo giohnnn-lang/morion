@@ -22,6 +22,7 @@ namespace Morion.Data
         public float SlowFactor = 1f;
         public float HealBase = 30f;
         public Color EffectColor = Color.cyan;
+        public Texture2D Icon;
 
         public static float ComputeDamage(SkillData skill, StatBlock stats, bool crit)
             => stats.Attack * skill.DamageMultiplier * (crit ? 1.8f : 1f);

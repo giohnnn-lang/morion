@@ -28,3 +28,4 @@ MonoBehaviour:
     MoveSpeed: 0.3
     AttackSpeed: 0
   Tint: {r: 1, g: 0.6, b: 0.25, a: 1}
+  Icon: {fileID: 2800000, guid: bae433fc1f828b74f845e2250165f62c, type: 3}

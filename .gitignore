@@ -14,3 +14,4 @@ morion_selftest*.log
 Thumbs.db
 .DS_Store
 *.lnk
+ArtSource/TripoSegment/

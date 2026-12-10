@@ -18,6 +18,7 @@ namespace Morion.Data
         public int SellPrice = 5;
         public StatBlock BaseBonus;
         public Color Tint = Color.white;
+        public Texture2D Icon;
 
         public StatBlock BonusAtQuality(int quality01to100)
         {
