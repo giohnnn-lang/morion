@@ -15,7 +15,7 @@ namespace Morion
         void Start()
         {
             if (HelpText != null)
-                HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격 · K 스킬 · E 상호작용 · F5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
+                HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격 · 숫자키 1-8 스킬 · E 상호작용 · F5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
         }
 
         public void PushLog(string msg)

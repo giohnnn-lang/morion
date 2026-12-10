@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 29b0684b9c7241844b094e99ff15e33f, type: 3}
   m_Name: Slime
-  m_EditorClassIdentifier: Assembly-CSharp:Morion.Data:MonsterData
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.MonsterData
   Id: slime
   DisplayName: "\uCD08\uB85D \uC2AC\uB77C\uC784"
   MaxHP: 45

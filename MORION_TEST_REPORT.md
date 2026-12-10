@@ -20,6 +20,9 @@
 | 주인공 Unity 통합·렌더 | HeroineIntegrator (숨김) | ✅ 전/후면 Preview_heroine.png 검수 (SD 비율·헤어·망토·드레스 정상) |
 | 통합본 재빌드+자기테스트 | MORION.exe -morionSelfTest | ✅ result=Succeeded (204MB), OVERALL PASS, exit 0 |
 | 애니메이션 플레이 전환 눈검수 | - | ⏳ 미실시 (헤드리스라 정지 렌더까지만 확인) |
+| 스킬 8종 통합 | SkillSetup (숨김) | ✅ SO 에셋 8종 + SkillCaster + 핫바 HUD 씬 배선 |
+| 스킬 빌드 자기테스트 | MORION.exe -morionSelfTest | ✅ OVERALL PASS: SKILL_ASSETS resources=8 caster=8, SKILL_DEFS all8 (해금/데미지/필드 전수), exit 0 |
+| SO 스크립트 참조 수정 | 파일당 클래스 1개로 분리+에셋 재생성 | ✅ m_Script guid 정상화 후 재빌드 PASS (이전 multi-class 에셋은 플레이어에서 null이던 문제 해결) |
 | Gemini 독립 검토 | - | ⛔ 미실시 (연결 없음) |
 | Craft Anything | - | ⛔ 미실시 (미설치) |
 

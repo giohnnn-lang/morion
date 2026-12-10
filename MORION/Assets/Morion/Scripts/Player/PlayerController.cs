@@ -107,10 +107,12 @@ namespace Morion.Player
             {
                 DoAttack(stats);
             }
-            // Skill (K / mouse right in prototype) AoE burst
-            if ((Input.GetKeyDown(KeyCode.K)) && _skillCd <= 0f && State.CurrentMP >= 10f)
+            // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
+            if (Input.GetKeyDown(KeyCode.K))
             {
-                DoSkill(stats);
+                var caster = GetComponent<SkillCaster>();
+                if (caster != null) caster.TryCastBySlot(1);
+                else if (_skillCd <= 0f && State.CurrentMP >= 10f) DoSkill(stats);
             }
             // Interact (E) handled by GameLoop scanning Interactables
             // Procedural swing animation while hero rig pending

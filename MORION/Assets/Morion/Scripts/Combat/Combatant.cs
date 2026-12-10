@@ -9,6 +9,7 @@ namespace Morion.Combat
         public float MaxHP = 30f;
         public float DefenseStat;
         public bool IsPlayer;
+        public float Shield; // absorbs damage first (Barrier skill)
         public bool IsDead { get; private set; }
         public float HP { get; private set; }
 
@@ -32,6 +33,12 @@ namespace Morion.Combat
         {
             if (IsDead) return 0f;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
+            if (Shield > 0f)
+            {
+                float absorbed = Mathf.Min(Shield, dmg);
+                Shield -= absorbed; dmg -= absorbed;
+                if (dmg <= 0.01f) { OnDamaged?.Invoke(this, 0f, false); return 0f; }
+            }
             HP -= dmg;
             if (_cc != null && knockback > 0f)
             {

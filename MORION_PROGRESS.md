@@ -22,6 +22,11 @@
 - Tripo 주인공: HD v3.5 detailed 원본 생성 성공(196만 tris, 4K PBR) → 리깅 성공(78본) → 모션 4종(idle/walk/run/slash) 리턴겟 성공 → FBX 익스포트 → Unity 통합(1.65m 스케일, Animator+Controller, Speed/Attack 배선) → 전/후면 렌더 검수.
 - 재빌드(204MB) + 자기테스트 재PASS.
 - 남은 검증: 실제 플레이 중 애니메이션 전환 품질(눈으로), 게임용 리메시/LOD, URP·Input System 패키지 전환, Gemini/Craft 연결.
+
+## 2026-12-10 (계속2) — 전 스킬 사용 가능화
+- 스킬 로스터 8종 정의·구현: 회오리 베기/파워 슬래시/파이어볼/멀티 애로우/아이스 노바(슬로우)/성스러운 빛(힐)/그림자 급습(대시)/가드 배리어(보호막). 숫자키 1–8, 레벨 잠금(Lv1~5), MP·쿨다운, 핫바 HUD.
+- 데이터 SO 에셋 8종(`Resources/MorionSkills`) + `SkillCaster` 씬 배선 (숨김 실행).
+- 발견·수정: 한 파일 다중 SO 클래스 에셋은 플레이어에서 null → 클래스별 파일로 분리하고 에셋 재생성·씬 재배선. 재빌드 후 자기테스트 OVERALL PASS (resources=8 caster=8).
 - 모든 Unity/Blender 실행은 숨김 백그라운드로 수행함 (모니터에 창 표시 없음).
 
 ## 상태 표기 규칙

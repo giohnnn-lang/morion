@@ -11,7 +11,7 @@
 ## 실행 방법 (프로토타입 완성 후)
 1. `MORION/` 폴더를 Unity Hub에서 열기 (6000.6.12f1 권장)
 2. `Assets/Scenes/MorionPrototype.unity` 씬 열기 → Play
-3. 조작: WASD 이동 / Shift 달리기 / Space 점프 / 좌클릭 공격 / 우클릭 회피 / E 상호작용
+3. 조작: WASD 이동 / Shift 달리기 / Space 회피 / Alt 점프 / 좌클릭 공격 / 숫자키 1–8 스킬 / E 상호작용 / F5 저장 / F9 불러오기
 
 ## 문서
 CLAUDE.md 가 최상위 지침. 전체 계획은 MORION_MASTER_PLAN.md, 진행상황은 MORION_PROGRESS.md 참조.

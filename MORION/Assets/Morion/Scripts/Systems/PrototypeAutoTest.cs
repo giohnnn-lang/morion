@@ -24,6 +24,27 @@ namespace Morion
             bool saved = Morion.Core.SaveSystem.Save(state.ToSave(Vector3.zero));
             bool loaded = Morion.Core.SaveSystem.TryLoad(out var data);
             results.Add($"SAVE saved={saved} loaded={loaded} lvlMatch={(loaded && data.Level == state.Level)} {(saved && loaded && data.Level == state.Level ? "PASS" : "FAIL")}");
+            // Skill catalog: 8 assets + unlock/damage logic
+            var catalog = Resources.LoadAll<Morion.Data.SkillData>("MorionSkills");
+            var caster = FindAnyObjectByType<SkillCaster>();
+            int casterCount = 0;
+            if (caster != null && caster.Skills != null)
+                foreach (var s in caster.Skills) if (s != null) casterCount++;
+            results.Add($"SKILL_ASSETS resources={catalog.Length} caster={casterCount} {(casterCount == 8 ? "PASS" : "FAIL")}");
+            var defs = Morion.Data.SkillDefinitions.CreateAll();
+            bool skillOk = defs.Length == 8;
+            var probeStats = new Systems.GameState().ComputeStats();
+            foreach (var d in defs)
+            {
+                bool unlockOk = Morion.Data.SkillData.IsUnlocked(d, d.RequiredLevel)
+                    && (d.RequiredLevel <= 1 || !Morion.Data.SkillData.IsUnlocked(d, d.RequiredLevel - 1));
+                bool dmgOk = d.Kind == Morion.Data.SkillKind.Heal || d.Kind == Morion.Data.SkillKind.Shield
+                    || Morion.Data.SkillData.ComputeDamage(d, probeStats, false) > 0f;
+                bool fieldsOk = d.CooldownSeconds > 0f && d.MPCost >= 0f && !string.IsNullOrEmpty(d.Id);
+                Debug.Log($"[MORION-SKILLTEST] id={d.Id} slot={d.Slot} lv={d.RequiredLevel} unlock={unlockOk} dmg={dmgOk} fields={fieldsOk}");
+                skillOk = skillOk && unlockOk && dmgOk && fieldsOk;
+            }
+            results.Add($"SKILL_DEFS all8={(skillOk ? "PASS" : "FAIL")}");
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");

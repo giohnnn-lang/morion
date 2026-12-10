@@ -6,6 +6,8 @@ namespace Morion.Combat
     public class MonsterAI : MonoBehaviour
     {
         public MonsterData Data;
+        public float SlowFactor = 1f;
+        public float SlowUntil;
         private Combatant _body;
         private Transform _target;
         private CharacterController _cc;
@@ -68,9 +70,10 @@ namespace Morion.Combat
             float dist = toTarget.magnitude;
 
             Vector3 move = Vector3.zero;
+            float speedMul = (SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f;
             if (dist <= Data.SightRange && dist > Data.AttackRange)
             {
-                move = toTarget.normalized * Data.MoveSpeed;
+                move = toTarget.normalized * Data.MoveSpeed * speedMul;
                 Face(toTarget);
             }
             else if (dist <= Data.AttackRange)
