@@ -15,6 +15,8 @@ namespace Morion.Systems
         public string[] DoneLines;
         public Text QuestText;
 
+        public string QuestState => _state.ToString();
+
         private enum QState { NotAccepted, Active, Ready, Done }
         private QState _state = QState.NotAccepted;
         private int _lineIndex;

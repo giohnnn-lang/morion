@@ -199,8 +199,19 @@ namespace Morion
                 player.transform.rotation = savedRot;
                 yield return null;
             }
-            bool ok = wired && follows && arrowOk;
-            results.Add($"MINIMAP wired={wired} follows={follows} arrowEast={arrowOk} {Verdict(ok)}");
+            bool markersOk = false;
+            var mq = GameObject.Find("HUDCanvas/MinimapFrame/MarkerQuest");
+            var ms = GameObject.Find("HUDCanvas/MinimapFrame/MarkerShop");
+            var md = GameObject.Find("HUDCanvas/MinimapFrame/MarkerDungeon");
+            if (mq != null && ms != null && md != null)
+            {
+                var qp = mq.GetComponent<RectTransform>().anchoredPosition;
+                var mp2 = ms.GetComponent<RectTransform>().anchoredPosition;
+                var dp = md.GetComponent<RectTransform>().anchoredPosition;
+                markersOk = qp.magnitude <= 66f && mp2.magnitude <= 66f && dp.magnitude <= 66f;
+            }
+            bool ok = wired && follows && arrowOk && markersOk;
+            results.Add($"MINIMAP wired={wired} follows={follows} arrowEast={arrowOk} markers={markersOk} {Verdict(ok)}");
         }
 
         // Post volume: global volume present with an active bloom override in its profile.

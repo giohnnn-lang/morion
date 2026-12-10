@@ -246,4 +246,20 @@
 - 품질+블룸: `PAUSE ... vol=True PASS`(품질 순환 포함), `VOLUME present=y profile=y comps=2 bloom=y PASS`, Preview_daynight_night.png(블룸), 커밋 2286e8e
 - 보스 바: `BOSSBAR shownNear=True fill=1.00 hiddenFar=True PASS`, 커밋 1c68f9e
 - 먼지: `DUST counter=117 PASS`, 커밋 e03d70f
-- 포션: `POTION used=True healed=True refusedFull=True saveRoundtrip=True PASS`, ITEMS 14종·ICONS 12/12 PASS, 빌드 242MB, 32항목 OVERALL PASS
+- 포션: `POTION used=True healed=True refusedFull=True saveRoundtrip=True PASS`, ITEMS 14종·ICONS 12/14 PASS, 빌드 242MB, 32항목 OVERALL PASS
+
+---
+
+# GOAL 12
+
+- 제목: 미니맵 마커·날씨·서쪽 구역 확장
+- 목표 문장: 미니맵에 퀘스트/상점/던전 마커를 표시하고, 비 날씨 연출을 적용하며, 서쪽 벌판에 길·울타리·표지판·몬스터를 배치해 탐험 범위를 넓힌다.
+- 상태: `IN_PROGRESS`
+- 시작: 2026-12-11
+- 완료 기준:
+  - [x] 미니맵 마커 3종(퀘스트·상점·던전) 위치 갱신·프레임 내 클램프 (MINIMAP 테스트 확장 PASS)
+  - [ ] 날씨 시스템: Clear/Rain 상태, 비 파티클+노이즈 루프, 강제 전환 테스트 (WEATHER 테스트 PASS)
+  - [ ] 서쪽 구역: 가로길·울타리·표지판·나무/바위/풀·몬스터 배치, 캡처 검수 (WESTZONE 테스트 PASS)
+  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+- 차단 요소:
+  - 없음.

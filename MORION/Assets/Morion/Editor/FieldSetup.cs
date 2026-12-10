@@ -611,6 +611,32 @@ namespace MorionEditor
             }
             arrowImg.texture = arrowTex;
 
+            const string dotPath = "Assets/Morion/Art/MinimapDot.asset";
+            var dotTex = AssetDatabase.LoadAssetAtPath<Texture2D>(dotPath);
+            if (dotTex == null)
+            {
+                dotTex = Morion.Systems.MinimapRig.MakeDotTexture();
+                AssetDatabase.CreateAsset(dotTex, dotPath);
+            }
+            void Marker(string name, Color col)
+            {
+                var oldM = frame.transform.Find(name);
+                if (oldM != null) Object.DestroyImmediate(oldM.gameObject);
+                var mgo = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+                mgo.transform.SetParent(frame.transform, false);
+                var mr2 = (RectTransform)mgo.transform;
+                mr2.anchorMin = mr2.anchorMax = new Vector2(0.5f, 0.5f);
+                mr2.sizeDelta = new Vector2(18f, 18f);
+                mr2.anchoredPosition = Vector2.zero;
+                var img = mgo.GetComponent<RawImage>();
+                img.texture = dotTex;
+                img.color = col;
+                img.raycastTarget = false;
+            }
+            Marker("MarkerQuest", new Color(1f, 0.8f, 0.15f, 1f));
+            Marker("MarkerShop", new Color(0.35f, 0.75f, 1f, 1f));
+            Marker("MarkerDungeon", new Color(0.9f, 0.35f, 0.9f, 1f));
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
