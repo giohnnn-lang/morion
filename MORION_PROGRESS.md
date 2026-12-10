@@ -48,7 +48,12 @@
 ## 2026-12-10 (계속6) — URP 전환 + 디시메이션 리메시 (/goal GOAL 2 COMPLETED)
 - URP 17.3.0 패키지 추가, 파이프라인/렌더러 에셋(`Settings/URP_*`) 생성·할당, 머티리얼 23종 Lit 변환, 카메라 데이터 추가. 프리뷰 렌더로 핑크 없음 확인 (첫 렌더 워밍업 이슈는 3회 웜업 렌더로 해결, 빌드 시에도 변환 강제).
 - 정점 클러스터링 디시메이터(`LODBuilder`)로 주인공 196.7만→7.8만 tris, 보스 98만→7.3만 tris 게임용 메쉬 교체 (원본 FBX 보존). 빌드 356MB→236MB, 자기테스트 OVERALL PASS.
-- 알려진 이슈: 디시메이션 후 머리 이음부 텍스처 번짐 소량 — 게임 카메라 거리에서 재확인 필요.
+- 알려진 이슈: 디시메이션 후 머리 이음부 텍스처 번짐 소량 — 게임 카메라 거리에서 재확인 필요. → 다음 단계에서 해결 (B-006)
+
+## 2026-12-10 (계속7) — 전 HD 메쉬 UV 보존 디시메이션
+- 정점 클러스터링이 UV 이음부를 깨뜨려(여우 전면 금) 폐기. Unity OBJ 내보내기 → Blender 4.5 Collapse(이음부 보호) → Unity 가져오기+스킨 가중치 이전 파이프라인으로 교체 (`LODBuilder.Export/Import/CaptureAfter`, `Tools/decimate_obj.py`).
+- 주인공 196.7만→8만, 보스 98만→7.5만, 여우 78.4만→4만, 버섯 58.7만→4만, 집 77만→6만 tris. 5종 전/후 근접 캡처에서 금·번짐 없음.
+- 빌드 236MB→180MB, 자기테스트 OVERALL PASS.
 
 ## 상태 표기 규칙
 BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOCKED

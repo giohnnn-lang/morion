@@ -1,6 +1,8 @@
 using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,287 +10,239 @@ using UnityEngine.Rendering;
 
 namespace MorionEditor
 {
-    // Vertex-clustering decimation for oversized Tripo meshes -> game meshes (originals preserved on disk).
+    // Game meshes for oversized Tripo models (originals preserved on disk).
+    // 1) LODBuilder.Export  2) blender -b --python Tools/decimate_obj.py -- Library/MorionLOD  3) LODBuilder.Import
+    // Vertex clustering was dropped: it merged across UV seams and cracked the textures.
     public static class LODBuilder
     {
         const string ScenePath = "Assets/Morion/Scenes/MorionPrototype.unity";
         const string OutFolder = "Assets/Morion/Art/Decimated";
-        const int TargetTris = 90000;
-        const int ThresholdTris = 900000;
 
-        public static void DecimateSceneMeshes()
+        // label, source FBX, output asset name (existing names are kept so GUIDs stay valid), target triangles
+        static readonly (string label, string fbx, string asset, int tris)[] Targets = {
+            ("Heroine", "Assets/Morion/Art/Heroine/MorionHeroine_HD_v1.fbx", "tripo_node_01a25e04_lod80k", 80000),
+            ("Boss", "Assets/Morion/Art/Boss/MorionBossSlimeKing_HD_v1.fbx", "tripo_node_01a25e3a_lod80k", 75000),
+            ("Fox", "Assets/Morion/Art/Monsters/MorionFox_HD_v1.fbx", "Fox_lod", 40000),
+            ("Shroom", "Assets/Morion/Art/Monsters/MorionShroom_HD_v1.fbx", "Shroom_lod", 40000),
+            ("House", "Assets/Morion/Art/Village/MorionVillageHouse_HD_v1.fbx", "House_lod", 60000),
+        };
+
+        static string WorkDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "MorionLOD"));
+
+        static Mesh SourceMesh(string fbx)
         {
-            if (!AssetDatabase.IsValidFolder(OutFolder))
-                AssetDatabase.CreateFolder("Assets/Morion/Art", "Decimated");
-
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-
-            var byMesh = new Dictionary<Mesh, List<Renderer>>();
-            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
-            {
-                Mesh m = null;
-                var smr = r as SkinnedMeshRenderer;
-                var mf = r.GetComponent<MeshFilter>();
-                if (smr != null) m = smr.sharedMesh;
-                else if (mf != null) m = mf.sharedMesh;
-                if (m == null) continue;
-                if (!byMesh.ContainsKey(m)) byMesh[m] = new List<Renderer>();
-                byMesh[m].Add(r);
-            }
-
-            int replaced = 0;
-            foreach (var kv in byMesh)
-            {
-                var src = kv.Key;
-                int srcTris = src.triangles.Length / 3;
-                if (srcTris <= ThresholdTris) continue;
-
-                var dec = Decimate(src, TargetTris, out int decTris, out int decVerts);
-                string safe = Sanitize(src.name);
-                string path = $"{OutFolder}/{safe}_lod80k.asset";
-                if (AssetDatabase.LoadAssetAtPath<Object>(path) != null) AssetDatabase.DeleteAsset(path);
-                dec.name = safe + "_lod80k";
-                AssetDatabase.CreateAsset(dec, path);
-
-                foreach (var r in kv.Value)
-                {
-                    var smr = r as SkinnedMeshRenderer;
-                    if (smr != null) smr.sharedMesh = dec;
-                    else { var mf = r.GetComponent<MeshFilter>(); if (mf != null) mf.sharedMesh = dec; }
-                }
-                replaced++;
-                Debug.Log($"[LOD] {src.name}: {srcTris} tris/{src.vertexCount} verts -> {decTris} tris/{decVerts} verts (renderers={kv.Value.Count}) asset={path}");
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[LOD] done replacedMeshes={replaced} targetTris<={TargetTris}");
-
-            // Preview heroine close-up with warm-up renders
-            try
-            {
-                var camGo = GameObject.Find("Main Camera");
-                var cam = camGo.GetComponent<Camera>();
-                var qcam = camGo.GetComponent<Morion.Camera.QuarterViewCamera>();
-                var player = GameObject.Find("Player");
-                Vector3 p = player.transform.position;
-                camGo.transform.position = p + new Vector3(1.3f, 1.15f, 1.9f);
-                camGo.transform.LookAt(p + Vector3.up * 1.0f);
-                var rt = new RenderTexture(1280, 720, 24);
-                cam.targetTexture = rt;
-                for (int w = 0; w < 3; w++) cam.Render();
-                cam.Render();
-                var prev = RenderTexture.active; RenderTexture.active = rt;
-                var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
-                RenderTexture.active = prev; cam.targetTexture = null;
-                string png = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Preview_decimated.png"));
-                File.WriteAllBytes(png, tex.EncodeToPNG());
-                Debug.Log($"[LOD] preview {png}");
-                qcam.Snap();
-                Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
-            }
-            catch (System.Exception e) { Debug.LogWarning($"[LOD] preview skipped: {e.Message}"); }
-        }
-
-        // Decimate directly from source FBX meshes (scene may already reference previous decimated assets).
-        public static void DecimateFromSource()
-        {
-            if (!AssetDatabase.IsValidFolder(OutFolder))
-                AssetDatabase.CreateFolder("Assets/Morion/Art", "Decimated");
-
-            string[] sources = {
-                "Assets/Morion/Art/Heroine/MorionHeroine_HD_v1.fbx",
-                "Assets/Morion/Art/Boss/MorionBossSlimeKing_HD_v1.fbx",
-            };
-            var replacements = new Dictionary<Mesh, Mesh>();
-            var finals = new List<Mesh>();
-            foreach (var fbx in sources)
-            {
-                Mesh orig = null; int bestTris = 0;
-                foreach (var m in AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>())
-                {
-                    int t = m.triangles.Length / 3;
-                    if (t > bestTris) { bestTris = t; orig = m; }
-                }
-                if (orig == null) { Debug.LogWarning($"[LOD] no mesh in {fbx}"); continue; }
-
-                string safe = Sanitize(orig.name);
-                string path = $"{OutFolder}/{safe}_lod80k.asset";
-                var oldDec = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                var dec = Decimate(orig, TargetTris, out int decTris, out int decVerts);
-                dec.name = safe + "_lod80k";
-                Mesh finalMesh;
-                if (oldDec != null)
-                {
-                    // Overwrite in place to preserve asset GUID (scene references stay valid)
-                    EditorUtility.CopySerialized(dec, oldDec);
-                    EditorUtility.SetDirty(oldDec);
-                    Object.DestroyImmediate(dec);
-                    finalMesh = oldDec;
-                }
-                else
-                {
-                    AssetDatabase.CreateAsset(dec, path);
-                    finalMesh = dec;
-                }
-                replacements[orig] = finalMesh;
-                finals.Add(finalMesh);
-                Debug.Log($"[LOD] source {orig.name}: {bestTris} tris/{orig.vertexCount} verts -> {decTris} tris/{decVerts} verts asset={path}");
-            }
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            int count = 0;
-            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
-            {
-                var smr = r as SkinnedMeshRenderer;
-                var mf = r.GetComponent<MeshFilter>();
-                Mesh cur = smr != null ? smr.sharedMesh : (mf != null ? mf.sharedMesh : null);
-                if (cur != null && replacements.TryGetValue(cur, out var nm))
-                {
-                    if (smr != null) smr.sharedMesh = nm; else mf.sharedMesh = nm;
-                    count++;
-                }
-            }
-            // Explicit assignment (previous run deleted+recreated assets, breaking old GUID refs in saved scene)
-            var playerGo = GameObject.Find("Player");
-            var heroineT = playerGo != null ? playerGo.transform.Find("Visual/HeroineHD") : null;
-            var heroSmr = heroineT != null ? heroineT.GetComponentInChildren<SkinnedMeshRenderer>(true) : null;
-            if (heroSmr != null && finals.Count > 0) { heroSmr.sharedMesh = finals[0]; count++; Debug.Log("[LOD] heroine mesh assigned explicitly"); }
-            var bossGo = GameObject.Find("BossSlimeKing");
-            if (bossGo != null && finals.Count > 1)
-            {
-                var bSmr = bossGo.GetComponentInChildren<SkinnedMeshRenderer>(true);
-                var bMf = bossGo.GetComponentInChildren<MeshFilter>(true);
-                if (bSmr != null) { bSmr.sharedMesh = finals[1]; count++; }
-                else if (bMf != null) { bMf.sharedMesh = finals[1]; count++; }
-                Debug.Log("[LOD] boss mesh assigned explicitly");
-            }
-            Debug.Log($"[LOD] scene renderers replaced={count}");
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AssetDatabase.SaveAssets();
-
-            try
-            {
-                var camGo = GameObject.Find("Main Camera");
-                var cam = camGo.GetComponent<Camera>();
-                var qcam = camGo.GetComponent<Morion.Camera.QuarterViewCamera>();
-                var player = GameObject.Find("Player");
-                Vector3 p = player.transform.position;
-                camGo.transform.position = p + new Vector3(1.3f, 1.15f, 1.9f);
-                camGo.transform.LookAt(p + Vector3.up * 1.0f);
-                var rt = new RenderTexture(1280, 720, 24);
-                cam.targetTexture = rt;
-                for (int w = 0; w < 3; w++) cam.Render();
-                cam.Render();
-                var prev = RenderTexture.active; RenderTexture.active = rt;
-                var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
-                RenderTexture.active = prev; cam.targetTexture = null;
-                string png = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Preview_decimated.png"));
-                File.WriteAllBytes(png, tex.EncodeToPNG());
-                Debug.Log($"[LOD] preview {png}");
-                qcam.Snap();
-                Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
-            }
-            catch (System.Exception e) { Debug.LogWarning($"[LOD] preview skipped: {e.Message}"); }
-            Debug.Log("[LOD] source decimation done");
-        }
-
-        static string Sanitize(string s)
-        {
-            var chars = new List<char>();
-            foreach (char c in s) chars.Add(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_');
-            return new string(chars.ToArray());
-        }
-
-        static Mesh Decimate(Mesh src, int targetTris, out int outTris, out int outVerts)
-        {
-            var verts = src.vertices;
-            var tris = src.triangles;
-            var bounds = src.bounds;
-            float diag = bounds.size.magnitude;
-            if (diag <= 0.0001f) diag = 1f;
-
-            // Calibrated from coarse run: cell=diag/55 gave ~11k tris; tris ~ 1/cell^2, so diag/150 targets ~80k in one pass.
-            float cell = diag / 150f;
-            Mesh best = null;
-            int bestTris = int.MaxValue;
-            for (int iter = 0; iter < 3; iter++)
-            {
-                best = Cluster(src, verts, tris, cell, out outTris, out outVerts);
-                bestTris = outTris;
-                Debug.Log($"[LOD] pass iter={iter} cell={cell:F5} tris={bestTris} verts={outVerts} target={targetTris}");
-                if (bestTris <= targetTris * 1.6f) break;
-                cell *= 1.4f;
-            }
-            outTris = bestTris;
-            outVerts = best.vertexCount;
-            return best;
-        }
-
-        static Mesh Cluster(Mesh src, Vector3[] verts, int[] tris, float cell, out int outTris, out int outVerts)
-        {
-            var map = new Dictionary<long, int>(verts.Length);
-            var remap = new int[verts.Length];
-            var reps = new List<int>(verts.Length);
-            for (int i = 0; i < verts.Length; i++)
-            {
-                Vector3 v = verts[i];
-                long key = ((long)(Mathf.FloorToInt(v.x / cell) + 4096) << 42) ^ ((long)(Mathf.FloorToInt(v.y / cell) + 4096) << 21) ^ (Mathf.FloorToInt(v.z / cell) + 4096);
-                if (!map.TryGetValue(key, out int id))
-                {
-                    id = reps.Count;
-                    map[key] = id;
-                    reps.Add(i);
-                }
-                remap[i] = id;
-            }
-
-            int m = reps.Count;
-            var nVerts = new Vector3[m];
-            var nNorms = src.normals != null && src.normals.Length == verts.Length ? new Vector3[m] : null;
-            var nUvs = src.uv != null && src.uv.Length == verts.Length ? new Vector2[m] : null;
-            var nTans = src.tangents != null && src.tangents.Length == verts.Length ? new Vector4[m] : null;
-            var nWeights = src.boneWeights != null && src.boneWeights.Length == verts.Length ? new BoneWeight[m] : null;
-            for (int i = 0; i < m; i++)
-            {
-                int r = reps[i];
-                nVerts[i] = verts[r];
-                if (nNorms != null) nNorms[i] = src.normals[r];
-                if (nUvs != null) nUvs[i] = src.uv[r];
-                if (nTans != null) nTans[i] = src.tangents[r];
-                if (nWeights != null) nWeights[i] = src.boneWeights[r];
-            }
-
-            var nTris = new List<int>(tris.Length);
-            for (int t = 0; t < tris.Length; t += 3)
-            {
-                int a = remap[tris[t]], b = remap[tris[t + 1]], c = remap[tris[t + 2]];
-                if (a == b || b == c || a == c) continue;
-                nTris.Add(a); nTris.Add(b); nTris.Add(c);
-            }
-
-            var mesh = new Mesh();
-            mesh.indexFormat = m > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-            mesh.vertices = nVerts;
-            if (nNorms != null) mesh.normals = nNorms;
-            if (nUvs != null) mesh.uv = nUvs;
-            if (nTans != null) mesh.tangents = nTans;
-            if (nWeights != null)
-            {
-                mesh.boneWeights = nWeights;
-                if (src.bindposes != null && src.bindposes.Length > 0) mesh.bindposes = src.bindposes;
-            }
-            mesh.triangles = nTris.ToArray();
-            mesh.RecalculateBounds();
-            outTris = nTris.Count / 3;
-            outVerts = m;
+            var mesh = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>()
+                .OrderByDescending(m => m.triangles.Length).FirstOrDefault();
+            if (mesh == null) throw new System.Exception($"[LOD] no mesh in {fbx}");
+            if (mesh.subMeshCount != 1) throw new System.Exception($"[LOD] {fbx}: expected 1 submesh, got {mesh.subMeshCount}");
             return mesh;
+        }
+
+        public static void Export()
+        {
+            Directory.CreateDirectory(WorkDir);
+            var inv = CultureInfo.InvariantCulture;
+            foreach (var t in Targets)
+            {
+                var mesh = SourceMesh(t.fbx);
+                var verts = mesh.vertices;
+                var uvs = mesh.uv;
+                var tris = mesh.triangles;
+                using (var w = new StreamWriter(Path.Combine(WorkDir, t.label + ".obj"), false, new UTF8Encoding(false)))
+                {
+                    foreach (var v in verts) w.WriteLine(string.Format(inv, "v {0:R} {1:R} {2:R}", v.x, v.y, v.z));
+                    foreach (var u in uvs) w.WriteLine(string.Format(inv, "vt {0:R} {1:R}", u.x, u.y));
+                    for (int i = 0; i < tris.Length; i += 3)
+                    {
+                        int a = tris[i] + 1, b = tris[i + 1] + 1, c = tris[i + 2] + 1;
+                        w.WriteLine($"f {a}/{a} {b}/{b} {c}/{c}");
+                    }
+                }
+                File.WriteAllText(Path.Combine(WorkDir, t.label + ".target"), t.tris.ToString());
+                Debug.Log($"[LOD] export {t.label}: {tris.Length / 3} tris skinned={mesh.boneWeights.Length > 0}");
+            }
+        }
+
+        public static void Import()
+        {
+            URPSetup.ConvertMaterials();
+            // Open the scene BEFORE loading meshes (OpenScene can unload previously loaded objects).
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var camGo = GameObject.Find("Main Camera");
+            var cam = camGo.GetComponent<Camera>();
+            Vector3 camPos = camGo.transform.position;
+            Quaternion camRot = camGo.transform.rotation;
+
+            foreach (var t in Targets)
+            {
+                var src = SourceMesh(t.fbx);
+                string path = $"{OutFolder}/{t.asset}.asset";
+                var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                var users = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include)
+                    .Where(r => MeshOf(r) != null && (MeshOf(r) == src || MeshOf(r) == existing)).ToList();
+                if (users.Count == 0) throw new System.Exception($"[LOD] {t.label}: no scene renderer uses it");
+
+                var dec = ReadObj(Path.Combine(WorkDir, t.label + "_lod.obj"));
+                TransferSkin(src, dec);
+                dec.name = t.asset;
+                int decTris = dec.triangles.Length / 3;
+
+                foreach (var r in users) SetMesh(r, src);
+                Capture(cam, users[0], $"Preview_lod_{t.label}_before.png");
+
+                if (existing != null)
+                {
+                    EditorUtility.CopySerialized(dec, existing);
+                    EditorUtility.SetDirty(existing);
+                    Object.DestroyImmediate(dec);
+                    dec = existing;
+                }
+                else AssetDatabase.CreateAsset(dec, path);
+
+                foreach (var r in users) SetMesh(r, dec);
+                foreach (var mc in Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include))
+                    if (mc.sharedMesh == src) { mc.sharedMesh = dec; PrefabUtility.RecordPrefabInstancePropertyModifications(mc); }
+                Capture(cam, users[0], $"Preview_lod_{t.label}_after.png");
+
+                var smrDbg = users[0] as SkinnedMeshRenderer;
+                if (smrDbg != null)
+                    Debug.Log($"[LOD] {t.label} skin: srcBind={src.bindposes.Length} decBind={dec.bindposes.Length} srcW={src.boneWeights.Length} decW={dec.boneWeights.Length} verts={dec.vertexCount} bones={smrDbg.bones.Length} srcBounds={src.bounds} decBounds={dec.bounds} rendererBounds={smrDbg.bounds} root={(smrDbg.rootBone ? smrDbg.rootBone.name : "null")}");
+                Debug.Log($"[LOD] {t.label}: {src.triangles.Length / 3} -> {decTris} tris renderers={users.Count}");
+            }
+
+            camGo.transform.SetPositionAndRotation(camPos, camRot);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[LOD] import done");
+        }
+
+        // Fresh-session capture: skinned meshes swapped in the same session are not re-skinned before Render().
+        public static void CaptureAfter()
+        {
+            URPSetup.ConvertMaterials();
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            foreach (var t in Targets)
+            {
+                var dec = AssetDatabase.LoadAssetAtPath<Mesh>($"{OutFolder}/{t.asset}.asset");
+                var r = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).First(x => MeshOf(x) == dec);
+                Capture(cam, r, $"Preview_lod_{t.label}_after.png");
+                Debug.Log($"[LOD] captured {t.label}");
+            }
+        }
+
+        static Mesh ReadObj(string file)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            var v = new List<Vector3>(); var vt = new List<Vector2>(); var vn = new List<Vector3>();
+            var outV = new List<Vector3>(); var outT = new List<Vector2>(); var outN = new List<Vector3>();
+            var tris = new List<int>();
+            var map = new Dictionary<string, int>();
+            foreach (var line in File.ReadLines(file))
+            {
+                var p = line.Split(' ');
+                if (p[0] == "v") v.Add(new Vector3(float.Parse(p[1], inv), float.Parse(p[2], inv), float.Parse(p[3], inv)));
+                else if (p[0] == "vt") vt.Add(new Vector2(float.Parse(p[1], inv), float.Parse(p[2], inv)));
+                else if (p[0] == "vn") vn.Add(new Vector3(float.Parse(p[1], inv), float.Parse(p[2], inv), float.Parse(p[3], inv)));
+                else if (p[0] == "f")
+                {
+                    if (p.Length != 4) throw new System.Exception("[LOD] non-triangle face in " + file);
+                    for (int k = 1; k <= 3; k++)
+                    {
+                        if (!map.TryGetValue(p[k], out int id))
+                        {
+                            var idx = p[k].Split('/');
+                            id = outV.Count;
+                            map[p[k]] = id;
+                            outV.Add(v[int.Parse(idx[0]) - 1]);
+                            outT.Add(vt[int.Parse(idx[1]) - 1]);
+                            outN.Add(vn[int.Parse(idx[2]) - 1]);
+                        }
+                        tris.Add(id);
+                    }
+                }
+            }
+            var mesh = new Mesh { indexFormat = outV.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertices(outV);
+            mesh.SetUVs(0, outT);
+            mesh.SetNormals(outN);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        // Copy bone weights from the nearest source vertex.
+        static void TransferSkin(Mesh src, Mesh dst)
+        {
+            var weights = src.boneWeights;
+            if (weights.Length == 0) return;
+            var sv = src.vertices;
+            float cell = src.bounds.size.magnitude / 100f;
+            var grid = new Dictionary<Vector3Int, List<int>>();
+            for (int i = 0; i < sv.Length; i++)
+            {
+                var key = Vector3Int.FloorToInt(sv[i] / cell);
+                if (!grid.TryGetValue(key, out var list)) grid[key] = list = new List<int>();
+                list.Add(i);
+            }
+            var dv = dst.vertices;
+            var result = new BoneWeight[dv.Length];
+            for (int i = 0; i < dv.Length; i++)
+            {
+                var c = Vector3Int.FloorToInt(dv[i] / cell);
+                int best = -1; float bestD = float.MaxValue;
+                for (int ring = 1; best < 0 && ring <= 16; ring *= 2)
+                    for (int x = -ring; x <= ring; x++)
+                    for (int y = -ring; y <= ring; y++)
+                    for (int z = -ring; z <= ring; z++)
+                    {
+                        if (!grid.TryGetValue(c + new Vector3Int(x, y, z), out var list)) continue;
+                        foreach (int j in list)
+                        {
+                            float d = (sv[j] - dv[i]).sqrMagnitude;
+                            if (d < bestD) { bestD = d; best = j; }
+                        }
+                    }
+                if (best < 0) throw new System.Exception("[LOD] no source vertex near decimated vertex");
+                result[i] = weights[best];
+            }
+            dst.boneWeights = result;
+            dst.bindposes = src.bindposes;
+        }
+
+        static Mesh MeshOf(Renderer r)
+        {
+            var smr = r as SkinnedMeshRenderer;
+            if (smr != null) return smr.sharedMesh;
+            var mf = r.GetComponent<MeshFilter>();
+            return mf != null ? mf.sharedMesh : null;
+        }
+
+        static void SetMesh(Renderer r, Mesh m)
+        {
+            var smr = r as SkinnedMeshRenderer;
+            Object holder;
+            if (smr != null) { smr.sharedMesh = m; holder = smr; }
+            else { var mf = r.GetComponent<MeshFilter>(); mf.sharedMesh = m; holder = mf; }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(holder);
+        }
+
+        static void Capture(Camera cam, Renderer target, string file)
+        {
+            var b = target.bounds;
+            cam.transform.position = b.center + new Vector3(1f, 0.55f, 1f).normalized * b.extents.magnitude * 2.4f;
+            cam.transform.LookAt(b.center);
+            var rt = new RenderTexture(960, 720, 24);
+            cam.targetTexture = rt;
+            for (int w = 0; w < 4; w++) cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(960, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 960, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null;
+            File.WriteAllBytes(Path.GetFullPath(Path.Combine(Application.dataPath, "..", file)), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
         }
     }
 }

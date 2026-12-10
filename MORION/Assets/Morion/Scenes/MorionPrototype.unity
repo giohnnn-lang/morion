@@ -2656,6 +2656,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 3338193f6a11c9d4ea9be4a2642b7270, type: 2}
     - target: {fileID: 919132149155446097, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
       propertyPath: m_Name
       value: HouseHD
@@ -4434,6 +4438,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: ae795911188814847921de45d2308d0b, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: d17a429bed6cf3749b5985c0f58546cf, type: 2}
     - target: {fileID: 919132149155446097, guid: ae795911188814847921de45d2308d0b, type: 3}
       propertyPath: m_Name
       value: FoxMesh
@@ -5235,6 +5243,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 3338193f6a11c9d4ea9be4a2642b7270, type: 2}
     - target: {fileID: 919132149155446097, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
       propertyPath: m_Name
       value: HouseHD
@@ -6746,6 +6758,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: 0dc4ba5f52f15734183d80da4db0f05a, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 7b6e7f69bb49d8e47b70105becd7557c, type: 2}
     - target: {fileID: 919132149155446097, guid: 0dc4ba5f52f15734183d80da4db0f05a, type: 3}
       propertyPath: m_Name
       value: ShroomMesh
@@ -12218,6 +12234,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 3338193f6a11c9d4ea9be4a2642b7270, type: 2}
     - target: {fileID: 919132149155446097, guid: e7a4ff1c1446e854881b2449ba7a2a45, type: 3}
       propertyPath: m_Name
       value: HouseHD
