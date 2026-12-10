@@ -78,3 +78,26 @@
 - 빌드 `result=Succeeded errors=0` (180MB). 자기테스트 exit 0, `OVERALL PASS`: ITEMS / EQUIP / LOOT(시드 5000회 20%→0.199) / SAVE2 / MIGRATE(v1) / KILL_LOOT(실제 씬에서 보스 처치→망토 100% 드롭, 시작 장비·방패 HD 표시)
 - 자기테스트는 별도 세이브 파일(`morion_selftest_save.json`) 사용 — 플레이어 세이브를 덮어쓰지 않음
 - 남은 확인: 실제 게임 창에서 I키 조작은 눈으로 아직 미확인
+
+---
+
+# GOAL 4
+
+- 제목: 마을 상점 + 드롭 연출 ("골드 → 장비" 순환 완성)
+- 목표 문장: 몬스터·퀘스트로 모은 골드를 쓸 곳이 없던 문제를, 마을 상점(ShopData SO, HD 노점 + 상인, 아이콘 구매 창)과 처치 시 드롭 아이템이 빛기둥과 함께 떠올라 주인공에게 날아드는 연출로 해결한다.
+- 상태: `COMPLETED`
+- 시작: 2026-12-10
+
+## 완료 기준 (검증 가능)
+- [x] ShopData SO(상품 8종·가격·품질), 상인 노점 HD 모델(Tripo) 마을 배치, E로 상점 열기
+- [x] 구매 규칙: 골드 부족 거부, 빈 슬롯이면 바로 장착, 가방이 가득 차면 거부(자동판매 없음)
+- [x] 상점 창: 아이콘·가격(부족 시 빨강)·▲더 좋음·스탯 비교, 열린 동안 이동·공격·스킬 입력 차단
+- [x] 드롭 연출: 희귀도 색 빛기둥 + 아이콘 팝업 → 주인공에게 흡수, 끝나면 정리
+- [x] 자기테스트 SHOP/LOOTFX 추가, 빌드 + OVERALL PASS, 캡처(노점·상점 창·빛기둥)
+
+## 증거 (GOAL 4)
+- 노점: Tripo HD v3.5 detailed(4,993,628 tris) → Blender `Tools/decimate_fbx.py` 60,000 tris, 원본은 ArtSource/TripoShop(git 제외). (6.5, -3.5) 배치, 높이 3.2m, 카운터가 쿼터뷰 카메라 쪽.
+- 캡처: Preview_shop_stall.png / _close / _front, Preview_shop_ui.png(8종·가격·▲·스탯 비교), Preview_loot_beam.png(망토 보라·달빛검 파랑 빛기둥)
+- 1차 배치에서 나무와 겹침 → 위치 이동. 캡처에서 빛기둥이 흐림 → 밝기 1.7배·폭 확대.
+- 빌드 `result=Succeeded errors=0` 195MB, 자기테스트 exit 0: SHOP(골드 부족 거부·구매 즉시 장착·가방 가득 거부·상품 8·입력 차단) / LOOTFX(생성→흡수→정리) PASS, 20항목 OVERALL PASS
+- 남은 확인: 실제 게임 창에서 E로 상점 열기·구매 조작은 눈으로 아직 미확인

@@ -82,6 +82,8 @@ namespace Morion
             yield return FeelTest(results);
             IconTest(results);
             PartTintTest(results);
+            ShopTest(results);
+            LootFxTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -89,6 +91,45 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Shop: purchase rules on a fresh state, merchant + stock in the scene, window opens and blocks input.
+        static void ShopTest(System.Collections.Generic.List<string> results)
+        {
+            var cat = Systems.ItemCatalog.Load();
+            var st = new Systems.GameState { Level = 3, Gold = 100 };
+            bool poor = !st.Buy(cat.Create("iron_longsword", 70), 120, out _, out var why1);
+            bool bought = st.Buy(cat.Create("leaf_circlet", 70), 90, out var res, out _);
+            bool paid = st.Gold == 10 && res == Systems.GameState.PickupResult.Equipped && st.GetEquipped(Morion.Data.ItemSlot.Head) != null;
+            st.Gold = 1000;
+            while (st.Inventory.Count < Systems.GameState.InventoryCapacity) st.Inventory.Add(cat.Create("traveler_tunic", 10));
+            st.Equip(cat.Create("novice_sword", 50), out _);
+            int before = st.Gold;
+            bool fullRefused = !st.Buy(cat.Create("iron_longsword", 70), 120, out _, out var why2) && st.Gold == before;
+            var keeper = FindAnyObjectByType<Systems.Shopkeeper>();
+            int entries = keeper != null && keeper.Shop != null ? keeper.Shop.Entries.Length : 0;
+            int wares = 0; bool blocked = false, closed = false;
+            if (keeper != null)
+            {
+                var ui = ShopUI.Ensure();
+                ui.Open(keeper.Shop, cat);
+                wares = ui.WareCount; blocked = MenuState.AnyOpen;
+                ui.Close(); closed = !MenuState.AnyOpen;
+            }
+            bool ok = poor && bought && paid && fullRefused && entries == 8 && wares == 8 && blocked && closed;
+            results.Add($"SHOP poorRefused={poor}({why1}) buy={bought} paidEquipped={paid} fullRefused={fullRefused}({why2}) entries={entries} wares={wares} blocksInput={blocked} closed={closed} {Verdict(ok)}");
+        }
+
+        // Drop presentation: beam + icon spawn, run their course and clean up.
+        static void LootFxTest(System.Collections.Generic.List<string> results)
+        {
+            var player = FindAnyObjectByType<Morion.Player.PlayerController>();
+            var cat = Systems.ItemCatalog.Load();
+            var fx = player != null ? Morion.Combat.LootFx.Spawn(player.transform.position + Vector3.right * 2f, cat.Create("moonlit_blade", 80), player.transform) : null;
+            bool spawned = fx != null && Morion.Combat.LootFx.Active.Contains(fx);
+            for (int i = 0; i < 200 && fx != null && !fx.Finished; i++) fx.Step(0.02f);
+            bool finished = fx != null && fx.Finished && !Morion.Combat.LootFx.Active.Contains(fx);
+            results.Add($"LOOTFX spawned={spawned} finished={finished} {Verdict(spawned && finished)}");
+        }
 
         // Heroine parts: cape/hair clip/pouch submeshes switch to the tinted material only while their slot is worn.
         static void PartTintTest(System.Collections.Generic.List<string> results)

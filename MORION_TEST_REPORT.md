@@ -43,3 +43,4 @@ Unity 프로토타입 플레이 테스트 결과는 이 문서에 라운드별�
 | 전투 타격감 | FeelSetup 캡처 + 빌드 자기테스트 | ✅ Preview_hit_after.png 섬광·불꽃 확인. FEEL hitStop/shake/flash/sparks/punch/recovered 전부 True, OVERALL PASS |
 | 아이템·스킬 아이콘 | IconSetup 캡처 + 빌드 자기테스트 | ✅ Preview_inventory.png(6×4 그리드·장착 슬롯·상세 아이콘), Preview_hotbar.png(쿨다운 3.2s·직업/Lv 잠금·MP 부족 표시) 육안 확인. ICONS items 12/12 skills 8/8 invCells 24 hotbar 8, OVERALL PASS exit 0 |
 | 주인공 파츠 장비 색 변경 | HeroineParts 캡처 + 빌드 자기테스트 | ✅ 맨몸/슬라임왕 망토+잎 머리띠+여우 부적/젤리 조끼+버섯 반지 정면·후면 비교(ArtSource/HeroineParts/parts_check.png): 망토·머리핀·파우치만 바뀌고 다른 부위 번짐 없음. 1차에서 머리끈 오분류 발견→수정. PARTS PASS, OVERALL PASS exit 0 |
+| 마을 상점·드롭 연출 (GOAL 4) | ShopSetup 캡처 + 빌드 자기테스트 | ✅ 노점 정면·쿼터뷰, 상점 창, 빛기둥 캡처 육안 확인(1차 나무 겹침·빛기둥 흐림 수정). SHOP/LOOTFX PASS, OVERALL PASS exit 0. 실제 창 조작은 미확인 |

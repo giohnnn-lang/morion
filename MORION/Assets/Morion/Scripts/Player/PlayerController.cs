@@ -60,7 +60,7 @@ namespace Morion.Player
             if (_comboWindow <= 0f) _comboStep = 0;
 
             // Inventory open: menu owns the keyboard (arrows/WS navigate), so no movement or attacks.
-            bool menu = Morion.InventoryUI.IsOpen;
+            bool menu = Morion.MenuState.AnyOpen;
             float h = menu ? 0f : Input.GetAxisRaw("Horizontal");
             float v = menu ? 0f : Input.GetAxisRaw("Vertical");
             Vector3 inputDir = new Vector3(h, 0f, v);

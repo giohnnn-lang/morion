@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f63c14c09a6326f4fba0bccbd80aa400, type: 3}
+  m_Name: village_shop
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.ShopData
+  Id: village_shop
+  DisplayName: "\uBAA8\uB9AC\uC628 \uC7A1\uD654\uC810"
+  MerchantName: "\uC0C1\uC778 \uD3EC\uD3EC"
+  Greeting: "\uC5B4\uC11C \uC640\uC694! \uBAA8\uD5D8\uC5D0 \uD544\uC694\uD55C \uAC74 \uB2E4 \uC788\uC5B4\uC694."
+  Entries:
+  - ItemId: traveler_tunic
+    Quality: 75
+    Price: 60
+  - ItemId: leaf_circlet
+    Quality: 70
+    Price: 90
+  - ItemId: iron_longsword
+    Quality: 70
+    Price: 120
+  - ItemId: fox_charm
+    Quality: 70
+    Price: 110
+  - ItemId: mushroom_ring
+    Quality: 70
+    Price: 110
+  - ItemId: slime_jelly_vest
+    Quality: 70
+    Price: 160
+  - ItemId: star_staff
+    Quality: 70
+    Price: 190
+  - ItemId: guardian_shield
+    Quality: 65
+    Price: 230

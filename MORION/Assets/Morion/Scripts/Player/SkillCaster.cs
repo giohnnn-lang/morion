@@ -73,7 +73,7 @@ namespace Morion
             if (st != null) st.CurrentMP = Mathf.Min(st.ComputeStats().MaxMP, st.CurrentMP + 2f * Time.deltaTime);
 
             for (int i = 1; i <= 8; i++)
-                if (!Morion.InventoryUI.IsOpen && Input.GetKeyDown(KeyCode.Alpha1 + (i - 1))) TryCastBySlot(i);
+                if (!Morion.MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Alpha1 + (i - 1))) TryCastBySlot(i);
 
             UpdateProjectiles();
             UpdateFx();

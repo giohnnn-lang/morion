@@ -86,3 +86,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 파츠 위치 검사로 머리끈(64번)이 파우치로 잘못 묶인 것 발견 → 반대쪽 벨트 파우치(36번)로 교체.
 - 장착 시 회색조 틴트 머티리얼 + 아이템 Tint(서브메쉬별 PropertyBlock), 빈 슬롯은 원래 그림 머티리얼. 몸=Torso→망토, Head→머리핀, Accessory→파우치.
 - `HeroineParts.Run`(재실행 가능, OBJ 순서로 재분할), Preview_parts_{plain,royal,jelly}[_back].png 캡처. 자기테스트 PARTS PASS, 18항목 OVERALL PASS. 빌드 187MB.
+
+## 2026-12-10 (계속13) — GOAL 4 마을 상점 + 드롭 연출 (COMPLETED)
+- 상인 포포의 "모리온 잡화점": ShopData SO(장비 8종·품질·가격), Tripo HD 노점(6만 tris로 감량) 마을 배치, E로 열기.
+- 구매: 골드 부족·가방 가득 시 거부, 빈 슬롯이면 바로 장착. 상점 창에 아이콘·가격(부족 시 빨강)·▲·스탯 비교, 열린 동안 입력 차단(MenuState).
+- 드롭 연출: 처치 위치에서 희귀도 색 빛기둥 + 아이콘이 떠올랐다가 주인공에게 흡수.
+- 자기테스트 SHOP/LOOTFX 추가, 20항목 OVERALL PASS. 빌드 195MB.

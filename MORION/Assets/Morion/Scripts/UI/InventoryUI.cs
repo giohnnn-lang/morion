@@ -82,7 +82,7 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.I)) SetOpen(!IsOpen);
+            if (Input.GetKeyDown(KeyCode.I) && !ShopUI.IsOpen) SetOpen(!IsOpen);
             if (!IsOpen || State == null) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
 
@@ -134,7 +134,7 @@ namespace Morion
             Rarity.Epic => "#D08CFF", Rarity.Legendary => "#FFB347", _ => "#FF6F6F"
         };
 
-        static string Colored(ItemInstance it) =>
+        public static string Colored(ItemInstance it) =>
             $"<color={Hex(it.Data.Rarity)}>{it.Data.DisplayName}</color> Q{it.Quality}";
 
         public void Redraw()
@@ -193,7 +193,7 @@ namespace Morion
             if (DetailText != null) DetailText.text = Detail(st, cur);
         }
 
-        static string Detail(GameState st, ItemInstance it)
+        public static string Detail(GameState st, ItemInstance it, string footer = null)
         {
             if (it == null) return "방향키/WASD 선택 · Enter 장착 · X 판매 · I/Esc 닫기";
             var cur = st.GetEquipped(it.Data.Slot);
@@ -211,7 +211,7 @@ namespace Morion
             Line(stats, "이동", a.MoveSpeed, b.MoveSpeed, 1f, "");
             Line(stats, "공속", a.AttackSpeed, b.AttackSpeed, 100f, "%");
             sb.Append(stats).Append('\n');
-            sb.Append($"<color=#FFD966>판매가 {it.SellValue}G</color>   ·   Enter 장착 · X 판매");
+            sb.Append(footer ?? $"<color=#FFD966>판매가 {it.SellValue}G</color>   ·   Enter 장착 · X 판매");
             return sb.ToString();
         }
 

@@ -80,10 +80,17 @@ namespace Morion
                 var body = GetComponent<Combatant>();
                 body?.Heal(st.ComputeStats().MaxHP);
             }
+            int dropIndex = 0;
             foreach (var (id, q) in LootTable.Roll(ai.Data.Loot, _lootRng))
             {
                 var drop = Catalog.Create(id, q);
-                if (drop != null) GiveItem(drop, "드롭");
+                if (drop != null)
+                {
+                    GiveItem(drop, "드롭");
+                    var offset = Quaternion.Euler(0f, dropIndex * 120f, 0f) * Vector3.forward * (dropIndex > 0 ? 0.8f : 0f);
+                    LootFx.Spawn(c.transform.position + offset, drop, transform, dropIndex * 0.18f);
+                    dropIndex++;
+                }
                 else Debug.LogWarning($"[MORION] loot item id not in catalog: {id}");
             }
         }
@@ -128,6 +135,8 @@ namespace Morion
             var hits = Physics.OverlapSphere(transform.position, 2.6f);
             foreach (var h in hits)
             {
+                var shop = h.GetComponentInParent<Shopkeeper>();
+                if (shop != null) { shop.Open(this); return; }
                 var npc = h.GetComponent<QuestGiver>();
                 if (npc != null) { npc.Talk(); return; }
             }
@@ -186,8 +195,8 @@ namespace Morion
 
         void Update()
         {
-            if (!InventoryUI.IsOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
-            if (!InventoryUI.IsOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
+            if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
+            if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();
             if (Input.GetKeyDown(KeyCode.F9)) ReloadSave();
             _hud?.Refresh(_player);

@@ -78,6 +78,20 @@ namespace Morion.Systems
             return cur == null || ItemData.Score(item.Bonus) > ItemData.Score(cur.Bonus) + 0.01f;
         }
 
+        // Shop purchase: pays the price, then follows the normal pickup rule (empty slot -> equipped).
+        // Refused when gold is short or when the item would have to go to a full bag (no silent auto-sell).
+        public bool Buy(ItemInstance item, int price, out PickupResult result, out string reason)
+        {
+            result = PickupResult.Stored; reason = null;
+            if (item?.Data == null) { reason = "알 수 없는 상품"; return false; }
+            if (Gold < price) { reason = $"골드 부족 ({Gold}/{price}G)"; return false; }
+            bool autoEquip = GetEquipped(item.Data.Slot) == null && CanEquip(item, out _);
+            if (!autoEquip && Inventory.Count >= InventoryCapacity) { reason = "가방이 가득 참"; return false; }
+            Gold -= price;
+            result = Pickup(item);
+            return true;
+        }
+
         public bool Sell(ItemInstance item)
         {
             if (item == null || !Inventory.Remove(item)) return false;
