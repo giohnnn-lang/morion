@@ -395,6 +395,53 @@ namespace MorionEditor
             CaptureOverview("Preview_field_ground.png");
         }
 
+        // Shopkeeper 포포 behind the stall counter (counter faces -Z, keeper at +0.55 behind center, facing -Z).
+        public static void PlaceShopkeeper()
+        {
+            URPSetup.ConvertMaterials();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var root = GameObject.Find("ShopStall");
+            if (root == null) throw new System.Exception("[FIELD] ShopStall not found");
+            var prev = root.transform.Find("PopoHD");
+            if (prev != null) Object.DestroyImmediate(prev.gameObject);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Morion/Art/Shop/MorionPopo_HD_v1.fbx");
+            if (prefab == null) throw new System.Exception("[FIELD] missing MorionPopo_HD_v1.fbx");
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+            inst.name = "PopoHD";
+            inst.transform.localRotation = Quaternion.Euler(0f, 270f, 0f) * inst.transform.localRotation;
+            const float targetHeight = 1.58f;
+            var b0 = MeasureMesh(inst);
+            inst.transform.localScale *= targetHeight / Mathf.Max(0.01f, b0.size.y);
+            var spot = root.transform.position + new Vector3(0f, 0f, 0.85f);
+            var b1 = MeasureMesh(inst);
+            inst.transform.position += new Vector3(spot.x - b1.center.x, -b1.min.y, spot.z - b1.center.z);
+            var b2 = MeasureMesh(inst);
+            Debug.Log($"[FIELD] popo placed bounds={b2.size} center={b2.center} spot={spot}");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            // capture-only: keep wandering monsters out of the frame (after save, so nothing persists)
+            foreach (var ai in Object.FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsInactive.Include, FindObjectsSortMode.None)) ai.gameObject.SetActive(false);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var cp = b2.center;
+            void Shot(Vector3 off, Vector3 lookOff, string file)
+            {
+                cam.transform.position = cp + off; cam.transform.LookAt(cp + lookOff);
+                var rt = new RenderTexture(1280, 720, 24);
+                cam.targetTexture = rt;
+                for (int w = 0; w < 4; w++) cam.Render();
+                var prevRt = RenderTexture.active; RenderTexture.active = rt;
+                var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+                RenderTexture.active = prevRt; cam.targetTexture = null;
+                System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", file)), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+                Debug.Log($"[FIELD] captured {file}");
+            }
+            Shot(new Vector3(0f, 1.3f, -4.2f), new Vector3(0f, 0.15f, 0f), "Preview_popo_front.png");
+            Shot(new Vector3(0f, 1.3f, 4.2f), new Vector3(0f, 0.15f, 0f), "Preview_popo_back.png");
+            CaptureOverview("Preview_popo_overview.png");
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();

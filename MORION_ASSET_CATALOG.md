@@ -34,6 +34,7 @@
 | A-023 | 풀·꽃 산개 | Tripo HD v3.5 → decimate_fbx.py 1.5k → scatter_merge.py 55개 병합 (Art/Field/MorionGrassScatter_v1.fbx, 원본 ArtSource/TripoGrass) | ✅ INTEGRATED | 단일 메쉬 82k tris/드로우콜 1, 경로·건물·던전 회피 배치, Preview_field_grass*.png |
 | A-024 | 덤불 산개 | Tripo HD v3.5 → decimate_fbx.py 2.5k → scatter_merge.py 14개 병합 (Art/Field/MorionBushScatter_v1.fbx, 원본 ArtSource/TripoBush) | ✅ INTEGRATED | 단일 메쉬 35k tris, Preview_field_bushes*.png |
 | A-025 | 길 울타리 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Field/MorionFence_HD_v1.fbx, 원본 ArtSource/TripoFence) | ✅ INTEGRATED | 중앙 길 양쪽 24세그먼트(광장 간격), 세그먼트별 BoxCollider, Preview_fence_close.png |
+| A-026 | 상인 포포 | Tripo HD v3.5 text-to-model → decimate_fbx.py 40k (Art/Shop/MorionPopo_HD_v1.fbx, 원본 ArtSource/TripoPopo) | ✅ INTEGRATED | 빨간 두건·앞치마 상인 여성 1.58m, 노점 카운터 뒤(+0.85)에 배치해 간섭 없이 얼굴·어깨 노출. Preview_popo_front/back.png |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

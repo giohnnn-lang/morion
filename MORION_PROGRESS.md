@@ -113,3 +113,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 울타리(A-025): Tripo HD 울타리 세그먼트 → 디시메이션 3k → `PlaceFence`가 중앙 길 양쪽(x=±2.7, 광장 |z|<1.8 간격) 24세그먼트를 2.2m 간격으로 배치해 세그먼트별 BoxCollider 부여. Preview_fence_close.png 검수.
 - 땅·길 색 + 스케일 버그 수정: Unity Plane 프리미티브는 10x10 유닛이라 기존 Path 스케일(4,1,30)이 40x300m 시트가 되어 필드 전체를 덮고 있었음(기존 크림색 필드의 정체). Path 스케일을 (0.4,1,3)=4x30m으로 수정하고 Ground (0.30,0.58,0.28)/Path (0.76,0.62,0.40)로 색 보정. `FixGroundColors`, Preview_field_ground*.png 검수.
 - 재빌드 247MB, 자기테스트 20항목 OVERALL PASS.
+
+## 2026-12-10 (계속18) — 상인 포포 인물 (COMPLETED)
+- 포포(A-026): Tripo text-to-model(빨간 두건·청록 앞치마의 통통한 상인 여성, 2.5등신) → 디시메이션 40k → `FieldSetup.PlaceShopkeeper`가 ShopStall 루트 아래 PopoHD로 배치. 노점 카운터가 -Z를 향하므로 포포는 카운터 뒤쪽(z+0.85)에 1.58m로 서서 -Z(손님/카메라 쪽)를 바라봄. 초기 배치(+0.55, 1.45m)는 카운터 박스와 겹치고 옆을 봐서 위치·키·yaw(270°)를 조정해 수정. Preview_popo_front/back.png에서 얼굴(정면)과 카운터 간섭 없음 확인. 노점 루트 BoxCollider가 진입을 막으므로 포포 자체 충돌체 없음.
+- 재빌드 251MB, 자기테스트 20항목 OVERALL PASS (SHOP 포함).
