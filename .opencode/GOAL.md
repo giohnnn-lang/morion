@@ -235,7 +235,7 @@
 - 완료 기준:
   - [x] 품질 버튼(낮/중/높음 순환)이 QualitySettings 레벨을 바꾸고 라벨 갱신 (PAUSE 테스트 확장 PASS)
   - [x] URP 볼륨(블룸+비네트) 씬에 적용, 캡처 검수 (VOLUME 테스트 PASS)
-  - [ ] 보스 근처에서 보스 HP 바 표시/숨김 (BOSSBAR 테스트 PASS)
+  - [x] 보스 근처에서 보스 HP 바 표시/숨김 (BOSSBAR 테스트 PASS)
   - [ ] 이동 시 발자국 먼지 + 착지 먼지 (DUST 테스트 PASS)
   - [ ] 포션 빨강/파랑: R/F 사용, 드롭 획득, 세이브 왕복 (POTION 테스트 PASS)
   - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋

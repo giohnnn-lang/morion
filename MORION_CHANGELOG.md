@@ -36,6 +36,7 @@
 - WebGL 빌드 검증 성공(index.html+data 74MB+wasm 9.2MB). GOAL 8 COMPLETED.
 - 낮/밤 사이클(420초)+밤 횃불 반짝임(GOAL 10), DAYNIGHT 테스트 PASS. GOAL 10 COMPLETED.
 - 그래픽 품질 버튼+URP 블룸/비네트 볼륨(GOAL 11), VOLUME 테스트 PASS.
+- 보스 HP 바 UI(근접 시 표시), BOSSBAR 테스트 PASS.
 - 절차적 BGM 16초 루프+일시정지 볼륨 슬라이더(GOAL 9), BGM/PAUSE 테스트 PASS.
 - 미니맵(탑다운 추적 카메라→HUD): MINIMAP 테스트 PASS. GOAL 9 COMPLETED.
 - 미니맵 플레이어 방향 화살표 + 일시정지 설정(해상도·전체화면) (GOAL 10).

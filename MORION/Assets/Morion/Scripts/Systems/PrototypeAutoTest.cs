@@ -99,6 +99,7 @@ namespace Morion
             PauseTest(results);
             BgmTest(results);
             yield return MinimapTest(results);
+            yield return BossBarTest(results);
             DayNightTest(results);
             VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
@@ -230,6 +231,32 @@ namespace Morion
             bool ok = noonSun > 0.8f && nightSun < 0.35f && nightTorchBoost >= noonTorch2;
             results.Add($"DAYNIGHT noonSun={noonSun:F2} nightSun={nightSun:F2} torchNoon={noonTorch2:F1} torchNight={nightTorchBoost:F1} {Verdict(ok)}");
             cycle.Apply(0.08f);
+        }
+
+        // Boss HP bar: hidden far away, shown (mostly full) near the boss, hidden again after returning.
+        static System.Collections.IEnumerator BossBarTest(System.Collections.Generic.List<string> results)
+        {
+            var bar = FindAnyObjectByType<BossBarUI>();
+            var player = GameObject.Find("Player");
+            Combat.MonsterAI boss = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.XPReward >= 100) { boss = ai; break; }
+            if (bar == null || boss == null || player == null) { results.Add($"BOSSBAR missing bar={(bar != null ? "y" : "n")} boss={(boss != null ? "y" : "n")} FAIL"); yield break; }
+            if (boss.GetComponent<Combat.Combatant>().IsDead) boss.Respawn(); // earlier KILL_LOOT test killed it
+            yield return null;
+            var cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            player.transform.position = boss.transform.position + new Vector3(0f, 0f, -6f);
+            if (cc != null) cc.enabled = true;
+            yield return null; yield return null; yield return null;
+            bool shownNear = bar.BarVisible && bar.FillAmount > 0.4f;
+            if (cc != null) cc.enabled = false;
+            player.transform.position = new Vector3(0f, 0.1f, -4f);
+            if (cc != null) cc.enabled = true;
+            yield return null; yield return null;
+            bool hiddenFar = !bar.BarVisible;
+            bool ok = shownNear && hiddenFar;
+            results.Add($"BOSSBAR shownNear={shownNear} fill={bar.FillAmount:F2} hiddenFar={hiddenFar} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
