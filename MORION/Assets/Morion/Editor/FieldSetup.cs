@@ -640,6 +640,44 @@ namespace MorionEditor
             Debug.Log("[FIELD] minimap added + Preview_minimap_hud.png / Preview_minimap.png captured");
         }
 
+        // Attach DayNightCycle to the Sun, save, then capture noon/dusk/night (in-memory only, scene reloaded after).
+        public static void AddDayNight()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var sun = GameObject.Find("Sun");
+            if (sun == null) throw new System.Exception("[FIELD] Sun not found");
+            var old = sun.GetComponent<Morion.Systems.DayNightCycle>();
+            if (old == null) sun.AddComponent<Morion.Systems.DayNightCycle>();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+
+            var cycle = sun.GetComponent<Morion.Systems.DayNightCycle>();
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var dungeon = GameObject.Find("DungeonZone");
+            void Shot(float t01, Vector3 from, Vector3 look, string file)
+            {
+                cycle.Apply(t01);
+                cam.transform.position = from; cam.transform.LookAt(look);
+                // push torch boost without runtime flicker
+                var rt = new RenderTexture(1280, 720, 24);
+                cam.targetTexture = rt;
+                for (int w = 0; w < 4; w++) cam.Render();
+                var prev = RenderTexture.active; RenderTexture.active = rt;
+                var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+                RenderTexture.active = prev; cam.targetTexture = null;
+                System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", file)), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+                Debug.Log($"[FIELD] captured {file} t={t01}");
+            }
+            Shot(0.25f, new Vector3(-4f, 15f, -24f), new Vector3(0f, 0f, -2f), "Preview_daynight_noon.png");
+            Shot(0.47f, new Vector3(-4f, 15f, -24f), new Vector3(0f, 0f, -2f), "Preview_daynight_dusk.png");
+            var dc = dungeon.transform.position;
+            Shot(0.78f, dc + new Vector3(-16f, 17f, -17f), dc + new Vector3(0, 1, 0), "Preview_daynight_night.png");
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); // discard capture-time sun changes
+            Debug.Log("[FIELD] day/night added + captures done");
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();

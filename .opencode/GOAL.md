@@ -209,14 +209,19 @@
 
 - 제목: 미니맵 화살표·설정·낮/밤 사이클
 - 목표 문장: 미니맵에 플레이어 방향 화살표를 표시하고, 일시정지 메뉴에서 해상도/전체화면을 설정할 수 있게 하며, 낮/밤 사이클과 횃불 반짝임을 적용한다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-11
 - 완료 기준:
-  - [ ] 미니맵 화살표가 플레이어 진행 방향을 가리킴 (MINIMAP 테스트 확장 PASS)
+  - [x] 미니맵 화살표가 플레이어 진행 방향을 가리킴 (MINIMAP 테스트 확장 PASS)
   - [x] 일시정지 설정: 해상도 순환 + 전체화면 토글 라벨/동작 검증 (PAUSE 테스트 확장 PASS)
-  - [ ] 낮/밤 사이클: 태양 각도/색/세기 변화 + 밤에 횃불 강화, 캡처 검수 (DAYNIGHT 테스트 PASS)
-  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+  - [x] 낮/밤 사이클: 태양 각도/색/세기 변화 + 밤에 횃불 강화, 캡처 검수 (DAYNIGHT 테스트 PASS)
+  - [x] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
 - 차단 요소:
   - 없음.
+
+## 증거 (GOAL 10)
+- 화살표: `MINIMAP ... arrowEast=True PASS` (morion_selftest_arrow.log), Preview_minimap_hud.png, 커밋 50dec50
+- 설정: Preview_pause.png (해상도 1280x720·전체화면 끔·볼륨 슬라이더), 커밋 62cc37e
+- 낮/밤: `DAYNIGHT noonSun=1.18 nightSun=0.10 torchNoon=9.9 torchNight=30.6 PASS`, Preview_daynight_noon/dusk/night.png, 빌드 242MB, 28항목 OVERALL PASS
 - 차단 요소:
   - 없음.

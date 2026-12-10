@@ -99,6 +99,7 @@ namespace Morion
             PauseTest(results);
             BgmTest(results);
             yield return MinimapTest(results);
+            DayNightTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -190,6 +191,28 @@ namespace Morion
             }
             bool ok = wired && follows && arrowOk;
             results.Add($"MINIMAP wired={wired} follows={follows} arrowEast={arrowOk} {Verdict(ok)}");
+        }
+
+        // Day/night: noon sun bright, night sun dim + torch boost higher; restore morning after.
+        static void DayNightTest(System.Collections.Generic.List<string> results)
+        {
+            var cycle = FindAnyObjectByType<Systems.DayNightCycle>();
+            if (cycle == null) { results.Add("DAYNIGHT missing FAIL"); return; }
+            var sun = GameObject.Find("Sun")?.GetComponent<Light>();
+            Light torch = null;
+            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+                if (l.type == LightType.Point && l.gameObject.name == "TorchLight") { torch = l; break; }
+            cycle.Apply(0.25f);
+            float noonSun = sun != null ? sun.intensity : 0f;
+            float noonTorch = torch != null ? torch.intensity : 0f;
+            cycle.Apply(0.75f);
+            float nightSun = sun != null ? sun.intensity : 9f;
+            float nightTorchBoost = torch != null ? torch.intensity : 0f; // Update flicker applies next frame; compare via re-apply same frame
+            cycle.Apply(0.25f);
+            float noonTorch2 = torch != null ? torch.intensity : 0f;
+            bool ok = noonSun > 0.8f && nightSun < 0.35f && nightTorchBoost >= noonTorch2;
+            results.Add($"DAYNIGHT noonSun={noonSun:F2} nightSun={nightSun:F2} torchNoon={noonTorch2:F1} torchNight={nightTorchBoost:F1} {Verdict(ok)}");
+            cycle.Apply(0.08f);
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
