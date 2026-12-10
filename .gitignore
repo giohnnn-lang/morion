@@ -13,3 +13,4 @@ morion_selftest*.log
 # OS
 Thumbs.db
 .DS_Store
+*.lnk

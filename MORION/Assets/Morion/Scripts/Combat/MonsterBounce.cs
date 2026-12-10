@@ -11,7 +11,8 @@ namespace Morion.Combat
         public float Frequency = 6f;
         private Combatant _body;
 
-        void Start() { _body = GetComponent<Combatant>(); }
+        private HitPunch _punch;
+        void Start() { _body = GetComponent<Combatant>(); _punch = GetComponent<HitPunch>(); }
 
         void Update()
         {
@@ -20,7 +21,8 @@ namespace Morion.Combat
             float hop = Mathf.Abs(Mathf.Sin(Time.time * Frequency)) * BounceHeight;
             Visual.localPosition = new Vector3(0f, hop, 0f);
             float squash = 1f - hop * 0.35f;
-            Visual.localScale = new Vector3(1f + hop * 0.25f, squash, 1f + hop * 0.25f);
+            var punch = _punch != null ? _punch.Factor : Vector3.one;
+            Visual.localScale = Vector3.Scale(new Vector3(1f + hop * 0.25f, squash, 1f + hop * 0.25f), punch);
         }
     }
 }

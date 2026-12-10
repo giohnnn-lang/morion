@@ -17,6 +17,8 @@ namespace Morion.Combat
         private Vector3 _knockVelocity;
         public event System.Action<Combatant, float, bool> OnDamaged;
         public event System.Action<Combatant> OnDied;
+        // Global feed for feel/FX systems: (target, damage dealt, crit, killed)
+        public static event System.Action<Combatant, float, bool, bool> AnyDamaged;
 
         void Awake()
         {
@@ -29,7 +31,7 @@ namespace Morion.Combat
             MaxHP = maxHP; DefenseStat = defense; HP = maxHP; IsDead = false;
         }
 
-        public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f)
+        public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
             if (IsDead) return 0f;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
@@ -37,7 +39,7 @@ namespace Morion.Combat
             {
                 float absorbed = Mathf.Min(Shield, dmg);
                 Shield -= absorbed; dmg -= absorbed;
-                if (dmg <= 0.01f) { OnDamaged?.Invoke(this, 0f, false); return 0f; }
+                if (dmg <= 0.01f) { OnDamaged?.Invoke(this, 0f, crit); AnyDamaged?.Invoke(this, 0f, crit, false); return 0f; }
             }
             HP -= dmg;
             if (_cc != null && knockback > 0f)
@@ -45,12 +47,14 @@ namespace Morion.Combat
                 Vector3 dir = fromDirection; dir.y = 0f;
                 if (dir.sqrMagnitude > 0.001f) _knockVelocity = dir.normalized * knockback;
             }
-            OnDamaged?.Invoke(this, dmg, false);
+            OnDamaged?.Invoke(this, dmg, crit);
+            bool killed = false;
             if (HP <= 0f && !IsDead)
             {
-                IsDead = true; HP = 0f;
+                IsDead = true; HP = 0f; killed = true;
                 OnDied?.Invoke(this);
             }
+            AnyDamaged?.Invoke(this, dmg, crit, killed);
             return dmg;
         }
 

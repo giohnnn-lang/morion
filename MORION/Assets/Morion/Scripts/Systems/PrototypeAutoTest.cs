@@ -79,6 +79,7 @@ namespace Morion
             results.Add($"SWORD attached={(swordOk ? "yes" : "no")} {(swordOk ? "PASS" : "FAIL")}");
             ItemTests(results);
             KillRewardTest(results);
+            yield return FeelTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -86,6 +87,28 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Hit feel: a crit on a live slime triggers hit stop, shake, flash, sparks, punch; all recover in real time.
+        static System.Collections.IEnumerator FeelTest(System.Collections.Generic.List<string> results)
+        {
+            yield return new WaitForSecondsRealtime(0.4f); // let the boss-kill hit stop from KILL_LOOT finish
+            var fb = Combat.HitFeedback.Instance;
+            Combat.Combatant slime = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.Id == "slime" && !ai.GetComponent<Combat.Combatant>().IsDead) { slime = ai.GetComponent<Combat.Combatant>(); break; }
+            var cam = UnityEngine.Camera.main != null ? UnityEngine.Camera.main.GetComponent<Camera.QuarterViewCamera>() : null;
+            if (fb == null || slime == null || cam == null) { results.Add($"FEEL setup fb={fb != null} slime={slime != null} cam={cam != null} FAIL"); yield break; }
+            bool dataOk = fb.Data != null && fb.Data.FlashMaterial != null && fb.Data.SparkMaterial != null;
+            float ts0 = Time.timeScale;
+            slime.TakeDamage(1f, Vector3.forward, 0f, crit: true);
+            bool stop = Time.timeScale < 0.5f, shake = cam.Shaking, flash = fb.ActiveFlashes > 0, sparks = fb.Sparks.particleCount > 0;
+            var punch = slime.GetComponent<Combat.HitPunch>();
+            bool punched = punch != null && punch.Active;
+            yield return new WaitForSecondsRealtime(0.4f);
+            bool recovered = Mathf.Approximately(Time.timeScale, 1f) && fb.ActiveFlashes == 0 && !cam.Shaking && !punch.Active;
+            bool ok = dataOk && Mathf.Approximately(ts0, 1f) && stop && shake && flash && sparks && punched && recovered;
+            results.Add($"FEEL data={dataOk} hitStop={stop} shake={shake} flash={flash} sparks={sparks} punch={punched} recovered={recovered} {Verdict(ok)}");
+        }
 
         // End-to-end in the real scene: starting kit worn, then killing the boss pays out its 100% loot entry.
         static void KillRewardTest(System.Collections.Generic.List<string> results)

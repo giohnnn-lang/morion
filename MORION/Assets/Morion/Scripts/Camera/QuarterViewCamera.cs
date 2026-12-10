@@ -10,6 +10,16 @@ namespace Morion.Camera
         public float PitchDegrees = 42f;
         public float YawDegrees = 0f;
         public float YawRadians => YawDegrees * Mathf.Deg2Rad;
+        private float _shakeAmp, _shakeDur, _shakeEnd;
+        public bool Shaking => Time.realtimeSinceStartup < _shakeEnd;
+
+        // Real-time based so it still plays during hit stop. Stronger shakes override weaker ones.
+        public void Shake(float amplitude, float duration)
+        {
+            float remaining = Shaking ? _shakeAmp * (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur) : 0f;
+            if (amplitude < remaining) return;
+            _shakeAmp = amplitude; _shakeDur = duration; _shakeEnd = Time.realtimeSinceStartup + duration;
+        }
 
         void LateUpdate()
         {
@@ -27,6 +37,11 @@ namespace Morion.Camera
             Vector3 desired = Target.position + Vector3.up * 1.2f + rot * Vector3.back * Distance;
             transform.position = Vector3.Lerp(transform.position, desired, Time.deltaTime * 8f);
             transform.LookAt(Target.position + Vector3.up * 1.2f);
+            if (Shaking)
+            {
+                float k = (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur);
+                transform.position += (transform.right * (Random.value * 2f - 1f) + transform.up * (Random.value * 2f - 1f)) * _shakeAmp * k;
+            }
         }
 
         public void Snap()

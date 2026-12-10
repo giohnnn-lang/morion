@@ -183,7 +183,7 @@ namespace Morion
             if (_cc != null) _cc.enabled = true;
             transform.rotation = Quaternion.LookRotation((best.transform.position - transform.position).normalized);
             SpawnFlash(transform.position + Vector3.up, 1.4f, s.EffectColor);
-            float dealt = best.TakeDamage(dmg, best.transform.position - (dest + Vector3.up), 9f);
+            float dealt = best.TakeDamage(dmg, best.transform.position - (dest + Vector3.up), 9f, pfx.Contains("CRIT"));
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
             return true;
         }
@@ -195,7 +195,7 @@ namespace Morion
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
-                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knock);
+                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knock, pfx.Contains("CRIT"));
                 loop?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
                 if (s.Kind == SkillKind.Nova)
                 {
@@ -230,7 +230,7 @@ namespace Morion
                     if (c.IsPlayer || c.IsDead) continue;
                     if (Vector3.Distance(p.T.position, c.transform.position + Vector3.up * 0.8f) < 1.1f)
                     {
-                        float dealt = c.TakeDamage(p.Dmg, p.Vel, 5f);
+                        float dealt = c.TakeDamage(p.Dmg, p.Vel, 5f, p.Crit);
                         GetComponent<GameLoop>()?.SpawnDamageNumber(c.transform.position + Vector3.up * 1.6f, (p.Crit ? "CRIT " : "") + Mathf.RoundToInt(dealt));
                         SpawnFlash(p.T.position, 1.0f, p.Col);
                         dead = true; break;

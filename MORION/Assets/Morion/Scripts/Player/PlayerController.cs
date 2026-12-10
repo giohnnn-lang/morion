@@ -165,7 +165,7 @@ namespace Morion.Player
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
-                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, 7f);
+                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, 7f, prefix.StartsWith("CRIT"));
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
         }

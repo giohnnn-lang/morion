@@ -68,3 +68,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 장착 규칙: 빈 슬롯만 자동장착, 나머지는 가방(▲더 좋음 안내), Lv 미달 거부, 교체 시 이전 장비 가방으로, 가방 24칸 초과 시 자동 판매.
 - 인벤토리 UI(I키, ↑↓/Enter/X, 스탯 비교), 열린 동안 이동·공격·스킬 입력 차단. 방패 HD는 방패 슬롯 장착 시만 표시.
 - 세이브 v2 + v1 마이그레이션. 자기테스트에 장비 항목 6개 추가, OVERALL PASS. 빌드 180MB.
+
+## 2026-12-10 (계속10) — 전투 타격감
+- HitFeedback(전 데미지 공통): 히트스톱(일반/치명/처치 단계), 카메라 흔들림(실시간 기준), 가산 섬광(몬스터 흰색·주인공 빨간색), 몸체 찌그러짐 펀치, 불꽃 파편. 수치는 `Resources/MorionFeel/HitFeel.asset`(SO).
+- 데미지 이벤트에 치명타·처치 여부 추가. 파티클 Play/Emit 순서 버그 수정.
+- Preview_hit_before/after.png 캡처, 자기테스트 FEEL PASS, OVERALL PASS. 테스트용 실행 바로가기 `MORION 테스트 실행.lnk` (git 제외).
