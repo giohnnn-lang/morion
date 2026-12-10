@@ -151,6 +151,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속25) — 집 45k 감량 성공 (COMPLETED)
+- LOD 타겟 60000→45000 재실행: House 770010→48030 tris(이음부 보호 유지), Preview_lod_House_after.png에서 구멍 없이 온전함 확인. LOD Import 후 HeroineParts.Run 재실행 필수(파츠 4서브메시 복원) — 자기테스트 PARTS PASS, 25항목 OVERALL PASS, 빌드 242MB.
+
 ## 2026-12-11 (계속24) — GOAL 8 착수: Esc 일시정지 메뉴 (COMPLETED)
 - `UI/PauseMenu.cs`: Esc 토글, timeScale 0/1, MenuState 등록(입력 차단), 계속/저장(GameLoop.SaveNow)/종료 버튼, ↑↓+Enter·클릭 지원. GameLoop.Update에서 Esc 폴링(상점/인벤토리 열려 있으면 양보).
 - 자기테스트 PAUSE PASS + Preview_pause.png 캡처 검수, 25항목 OVERALL PASS.

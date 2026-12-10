@@ -24,7 +24,7 @@ namespace MorionEditor
             ("Boss", "Assets/Morion/Art/Boss/MorionBossSlimeKing_HD_v1.fbx", "tripo_node_01a25e3a_lod80k", 75000),
             ("Fox", "Assets/Morion/Art/Monsters/MorionFox_HD_v1.fbx", "Fox_lod", 40000),
             ("Shroom", "Assets/Morion/Art/Monsters/MorionShroom_HD_v1.fbx", "Shroom_lod", 40000),
-            ("House", "Assets/Morion/Art/Village/MorionVillageHouse_HD_v1.fbx", "House_lod", 60000),
+            ("House", "Assets/Morion/Art/Village/MorionVillageHouse_HD_v1.fbx", "House_lod", 45000),
         };
 
         public static string WorkDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "MorionLOD"));
