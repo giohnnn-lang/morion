@@ -197,6 +197,7 @@ namespace Morion
 
         void Update()
         {
+            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen) PauseMenu.Ensure().TogglePause();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();

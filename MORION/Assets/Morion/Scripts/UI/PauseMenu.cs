@@ -1,0 +1,167 @@
+using UnityEngine;
+using UnityEngine.UI;
+using Morion.Player;
+using Morion.Systems;
+
+namespace Morion
+{
+    // Esc pause menu: freezes time (timeScale 0), blocks gameplay input via MenuState.
+    // Resume / Save (F5 equivalent) / Quit. ↑↓ + Enter or click. Opened via GameLoop Esc poll.
+    public class PauseMenu : MonoBehaviour
+    {
+        public static bool IsOpen { get; private set; }
+        public static PauseMenu Instance { get; private set; }
+
+        private GameObject _panel;
+        private Button[] _buttons;
+        private GameObject[] _highlights;
+        private int _cursor;
+        private PlayerController _player;
+        private GameLoop _loop;
+
+        public static PauseMenu Ensure()
+        {
+            if (Instance != null) return Instance;
+            var canvas = GameObject.Find("HUDCanvas");
+            var go = new GameObject("PauseMenu", typeof(RectTransform));
+            if (canvas != null) go.transform.SetParent(canvas.transform, false);
+            return go.AddComponent<PauseMenu>();
+        }
+
+        void Awake() { Instance = this; }
+
+        void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+                if (IsOpen) { IsOpen = false; Time.timeScale = 1f; }
+            }
+        }
+
+        public bool TogglePause()
+        {
+            if (IsOpen) { Close(); return false; }
+            Open();
+            return true;
+        }
+
+        public void Open()
+        {
+            if (_player == null) _player = FindFirstObjectByType<PlayerController>();
+            if (_loop == null && _player != null) _loop = _player.GetComponent<GameLoop>();
+            Build();
+            _panel.SetActive(true);
+            IsOpen = true;
+            Time.timeScale = 0f;
+            _cursor = 0;
+            Redraw();
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            Time.timeScale = 1f;
+            if (_panel != null) _panel.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (!IsOpen) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) _cursor--;
+            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) _cursor++;
+            _cursor = Mathf.Clamp(_cursor, 0, 2);
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space))
+                Activate(_cursor);
+            Redraw();
+        }
+
+        void Activate(int i)
+        {
+            if (i == 0) Close();
+            else if (i == 1) { _loop?.SaveNow(); Redraw(); }
+            else Application.Quit();
+        }
+
+        void Redraw()
+        {
+            if (_highlights == null) return;
+            for (int i = 0; i < _highlights.Length; i++)
+                _highlights[i].SetActive(i == _cursor);
+        }
+
+        static Font UiFont()
+        {
+            var f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (f != null) return f;
+            try { return Font.CreateDynamicFontFromOSFont("Arial", 24); } catch { return null; }
+        }
+
+        void Build()
+        {
+            if (_panel != null) return;
+            var font = UiFont();
+            _panel = new GameObject("PausePanel", typeof(RectTransform), typeof(Image));
+            _panel.transform.SetParent(transform, false);
+            var rt = (RectTransform)_panel.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(440f, 320f);
+            rt.anchoredPosition = Vector2.zero;
+            var img = _panel.GetComponent<Image>();
+            img.color = new Color(0.08f, 0.08f, 0.12f, 0.88f);
+
+            void Text(string name, string s, float size, Vector2 pos, Color col)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+                go.transform.SetParent(_panel.transform, false);
+                var t = go.GetComponent<Text>();
+                t.text = s; t.font = font; t.fontSize = Mathf.RoundToInt(size); t.color = col;
+                t.alignment = TextAnchor.MiddleCenter;
+                var r = (RectTransform)go.transform;
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(400f, size + 14f);
+                r.anchoredPosition = pos;
+            }
+
+            Text("Title", "일시정지", 34f, new Vector2(0f, 118f), Color.white);
+            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -132f), new Color(0.8f, 0.8f, 0.85f));
+
+            var labels = new[] { "계속하기", "저장하기", "종료하기" };
+            _buttons = new Button[3];
+            _highlights = new GameObject[3];
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                var go = new GameObject("Btn" + idx, typeof(RectTransform), typeof(Image), typeof(Button));
+                go.transform.SetParent(_panel.transform, false);
+                var r = (RectTransform)go.transform;
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(280f, 52f);
+                r.anchoredPosition = new Vector2(0f, 52f - idx * 64f);
+                go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.24f, 0.95f);
+                var btn = go.GetComponent<Button>();
+                btn.onClick.AddListener(() => { _cursor = idx; Activate(idx); });
+                _buttons[idx] = btn;
+
+                var hl = new GameObject("Hi" + idx, typeof(RectTransform), typeof(Image));
+                hl.transform.SetParent(go.transform, false);
+                var hr = (RectTransform)hl.transform;
+                hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one;
+                hr.offsetMin = hr.offsetMax = Vector2.zero;
+                hl.GetComponent<Image>().color = new Color(1f, 0.85f, 0.3f, 0.35f);
+                _highlights[idx] = hl;
+
+                var tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                tgo.transform.SetParent(go.transform, false);
+                var t = tgo.GetComponent<Text>();
+                t.text = labels[idx]; t.font = font; t.fontSize = 24; t.color = Color.white;
+                t.alignment = TextAnchor.MiddleCenter;
+                var tr = (RectTransform)tgo.transform;
+                tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one;
+                tr.offsetMin = tr.offsetMax = Vector2.zero;
+            }
+            _panel.SetActive(false);
+        }
+    }
+}

@@ -96,6 +96,7 @@ namespace Morion
             LootFxTest(results);
             AnimTest(results);
             SfxTest(results);
+            PauseTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -119,6 +120,18 @@ namespace Morion
                 && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y"
                 && Clip("cast") == "y" && Clip("attack2") == "y";
             results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} {Verdict(ok)}");
+        }
+
+        // Esc pause: open freezes time + registers in MenuState; close restores.
+        static void PauseTest(System.Collections.Generic.List<string> results)
+        {
+            var pm = PauseMenu.Ensure();
+            pm.TogglePause();
+            bool opened = PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 0f) && Morion.MenuState.AnyOpen;
+            pm.TogglePause();
+            bool closed = !PauseMenu.IsOpen && Mathf.Approximately(Time.timeScale, 1f) && !Morion.MenuState.AnyOpen;
+            bool ok = opened && closed;
+            results.Add($"PAUSE open={opened} close={closed} {Verdict(ok)}");
         }
 
         // Procedural SFX: clips synthesize non-silent and playback calls do not throw headless.

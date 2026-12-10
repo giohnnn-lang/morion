@@ -162,3 +162,19 @@
 - 시전/콤보2: 커밋 f31fc96, `ANIM ... cast=y/y atk2=y/y PASS`
 - SFX: `SFX clips=7 peaksOk=True PASS`, 24항목 OVERALL PASS (morion_selftest_sfx2.log), 빌드 243MB
 - 집 30k 시도/복원: unity_lod_import2/3.log (House 29998→59998), Preview_lod_House_after.png
+
+---
+
+# GOAL 8
+
+- 제목: 마감 다듬기 — 일시정지 메뉴·집 45k·WebGL 검증
+- 목표 문장: Esc 일시정지 메뉴(계속/저장/종료)를 완성하고, 집 메쉬 45k 중간 감량을 캡처로 검증하며, WebGL 빌드가 성공하는지 확인한다.
+- 상태: `IN_PROGRESS`
+- 시작: 2026-12-11
+- 완료 기준:
+  - [x] Esc로 일시정지 열기/닫기 (timeScale 0/1, MenuState 등록, 입력 차단), 자기테스트 PAUSE PASS
+  - [ ] 집 45k 감량 캡처에서 구멍 없음 확인 또는 실패 시 60k 유지 확정 기록
+  - [ ] WebGL 빌드 성공 (BuildsWebGL/MORION)
+  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+- 차단 요소:
+  - 없음.

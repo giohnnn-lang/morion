@@ -150,3 +150,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 히로인 시전·콤보2 모션(A-003 8→10종): 프리셋 cast_a_spell/chop 리타겟 → Anim10 FBX에서 cast.anim/attack2.anim 추출, Cast/Attack2 상태 배선. PlayerController 콤보 스윙 2번째에 Attack2, SkillCaster 시전 성공 시 Cast 트리거. 자기테스트 ANIM 확장(cast/atk2) PASS, 23항목 OVERALL PASS, 빌드 243MB.
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
+
+## 2026-12-11 (계속24) — GOAL 8 착수: Esc 일시정지 메뉴 (COMPLETED)
+- `UI/PauseMenu.cs`: Esc 토글, timeScale 0/1, MenuState 등록(입력 차단), 계속/저장(GameLoop.SaveNow)/종료 버튼, ↑↓+Enter·클릭 지원. GameLoop.Update에서 Esc 폴링(상점/인벤토리 열려 있으면 양보).
+- 자기테스트 PAUSE PASS + Preview_pause.png 캡처 검수, 25항목 OVERALL PASS.

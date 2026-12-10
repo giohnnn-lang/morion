@@ -496,6 +496,32 @@ namespace MorionEditor
                 Debug.Log($"[PERF-TOP] {kv.Item2} tris {kv.Item1}");
         }
 
+        // Pause menu visual check: open it in editor, render HUD via ScreenSpaceCamera like ShopSetup captures.
+        public static void CapturePause()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var pm = Morion.PauseMenu.Ensure();
+            pm.Open();
+            var canvas = GameObject.Find("HUDCanvas").GetComponent<Canvas>();
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            canvas.renderMode = UnityEngine.RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = cam.nearClipPlane + 0.02f;
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            cam.Render(); cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_pause.png")), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            pm.Close();
+            // discard editor-time pause state (scene file untouched: no save)
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Debug.Log("[FIELD] captured Preview_pause.png");
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
