@@ -95,6 +95,7 @@ namespace Morion
             ShopTest(results);
             LootFxTest(results);
             AnimTest(results);
+            SfxTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
@@ -118,6 +119,19 @@ namespace Morion
                 && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y"
                 && Clip("cast") == "y" && Clip("attack2") == "y";
             results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} {Verdict(ok)}");
+        }
+
+        // Procedural SFX: clips synthesize non-silent and playback calls do not throw headless.
+        static void SfxTest(System.Collections.Generic.List<string> results)
+        {
+            int n = Systems.Sfx.EnsureClips();
+            bool peaks = Systems.Sfx.Peak("hit") > 0.05f && Systems.Sfx.Peak("crit") > 0.05f && Systems.Sfx.Peak("pickup") > 0.05f
+                && Systems.Sfx.Peak("levelup") > 0.05f && Systems.Sfx.Peak("skill") > 0.05f && Systems.Sfx.Peak("death") > 0.05f
+                && Systems.Sfx.Peak("kill") > 0.05f;
+            Systems.Sfx.PlayHit(false, false); Systems.Sfx.PlayHit(true, false); Systems.Sfx.PlayHit(false, true);
+            Systems.Sfx.PlayPickup(); Systems.Sfx.PlayLevelUp(); Systems.Sfx.PlaySkill(); Systems.Sfx.PlayDeath();
+            bool ok = n >= 7 && peaks;
+            results.Add($"SFX clips={n} peaksOk={peaks} {Verdict(ok)}");
         }
 
         // Player death: fall-down (IsDead) -> respawn at spawn with full HP, 10% gold lost, animator cleared.

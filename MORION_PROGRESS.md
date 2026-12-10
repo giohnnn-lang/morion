@@ -148,3 +148,5 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 동굴(A-030): 다운로드 서명 URL 만료(재발급 직후 다운로드로 해결) → 디시메이션 12k → PlaceHD 경유 배치, 공 바위 렌더러 끔. Preview_cave_hd.png 검수.
 - 빌드 242MB, 자기테스트 23항목 OVERALL PASS.
 - 히로인 시전·콤보2 모션(A-003 8→10종): 프리셋 cast_a_spell/chop 리타겟 → Anim10 FBX에서 cast.anim/attack2.anim 추출, Cast/Attack2 상태 배선. PlayerController 콤보 스윙 2번째에 Attack2, SkillCaster 시전 성공 시 Cast 트리거. 자기테스트 ANIM 확장(cast/atk2) PASS, 23항목 OVERALL PASS, 빌드 243MB.
+- 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
+- 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.

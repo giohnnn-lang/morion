@@ -46,7 +46,7 @@ namespace Morion.Player
             if (_body != null)
             {
                 _body.OnDamaged += (self, dmg, crit) => _animator?.SetTrigger("Hurt");
-                _body.OnDied += self => { _animator?.SetBool("IsDead", true); _respawnTimer = RespawnDelay; };
+                _body.OnDied += self => { _animator?.SetBool("IsDead", true); _respawnTimer = RespawnDelay; Sfx.PlayDeath(); };
             }
         }
 

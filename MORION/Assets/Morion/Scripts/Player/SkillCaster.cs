@@ -103,6 +103,7 @@ namespace Morion
 
             st.CurrentMP -= mpCost;
             (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
+            Systems.Sfx.PlaySkill();
             _cdEnd[s.Id] = Time.time + (job != null ? job.GetEffectiveCooldown(s) : s.CooldownSeconds);
             var stats = st.ComputeStats();
             bool crit = Random.value < stats.CritChance;

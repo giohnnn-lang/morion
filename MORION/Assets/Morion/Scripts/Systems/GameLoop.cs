@@ -76,6 +76,7 @@ namespace Morion
             Log($"{ai.Data.DisplayName} 처치! +{ai.Data.XPReward} XP, +{ai.Data.GoldReward}골드");
             if (leveled)
             {
+                Sfx.PlayLevelUp();
                 Log($"레벨업! Lv.{st.Level} 공격력 {Mathf.RoundToInt(st.ComputeStats().Attack)}");
                 var body = GetComponent<Combatant>();
                 body?.Heal(st.ComputeStats().MaxHP);
@@ -98,6 +99,7 @@ namespace Morion
         // Every item reward goes through here so pickup rules and messages stay consistent.
         public void GiveItem(ItemInstance item, string source)
         {
+            Sfx.PlayPickup();
             var st = _player.State;
             string label = $"[{ItemData.RarityName(item.Data.Rarity)}] {item.Data.DisplayName} Q{item.Quality}";
             switch (st.Pickup(item))
