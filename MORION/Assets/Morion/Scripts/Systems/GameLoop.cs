@@ -52,6 +52,8 @@ namespace Morion
                     var it = Catalog.Create(id, StartingItemQuality);
                     if (it != null) _player.State.Equip(it, out _);
                 }
+                _player.State.RedPotions = 3;
+                _player.State.BluePotions = 1;
                 _player.ApplyEquipTint();
             }
             _player.ApplyJobVisual();
@@ -102,6 +104,8 @@ namespace Morion
         public void GiveItem(ItemInstance item, string source)
         {
             Sfx.PlayPickup();
+            if (item.Data.Id == "potion_red") { _player.State.RedPotions++; Log("빨간 포션 획득! (R 키로 사용)"); return; }
+            if (item.Data.Id == "potion_blue") { _player.State.BluePotions++; Log("파란 포션 획득! (F 키로 사용)"); return; }
             var st = _player.State;
             string label = $"[{ItemData.RarityName(item.Data.Rarity)}] {item.Data.DisplayName} Q{item.Quality}";
             switch (st.Pickup(item))

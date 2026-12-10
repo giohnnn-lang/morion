@@ -733,6 +733,49 @@ namespace MorionEditor
             Debug.Log("[FIELD] post volume added (bloom+vignette)");
         }
 
+        // Potion item assets + monster potion drops (consumables are intercepted in GameLoop.GiveItem).
+        public static void AddPotions()
+        {
+            void MakePotion(string id, string display, Rarity rarity, int sell, Color tint, string desc)
+            {
+                string path = $"Assets/Morion/Resources/MorionItems/{id}.asset";
+                if (AssetDatabase.LoadAssetAtPath<ItemData>(path) != null) return;
+                var it = ScriptableObject.CreateInstance<ItemData>();
+                it.Id = id;
+                it.DisplayName = display;
+                it.Description = desc;
+                it.Slot = ItemSlot.Accessory; // dummy slot; consumables never enter the bag
+                it.Rarity = rarity;
+                it.RequiredLevel = 1;
+                it.SellPrice = sell;
+                it.Tint = tint;
+                AssetDatabase.CreateAsset(it, path);
+                Debug.Log($"[FIELD] potion item {id} created");
+            }
+            MakePotion("potion_red", "빨간 포션", Rarity.Common, 15, new Color(0.9f, 0.25f, 0.2f), "체력 40% 회복 (R 키)");
+            MakePotion("potion_blue", "파란 포션", Rarity.Fine, 25, new Color(0.3f, 0.5f, 0.95f), "마나 40% 회복 (F 키)");
+
+            void AddLoot(string file, params (string id, float chance)[] entries)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<MonsterData>($"Assets/Morion/Data/{file}.asset");
+                if (m == null) throw new System.Exception($"[FIELD] missing monster data {file}");
+                var list = m.Loot != null ? new System.Collections.Generic.List<LootEntry>(m.Loot) : new System.Collections.Generic.List<LootEntry>();
+                foreach (var (id, chance) in entries)
+                {
+                    if (list.Exists(e => e.ItemId == id)) continue;
+                    list.Add(new LootEntry { ItemId = id, Chance = chance, QualityMin = 50, QualityMax = 50 });
+                }
+                m.Loot = list.ToArray();
+                EditorUtility.SetDirty(m);
+                Debug.Log($"[FIELD] {file} loot entries={m.Loot.Length}");
+            }
+            AddLoot("Slime", ("potion_red", 0.08f));
+            AddLoot("Fox", ("potion_red", 0.10f));
+            AddLoot("Shroom", ("potion_red", 0.08f), ("potion_blue", 0.04f));
+            AddLoot("BossSlimeKing", ("potion_red", 0.15f), ("potion_blue", 0.25f));
+            AssetDatabase.SaveAssets();
+        }
+
         public static void CaptureOverview(string file)
         {
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();

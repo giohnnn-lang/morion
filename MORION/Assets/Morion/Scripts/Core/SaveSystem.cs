@@ -12,6 +12,8 @@ namespace Morion.Core
         public int Level = 1;
         public int XP;
         public int Gold = 50;
+        public int RedPotions;
+        public int BluePotions;
         public float HP = 100f;
         public float CurrentMP = 50f;
         public string JobId = "";

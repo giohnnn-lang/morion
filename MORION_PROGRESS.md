@@ -151,6 +151,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 집 감량 시도(6만→3만): LOD 파이프라인 재실행했으나 3만 디시메이션에서 지붕/벽에 구멍 발생 → 6만으로 복원(재수입 후 HeroineParts 재실행으로 파츠 분할 복원). 30k 중첩 콜랩스는 이 메쉬에 부적합.
 - 절차적 SFX(`Systems/Sfx.cs`): 코드 합성 타격/치명/처치/획득/레벨업/시전/사망 7종을 HitFeedback·GameLoop(획득/레벨업)·SkillCaster·PlayerController에 배선. 자기테스트 SFX PASS, 24항목 OVERALL PASS. GOAL 7 COMPLETED.
 
+## 2026-12-11 (계속34) — 포션 시스템 (COMPLETED, GOAL 11 완료)
+- 빨간/파란 포션 아이템 2종 SO + 몬스터 드롭(슬라임/여우/버섯 빨강 8~10%, 버섯 파랑 4%, 보스 빨강 15%·파랑 25%) + 시작 소지(빨강 3·파랑 1). R/F 키 사용(체력/마나 40%, 가득 차면 거부), HUD 표시, 세이브 왕복. GameLoop.GiveItem이 포션을 개수 카운터로 변환. 자기테스트 POTION PASS, ITEMS/ICONS 기준을 포션 포함 14종으로 갱신. 32항목 OVERALL PASS, 빌드 242MB. GOAL 11 COMPLETED.
+
 ## 2026-12-11 (계속33) — 발자국·착지 먼지 (COMPLETED)
 - PlayerController: 이동 중 지면 접지 시 주기적 먼지(EmitDust→HitFeedback.Burst), 착지 시 큰 먼지. DUST 테스트 PASS(카운터 증가). 31항목 OVERALL PASS.
 

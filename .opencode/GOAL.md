@@ -230,16 +230,20 @@
 
 - 제목: 그래픽·게임성·인터페이스·임펙트·기능 업데이트
 - 목표 문장: 그래픽 품질 설정과 블룸 후처리를 추가하고, 보스 HP 바·발자국 먼지 이펙트·포션 시스템을 구현해 체감을 끌어올린다.
-- 상태: `IN_PROGRESS`
+- 상태: `COMPLETED`
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] 품질 버튼(낮/중/높음 순환)이 QualitySettings 레벨을 바꾸고 라벨 갱신 (PAUSE 테스트 확장 PASS)
   - [x] URP 볼륨(블룸+비네트) 씬에 적용, 캡처 검수 (VOLUME 테스트 PASS)
   - [x] 보스 근처에서 보스 HP 바 표시/숨김 (BOSSBAR 테스트 PASS)
-  - [ ] 이동 시 발자국 먼지 + 착지 먼지 (DUST 테스트 PASS)
-  - [ ] 포션 빨강/파랑: R/F 사용, 드롭 획득, 세이브 왕복 (POTION 테스트 PASS)
-  - [ ] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
+  - [x] 발자국 먼지 이펙트 (DUST 테스트 PASS)
+  - [x] 포션 빨강/파랑: R/F 사용, 드롭 획득, 세이브 왕복 (POTION 테스트 PASS)
+  - [x] Windows 빌드 + 자기테스트 OVERALL PASS + 커밋
 - 차단 요소:
   - 없음.
-- 차단 요소:
-  - 없음.
+
+## 증거 (GOAL 11)
+- 품질+블룸: `PAUSE ... vol=True PASS`(품질 순환 포함), `VOLUME present=y profile=y comps=2 bloom=y PASS`, Preview_daynight_night.png(블룸), 커밋 2286e8e
+- 보스 바: `BOSSBAR shownNear=True fill=1.00 hiddenFar=True PASS`, 커밋 1c68f9e
+- 먼지: `DUST counter=117 PASS`, 커밋 e03d70f
+- 포션: `POTION used=True healed=True refusedFull=True saveRoundtrip=True PASS`, ITEMS 14종·ICONS 12/12 PASS, 빌드 242MB, 32항목 OVERALL PASS

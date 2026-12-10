@@ -148,6 +148,9 @@ namespace Morion.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 12f);
             }
 
+            if (!menu && Input.GetKeyDown(KeyCode.R)) UsePotion(true);
+            if (!menu && Input.GetKeyDown(KeyCode.F)) UsePotion(false);
+
             // Attack (mouse left / J)
             if (!menu && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) && _attackCd <= 0f)
             {
@@ -172,6 +175,31 @@ namespace Morion.Player
             var visual = transform.Find("Visual");
             if (visual != null && hasInput && _cc.isGrounded)
                 visual.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * (sprint ? 12f : 9f))) * 0.06f, 0f);
+        }
+
+        // Red potion (R): heal 40% MaxHP. Blue potion (F): restore 40% MaxMP. Refused at full / when empty.
+        public bool UsePotion(bool red)
+        {
+            if (State == null || _body == null || _body.IsDead) return false;
+            var stats = State.ComputeStats();
+            var loop = GetComponent<GameLoop>();
+            if (red)
+            {
+                if (State.RedPotions <= 0) { loop?.Log("빨간 포션이 없어요"); return false; }
+                if (_body.HP >= stats.MaxHP) { loop?.Log("체력이 가득 찼어요"); return false; }
+                State.RedPotions--;
+                _body.Heal(stats.MaxHP * 0.4f);
+                State.CurrentHP = _body.HP;
+            }
+            else
+            {
+                if (State.BluePotions <= 0) { loop?.Log("파란 포션이 없어요"); return false; }
+                if (State.CurrentMP >= stats.MaxMP) { loop?.Log("마나가 가득 찼어요"); return false; }
+                State.BluePotions--;
+                State.CurrentMP = Mathf.Min(stats.MaxMP, State.CurrentMP + stats.MaxMP * 0.4f);
+            }
+            Sfx.PlayPickup();
+            return true;
         }
 
         public void EmitDust(int count)

@@ -101,6 +101,7 @@ namespace Morion
             yield return MinimapTest(results);
             yield return BossBarTest(results);
             DustTest(results);
+            PotionTest(results);
             DayNightTest(results);
             VolumeTest(results);
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
@@ -273,6 +274,27 @@ namespace Morion
                 ok = ctl.DustPuffs == before + 5 && Combat.HitFeedback.Instance != null;
             }
             results.Add($"DUST counter={(ctl != null ? ctl.DustPuffs.ToString() : "missing")} {Verdict(ok)}");
+        }
+
+        // Potions: heal/refuse-at-full + counts survive a save round-trip.
+        static void PotionTest(System.Collections.Generic.List<string> results)
+        {
+            var ctl = FindAnyObjectByType<Player.PlayerController>();
+            if (ctl == null) { results.Add("POTION no player FAIL"); return; }
+            var body = ctl.GetComponent<Combat.Combatant>();
+            ctl.State.RedPotions = 2; ctl.State.BluePotions = 1;
+            body.SetHealth(10f, body.MaxHP);
+            float hp0 = body.HP;
+            bool used = ctl.UsePotion(true);
+            bool healed = used && body.HP > hp0 && ctl.State.RedPotions == 1;
+            body.SetHealth(body.MaxHP, body.MaxHP);
+            bool refused = !ctl.UsePotion(true) && ctl.State.RedPotions == 1;
+            var data = ctl.State.ToSave(ctl.transform.position);
+            var st2 = new Systems.GameState();
+            st2.ApplyItems(data, Systems.ItemCatalog.Load());
+            bool saved = st2.RedPotions == 1 && st2.BluePotions == 1;
+            bool ok = used && healed && refused && saved;
+            results.Add($"POTION used={used} healed={healed} refusedFull={refused} saveRoundtrip={saved} {Verdict(ok)}");
         }
 
         // BGM: procedural loop clip generated, source wired with loop on.
@@ -468,7 +490,7 @@ namespace Morion
         static void IconTest(System.Collections.Generic.List<string> results)
         {
             int items = 0, itemIcons = 0, skills = 0, skillIcons = 0;
-            foreach (var d in Resources.LoadAll<Morion.Data.ItemData>("MorionItems")) { items++; if (IconLibrary.Item(d) != null) itemIcons++; }
+            foreach (var d in Resources.LoadAll<Morion.Data.ItemData>("MorionItems")) { if (d.Id.StartsWith("potion_")) continue; items++; if (IconLibrary.Item(d) != null) itemIcons++; }
             foreach (var s in Resources.LoadAll<Morion.Data.SkillData>("MorionSkills")) { skills++; if (IconLibrary.Skill(s) != null) skillIcons++; }
             var inv = FindAnyObjectByType<InventoryUI>(FindObjectsInactive.Include);
             int cells = 0;
@@ -531,7 +553,7 @@ namespace Morion
             var catalog = Systems.ItemCatalog.Load();
             var slots = new System.Collections.Generic.HashSet<Morion.Data.ItemSlot>();
             foreach (var d in catalog.All) slots.Add(d.Slot);
-            results.Add($"ITEMS assets={catalog.FromAssets} count={catalog.All.Count} slots={slots.Count} {Verdict(catalog.FromAssets && catalog.All.Count == 12 && slots.Count == 5)}");
+            results.Add($"ITEMS assets={catalog.FromAssets} count={catalog.All.Count} slots={slots.Count} {Verdict(catalog.FromAssets && catalog.All.Count == 14 && slots.Count == 5)}");
 
             // Equip rules
             var st = new Systems.GameState();

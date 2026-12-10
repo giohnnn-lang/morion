@@ -38,6 +38,7 @@
 - 그래픽 품질 버튼+URP 블룸/비네트 볼륨(GOAL 11), VOLUME 테스트 PASS.
 - 보스 HP 바 UI(근접 시 표시), BOSSBAR 테스트 PASS.
 - 발자국·착지 먼지 이펙트, DUST 테스트 PASS.
+- 포션 시스템(빨강/파랑, 드롭+시작 소지+R/F 사용+세이브 왕복), POTION 테스트 PASS. GOAL 11 COMPLETED.
 - 절차적 BGM 16초 루프+일시정지 볼륨 슬라이더(GOAL 9), BGM/PAUSE 테스트 PASS.
 - 미니맵(탑다운 추적 카메라→HUD): MINIMAP 테스트 PASS. GOAL 9 COMPLETED.
 - 미니맵 플레이어 방향 화살표 + 일시정지 설정(해상도·전체화면) (GOAL 10).

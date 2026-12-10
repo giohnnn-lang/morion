@@ -9,6 +9,8 @@ namespace Morion.Systems
         public int Level = 1;
         public int XP;
         public int Gold = 50;
+        public int RedPotions;
+        public int BluePotions;
         public float CurrentHP = 100f;
         public float CurrentMP = 50f;
 
@@ -189,7 +191,7 @@ namespace Morion.Systems
             }
             return new SaveData
             {
-                Level = Level, XP = XP, Gold = Gold, HP = CurrentHP, CurrentMP = CurrentMP,
+                Level = Level, XP = XP, Gold = Gold, RedPotions = RedPotions, BluePotions = BluePotions, HP = CurrentHP, CurrentMP = CurrentMP,
                 JobId = CurrentJob?.Id ?? "",
                 EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(),
                 InventoryItemIds = ids, InventoryItemQualities = qs,
@@ -202,6 +204,7 @@ namespace Morion.Systems
         public int ApplyItems(SaveData save, ItemCatalog catalog)
         {
             Level = UnityEngine.Mathf.Max(1, save.Level); XP = save.XP; Gold = save.Gold;
+            RedPotions = UnityEngine.Mathf.Max(0, save.RedPotions); BluePotions = UnityEngine.Mathf.Max(0, save.BluePotions);
             Equipped.Clear(); Inventory.Clear();
             int skipped = 0;
             if (save.InventoryItemIds != null)

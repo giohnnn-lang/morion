@@ -35,5 +35,9 @@ MonoBehaviour:
     Chance: 0.1
     QualityMin: 50
     QualityMax: 90
+  - ItemId: potion_red
+    Chance: 0.1
+    QualityMin: 50
+    QualityMax: 50
   RespawnSeconds: 30
   DeathPuffColor: {r: 1, g: 0.72, b: 0.4, a: 1}
