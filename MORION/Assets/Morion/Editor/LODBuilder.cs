@@ -132,6 +132,29 @@ namespace MorionEditor
             }
         }
 
+        // Pose check for the decimated skinned heroine (bone-weight transfer must hold up in motion). Scene is not saved.
+        public static void CapturePoses()
+        {
+            URPSetup.ConvertMaterials();
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
+            var heroine = GameObject.Find("Player").transform.Find("Visual/HeroineHD").gameObject;
+            var smr = heroine.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            var expected = AssetDatabase.LoadAssetAtPath<Mesh>($"{OutFolder}/{Targets[0].asset}.asset");
+            if (smr.sharedMesh != expected) throw new System.Exception($"[LOD] heroine uses {smr.sharedMesh.name}, not the decimated mesh");
+
+            var clips = AssetDatabase.LoadAllAssetsAtPath(Targets[0].fbx).OfType<AnimationClip>().ToList();
+            foreach (var (clipName, time) in new[] { ("walk", 0.3f), ("walk", 0.9f), ("slash", 0.5f), ("slash", 1.1f) })
+            {
+                var clip = clips.FirstOrDefault(c => c.name == clipName);
+                if (clip == null) throw new System.Exception("[LOD] missing clip " + clipName);
+                clip.SampleAnimation(heroine, time);
+                var fwd = heroine.transform.forward;
+                Capture(cam, smr, $"Preview_pose_{clipName}_{time:F1}_front.png", fwd * 1.4f + Vector3.up * 0.4f + heroine.transform.right * 0.5f);
+                Debug.Log($"[LOD] pose {clipName}@{time:F1} bounds={smr.bounds.size}");
+            }
+        }
+
         static Mesh ReadObj(string file)
         {
             var inv = CultureInfo.InvariantCulture;
@@ -229,10 +252,11 @@ namespace MorionEditor
             PrefabUtility.RecordPrefabInstancePropertyModifications(holder);
         }
 
-        static void Capture(Camera cam, Renderer target, string file)
+        static void Capture(Camera cam, Renderer target, string file, Vector3? viewDir = null)
         {
             var b = target.bounds;
-            cam.transform.position = b.center + new Vector3(1f, 0.55f, 1f).normalized * b.extents.magnitude * 2.4f;
+            var dir = (viewDir ?? new Vector3(1f, 0.55f, 1f)).normalized;
+            cam.transform.position = b.center + dir * b.extents.magnitude * 2.4f;
             cam.transform.LookAt(b.center);
             var rt = new RenderTexture(960, 720, 24);
             cam.targetTexture = rt;
