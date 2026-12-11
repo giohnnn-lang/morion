@@ -4,7 +4,7 @@ using Morion.Data;
 
 namespace Morion.Combat
 {
-    public class MonsterAI : MonoBehaviour
+    public partial class MonsterAI : MonoBehaviour
     {
         public MonsterData Data;
         public Quaternion ModelRotation = Quaternion.identity; // for meshes not authored upright and facing +Z
@@ -335,7 +335,8 @@ namespace Morion.Combat
             var tint = Data != null ? Data.DeathPuffColor : Color.white;
             var hf = HitFeedback.Instance;
             if (hf != null) hf.Burst(land + Vector3.up * 0.4f, Mathf.Max(0, L.DeathPuffs), tint);
-            EmitDeathDustAndMotes(land, tint);
+            bool wet = DeathGround(land, out var dustColor);
+            EmitDeathDustAndMotes(land, tint, dustColor, wet);
             SetVisible(false);
             Vanished = true;
 
@@ -376,7 +377,7 @@ namespace Morion.Combat
         }
 
         // A ring of ground dust thrown outward where it landed, and a few soft motes drifting up from it.
-        void EmitDeathDustAndMotes(Vector3 at, Color tint)
+        void EmitDeathDustAndMotes(Vector3 at, Color tint, Color dustColor, bool noDust)
         {
             var L = Morion.UiSkin.Look;
             LastDeathMotes = 0; LastDeathDust = 0;
@@ -385,7 +386,7 @@ namespace Morion.Combat
             if (ps == null) return;
             if (!ps.isPlaying) ps.Play();
             var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false };
-            int dust = Mathf.Max(0, L.DeathDust);
+            int dust = noDust ? 0 : Mathf.Max(0, L.DeathDust);
             for (int i = 0; i < dust; i++)
             {
                 float a = (i + Random.value * 0.6f) / Mathf.Max(1, dust) * Mathf.PI * 2f;
@@ -394,7 +395,7 @@ namespace Morion.Combat
                 ep.velocity = out_ * L.DeathDustSpeed * Random.Range(0.75f, 1.2f) + Vector3.up * Random.Range(0.2f, 0.6f);
                 ep.startLifetime = Random.Range(0.35f, 0.55f);
                 ep.startSize = Random.Range(0.12f, 0.2f);
-                ep.startColor = L.DeathDustColor;
+                ep.startColor = dustColor;
                 ps.Emit(ep, 1);
                 LastDeathDust++;
             }

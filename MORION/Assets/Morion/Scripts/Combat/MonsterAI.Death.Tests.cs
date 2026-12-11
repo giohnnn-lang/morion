@@ -39,7 +39,7 @@ namespace Morion.Combat
             bool along = flat.magnitude < 0.05f || Vector3.Dot(flat.normalized, dir) > 0.9f;
             bool landed = Mathf.Abs(flat.magnitude - travel) < 0.12f;
             bool quick = took < L.DeathPopSeconds + L.DeathSquashSeconds + 0.6f;
-            bool fx = pick.LastDeathDust == Mathf.Max(0, L.DeathDust) && pick.LastDeathMotes == Mathf.Max(0, L.DeathMotes);
+            bool fx = pick.LastDeathDust == (pick.LastDeathGround == "water" ? 0 : Mathf.Max(0, L.DeathDust)) && pick.LastDeathMotes == Mathf.Max(0, L.DeathMotes);
 
             pick.Respawn();
             yield return null;
