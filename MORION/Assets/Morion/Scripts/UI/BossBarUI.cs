@@ -6,10 +6,11 @@ using Morion.Player;
 namespace Morion
 {
     // Boss HP bar: appears top-center when the player is near the boss (XPReward>=100 heuristic).
-    public class BossBarUI : MonoBehaviour
+    public partial class BossBarUI : MonoBehaviour
     {
         public static BossBarUI Instance { get; private set; }
-        public bool BarVisible => _panel != null && _panel.activeSelf;
+        // whether the bar is meant to show (it may still be fading in or out; see BossBarUI.Intro)
+        public bool BarVisible => _panel != null && _wantShow;
         public float FillAmount => _fill != null ? _fill.fillAmount : 0f;
 
         GameObject _panel;
@@ -94,10 +95,11 @@ namespace Morion
             if (_boss == null || _body == null || _player == null) return;
             bool alive = !_body.IsDead;
             float dist = Vector3.Distance(_player.transform.position, _boss.transform.position);
-            bool show = alive && dist < 20f;
-            if (_panel.activeSelf != show) _panel.SetActive(show);
-            if (!show || _fill == null) return;
+            bool show = (alive && dist < 20f) || (alive && ForceShowForTest);
             float frac = _body.MaxHP > 0f ? Mathf.Clamp01(_body.HP / _body.MaxHP) : 0f;
+            // fade/slide in with an intro the first time in a while, fade out when leaving (BossBarUI.Intro.cs)
+            if (!StepShow(show, frac)) return;
+            if (_fill == null) return;
             if (_trail == null) { _fill.fillAmount = frac; return; }
             // skinned: rounded bar glides down and leaves a pale trail (same feel as the HUD card)
             var L = UiSkin.Look;
@@ -105,6 +107,7 @@ namespace Morion
             if (frac < _target - 0.001f) _trailWait = Mathf.Max(0.01f, L.HudTrailDelay);
             _target = frac;
             _shown = Mathf.Lerp(_shown, frac, 1f - Mathf.Exp(-Mathf.Max(1f, L.HudFillSharpness) * dt));
+            if (IntroSweeping) { _shown = IntroFill(frac); _trailShown = _shown; _trailWait = 0f; }
             if (_trailShown < _shown) _trailShown = _shown;
             else if ((_trailWait -= dt) <= 0f) _trailShown = Mathf.Max(_shown, _trailShown - Mathf.Max(0.05f, L.HudTrailSpeed) * dt);
             _fill.rectTransform.anchorMax = new Vector2(_shown, 1f); _fill.enabled = _shown > 0.005f;
