@@ -77,10 +77,13 @@ namespace Morion.Systems
         static int Priority(MonoBehaviour m) => m is Interactable ? 1 : 0;
 
         // Distance from p to the nearest collider surface of m (what the E reach sphere measures).
+        static readonly List<Collider> _colBuf = new List<Collider>();
         public static float ReachDistance(Component m, Vector3 p)
         {
             float best = float.MaxValue;
-            foreach (var c in m.GetComponentsInChildren<Collider>())
+            _colBuf.Clear();
+            m.GetComponentsInChildren(false, _colBuf);   // no per-frame array allocation (GC spikes read as stutter)
+            foreach (var c in _colBuf)
             {
                 if (!c.enabled || c.isTrigger) continue;
                 Vector3 q = c is MeshCollider mc && !mc.convex ? c.bounds.ClosestPoint(p) : c.ClosestPoint(p);

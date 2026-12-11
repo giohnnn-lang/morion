@@ -191,18 +191,47 @@ namespace Morion.Systems
 
         // ---------- growing cells ----------
 
-        Cell Grow(Vector2Int key, LookProfile D)
+        // A cell is grown a few tufts at a time (each tuft is a ground raycast), within GrassGrowBudgetMs per
+        // frame, so walking into new ground never costs one long frame (that was the stutter while moving).
+        class Builder
+        {
+            public Vector2Int Key;
+            public System.Random Rng;
+            public int I, Want;
+            public List<Matrix4x4> List;
+            public float MinY = float.MaxValue, MaxY = float.MinValue;
+        }
+        Builder _building;
+        readonly System.Diagnostics.Stopwatch _sw = new System.Diagnostics.Stopwatch();
+        public float GrowMsLastFrame { get; private set; }
+        public float GrowMsMax { get; private set; }
+        public int CellsGrownLastFrame { get; private set; }
+
+        Builder NewBuilder(Vector2Int key, LookProfile D)
         {
             float size = Mathf.Max(2f, D.GrassCellSize);
-            var rng = new System.Random(key.x * 73856093 ^ key.y * 19349663 ^ 0x5bd1e995);
             int want = Mathf.Clamp(Mathf.RoundToInt(D.GrassDensity * size * size), 0, 4000);
-            var list = new List<Matrix4x4>(want);
-            float keep = PathKeepOut;
-            float minY = float.MaxValue, maxY = float.MinValue;
-            for (int i = 0; i < want; i++)
+            return new Builder
             {
-                float x = (key.x + (float)rng.NextDouble()) * size;
-                float z = (key.y + (float)rng.NextDouble()) * size;
+                Key = key,
+                Rng = new System.Random(key.x * 73856093 ^ key.y * 19349663 ^ 0x5bd1e995),
+                Want = want,
+                List = new List<Matrix4x4>(want),
+            };
+        }
+
+        // Grows tufts until done (true) or the frame's time budget is used up (false).
+        bool StepBuilder(Builder b, LookProfile D, double budgetMs)
+        {
+            float size = Mathf.Max(2f, D.GrassCellSize);
+            float keep = PathKeepOut;
+            var rng = b.Rng;
+            while (b.I < b.Want)
+            {
+                if ((b.I & 7) == 0 && _sw.Elapsed.TotalMilliseconds > budgetMs) return false;
+                b.I++;
+                float x = (b.Key.x + (float)rng.NextDouble()) * size;
+                float z = (b.Key.y + (float)rng.NextDouble()) * size;
                 float yaw = (float)rng.NextDouble() * 360f;
                 float hRand = (float)rng.NextDouble();
                 float wRand = (float)rng.NextDouble();
@@ -212,18 +241,33 @@ namespace Morion.Systems
                 if (!GroundAt(x, z, D, out Vector3 hit)) continue;
                 float h = Mathf.Lerp(D.GrassHeightMin, D.GrassHeightMax, hRand * hRand);
                 float w = 0.85f + 0.3f * wRand;
-                list.Add(Matrix4x4.TRS(hit, Quaternion.Euler(0f, yaw, 0f), new Vector3(w, h, w)));
-                minY = Mathf.Min(minY, hit.y); maxY = Mathf.Max(maxY, hit.y);
+                b.List.Add(Matrix4x4.TRS(hit, Quaternion.Euler(0f, yaw, 0f), new Vector3(w, h, w)));
+                b.MinY = Mathf.Min(b.MinY, hit.y); b.MaxY = Mathf.Max(b.MaxY, hit.y);
             }
-            var cell = new Cell { Key = key, Tufts = list.ToArray() };
-            if (list.Count > 0)
+            return true;
+        }
+
+        Cell FinishBuilder(Builder b, LookProfile D)
+        {
+            float size = Mathf.Max(2f, D.GrassCellSize);
+            var key = b.Key;
+            var cell = new Cell { Key = key, Tufts = b.List.ToArray() };
+            if (b.List.Count > 0)
             {
                 float pad = D.GrassTuftSpread + D.GrassSwayAmp + D.GrassGustAmp + D.GrassPushStrength + 0.3f;
-                var center = new Vector3((key.x + 0.5f) * size, (minY + maxY) * 0.5f + D.GrassHeightMax * 0.5f, (key.y + 0.5f) * size);
-                cell.Bounds = new Bounds(center, new Vector3(size + pad * 2f, (maxY - minY) + D.GrassHeightMax + pad * 2f, size + pad * 2f));
+                var center = new Vector3((key.x + 0.5f) * size, (b.MinY + b.MaxY) * 0.5f + D.GrassHeightMax * 0.5f, (key.y + 0.5f) * size);
+                cell.Bounds = new Bounds(center, new Vector3(size + pad * 2f, (b.MaxY - b.MinY) + D.GrassHeightMax + pad * 2f, size + pad * 2f));
             }
             GrowFlowers(key, D, cell);
             return cell;
+        }
+
+        // Whole cell at once (tests).
+        Cell Grow(Vector2Int key, LookProfile D)
+        {
+            var b = NewBuilder(key, D);
+            StepBuilder(b, D, double.MaxValue);
+            return FinishBuilder(b, D);
         }
 
         bool GroundAt(float x, float z, LookProfile D, out Vector3 point)
@@ -259,7 +303,8 @@ namespace Morion.Systems
             }
         }
 
-        public void ClearCache() { _cells.Clear(); }
+        public void ClearCache() { _cells.Clear(); _building = null; }
+        public void ResetGrowStats() { GrowMsMax = 0f; }
 
         // ---------- per frame ----------
 
@@ -298,6 +343,7 @@ namespace Morion.Systems
                 _sceneSeen = true;
                 _scene = scene;
                 _cells.Clear();
+                _building = null;
                 _player = null; _playerScan = 0f;
                 FindGround();
             }
@@ -313,7 +359,7 @@ namespace Morion.Systems
             }
 
             int gk = GenKey(D);
-            if (gk != _genKey) { _genKey = gk; _cells.Clear(); }
+            if (gk != _genKey) { _genKey = gk; _cells.Clear(); _building = null; }
             EnsureMesh(D);
             PushMaterial(D);
             PushFlowerMaterial(D);
@@ -341,12 +387,29 @@ namespace Morion.Systems
             // grow the nearest missing cells first
             _missing.Sort((a, b) => CellDist(a, focus, size).CompareTo(CellDist(b, focus, size)));
             int grow = Mathf.Max(1, D.GrassCellsPerFrame);
-            for (int i = 0; i < _missing.Count && i < grow; i++)
+            double budget = Mathf.Max(0.2f, D.GrassGrowBudgetMs);
+            _sw.Restart();
+            int grown = 0;
+            if (_building != null && !_missing.Contains(_building.Key)) _building = null;   // walked away from it
+            while (grown < grow && _sw.Elapsed.TotalMilliseconds < budget)
             {
-                var cell = Grow(_missing[i], D);
-                _cells[_missing[i]] = cell;
+                if (_building == null)
+                {
+                    if (_missing.Count == 0) break;
+                    _building = NewBuilder(_missing[0], D);
+                }
+                if (!StepBuilder(_building, D, budget)) break;
+                var cell = FinishBuilder(_building, D);
+                _cells[_building.Key] = cell;
                 _visible.Add(cell);
+                _missing.Remove(_building.Key);
+                _building = null;
+                grown++;
             }
+            _sw.Stop();
+            CellsGrownLastFrame = grown;
+            GrowMsLastFrame = (float)_sw.Elapsed.TotalMilliseconds;
+            GrowMsMax = Mathf.Max(GrowMsMax, GrowMsLastFrame);
             // forget cells far behind so a long walk doesn't grow the cache forever
             if (_cells.Count > 400) TrimCache(focus, size, reach * 2f);
 

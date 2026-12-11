@@ -19,6 +19,8 @@ namespace Morion.Data
         public float GrassCellSize = 10f;
         [Tooltip("Cells grown per frame while the heroine moves into new ground.")]
         public int GrassCellsPerFrame = 3;
+        [Tooltip("Most time (ms) spent growing grass in one frame; a cell is finished over several frames if needed, so walking into new ground never hitches.")]
+        public float GrassGrowBudgetMs = 1.5f;
         [Tooltip("Blade height range (m).")]
         public float GrassHeightMin = 0.3f;
         public float GrassHeightMax = 0.62f;
