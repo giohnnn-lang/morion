@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Morion.Data
 {
     // Tunables for combat "game feel". Lives in Resources/MorionFeel/HitFeel.asset (FeelSetup creates it).
+    // Partial: each feel feature adds its own fields in HitFeelData.<Feature>.cs (missing fields take the code default).
     [CreateAssetMenu(menuName = "Morion/Hit Feel", fileName = "HitFeel")]
-    public class HitFeelData : ScriptableObject
+    public partial class HitFeelData : ScriptableObject
     {
         [Header("Hit stop (real seconds at reduced time scale)")]
         public float HitStopTimeScale = 0.05f;

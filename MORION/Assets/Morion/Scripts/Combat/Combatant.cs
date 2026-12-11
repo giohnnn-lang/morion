@@ -19,6 +19,9 @@ namespace Morion.Combat
         public event System.Action<Combatant> OnDied;
         // Global feed for feel/FX systems: (target, damage dealt, crit, killed)
         public static event System.Action<Combatant, float, bool, bool> AnyDamaged;
+        // Flat direction of the last hit (attacker -> target), set before the damage events fire. Feel systems
+        // use it for directional recoil and camera kicks. Zero when the hit had no direction.
+        public Vector3 LastHitDirection { get; private set; }
 
         void Awake()
         {
@@ -34,6 +37,8 @@ namespace Morion.Combat
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
             if (IsDead) return 0f;
+            Vector3 hitDir = fromDirection; hitDir.y = 0f;
+            LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
             if (Shield > 0f)
             {
