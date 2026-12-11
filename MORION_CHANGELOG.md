@@ -82,3 +82,4 @@
 - 햇살 샤프트 L13 적용: 가까운 나뭇잎 사이 부드러운 빛줄기. LOOK_SHAFTS PASS, 체리픽 완료. 연못 물(L12)은 셰이더 unsupported로 보류 중.
 - 연못 물 L12 적용 완료: 스타일라이즈드 물 셰이더+프로파일(씬 배치 없음). LOOK_WATER PASS 후 체리픽, OVERALL PASS(addon 34종). 듀엣 팁 전 커밋 반영 완료.
 - 나비 L14 적용: 낮 꽃밭 위를 펄럭이며 주인공이 다가가면 도망감. LOOK_BUTTERFLY PASS, 체리픽 완료 (addon 35종).
+- 2027 GOAT 제작 지침서 제정: 미·일 대형사 공개 제작법(공정·툴·AI QA) 전수조사 결과를 MORION 실정 로드맵으로 정리 (`MORION_GOAT_2027_BIBLE.md`).
