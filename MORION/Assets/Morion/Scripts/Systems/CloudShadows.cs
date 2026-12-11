@@ -65,15 +65,44 @@ namespace Morion.Systems
             return Color.Lerp(L.CloudShadeColor, L.CloudSunColor, k);
         }
 
+        // Where the shared noise came from ("ground", "resources" or "none") and what the last scan saw (self-test diagnostics).
+        public string TextureSource { get; private set; } = "none";
+        public string LastScan { get; private set; } = "";
+
         void FindTexture()
         {
+            int grounds = 0, withTex = 0;
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 var m = r.sharedMaterial;
-                if (m == null || m.shader == null || m.shader.name != "Morion/Ground" || !m.HasProperty("_NoiseTex")) continue;
-                _tex = m.GetTexture("_NoiseTex");
-                if (_tex != null) return;
+                if (m == null || m.shader == null || m.shader.name != "Morion/Ground") continue;
+                grounds++;
+                if (!m.HasProperty("_NoiseTex")) continue;
+                var t = m.GetTexture("_NoiseTex");
+                if (t == null) continue;
+                withTex++;
+                if (_tex == null) { _tex = t; TextureSource = "ground"; }
             }
+            // fallback: a copy of the ground material kept in Resources (same noise asset), so the grass and trees
+            // still get cloud shade when the scene's ground could not hand its texture over
+            if (_tex == null && grounds > 0)
+            {
+                var refMat = Resources.Load<Material>("MorionFeel/CloudNoise");
+                if (refMat != null && refMat.HasProperty("_NoiseTex")) _tex = refMat.GetTexture("_NoiseTex");
+                if (_tex != null)
+                {
+                    TextureSource = "resources";
+                    // the ground had no noise of its own: hand it the same one so its shade lines up with the grass
+                    var mpb = new MaterialPropertyBlock();
+                    foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                    {
+                        var m = r.sharedMaterial;
+                        if (m == null || m.shader == null || m.shader.name != "Morion/Ground") continue;
+                        r.GetPropertyBlock(mpb); mpb.SetTexture("_NoiseTex", _tex); r.SetPropertyBlock(mpb);
+                    }
+                }
+            }
+            LastScan = $"grounds={grounds} withTex={withTex} src={TextureSource}";
         }
 
         void Update()

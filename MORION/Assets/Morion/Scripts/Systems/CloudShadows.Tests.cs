@@ -36,7 +36,7 @@ namespace Morion.Systems
             {
                 float want = L.CloudShadeEnabled && cs.HasTexture ? L.CloudGrassShare : 0f;
                 grassOk = cs.HasTexture && Mathf.Abs(g.MaterialCloudShare - want) < 1e-3f;
-                grassNote = $"tex={cs.HasTexture} share={g.MaterialCloudShare:F2}";
+                grassNote = $"tex={cs.HasTexture} share={g.MaterialCloudShare:F2} {cs.LastScan}";
             }
             bool ok = globals && rainCover && tint && drifts && grassOk;
             results.Add($"LOOK_CLOUDS globals={globals} rainEdge={dry.y:F2}->{rain.y:F2} tint={tint} drift=({moved.x:F2},{moved.y:F2}) grass {grassNote} {(ok ? "PASS" : "FAIL")}");
