@@ -29,6 +29,7 @@ namespace Morion.Systems
         partial void DrawFlowers(Cell cell, RenderParams rp);
         partial void PushFlowerMaterial(LookProfile D);
         partial void DestroyFlowers();
+        partial void PushOthers(LookProfile D, Vector3 focus);   // GrassField.Pushers.cs: monsters/villagers part the grass
 
         readonly Dictionary<Vector2Int, Cell> _cells = new Dictionary<Vector2Int, Cell>();
         readonly List<Cell> _visible = new List<Cell>();
@@ -368,6 +369,7 @@ namespace Morion.Systems
             Focus = focus;
             Shader.SetGlobalVector(PlayerPosId, _player != null ? new Vector4(focus.x, focus.y, focus.z, 1f) : Vector4.zero);
             Shader.SetGlobalVector(FadeId, new Vector4(focus.x, focus.z, D.GrassRadius, Mathf.Max(0.1f, D.GrassFadeWidth)));
+            PushOthers(D, focus);
 
             float size = Mathf.Max(2f, D.GrassCellSize);
             float reach = D.GrassRadius + size * 0.7072f;
@@ -487,6 +489,7 @@ namespace Morion.Systems
             _mat.SetFloat("_GustAmp", D.GrassGustAmp);
             _mat.SetFloat("_PushRadius", D.GrassPushRadius);
             _mat.SetFloat("_PushStrength", D.GrassPushStrength);
+            _mat.SetFloat("_PushOthers", D.GrassPushersEnabled ? D.GrassPushersStrength : 0f);
             _mat.SetFloat("_Wrap", D.GrassWrap);
             _mat.SetFloat("_ShadowStrength", D.GrassShadowStrength);
             _mat.SetFloat("_Ambient", D.GrassAmbient);
