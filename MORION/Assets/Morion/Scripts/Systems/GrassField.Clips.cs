@@ -27,6 +27,7 @@ namespace Morion.Systems
             if (!D.GrassEnabled) return false;
             float dx = p.x - g.Focus.x, dz = p.z - g.Focus.z;
             if (dx * dx + dz * dz > D.GrassRadius * D.GrassRadius) return false;
+            if (WaterPonds.Covers(p.x, p.z, D.WaterGrassMargin)) return false;   // no grass grows in or right by a pond
             int n = Physics.RaycastNonAlloc(p + Vector3.up * 1.2f, Vector3.down, ClipHits, 3f, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue; bool onGrass = false;
             for (int i = 0; i < n; i++)
