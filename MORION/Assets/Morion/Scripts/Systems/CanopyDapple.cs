@@ -27,6 +27,22 @@ namespace Morion.Systems
         float _rescan;
 
         public int TreeCount => _trees.Count;
+        public Light Sun => _sun;
+
+        // Crowns of the trees within maxDist (XZ) of focus, nearest first (light shafts use these).
+        public void CrownsNear(Vector3 focus, float maxDist, List<(Vector3 crown, float halfWidth, float groundY, int id)> into)
+        {
+            into.Clear();
+            for (int i = 0; i < _trees.Count; i++)
+            {
+                var tr = _trees[i];
+                if (tr.T == null || !tr.T.gameObject.activeInHierarchy) continue;
+                float d = new Vector2(tr.Crown.x - focus.x, tr.Crown.z - focus.z).magnitude;
+                if (d <= maxDist) into.Add((tr.Crown, tr.HalfWidth, tr.GroundY, i));
+            }
+            into.Sort((a, b) => (new Vector2(a.crown.x - focus.x, a.crown.z - focus.z).sqrMagnitude)
+                .CompareTo(new Vector2(b.crown.x - focus.x, b.crown.z - focus.z).sqrMagnitude));
+        }
         public int ActiveCount { get; private set; }
 
         static readonly int CanopyId = Shader.PropertyToID("_MorionCanopy");
