@@ -16,6 +16,8 @@ namespace Morion.Data
         [ColorUsage(false)] public Color FireflyColor = new Color(0.86f, 1f, 0.42f);
         [Tooltip("Wander speed (m/s noise strength) and blinks per life.")]
         public float FireflyWander = 0.45f;
+        [Tooltip("Fireflies that drift (or are left behind) this far past FireflyRadius, or this far outside FireflyHeight, are retired so new ones spawn around the heroine.")]
+        public float FireflyRecycleSlack = 2f;
         [Range(1, 4)] public int FireflyBlinks = 3;
 
         [Header("Sun dust (day)")]
