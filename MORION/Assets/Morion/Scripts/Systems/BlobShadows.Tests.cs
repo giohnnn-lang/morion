@@ -51,11 +51,13 @@ namespace Morion.Systems
             yield return null;
             s.ScanNow();
             bodyGo.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+            Physics.SyncTransforms();   // raycasts must see the moved test floor without waiting for a physics step
             yield return null; yield return null;
             var bq = s.BlobOf(body);
             float aLow = s.AlphaOf(body), wLow = bq != null ? bq.localScale.x : 0f;
             float yLow = bq != null ? bq.position.y - root.transform.position.y : -9f;
             bodyGo.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            Physics.SyncTransforms();
             yield return null; yield return null;
             float aHigh = s.AlphaOf(body), wHigh = bq != null ? bq.localScale.x : 0f;
             Object.Destroy(root);
