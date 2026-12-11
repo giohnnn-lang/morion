@@ -85,12 +85,50 @@ namespace Morion.Combat
             HP = Mathf.Clamp(hp, 0f, maxHP);
         }
 
+        // Knockback slide: eases out at a frame-rate independent rate; a fast slide along the ground kicks up
+        // dust puffs at the feet (HitFeelData.Knock*).
+        public Vector3 KnockVelocity => _knockVelocity;
+        public int KnockDustPuffs { get; private set; }
+        float _dustT;
+        static Morion.Data.HitFeelData _feelFallback;
+        static Morion.Data.HitFeelData Feel
+        {
+            get
+            {
+                var hf = HitFeedback.Instance;
+                if (hf != null && hf.Data != null) return hf.Data;
+                if (_feelFallback == null) _feelFallback = ScriptableObject.CreateInstance<Morion.Data.HitFeelData>();
+                return _feelFallback;
+            }
+        }
+
+        // Speed left after dt of slide (also used by the self-test).
+        public static float KnockSpeedAfter(Morion.Data.HitFeelData F, float speed, float dt) =>
+            speed * Mathf.Exp(-Mathf.Max(0.1f, F.KnockDecay) * Mathf.Max(0f, dt));
+
         void Update()
         {
-            if (_knockVelocity.sqrMagnitude > 0.01f)
+            var F = Feel;
+            float stop = Mathf.Max(0.01f, F.KnockStopSpeed);
+            if (_knockVelocity.sqrMagnitude > stop * stop)
             {
-                if (_cc != null) _cc.Move(_knockVelocity * Time.deltaTime);
-                _knockVelocity = Vector3.Lerp(_knockVelocity, Vector3.zero, Time.deltaTime * 8f);
+                float dt = Time.deltaTime;
+                if (_cc != null) _cc.Move(_knockVelocity * dt);
+                float sp = _knockVelocity.magnitude;
+                if (F.KnockDustEnabled && sp > F.KnockDustMinSpeed && !IsDead && _cc != null && _cc.enabled && _cc.isGrounded)
+                {
+                    _dustT -= dt;
+                    if (_dustT <= 0f)
+                    {
+                        _dustT = Mathf.Max(0.02f, F.KnockDustInterval);
+                        int n = Mathf.Max(1, Mathf.RoundToInt(F.KnockDustCount * Mathf.Clamp01(sp / Mathf.Max(F.KnockDustMinSpeed * 2f, 0.1f))));
+                        var hf = HitFeedback.Instance;
+                        if (hf != null) hf.Burst(transform.position + Vector3.up * 0.1f, n, F.KnockDustColor);
+                        KnockDustPuffs++;
+                    }
+                }
+                _knockVelocity = _knockVelocity.normalized * KnockSpeedAfter(F, sp, dt);
+                if (_knockVelocity.sqrMagnitude <= stop * stop) { _knockVelocity = Vector3.zero; _dustT = 0f; }
             }
         }
     }
