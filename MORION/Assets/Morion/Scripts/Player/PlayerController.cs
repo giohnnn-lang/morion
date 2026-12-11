@@ -27,12 +27,13 @@ namespace Morion.Player
         private float _swingT = 1f;
         private Vector3 _moveVel, _moveAccel;
         private float _lungeTimer, _lastYaw, _lean, _roll;
-        // Locomotion playback rates matched to foot speed (MotionDiag measured the run clip's
-        // foot-backward speed at ~2.66 m/s at rate 1; playtest round 1 lowered move speeds to
-        // sword 3.4 / mage 3.3 / archer 3.6 m/s for SD-proportion feel -> x1.3 walk, sprint
-        // (3.4*1.5=5.1) -> x1.9. Applied to Walk/Run states by HeroineClips.FixLocomotion (editor).
-        public const float WalkPlaybackRate = 1.3f;
-        public const float RunPlaybackRate = 1.9f;
+        // Locomotion rates from MotionDiag foot/stance measurements (playtest round 5):
+        // walk clip avg foot-backward 0.74 m/s @rate1 (proper double-support gait) and run clip
+        // 2.73 m/s @rate1 (asymmetric stance, but right gait for sprint). Move speeds lowered to
+        // sword 2.6 / mage 2.5 / archer 2.8 m/s so walk rate 2.6/0.74 ~= 3.5 and sprint
+        // 3.9/2.73 ~= 1.4 stay in a watchable cadence range. Applied by HeroineClips.FixLocomotion.
+        public const float WalkPlaybackRate = 3.5f;
+        public const float RunPlaybackRate = 1.4f;
         public const float DodgeDuration = 0.28f;
         public bool IsDodging => _dodgeTimer > 0f;
         public float DodgePitchAmount { get; private set; }

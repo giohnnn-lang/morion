@@ -22,7 +22,7 @@ MonoBehaviour:
     Attack: 14
     Defense: 8
     CritChance: 0.07
-    MoveSpeed: 3.4
+    MoveSpeed: 2.6
     AttackSpeed: 1.15
   GrowthPerLevel:
     MaxHP: 15

@@ -18,10 +18,19 @@ namespace MorionEditor
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             var hero = GameObject.Find("Player/Visual/HeroineHD");
+            _ = scene;
             if (hero == null) { Debug.LogError("[MDIAG] HeroineHD not found"); return; }
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             AnimationClip StateClip(string n)
             {
+                if (n == "WalkOrig")
+                {
+                    var c = controller.animationClips.FirstOrDefault(x => x.name == "walk");
+                    if (c != null) return c;
+                    foreach (var a in AssetDatabase.LoadAllAssetsAtPath("Assets/Morion/Art/Heroine/MorionHeroine_HD_v1.fbx").OfType<AnimationClip>())
+                        if (a.name == "walk") return a;
+                    return null;
+                }
                 foreach (var s in controller.layers[0].stateMachine.states)
                     if (s.state.name == n) return s.state.motion as AnimationClip;
                 return null;
@@ -55,7 +64,7 @@ namespace MorionEditor
             Debug.Log($"[MDIAG] foot bones: {string.Join(", ", feet.Select(f => f.name))}");
             Debug.Log($"[MDIAG] hero scale={hero.transform.lossyScale} rot={hero.transform.eulerAngles}");
 
-            foreach (var stateName in new[] { "Walk", "Run", "Idle" })
+            foreach (var stateName in new[] { "Walk", "Run", "WalkOrig", "Idle" })
             {
                 var clip = StateClip(stateName);
                 if (clip == null) { Debug.Log($"[MDIAG] {stateName}: no clip"); continue; }
@@ -71,7 +80,7 @@ namespace MorionEditor
 
                 if (stateName != "Idle" && feet.Count > 0)
                 {
-                    const int N = 24;
+                    const int N = 48;
                     var tracks = feet.ToDictionary(f => f, f => new List<Vector3>());
                     for (int i = 0; i < N; i++)
                     {
@@ -86,9 +95,19 @@ namespace MorionEditor
                         float xMin = pts.Min(p => p.x), xMax = pts.Max(p => p.x);
                         float yMin = pts.Min(p => p.y), yMax = pts.Max(p => p.y);
                         float excursion = Mathf.Max(zMax - zMin, xMax - xMin);
-                        // avg backward foot speed if stance = half cycle
                         float footSpeed = excursion / (clip.length * 0.5f);
-                        Debug.Log($"[MDIAG] {stateName} foot={f.name} zExc={zMax - zMin:F3} xExc={xMax - xMin:F3} yRange={yMin:F3}..{yMax:F3} footBackSpeed~{footSpeed:F2}m/s");
+                        // Stance analysis on the forward axis (local X): samples with foot near ground.
+                        float yThresh = yMin + 0.30f * (yMax - yMin);
+                        var stance = pts.Where(p => p.y <= yThresh).ToList();
+                        float stanceFrac = stance.Count / (float)pts.Count;
+                        float stanceSpeed = 0f;
+                        if (stance.Count >= 2)
+                        {
+                            float sxMin = stance.Min(p => p.x), sxMax = stance.Max(p => p.x);
+                            float stanceDur = clip.length * stanceFrac;
+                            stanceSpeed = stanceDur > 0.001f ? (sxMax - sxMin) / stanceDur : 0f;
+                        }
+                        Debug.Log($"[MDIAG] {stateName} foot={f.name} xExc={xMax - xMin:F3} yRange={yMin:F3}..{yMax:F3} avgBack={footSpeed:F2} stanceFrac={stanceFrac:F2} stanceSpeed={stanceSpeed:F2}m/s");
                     }
                 }
             }
@@ -131,6 +150,52 @@ namespace MorionEditor
             string png = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_skillfx.png"));
             System.IO.File.WriteAllBytes(png, tex.EncodeToPNG());
             Debug.Log($"[MDIAG] skillfx capture {png}");
+        }
+
+        // Side-view gait phases for walk/run clips (foot contact judgement). Scene reloaded, not saved.
+        public static void CaptureSideGaits()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var hero = GameObject.Find("Player/Visual/HeroineHD");
+            var player = GameObject.Find("Player");
+            var cam = GameObject.Find("Main Camera")?.GetComponent<Camera>();
+            if (hero == null || player == null || cam == null) { Debug.LogError("[MDIAG] side gait setup missing"); return; }
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Morion/Art/Heroine/HeroineAnimator.controller");
+            AnimationClip StateClip2(string n)
+            {
+                foreach (var s in controller.layers[0].stateMachine.states)
+                    if (s.state.name == n) return s.state.motion as AnimationClip;
+                return null;
+            }
+            var walkClip = StateClip2("Walk");
+            var runClip = StateClip2("Run");
+            var basePos = player.transform.position;
+            // Heroine's world facing in this scene is -Z (away from default cam); put the side camera on +X.
+            cam.transform.position = basePos + new Vector3(2.3f, 0.95f, 0f);
+            cam.transform.LookAt(basePos + new Vector3(0f, 0.72f, 0f));
+            foreach (var (label, clip) in new[] { ("walk", walkClip), ("run", runClip) })
+            {
+                if (clip == null) { Debug.LogError($"[MDIAG] no clip for {label}"); continue; }
+                const int N = 8;
+                for (int i = 0; i < N; i++)
+                {
+                    float t = clip.length * i / N;
+                    clip.SampleAnimation(hero, t);
+                    var rt = new RenderTexture(960, 540, 24);
+                    cam.targetTexture = rt;
+                    for (int w = 0; w < 3; w++) cam.Render();
+                    var prev = RenderTexture.active; RenderTexture.active = rt;
+                    var tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
+                    tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); tex.Apply();
+                    RenderTexture.active = prev; cam.targetTexture = null;
+                    string png = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", $"Preview_gait_{label}_{i}.png"));
+                    System.IO.File.WriteAllBytes(png, tex.EncodeToPNG());
+                    Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+                }
+                Debug.Log($"[MDIAG] gait captures {label} len={clip.length:F2}");
+            }
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Debug.Log("[MDIAG] side gaits done");
         }
     }
 }

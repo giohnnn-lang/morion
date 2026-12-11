@@ -331,3 +331,4 @@
   - [ ] 사용자 실기 재확인
 - 증거: morion_playtest3.log walkSpeed=3.64 sprintSpeed=5.91, Preview_play_walk_sheet.png / Preview_play_hud720.png, 자기테스트 43항목 PASS
 - 라운드2~4: 트레일 빔→혜성, 스탯 포션줄·인벤토리 강화줄 표시, 스프린트 FOV 킥. 재플레이 캡처(play4)로 확인.
+- 라운드5(보행 집중): stance 속도 측정→walk 클립 3.5x/속도 2.6·2.5·2.8/전이 0.12s. MOTION 3.50/1.40 PASS, 플레이테스트 walk 2.75 sprint 4.67 실측.

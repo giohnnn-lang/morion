@@ -131,10 +131,20 @@ namespace MorionEditor
             if (runState == null || walkState == null) throw new System.Exception("[HCLIPS] Walk/Run states missing");
             var runClip = runState.motion as AnimationClip;
             if (runClip == null) throw new System.Exception("[HCLIPS] Run state has no clip");
-            Debug.Log($"[HCLIPS] locomotion: run clip='{runClip.name}' walkSpeed {walkState.speed}->{Morion.Player.PlayerController.WalkPlaybackRate} runSpeed {runState.speed}->{Morion.Player.PlayerController.RunPlaybackRate}");
-            walkState.motion = runClip;
+            // Walk state gets the real walk clip (proper double-support) from the heroine FBX sub-assets.
+            AnimationClip walkClip = controller.animationClips.FirstOrDefault(c => c.name == "walk");
+            if (walkClip == null)
+                walkClip = AssetDatabase.LoadAllAssetsAtPath("Assets/Morion/Art/Heroine/MorionHeroine_HD_v1.fbx").OfType<AnimationClip>().FirstOrDefault(c => c.name == "walk");
+            if (walkClip == null) throw new System.Exception("[HCLIPS] walk clip not found");
+            Debug.Log($"[HCLIPS] locomotion: walk='{walkClip.name}' run='{runClip.name}' walkSpeed {walkState.speed}->{Morion.Player.PlayerController.WalkPlaybackRate} runSpeed {runState.speed}->{Morion.Player.PlayerController.RunPlaybackRate}");
+            walkState.motion = walkClip;
             walkState.speed = Morion.Player.PlayerController.WalkPlaybackRate;
+            runState.motion = runClip;
             runState.speed = Morion.Player.PlayerController.RunPlaybackRate;
+            // Snappier locomotion blends (default 0.25s crossfades made start/stop feel mushy).
+            foreach (var s in sm.states)
+                foreach (var t in s.state.transitions)
+                    if (t.conditions.Any(c => c.parameter == "Speed")) t.duration = 0.12f;
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
             Debug.Log("[HCLIPS] locomotion fixed");

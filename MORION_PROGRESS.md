@@ -285,3 +285,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 라운드2: 스탯 패널 높이 확장(5줄+포션), 투사체 트레일 단축/페이드(0.08s·0.14m). 라운드3 재플레이: 보행 시트·HUD 720p·파이어볼 확인.
 - 라운드4: 인벤토리 상세 마지막 줄 잘림 수정(더 큰 rect·15px 폰트), 스프린트 FOV 킥(+5도) 추가. 재플레이에서 강화 줄·푸터 표시 확인.
 - 자기테스트 전체 PASS 유지. 사용자 실기 재확인이 다음 루프 입력.
+
+## 2026-12-11 (계속51) — 보행/질주 클립 재선정 (GOAL 15 라운드 5, COMPLETED)
+- MotionDiag stance 측정: walk 클립 stance 속도 ~0.57m/s(양쪽 지지, 대칭), run 클립 ~2.83m/s(비대칭 stance). 이동속도를 2.6/2.5/2.8로 낮추고 Walk=walk 클립 3.5x, Run=run 클립 1.4x로 stance 기준 매칭. 상태 전이 시간 0.25→0.12s.
+- 플레이테스트 재실행: walk 2.75m/s sprint 4.67m/s 실측, 보행 시트에서 스텝·먼지 확인. 자기테스트 MOTION walkSpeed=3.50 runSpeed=1.40 PASS, 전체 OVERALL PASS.
+- 다음 루프 대기열: 스킬창 위치, 아이템 네모 드롭, 몬스터 접근감.

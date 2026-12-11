@@ -213,6 +213,49 @@ namespace Morion
             ShotUI(dir, "pause", 1280, 720);
             pause.TogglePause();
 
+            // Side-view walk/run bursts: follow camera off, fixed side camera tracking the player,
+            // to judge foot contact/slide.
+            var follow = FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
+            var mainCam = UnityEngine.Camera.main;
+            if (follow != null && mainCam != null)
+            {
+                var pcc = ctl.GetComponent<CharacterController>();
+                if (pcc != null) pcc.enabled = false;
+                ctl.transform.position = new Vector3(-14f, 0.1f, 4f);
+                ctl.transform.rotation = Quaternion.LookRotation(Vector3.right);
+                if (pcc != null) pcc.enabled = true;
+                follow.enabled = false;
+                ctl.VirtualMoveActive = true;
+                ctl.VirtualMoveDir = new Vector3(1f, 0f, 0f);
+                ctl.VirtualSprint = false;
+                yield return new WaitForSeconds(0.5f);
+                Debug.Log($"[PLAY] side cam={mainCam.gameObject.name} tag={mainCam.tag} ortho={mainCam.orthographic}");
+                for (int i = 0; i < 8; i++)
+                {
+                    var pp = ctl.transform.position;
+                    mainCam.transform.position = pp + new Vector3(0f, 1.35f, 4.6f);
+                    mainCam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.55f, -4.6f).normalized, Vector3.up);
+                    yield return null;
+                    RuntimeShots.Shot(dir, $"side_walk_{i}");
+                    yield return new WaitForSeconds(0.12f);
+                }
+                ctl.VirtualSprint = true;
+                yield return new WaitForSeconds(0.4f);
+                for (int i = 0; i < 4; i++)
+                {
+                    var pp = ctl.transform.position;
+                    mainCam.transform.position = pp + new Vector3(0f, 1.35f, 4.6f);
+                    mainCam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.55f, -4.6f).normalized, Vector3.up);
+                    yield return null;
+                    RuntimeShots.Shot(dir, $"side_run_{i}");
+                    yield return new WaitForSeconds(0.12f);
+                }
+                ctl.VirtualSprint = false;
+                ctl.VirtualMoveActive = false;
+                follow.enabled = true;
+                follow.Snap();
+            }
+
             // Monster chase: stand in front of a fox and let it come.
             Combat.MonsterAI fox = null;
             foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
