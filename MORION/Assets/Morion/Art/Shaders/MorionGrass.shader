@@ -46,7 +46,6 @@ Shader "Morion/Grass"
         #include "MorionWind.hlsl"
 
         TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
-        TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);   // the ground's noise texture (global, CloudShadows.cs)
 
         CBUFFER_START(UnityPerMaterial)
             float4 _GrassTex_ST;
@@ -129,7 +128,7 @@ Shader "Morion/Grass"
             posWS.xz += push * (_PushOthers * bend);
             posWS.y -= down * _PushOthers * 0.6 * bend;
 
-            half cloudN = SAMPLE_TEXTURE2D_LOD(_MorionCloudTex, sampler_MorionCloudTex, MorionCloudUV(root.xz), 0).r;
+            half cloudN = MorionCloudNoise(root.xz);
             half3 ground = SAMPLE_TEXTURE2D_LOD(_GrassTex, sampler_GrassTex, root.xz / max(_GrassMeters, 0.01), 0).rgb * _GroundTint.rgb;
             half3 c = ground * lerp(_BaseShade, _TipShade, h);
             c = lerp(c, c * 0.5 + _TipColor.rgb * 0.6, _TipBlend * h);

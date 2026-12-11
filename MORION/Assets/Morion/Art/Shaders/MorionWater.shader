@@ -57,7 +57,6 @@ Shader "Morion/Water"
             CBUFFER_END
 
             // cloud shade shared with ground, grass and trees (CloudShadows.cs); x = share, 0 until the noise is set
-            TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);
             float4 _MorionCloudFoliage;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -111,8 +110,8 @@ Shader "Morion/Water"
                 // gusts of the shared wind roughen the surface (strength only: scaling time would make the ripples jump)
                 half rip = _RippleStrength * lerp(1.0, MorionWindStrength(), saturate(_WindRipple));
                 float3 n = normalize(float3(-(hx - h0) / e * rip, 1.0, -(hz - h0) / e * rip));
-                // drifting cloud shade, sampled before any branch
-                half cloudN = SAMPLE_TEXTURE2D(_MorionCloudTex, sampler_MorionCloudTex, MorionCloudUV(i.positionWS.xz)).r;
+                // drifting cloud shade (same pattern as the land)
+                half cloudN = MorionCloudNoise(i.positionWS.xz);
                 half3 cloudTint = lerp(half3(1, 1, 1), MorionCloudTint(cloudN), saturate(_MorionCloudFoliage.x) * saturate(_CloudWater));
 
                 // painted depth gradient: deep centre -> mid -> pale shore
