@@ -11,7 +11,7 @@ namespace Morion.Player
     // Numbers: HeroineMotionProfile.Guard.
     public partial class HeroineMotion
     {
-        float _guardW, _guardScanT, _guardSeenT = -100f, _guardPeak;
+        float _guardW, _guardScanT, _guardSeenT = -100f, _guardPeak, _guardAir;
         bool _guardWasEngaged;
 
         public float GuardWeight => _guardW;
@@ -53,7 +53,8 @@ namespace Morion.Player
             bool dodging = _ctl != null && _ctl.IsDodging;
             bool attacking = StateIs("Slash", "Attack2", "Cast", "Slash_fast", "Attack2_fast", "Cast_fast");
             bool engaged = GuardEngaged;
-            float want = GuardTarget(engaged, _grounded, dodging, attacking, _speed, P);
+            _guardAir = _grounded ? 0f : _guardAir + dt;   // ignore the controller's one-frame grounded flicker
+            float want = GuardTarget(engaged, _guardAir <= 0.2f, dodging, attacking, _speed, P);
             _guardW = Mathf.MoveTowards(_guardW, want, dt * (want > _guardW ? P.GuardInRate : P.GuardOutRate));
             if (engaged) _guardPeak = Mathf.Max(_guardPeak, _guardW);
             else if (_guardWasEngaged) { GuardEnded(_guardPeak); _guardPeak = 0f; }
