@@ -35,6 +35,8 @@ namespace Morion.Systems
 
         partial void BindCombat(VolumeProfile p);
         partial void BindTone(VolumeProfile p);
+        partial void BindDof(VolumeProfile p);
+        partial void StepDof(float unscaledDt);
         partial void ComposeTone(float noon, float night, ref float temperature, ref float saturation, ref float exposure, ref float vignette);
         partial void ComposeCombat(float unscaledDt, ref float exposure, ref float saturation, ref float vignette, ref Color vignetteColor);
 
@@ -82,6 +84,7 @@ namespace Morion.Systems
             }
             BindCombat(p);
             BindTone(p);
+            BindDof(p);
             _snap = true;
         }
 
@@ -135,6 +138,7 @@ namespace Morion.Systems
             _bloom.intensity.Override(Mathf.Max(0f, bloom));
             _vig.intensity.Override(Mathf.Clamp01(vig));
             _vig.color.Override(vigColor);
+            StepDof(Time.unscaledDeltaTime);
         }
     }
 }
