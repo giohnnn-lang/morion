@@ -11,6 +11,7 @@ namespace Morion.Player
         float _sighT = -1f;
 
         public int Sighs { get; private set; }
+        public int SighCuts { get; private set; }       // cut short by leaving the ground or a roll
         public float SighAmount { get; private set; }   // -0.5 (let go) .. 1 (breath in), 0 at rest
 
         // Due when a fight that put her well on guard ends while she stands.
@@ -26,6 +27,9 @@ namespace Morion.Player
             return Mathf.SmoothStep(-0.5f, 0f, (u - 0.65f) / 0.35f);
         }
 
+        // Self-test: start a sigh now, whatever the stance was.
+        public void SighNowForTest() { _sighT = 0f; Sighs++; }
+
         partial void GuardEnded(float peak)
         {
             if (!SighDue(peak, _speed, Profile) || _sighT >= 0f) return;
@@ -40,7 +44,8 @@ namespace Morion.Player
             var P = Profile;
             _sighT += dt;
             float u = _sighT / Mathf.Max(0.2f, P.SighSeconds);
-            if (u >= 1f || !_grounded || (_ctl != null && _ctl.IsDodging)) { _sighT = -1f; return; }
+            if (u >= 1f) { _sighT = -1f; return; }
+            if (!_grounded || (_ctl != null && _ctl.IsDodging)) { _sighT = -1f; SighCuts++; return; }
             float s = SighCurve(u);
             SighAmount = s;
             Vector3 up = Vector3.up, right = Right;
