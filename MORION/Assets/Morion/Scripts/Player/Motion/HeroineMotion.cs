@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Morion.Combat;
+using Morion.Core;
+using Morion.Data;
+
+namespace Morion.Player
+{
+    // Procedural bone layer on top of the heroine's Animator. Runs in LateUpdate (after the clips are
+    // applied) on the Tripo generic rig, by bone name and in world space only.
+    // This file is the host: bone lookup, pose bookkeeping and shared kinematics. Each feature lives in
+    // its own HeroineMotion.<Feature>.cs partial file and plugs into the partial hooks below, so any
+    // subset of features can be cherry-picked; missing hooks compile away.
+    // Every touched bone is restored to its animated pose if the Animator did not write it this frame
+    // (pause, culling, hit stop), so the additive offsets never pile up.
+    [DefaultExecutionOrder(200)]
+    public partial class HeroineMotion : MonoBehaviour
+    {
+        public HeroineMotionProfile Profile;
+
+        public bool BonesFound => _hip != null && _spine1 != null && _head != null;
+        public int FramesApplied { get; private set; }
+        public float PlanarSpeed => _speed;
+
+        Animator _anim;
+        CharacterController _cc;
+        PlayerController _ctl;
+        Combatant _body;
+        Transform _root, _visual;
+        int _speedHash;
+
+        Transform _hip, _spine1, _spine2, _neck, _head, _lEye, _rEye, _lClav, _rClav;
+        Transform _lThigh, _lCalf, _lFoot, _rThigh, _rCalf, _rFoot;
+
+        readonly List<Transform> _touched = new List<Transform>();
+        readonly Dictionary<Transform, Quaternion> _preRot = new Dictionary<Transform, Quaternion>();
+        readonly Dictionary<Transform, Quaternion> _postRot = new Dictionary<Transform, Quaternion>();
+        Vector3 _hipPrePos, _hipPostPos;
+        bool _hasPost;
+
+        // shared kinematics (root = player transform)
+        Vector3 _prevPos, _vel, _prevVel;
+        float _prevYaw, _speed, _accelFwd, _yawRate;
+        bool _grounded = true;
+
+        // feature hooks (implemented in HeroineMotion.<Feature>.cs)
+        partial void AwakeFootIK();
+        partial void AwakeLook();
+        partial void AwakeBreath();
+        partial void AwakeGait();
+        partial void HurtBreath(float dmg, bool crit);
+        partial void FilterLocomotion(ref float speed01, float dt);
+        partial void CrossFadeGait(string state, float duration, ref bool handled);
+        partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
+        partial void StepGaitLean(float dt);
+        partial void StepBreath(float dt);
+        partial void StepLook(float dt);
+        partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
+        partial void OnDeadFrame();
+
+        void Awake()
+        {
+            if (Profile == null) Profile = HeroineMotionProfile.LoadOrDefault();
+            _root = transform;
+            _visual = transform.Find("Visual");
+            _cc = GetComponent<CharacterController>();
+            _ctl = GetComponent<PlayerController>();
+            _body = GetComponent<Combatant>();
+            _anim = GetComponentInChildren<Animator>();
+            _speedHash = Animator.StringToHash("Speed");
+            ResolveBones();
+            _prevPos = _root.position;
+            _prevYaw = _root.eulerAngles.y;
+            AwakeFootIK(); AwakeLook(); AwakeBreath(); AwakeGait();
+        }
+
+        void OnEnable()
+        {
+            if (_body == null) _body = GetComponent<Combatant>();
+            if (_body != null) _body.OnDamaged += OnHurt;
+        }
+
+        void OnDisable()
+        {
+            if (_body != null) _body.OnDamaged -= OnHurt;
+        }
+
+        void OnHurt(Combatant c, float dmg, bool crit)
+        {
+            if (dmg <= 0f || c.IsDead) return;
+            HurtBreath(dmg, crit);
+        }
+
+        // PlayerController feeds the Speed parameter through here so gait features can filter it.
+        public void FeedSpeed(float speed01)
+        {
+            if (_anim == null) return;
+            float s = speed01;
+            FilterLocomotion(ref s, Time.deltaTime);
+            _anim.SetFloat(_speedHash, s);
+        }
+
+        // PlayerController's action-cancel cross-fade into Walk/Run (a gait feature may phase-match it).
+        public void CrossFadeLocomotion(string state, float duration)
+        {
+            if (_anim == null) return;
+            bool handled = false;
+            CrossFadeGait(state, duration, ref handled);
+            if (!handled) _anim.CrossFadeInFixedTime(state, duration, 0);
+        }
+
+        void ResolveBones()
+        {
+            var map = new Dictionary<string, Transform>();
+            if (_anim != null)
+                foreach (var t in _anim.GetComponentsInChildren<Transform>(true))
+                    if (!map.ContainsKey(t.name)) map[t.name] = t;
+            Transform B(string n) => map.TryGetValue(n, out var t) ? t : null;
+            _hip = B("Hip") ?? B("Pelvis");
+            _spine1 = B("Spine01"); _spine2 = B("Spine02");
+            _neck = B("NeckTwist01") ?? B("Neck");
+            _head = B("Head");
+            _lEye = B("L_Eye"); _rEye = B("R_Eye");
+            _lClav = B("L_Clavicle"); _rClav = B("R_Clavicle");
+            _lThigh = B("L_Thigh"); _lCalf = B("L_Calf"); _lFoot = B("L_Foot");
+            _rThigh = B("R_Thigh"); _rCalf = B("R_Calf"); _rFoot = B("R_Foot");
+            _touched.Clear();
+            foreach (var t in new[] { _hip, _spine1, _spine2, _neck, _head, _lEye, _rEye, _lClav, _rClav, _lThigh, _lCalf, _lFoot, _rThigh, _rCalf, _rFoot })
+                if (t != null && !_touched.Contains(t)) _touched.Add(t);
+            if (Profile.LogBones)
+                Debug.Log($"[MOTION] heroine bones hip={_hip?.name} spine={_spine1 != null}/{_spine2 != null} neck={_neck?.name} head={_head != null} eyes={_lEye != null}/{_rEye != null} clav={_lClav != null}/{_rClav != null} legL={_lThigh != null}/{_lCalf != null}/{_lFoot != null} legR={_rThigh != null}/{_rCalf != null}/{_rFoot != null} animator={_anim != null}");
+        }
+
+        void LateUpdate()
+        {
+            float dt = Time.deltaTime;
+            if (_anim == null || !BonesFound || !Profile.Enabled || dt <= 1e-5f) return; // paused: keep last pose
+            RestoreIfNotAnimated();
+            CapturePre();
+            Measure(dt);
+            if (_body != null && _body.IsDead) OnDeadFrame();
+            else
+            {
+                StepGroundPelvis(dt);
+                StepGaitLean(dt);
+                StepBreath(dt);
+                StepLook(dt);
+                StepLegIK(dt);
+            }
+            CapturePost();
+            FramesApplied++;
+        }
+
+        // ---- helpers shared by features --------------------------------------------------------------
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; }
+        Vector3 Fwd => Flat(_root.forward);
+        Vector3 Right => Vector3.Cross(Vector3.up, Fwd);
+        bool StateIs(params string[] names)
+        {
+            var st = _anim.GetCurrentAnimatorStateInfo(0);
+            foreach (var n in names) if (st.IsName(n)) return true;
+            return false;
+        }
+
+        void RestoreIfNotAnimated()
+        {
+            if (!_hasPost) return;
+            foreach (var t in _touched)
+                if (_postRot.TryGetValue(t, out var post) && _preRot.TryGetValue(t, out var pre)
+                    && Same(t.localRotation, post) && !Same(pre, post))
+                    t.localRotation = pre;   // nobody overwrote our offset this frame: undo it before re-applying
+            if (_hip.localPosition == _hipPostPos && _hipPrePos != _hipPostPos) _hip.localPosition = _hipPrePos;
+        }
+
+        // Exact compare on purpose: "the Animator did not touch this value since we wrote it".
+        static bool Same(Quaternion a, Quaternion b) => a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+
+        void CapturePre()
+        {
+            foreach (var t in _touched) _preRot[t] = t.localRotation;
+            _hipPrePos = _hip.localPosition;
+        }
+
+        void CapturePost()
+        {
+            foreach (var t in _touched) _postRot[t] = t.localRotation;
+            _hipPostPos = _hip.localPosition;
+            _hasPost = true;
+        }
+
+        void Measure(float dt)
+        {
+            Vector3 p = _root.position;
+            Vector3 v = (p - _prevPos) / dt;
+            v.y = 0f;
+            if (v.magnitude > 30f) v = Vector3.zero;   // respawn teleport
+            _vel = Vector3.Lerp(_vel, v, 1f - Mathf.Exp(-dt * Profile.VelocitySmoothing));
+            _speed = _vel.magnitude;
+            Vector3 acc = (_vel - _prevVel) / dt;
+            _accelFwd = Mathf.Lerp(_accelFwd, Vector3.Dot(acc, Fwd), 1f - Mathf.Exp(-dt * Profile.AccelSmoothing));
+            _prevVel = _vel;
+            float yaw = _root.eulerAngles.y;
+            _yawRate = Mathf.Lerp(_yawRate, Mathf.DeltaAngle(_prevYaw, yaw) / dt, 1f - Mathf.Exp(-dt * Profile.TurnRateSmoothing));
+            _prevYaw = yaw;
+            _prevPos = p;
+            _grounded = _cc == null || _cc.isGrounded;
+        }
+    }
+}

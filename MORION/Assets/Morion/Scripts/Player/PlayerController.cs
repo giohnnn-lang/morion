@@ -17,6 +17,7 @@ namespace Morion.Player
         private CharacterController _cc;
         private Combatant _body;
         private Animator _animator;
+        private HeroineMotion _motion;      // procedural bone layer (feet, look, breathing, gait)
         private float _vy;
         private float _dodgeTimer;
         private Vector3 _dodgeDir;
@@ -63,6 +64,11 @@ namespace Morion.Player
             _cc = GetComponent<CharacterController>();
             _body = GetComponent<Combatant>();
             _animator = GetComponentInChildren<Animator>();
+            if (_animator != null)
+            {
+                _motion = GetComponent<HeroineMotion>();
+                if (_motion == null) _motion = gameObject.AddComponent<HeroineMotion>();
+            }
             _spawnPos = transform.position;
             _spawnRot = transform.rotation;
             _visual = transform.Find("Visual");
@@ -197,7 +203,7 @@ namespace Morion.Player
             {
                 Vector3 flat = velocity; flat.y = 0f;
                 float speed01 = flat.magnitude / Mathf.Max(0.1f, stats.MoveSpeed);
-                _animator.SetFloat("Speed", speed01);
+                if (_motion != null) _motion.FeedSpeed(speed01); else _animator.SetFloat("Speed", speed01);
                 CancelActionIntoLocomotion(speed01);
             }
 
@@ -244,7 +250,8 @@ namespace Morion.Player
             if (!attack && !cast) return false;
             float elapsed = info.normalizedTime * info.length;
             if (elapsed < (attack ? AttackCommit : CastCommit)) return false;
-            _animator.CrossFadeInFixedTime(speed01 >= 1.4f ? "Run" : "Walk", 0.1f, 0);
+            string loco = speed01 >= 1.4f ? "Run" : "Walk";
+            if (_motion != null) _motion.CrossFadeLocomotion(loco, 0.1f); else _animator.CrossFadeInFixedTime(loco, 0.1f, 0);
             return true;
         }
 
