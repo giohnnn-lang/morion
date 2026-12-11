@@ -32,6 +32,10 @@ namespace Morion.Core
         public string[] KillMonsterIds = Array.Empty<string>();
         public int[] KillCounts = Array.Empty<int>();
         public Vector3 PlayerPosition;
+        // Quest line (absent in older saves -> empty: the NPC starts from its scene quest).
+        public string QuestId = "";
+        public string QuestState = "";
+        public int QuestBaseline;
     }
 
     public static class SaveSystem
