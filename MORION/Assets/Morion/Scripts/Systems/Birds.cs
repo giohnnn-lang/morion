@@ -29,6 +29,7 @@ namespace Morion.Systems
         Material _mat;
         Transform _player;
         System.Random _rng = new System.Random(5);
+        Matrix4x4[] _mB = new Matrix4x4[8], _mR = new Matrix4x4[8], _mL = new Matrix4x4[8];
 
         // read-outs for the self-test
         public int Flights { get; private set; }
@@ -118,6 +119,7 @@ namespace Morion.Systems
             _mat = new Material(sh) { name = "BirdMat" };
             _mat.SetFloat("_Cull", 0f); // wings are single sheets
             _mat.SetFloat("_Smoothness", 0.1f);
+            _mat.enableInstancing = true;       // whole flock in one call per mesh
             return _mat;
         }
 
@@ -252,11 +254,23 @@ namespace Morion.Systems
                 var body = Matrix4x4.TRS(b.Pos, rot, Vector3.one * b.Scale);
                 var shoulderR = Matrix4x4.TRS(new Vector3(0.04f, 0.02f, 0.03f), Quaternion.Euler(0f, 0f, b.WingAngle), Vector3.one);
                 var shoulderL = Matrix4x4.TRS(new Vector3(-0.04f, 0.02f, 0.03f), Quaternion.Euler(0f, 0f, -b.WingAngle), Vector3.one);
-                Graphics.RenderMesh(rp, _body, 0, body);
-                Graphics.RenderMesh(rp, _wingR, 0, body * shoulderR);
-                Graphics.RenderMesh(rp, _wingL, 0, body * shoulderL);
+                if (Drawn >= _mB.Length) { System.Array.Resize(ref _mB, Drawn * 2); System.Array.Resize(ref _mR, Drawn * 2); System.Array.Resize(ref _mL, Drawn * 2); }
+                _mB[Drawn] = body; _mR[Drawn] = body * shoulderR; _mL[Drawn] = body * shoulderL;
                 Drawn++;
             }
+            if (mat.enableInstancing)
+            {
+                Graphics.RenderMeshInstanced(rp, _body, 0, _mB, Drawn);
+                Graphics.RenderMeshInstanced(rp, _wingR, 0, _mR, Drawn);
+                Graphics.RenderMeshInstanced(rp, _wingL, 0, _mL, Drawn);
+            }
+            else
+                for (int i = 0; i < Drawn; i++)
+                {
+                    Graphics.RenderMesh(rp, _body, 0, _mB[i]);
+                    Graphics.RenderMesh(rp, _wingR, 0, _mR[i]);
+                    Graphics.RenderMesh(rp, _wingL, 0, _mL[i]);
+                }
         }
 
         internal void ClearForTest() { _birds.Clear(); }
