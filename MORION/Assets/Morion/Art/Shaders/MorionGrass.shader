@@ -43,6 +43,7 @@ Shader "Morion/Grass"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "MorionDapple.hlsl"
         #include "MorionClouds.hlsl"
+        #include "MorionWind.hlsl"
 
         TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
         TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);   // the ground's noise texture (global, CloudShadows.cs)
@@ -98,7 +99,7 @@ Shader "Morion/Grass"
             float gust = saturate(sin(dot(root.xz, float2(0.045, 0.03)) - _Time.y * 0.6) * 0.5 + 0.5);
             float w = sin(_Time.y * _SwaySpeed + ph) + 0.4 * sin(_Time.y * _SwaySpeed * 2.3 + ph * 1.7);
             float wet = saturate(_MorionWet.x);
-            float sway = (w * _SwayAmp + gust * gust * _GustAmp) * bend * edge * (1.0 - wet * _WetGrass.z);
+            float sway = (w * _SwayAmp + gust * gust * _GustAmp) * bend * edge * (1.0 - wet * _WetGrass.z) * MorionWindStrength();
             posWS.y -= wet * _WetGrass.y * bend * edge;   // wet blades droop
             posWS.x += sway;
             posWS.z += sway * 0.55;
