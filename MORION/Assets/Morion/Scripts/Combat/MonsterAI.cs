@@ -27,6 +27,15 @@ namespace Morion.Combat
         public Vector3 PoseScale { get; private set; } = Vector3.one;
         public float PoseTilt { get; private set; }
 
+        // The attack telegraph reads these: progress through the wind-up (the readable warning before the
+        // pounce) and how far the pounce reaches.
+        public bool WindingUp => _attackStart >= 0f && (_body == null || !_body.IsDead) && Time.time - _attackStart < Windup;
+        public float WindupProgress => WindingUp ? Mathf.Clamp01((Time.time - _attackStart) / Windup) : 0f;
+        public bool Attacking => _attackStart >= 0f;
+        public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
+        // Self-test: start the attack animation without it being able to hurt anyone.
+        public void ForceAttackForTest() { _attackCd = 1.5f; _attackStart = Time.time; _attackLanded = true; _moveVel = Vector3.zero; }
+
         void Awake()
         {
             _body = GetComponent<Combatant>();
