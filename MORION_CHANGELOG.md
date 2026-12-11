@@ -96,6 +96,7 @@
 - 점프 이륙 스트레치 적용: 점프 순간 키가 살짝 늘어나는 스프링감. HMOTION_JUMP PASS, OVERALL PASS 유지.
 - 착지 딥·발소리 재질 적용: 떨어지면 카메라가 살짝 내려앉고, 땅 재질별로 발소리가 달라짐. JUMP/SFX_SURFACE PASS, OVERALL PASS(addon 104종).
 - 몬스터 착지감 적용: 땅 재질별로 발바닥/말랑/먼지색이 달라지는 몬스터 착지감. SURFACE/AIM PASS, OVERALL PASS(addon 109종).
+- 스트라이크 수치 프로파일화·이동 테스트 강화 적용: 베기 범위/넉백을 데이터로, 열려 있는 땅에서 측정하는 이동 테스트. STRIKE/MOVE PASS, OVERALL PASS(addon 110종).
 - 회피 무효·찢는 소리 적용: 타이밍 좋으면 몬스터 공격이 빗나가 HP 유지, 말랑한 몬스터는 찌그러지는 타격음. EVADE/HITFLAVOR PASS, OVERALL PASS(addon 106종).
 - 발먼지 지면추종·헛스윙 반격창 적용: 경사에서도 발 위치에 먼지·발자국, 회피한 몬스터가 과하게 뻗어 반격 기회 제공. WHIFF/KNOCK PASS, OVERALL PASS(addon 108종).
 - 카메라 팔로우·점프 포즈·넉백 먼지 적용: 타격 시 카메라 펀치, 웅크림에서 스프링처럼 열리는 몬스터 점프, 몬스터도 미끄럼 먼지. POUNCE/CAM_FOLLOW/KNOCK PASS, OVERALL PASS(addon 99종).
