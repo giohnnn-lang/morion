@@ -70,6 +70,7 @@ namespace Morion.Player
         partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
+        partial void StepRainHunch(float dt);      // rain: shoulders up, head down
         partial void StepHitReact(float dt);
         partial void StepLookFly(float dt);        // keeps the butterfly probe on its butterfly
         partial void StepLook(float dt);
@@ -175,6 +176,7 @@ namespace Morion.Player
                 StepStretch(dt);
                 StepCatch(dt);
                 StepWade(dt);
+                StepRainHunch(dt);
                 StepHitReact(dt);
                 StepLookFly(dt);
                 StepLook(dt);
