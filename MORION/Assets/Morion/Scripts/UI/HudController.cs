@@ -14,6 +14,7 @@ namespace Morion
 
         void Start()
         {
+            UiSkin.Text(LogText); UiSkin.Text(HelpText);
             if (HelpText != null)
                 HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격 · 숫자키 1-8 스킬 · Tab 직업전환 · I 인벤토리 · C 도감 · E 상호작용 · R/F 포션\nF5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
         }
@@ -42,6 +43,9 @@ namespace Morion
                 $"공격 {Mathf.RoundToInt(s.Attack)}  방어 {Mathf.RoundToInt(s.Defense)}  치명 {Mathf.RoundToInt(s.CritChance * 100)}%\n" +
                 $"골드 {st.Gold}G   무기: {eq}   장비 {worn}/{Morion.Systems.GameState.EquipSlots.Length} · 가방 {st.Inventory.Count}\n" +
                 $"포션 빨강 {st.RedPotions} (R) · 파랑 {st.BluePotions} (F)";
+            // warm status card in place of the text box (the text above stays current, just hidden)
+            if (UiSkin.On && UiSkin.Look.HudSkinEnabled)
+                HudPanel.Ensure(this)?.Show(player, hp, s.MaxHP, st.CurrentMP, s.MaxMP);
         }
     }
 }
