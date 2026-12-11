@@ -32,6 +32,19 @@ namespace Morion.Camera
 
         // Brief zoom-in on strong hits.
         public void Punch(float degrees) { _fovKick = Mathf.Max(_fovKick, degrees); }
+        public float FovKick => _fovKick;
+
+        // Pure follow math (also used by the self-test).
+        public static Vector3 LeadFor(Morion.Data.LookProfile L, Vector3 velocity) =>
+            Vector3.ClampMagnitude(velocity * L.CamLeadPerSpeed, Mathf.Max(0f, L.CamLeadMax));
+        public static float SpeedFovFor(Morion.Data.LookProfile L, float speed) =>
+            Mathf.Clamp01((speed - L.CamSpeedFovFrom) / Mathf.Max(0.01f, L.CamSpeedFovRange)) * L.CamSpeedFovMax;
+        public static float FovKickAfter(Morion.Data.LookProfile L, float kick, float dt)
+        {
+            if (!L.CamFovKickEase) return Mathf.MoveTowards(kick, 0f, dt * L.CamFovKickDecay);
+            float k = kick * Mathf.Exp(-Mathf.Max(0.1f, L.CamFovKickEaseRate) * dt);
+            return k < 0.02f ? 0f : k;
+        }
 
         // ---- feel: smooth shake + directional kick (tunables in HitFeelData.Camera.cs) ----------------------
         private Morion.Data.HitFeelData _feel;
@@ -89,38 +102,39 @@ namespace Morion.Camera
         {
             if (Target == null) return;
             if (_cam == null) { _cam = GetComponent<UnityEngine.Camera>(); if (_cam != null) _baseFov = _cam.fieldOfView; }
-            if (!_framed) ApplyFraming(CurrentLook());
+            var L = CurrentLook();
+            if (!_framed) ApplyFraming(L);
             if (_cam != null)
             {
-                _fovKick = Mathf.MoveTowards(_fovKick, 0f, Time.unscaledDeltaTime * 14f);
+                _fovKick = FovKickAfter(L, _fovKick, Time.unscaledDeltaTime);
                 _cam.fieldOfView = _baseFov - _fovKick + _speedFov; // sprint widens FOV (updated below)
             }
             if (Input.GetMouseButton(1))
             {
-                YawDegrees += Input.GetAxis("Mouse X") * 3f;
-                PitchDegrees = Mathf.Clamp(PitchDegrees - Input.GetAxis("Mouse Y") * 2f, 25f, 60f);
+                YawDegrees += Input.GetAxis("Mouse X") * L.CamOrbitDegPerMouse;
+                PitchDegrees = Mathf.Clamp(PitchDegrees - Input.GetAxis("Mouse Y") * L.CamPitchPerMouse, L.CamPitchMin, L.CamPitchMax);
             }
-            if (Input.GetKey(KeyCode.Q)) YawDegrees -= 90f * Time.deltaTime;
+            if (Input.GetKey(KeyCode.Q)) YawDegrees -= L.CamKeyYawSpeed * Time.deltaTime;
             if (Input.GetKey(KeyCode.E) && !Input.GetKey(KeyCode.LeftControl)) { /* E is interact; orbit only with RMB */ }
-            Distance = Mathf.Clamp(Distance - Input.GetAxis("Mouse ScrollWheel") * 2f, 5f, 15f);
+            Distance = Mathf.Clamp(Distance - Input.GetAxis("Mouse ScrollWheel") * L.CamZoomStep, L.CamZoomMin, L.CamZoomMax);
 
             Quaternion rot = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
             // look slightly ahead of where the player is going; only a real warp (12 m+ in one frame, e.g. respawn) cuts;
             // dashes and dodges sweep smoothly even through a slow frame
             Vector3 moved = Target.position - _lastTarget;
             _lastTarget = Target.position;
-            if (moved.sqrMagnitude > 144f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; _speedFov = 0f; }
+            if (moved.sqrMagnitude > L.CamWarpDistance * L.CamWarpDistance) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; _speedFov = 0f; }
             else if (Time.deltaTime > 0.0001f)
             {
                 moved.y = 0f;
                 float tgtSpeed = moved.magnitude / Time.deltaTime;
-                float wantFov = Mathf.Clamp01((tgtSpeed - 2.5f) / 3f) * 5f; // widens only near sprint/dodge speeds
-                _speedFov = Mathf.Lerp(_speedFov, wantFov, 1f - Mathf.Exp(-6f * Time.deltaTime));
-                Vector3 wanted = Vector3.ClampMagnitude(moved / Time.deltaTime * 0.22f, 1.2f);
-                _lead = Vector3.SmoothDamp(_lead, wanted, ref _leadVel, 0.35f);
-                _focus = Vector3.SmoothDamp(_focus, Target.position, ref _focusVel, 0.12f);
+                float wantFov = SpeedFovFor(L, tgtSpeed); // widens only near sprint/dodge speeds
+                _speedFov = Mathf.Lerp(_speedFov, wantFov, 1f - Mathf.Exp(-L.CamSpeedFovRate * Time.deltaTime));
+                Vector3 wanted = LeadFor(L, moved / Time.deltaTime);
+                _lead = Vector3.SmoothDamp(_lead, wanted, ref _leadVel, Mathf.Max(0.01f, L.CamLeadSmoothTime));
+                _focus = Vector3.SmoothDamp(_focus, Target.position, ref _focusVel, Mathf.Max(0.01f, L.CamFocusSmoothTime));
             }
-            Vector3 look = _focus + _lead + StepCombatFrame() + Vector3.up * 1.0f;   // .Combat.cs: frame the fight
+            Vector3 look = _focus + _lead + StepCombatFrame() + Vector3.up * L.CamLookHeight;   // .Combat.cs: frame the fight
             transform.position = look + rot * Vector3.back * StepZoom();             // .Combat.cs: eased wheel zoom
             transform.rotation = rot;
             HideOccluders();
@@ -134,7 +148,7 @@ namespace Morion.Camera
             _focus = _lastTarget = Target.position;
             _lead = _focusVel = _leadVel = Vector3.zero;
             SnapCombatFrame();
-            transform.position = _focus + Vector3.up * 1.0f + rot * Vector3.back * Distance;
+            transform.position = _focus + Vector3.up * CurrentLook().CamLookHeight + rot * Vector3.back * Distance;
             transform.rotation = rot;
             if (Application.isPlaying) HideOccluders();
         }
