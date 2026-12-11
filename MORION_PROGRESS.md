@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속117) — 비 웅크림 테스트수정 검증 PASS
+- 팁 1d292a7: 빌드 성공, RAINHUNCH 실측(wet=1.00) PASS, OVERALL PASS(found=145). 1커밋 체리픽한다.
+
 ## 2026-12-11 (계속117) — 비 웅크림 검증 PASS
 - 팁 a788994: 빌드 성공, RAINHUNCH PASS, OVERALL PASS(found=145). 1커밋 체리픽한다.
 
