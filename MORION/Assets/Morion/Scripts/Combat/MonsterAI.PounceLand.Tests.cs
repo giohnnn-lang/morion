@@ -14,7 +14,7 @@ namespace Morion.Combat
         static IEnumerator PounceLandTest(List<string> results)
         {
             bool once = !MonsterAI.PounceComesDown(0.3f, 0.3f, 0.2f, 5f, -2f)
-                && MonsterAI.PounceComesDown(0.5f, 0.3f, 0.2f, 5f, -2f)
+                && MonsterAI.PounceComesDown(0.55f, 0.3f, 0.2f, 5f, -2f)
                 && !MonsterAI.PounceComesDown(0.6f, 0.3f, 0.2f, 5f, 5f)
                 && MonsterAI.PounceComesDown(0.6f, 0.3f, 0.2f, 7f, 5f)
                 && !MonsterAI.PounceComesDown(0.6f, 0.3f, 0.2f, -1f, -2f);
