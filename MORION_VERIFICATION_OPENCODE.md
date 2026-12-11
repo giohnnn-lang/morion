@@ -105,6 +105,12 @@
 - 판정: L7·L8·L9 보류 (L8 outside=5 수정, L7 아웃라인 판정 안정화 필요). L9는 L8 수정 후 함께 적용. SHA는 a902437 유지.
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 
+## Duet L10 검증 (팁 9f39b85, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=31), FAIL은 기존 2건 지속:
+  `[MORION-SELFTEST] LOOK_MOTES fireflies=46/46 outside=6 madeByDay=0 dust day=34/34 madeAtNight=0 leaves=5 nearTrees=7 FAIL`
+  `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.00(target 0.35) far=off opened=off FAIL`
+- L10 통과: LOOK_FLOWERS PASS (cached=670 drawn=346 offMeadow=0 onPath=0). L10만 체리픽 진행. L7·L8·L9 보류 지속, SHA a902437 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

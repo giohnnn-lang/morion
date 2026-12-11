@@ -349,5 +349,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속65) — L7~L9 검증: 전부 보류 (MOTES outside=5, OUTLINE 시그니처 변동)
 - 팁 44d0a2d 빌드 성공이나 LOOK_MOTES(outside=5)·LOOK_OUTLINE(near 1.00/hint 0.00) FAIL. LOOK_AUTUMN은 PASS지만 L8 의존으로 보류. SHA a902437 유지, 판정 선푸시 완료.
 
+## 2026-12-11 (계속66) — L10 꽃밭 검증 PASS, 단독 체리픽
+- L10 `9f39b85` LOOK_FLOWERS PASS(cached=670 drawn=346). MOTES(outside=6)·OUTLINE 실패 지속으로 팁 전체는 FAIL. L10만 체리픽해 재검증한다.
+
 ## 2026-12-11 (계속62) — L4 빌드 실패로 보류 (신규 CS 2건 + L2 CS0619 잔존)
 - Duet L4(GPU 잔디) 검증: 빌드 실패. 신규 `GrassField.cs(253,23)` CS0234(Morion.Camera.main)·`GrassField.cs(280,26)` CS0619(SceneHandle) + L2 CS0619 미수정. L2/L3/L4 전부 보류, SHA a902437 유지, 보고서 선푸시 완료.
