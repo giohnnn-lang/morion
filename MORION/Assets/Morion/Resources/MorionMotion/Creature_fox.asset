@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa2b5c09b7d434f93fe4285fd942f36, type: 3}
+  m_Name: Creature_fox
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.CreatureMotionProfile
+  SpeciesId: fox
+  CycleDist: 1.15
+  HopHeight: 0.10
+  PitchAmp: 11
+  RollAmp: 2
+  SquashAmp: 0.06
+  EnergySpeed: 1.2
+  EnergySmoothing: 6
+  HopStretchY: 0.35
+  HopThinXZ: 0.15
+  LandingSpreadXZ: 0.8
+  BreathRate: 2.2
+  BreathAmp: 0.035
+  BreathThinXZ: 0.6
+  TouchdownWave: 0.25
+  TouchdownMinEnergy: 0.4
+  TouchdownPuffs: 2
+  FoxDetails: 1
+  FoxBankPerDegS: 0.07
+  FoxBankMax: 14
+  FoxBankSmoothing: 9
+  FoxAccelPitchDeg: 2.2
+  FoxAccelPitchMax: 10
+  FoxPitchHz: 3
+  FoxPitchDamping: 0.38
+  FoxGallopStretch: 0.06
+  FoxSniffEvery: {x: 2.5, y: 6}
+  FoxSniffDuration: 1.1
+  FoxSniffDipDeg: 6
+  FoxSniffTwitchDeg: 1.2
+  FoxSniffTwitchHz: 9
+  FoxLookAroundDeg: 12
+  FoxLookAroundEvery: {x: 3, y: 7}
+  FoxHitKick: 110
