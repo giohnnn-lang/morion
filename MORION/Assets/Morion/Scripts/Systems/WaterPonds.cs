@@ -82,6 +82,8 @@ namespace Morion.Systems
             _mat.SetFloat("_Glint", D.WaterGlint);
             _mat.SetFloat("_Sparkle", D.WaterSparkle);
             _mat.SetFloat("_FoamWidth", D.WaterFoamWidth);
+            _mat.SetFloat("_WindRipple", D.WaterWindRipple);
+            _mat.SetFloat("_CloudWater", D.WaterCloudShare);
         }
 
         // Shoreline radius of a pond in the direction of angle a (radians).

@@ -24,6 +24,8 @@ Shader "Morion/Water"
         _FoamWidth ("Foam ring width", Range(0, 0.3)) = 0.07
         _FoamSpeed ("Foam ring speed", Float) = 0.6
         _ShadowStrength ("Sun shadow strength", Range(0, 1)) = 0.55
+        _WindRipple ("Share of the shared wind's gusts the ripples take", Range(0, 1)) = 0.7
+        _CloudWater ("Share of the drifting cloud shade on the water", Range(0, 1)) = 0.8
     }
     SubShader
     {
@@ -44,12 +46,19 @@ Shader "Morion/Water"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "MorionWind.hlsl"
+            #include "MorionClouds.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Mid, _Deep, _Sky, _Foam;
                 half _MidAt, _ShoreFade, _Opacity, _RippleScale, _RippleSpeed, _RippleStrength, _Fresnel;
                 half _Glint, _GlintPower, _Sparkle, _FoamWidth, _FoamSpeed, _ShadowStrength;
+                half _WindRipple, _CloudWater;
             CBUFFER_END
+
+            // cloud shade shared with ground, grass and trees (CloudShadows.cs); x = share, 0 until the noise is set
+            TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);
+            float4 _MorionCloudFoliage;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings
@@ -99,7 +108,12 @@ Shader "Morion/Water"
                 float h0 = waterRipples(p, t);
                 float hx = waterRipples(p + float2(e, 0.0), t);
                 float hz = waterRipples(p + float2(0.0, e), t);
-                float3 n = normalize(float3(-(hx - h0) / e * _RippleStrength, 1.0, -(hz - h0) / e * _RippleStrength));
+                // gusts of the shared wind roughen the surface (strength only: scaling time would make the ripples jump)
+                half rip = _RippleStrength * lerp(1.0, MorionWindStrength(), saturate(_WindRipple));
+                float3 n = normalize(float3(-(hx - h0) / e * rip, 1.0, -(hz - h0) / e * rip));
+                // drifting cloud shade, sampled before any branch
+                half cloudN = SAMPLE_TEXTURE2D(_MorionCloudTex, sampler_MorionCloudTex, MorionCloudUV(i.positionWS.xz)).r;
+                half3 cloudTint = lerp(half3(1, 1, 1), MorionCloudTint(cloudN), saturate(_MorionCloudFoliage.x) * saturate(_CloudWater));
 
                 // painted depth gradient: deep centre -> mid -> pale shore
                 float midAt = clamp(_MidAt, 0.01, 0.99);
@@ -115,13 +129,16 @@ Shader "Morion/Water"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half shade = lerp(1.0, sun.shadowAttenuation, _ShadowStrength);
                 col *= lerp(0.55, 1.0, saturate(sun.color.r * 0.6 + sun.color.g * 0.4)) * shade;
+                col *= cloudTint;
 
                 // sun glint + twinkling sparkles where the ripples catch the light
                 float3 H = normalize(sun.direction + V);
                 half spec = pow(saturate(dot(n, H)), _GlintPower) * _Glint;
                 float tw = waterNoise(i.positionWS.xz * 6.0 + _Time.y * 1.7);
                 half sparkle = smoothstep(1.0 - _Sparkle * 0.25, 1.0, tw) * pow(saturate(dot(n, H)), 24.0) * _Glint;
-                col += (spec + sparkle) * sun.color * shade;
+                // under a cloud the sun glint dims with the shade
+                half glintCloud = saturate(dot(cloudTint, half3(0.3, 0.59, 0.11)));
+                col += (spec + sparkle) * sun.color * shade * glintCloud;
 
                 // slow foam ring a little inside the shore
                 float ring = abs(r - (1.0 - _FoamWidth * (1.2 + 0.5 * sin(_Time.y * _FoamSpeed + h0 * 4.0))));
