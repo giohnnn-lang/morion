@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Morion.Data;
+
+namespace Morion.Systems
+{
+    // Makes the villagers feel present: the quest giver and the shopkeeper turn (within a limit) to face the
+    // heroine when she comes near and look back where they stood after she leaves, breathe with a slight rise
+    // and fall, give a little squash-and-stretch bounce to greet her, and a bigger double bounce when she hands
+    // in a quest (QuestGiver.Noted). Works on each NPC's visual child from outside, so the NPC scripts are
+    // unchanged; the turn pivots on the NPC's own position. Tunables: LookProfile.Npc*.
+    public class NpcLife : MonoBehaviour
+    {
+        public static NpcLife Instance { get; private set; }
+
+        public class Npc
+        {
+            public MonoBehaviour Owner;
+            public Transform Root, Visual;
+            public Vector3 BasePos, BaseScale;
+            public Quaternion BaseRot;
+            public float Yaw, AwayFor = 999f, LastGreet = -999f, Bounce, BounceVel, Phase, CheerSecond = -1f;
+            public bool Near;
+        }
+
+        readonly List<Npc> _npcs = new();
+        Transform _player;
+        float _rescan;
+
+        // read-outs for the self-test
+        public IReadOnlyList<Npc> Npcs => _npcs;
+        public int Greets { get; private set; }
+        public int Cheers { get; private set; }
+        internal Vector3? TargetForTest;
+
+        static LookProfile Look => Morion.UiSkin.Look;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Instance == null) new GameObject("NpcLife").AddComponent<NpcLife>();
+            else Instance.ClearForScene();
+        }
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        void OnEnable() { QuestGiver.Noted += OnQuestNoted; }
+        void OnDisable() { QuestGiver.Noted -= OnQuestNoted; }
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        void ClearForScene() { _npcs.Clear(); _player = null; _rescan = 0f; }
+
+        void OnQuestNoted(QuestGiver g, QuestGiver.QuestNote note)
+        {
+            if (note != QuestGiver.QuestNote.Completed && note != QuestGiver.QuestNote.Accepted) return;
+            foreach (var n in _npcs)
+                if (n.Owner == g)
+                {
+                    if (note == QuestGiver.QuestNote.Completed) Cheer(n); else Kick(n, Look.NpcGreetBounce);
+                }
+        }
+
+        static Transform VisualOf(MonoBehaviour owner)
+        {
+            Transform t = null;
+            if (owner is QuestGiver) t = owner.transform.Find("Visual");
+            else if (owner is Shopkeeper) t = owner.transform.Find("PopoHD");
+            if (t != null) return t;
+            // otherwise the first child that holds a renderer
+            foreach (Transform c in owner.transform) if (c.GetComponentInChildren<Renderer>() != null) return c;
+            return null;
+        }
+
+        void Rescan()
+        {
+            var found = new List<MonoBehaviour>();
+            found.AddRange(FindObjectsByType<QuestGiver>(FindObjectsSortMode.None));
+            found.AddRange(FindObjectsByType<Shopkeeper>(FindObjectsSortMode.None));
+            foreach (var o in found)
+            {
+                bool known = false;
+                foreach (var n in _npcs) if (n.Owner == o) { known = true; break; }
+                if (known) continue;
+                var v = VisualOf(o);
+                if (v == null) continue;
+                _npcs.Add(new Npc { Owner = o, Root = o.transform, Visual = v, BasePos = v.localPosition, BaseRot = v.localRotation, BaseScale = v.localScale, Phase = Random.value * 10f });
+            }
+            _npcs.RemoveAll(n => n.Owner == null || n.Visual == null);
+        }
+
+        // Pure: the yaw offset (deg, from the NPC's own facing) that looks at `target`, within the limit.
+        public static float FaceYaw(Transform root, Vector3 target, float maxTurn)
+        {
+            Vector3 d = target - root.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.01f) return 0f;
+            Vector3 fwd = root.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) return 0f;
+            float a = Vector3.SignedAngle(fwd, d, Vector3.up);
+            return Mathf.Clamp(a, -Mathf.Abs(maxTurn), Mathf.Abs(maxTurn));
+        }
+
+        // an upward kick sized so the first stretch peaks at roughly `amount` with the profile spring
+        void Kick(Npc n, float amount) { n.BounceVel += amount * Mathf.Sqrt(Mathf.Max(1f, Look.NpcBounceSpring)) * 1.45f; }
+        void Cheer(Npc n) { Cheers++; Kick(n, Look.NpcCheerBounce); n.CheerSecond = 0.28f; }
+
+        void Update()
+        {
+            var L = Look;
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            _rescan -= Time.unscaledDeltaTime;
+            if (_rescan <= 0f)
+            {
+                _rescan = 2f;
+                Rescan();
+                if (_player == null) { var pc = FindAnyObjectByType<Morion.Player.PlayerController>(); if (pc != null) _player = pc.transform; }
+            }
+            if (!L.NpcLifeEnabled) { foreach (var n in _npcs) Rest(n); return; }
+            Vector3? target = TargetForTest ?? (_player != null ? _player.position : (Vector3?)null);
+            foreach (var n in _npcs)
+            {
+                if (n.Owner == null || n.Visual == null) continue;
+                Step(n, L, dt, target);
+            }
+        }
+
+        public void Step(Npc n, LookProfile L, float dt, Vector3? target)
+        {
+            bool near = target.HasValue && (target.Value - n.Root.position).sqrMagnitude <= L.NpcFaceRange * L.NpcFaceRange;
+            if (near && !n.Near && Time.time - n.LastGreet >= L.NpcGreetGap) { n.LastGreet = Time.time; Greets++; Kick(n, L.NpcGreetBounce); }
+            n.Near = near;
+            n.AwayFor = near ? 0f : n.AwayFor + dt;
+
+            float want = near ? FaceYaw(n.Root, target.Value, L.NpcMaxTurn) : (n.AwayFor >= L.NpcReturnDelay ? 0f : n.Yaw);
+            n.Yaw = Mathf.Lerp(n.Yaw, want, 1f - Mathf.Exp(-Mathf.Max(0.1f, L.NpcTurnRate) * dt));
+
+            // second hop of the celebration
+            if (n.CheerSecond > 0f) { n.CheerSecond -= dt; if (n.CheerSecond <= 0f) Kick(n, L.NpcCheerBounce * 0.6f); }
+            n.BounceVel += (-n.Bounce * L.NpcBounceSpring - n.BounceVel * L.NpcBounceDamping) * dt;
+            n.Bounce = Mathf.Clamp(n.Bounce + n.BounceVel * dt, -0.3f, 0.3f);
+            n.Phase += dt;
+            float breath = Mathf.Sin(n.Phase * Mathf.PI * 2f * L.NpcBreathHz) * L.NpcBreathAmp;
+
+            // turn about the NPC's own position (the visual may sit off-centre); keep whatever height its own
+            // script gives it (the bob)
+            var turn = Quaternion.Euler(0f, n.Yaw, 0f);
+            Vector3 p = turn * n.BasePos;
+            n.Visual.localPosition = new Vector3(p.x, n.Visual.localPosition.y, p.z);
+            n.Visual.localRotation = turn * n.BaseRot;
+            float y = 1f + breath + n.Bounce, xz = 1f - breath * 0.5f - n.Bounce * 0.45f;
+            n.Visual.localScale = new Vector3(n.BaseScale.x * xz, n.BaseScale.y * y, n.BaseScale.z * xz);
+        }
+
+        void Rest(Npc n)
+        {
+            if (n.Visual == null) return;
+            n.Yaw = 0f; n.Bounce = 0f; n.BounceVel = 0f;
+            n.Visual.localPosition = new Vector3(n.BasePos.x, n.Visual.localPosition.y, n.BasePos.z);
+            n.Visual.localRotation = n.BaseRot;
+            n.Visual.localScale = n.BaseScale;
+        }
+
+        internal void RescanForTest() => Rescan();
+        internal void CheerForTest(Npc n) => Cheer(n);
+    }
+}
