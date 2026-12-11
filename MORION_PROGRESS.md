@@ -358,6 +358,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속68) — L7 fix3 통과, 전 라운드 적용 완료 예정
 - 팁 c1a45db 재검증: 빌드 성공, LOOK_OUTLINE PASS(hint=0.35, d=3.5m), OVERALL PASS(found=32). L7 원본+fix2+fix3 체리픽 후 SHA 갱신한다.
 
+## 2026-12-11 (계속69) — L12 연못 물 보류 (셰이더 미발견)
+- 팁 84074aa 빌드 성공이나 LOOK_WATER shader=missing/live=0 FAIL. 플레이어 빌드 셰이더 포함 등록 필요. SHA c1a45db 유지, 판정 선푸시 완료.
+
 ## 2026-12-11 (계속67) — L8/L9/L11 통과, L7만 보류
 - 팁 e15e87a 재검증: LOOK_MOTES PASS(outside=0), LOOK_FRAMING·LOOK_AUTUMN PASS. 남은 실패는 LOOK_OUTLINE(near=1.00/hint=0.00) 1건으로 L7 fix 후에도 동일.
 - L8·L9·L11+수정 체리픽 진행, L7 보류. SHA a902437 유지.
