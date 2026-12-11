@@ -53,6 +53,18 @@ namespace Morion.Player
         // Fires when a sword swing starts (combo step 0, 1, 2); HeroineMotion.Swing adds wind-up/follow-through.
         public event System.Action<int> Swung;
         public float DodgePitchAmount { get; private set; }
+        // Input buffer: presses made a moment early are held for InputBufferSeconds and fire when allowed.
+        float _attackBuf = -1f, _dodgeBuf = -1f;
+        bool _attackFresh, _dodgeFresh;
+        Vector3 _dodgeBufDir;
+        public int BufferedAttacks { get; private set; }
+        public int BufferedDodges { get; private set; }
+        public float AttackCooldownRemaining => Mathf.Max(0f, _attackCd);
+        public float DodgeCooldownRemaining => Mathf.Max(0f, _dodgeCooldown);
+        public bool AttackBuffered => _attackBuf > 0f;
+        // Same path as the mouse/J and Space keys (tests use these).
+        public void QueueAttack() { _attackBuf = Mathf.Max(0.01f, MP.InputBufferSeconds); _attackFresh = true; }
+        public void QueueDodge(Vector3 dir) { _dodgeBuf = Mathf.Max(0.01f, MP.InputBufferSeconds); _dodgeBufDir = dir; _dodgeFresh = true; }
         private float _squash, _squashVel;
         private Transform _visual;
         private Quaternion _visualRest = Quaternion.identity;
@@ -167,9 +179,21 @@ namespace Morion.Player
 
             bool sprint = VirtualMoveActive ? VirtualSprint : Input.GetKey(KeyCode.LeftShift);
 
-            // Dodge
+            // Dodge (buffered: Space pressed just before the cooldown ends still dodges)
+            _dodgeBuf -= Time.deltaTime; _attackBuf -= Time.deltaTime;
             if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && (hasInput || MP.DodgeWithoutInput))
-                TryStartDodge(hasInput ? moveDir : transform.forward);
+                QueueDodge(hasInput ? moveDir : transform.forward);
+            if (menu) { _dodgeBuf = -1f; _attackBuf = -1f; }
+            if (_dodgeBuf > 0f)
+            {
+                // steer by what is held now; fall back to the direction held at the press
+                if (TryStartDodge(hasInput ? moveDir : _dodgeBufDir))
+                {
+                    if (!_dodgeFresh) BufferedDodges++;
+                    _dodgeBuf = -1f; _attackBuf = -1f;   // a dodge drops a swing queued before it
+                }
+            }
+            _dodgeFresh = false;
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
             if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) { _vy = 5.2f; _animator?.SetTrigger("Jump"); }
@@ -230,11 +254,17 @@ namespace Morion.Player
             if (!menu && Input.GetKeyDown(KeyCode.R)) UsePotion(true);
             if (!menu && Input.GetKeyDown(KeyCode.F)) UsePotion(false);
 
-            // Attack (mouse left / J)
-            if (!menu && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J)) && _attackCd <= 0f)
+            // Attack (mouse left / J), buffered: a press just before the swing or dodge ends still swings.
+            if (!menu && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.J))) QueueAttack();
+            bool canSwing = _attackCd <= 0f && (_dodgeTimer <= 0f || DodgeProgress >= MP.DodgeAttackCancelProgress);
+            if (_attackBuf > 0f && canSwing && (_body == null || !_body.IsDead))
             {
+                if (!_attackFresh) BufferedAttacks++;
+                _attackBuf = -1f;
+                if (_dodgeTimer > 0f) { _dodgeTimer = 0f; DodgePitchAmount = 0f; }   // swing out of the roll
                 DoAttack(stats);
             }
+            _attackFresh = false;
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
             if (!menu && Input.GetKeyDown(KeyCode.K))
             {
@@ -397,7 +427,7 @@ namespace Morion.Player
             }
             _attackCd = AttackInterval / Mathf.Max(0.5f, stats.AttackSpeed);
             _comboStep = (_comboStep + 1) % 3;
-            _comboWindow = 0.9f;
+            _comboWindow = Mathf.Max(0.1f, MP.ComboWindowSeconds);
             _swingT = 0f;
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
