@@ -1,5 +1,6 @@
 using UnityEngine;
 using Morion.Combat;
+using Morion.Data;
 
 namespace Morion.Combat
 {
@@ -7,11 +8,15 @@ namespace Morion.Combat
     // TRAVELLED (one hop per stride length) instead of raw time, so the bounce stays glued to the
     // ground speed instead of skating. Species patterns: fox gallop pitch, shroom waddle roll,
     // slime squash-hop. Attack pose (MonsterAI.Pose*) still layers on top.
-    public class MonsterBounce : MonoBehaviour
+    // Numbers come from CreatureMotionProfile (Resources/MorionMotion/Creature_<id>); species details live
+    // in MonsterBounce.<Species>.cs partial files and plug in through the partial hooks below.
+    public partial class MonsterBounce : MonoBehaviour
     {
         public Transform Visual;
         public float BounceHeight = 0.18f;
-        public float Frequency = 6f; // legacy field: idle breathing rate now derives from per-species cycle
+        public float Frequency = 6f; // legacy field: idle breathing rate now derives from the profile
+        [Tooltip("Optional override; otherwise loaded by monster id.")]
+        public CreatureMotionProfile Profile;
         private Combatant _body;
 
         private HitPunch _punch;
@@ -19,12 +24,31 @@ namespace Morion.Combat
         private Vector3 _lastPos;
         private float _phase, _breathePhase, _energy, _prevWave = 1f;
 
-        // Per-species gait (stride length in meters per hop cycle).
+        // Per-species gait (stride length in meters per hop cycle), copied from the profile.
         private float _cycleDist = 0.9f, _hopH = 0.14f, _pitchAmp = 2f, _rollAmp = 2f, _squashAmp = 0.14f;
+        private string _id = "";
+
+        // Shared kinematics for species details (planar, smoothed).
+        private Vector3 _vel, _prevVel;
+        private float _speed, _accelFwd, _yawRate, _prevYaw;
+
         public int Touchdowns { get; private set; }
         public float PhaseForTest => _phase;
+        public float Energy => _energy;
+        public string SpeciesId => _id;
 
         static readonly Color DustColor = new Color(0.78f, 0.72f, 0.62f);
+
+        partial void OnHitSlime(float dmg, bool crit);
+        partial void OnHitFox(float dmg, bool crit);
+        partial void OnHitShroom(float dmg, bool crit);
+        partial void OnTouchdownSlime();
+        partial void OnTouchdownFox();
+        partial void OnTouchdownShroom();
+        // Each species adds to the frame: local position, euler (pitch, yaw, roll) and scale of the Visual.
+        partial void StepSlime(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
+        partial void StepFox(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
+        partial void StepShroom(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
 
         void Start()
         {
@@ -32,16 +56,24 @@ namespace Morion.Combat
             _ai = GetComponent<MonsterAI>();
             _lastPos = transform.position;
             _phase = Random.value * 10f; // so a group doesn't hop in lockstep
-            string id = _ai != null && _ai.Data != null ? _ai.Data.Id : "";
-            switch (id)
-            {
-                case "fox": _cycleDist = 1.15f; _hopH = 0.10f; _pitchAmp = 11f; _rollAmp = 2f; _squashAmp = 0.06f; break;
-                case "shroom": _cycleDist = 0.75f; _hopH = 0.07f; _pitchAmp = 3f; _rollAmp = 13f; _squashAmp = 0.10f; break;
-                case "slime_king": _cycleDist = 1.5f; _hopH = 0.13f; _pitchAmp = 2f; _rollAmp = 1f; _squashAmp = 0.17f; break;
-                default: _cycleDist = 0.85f; _hopH = 0.16f; _pitchAmp = 2f; _rollAmp = 2f; _squashAmp = 0.18f; break; // slime
-            }
-            if (BounceHeight > 0.001f && id == "") _hopH = BounceHeight;
+            _id = _ai != null && _ai.Data != null ? _ai.Data.Id : "";
+            if (Profile == null) Profile = CreatureMotionProfile.Load(_id);
+            _cycleDist = Mathf.Max(0.05f, Profile.CycleDist); _hopH = Profile.HopHeight;
+            _pitchAmp = Profile.PitchAmp; _rollAmp = Profile.RollAmp; _squashAmp = Profile.SquashAmp;
+            if (BounceHeight > 0.001f && _id == "") _hopH = BounceHeight;
+            _prevYaw = Heading();
+            if (_body != null) _body.OnDamaged += (self, dmg, crit) => { if (dmg > 0f && !self.IsDead) OnHit(dmg, crit); };
         }
+
+        // Facing direction on the ground (MonsterAI.Face composes ModelRotation into the root rotation).
+        Vector3 HeadingDir()
+        {
+            Quaternion r = transform.rotation;
+            if (_ai != null) r = r * Quaternion.Inverse(_ai.ModelRotation);
+            Vector3 f = r * Vector3.forward; f.y = 0f;
+            return f.sqrMagnitude > 1e-6f ? f.normalized : Vector3.forward;
+        }
+        float Heading() { Vector3 f = HeadingDir(); return Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; }
 
         // Advance the gait by travelled distance; touchdown dust when |sin| crosses bottom.
         public void SimulateTravel(float dist)
@@ -50,45 +82,72 @@ namespace Morion.Combat
             _energy = Mathf.Max(_energy, 0.75f);
             _phase += dist * (Mathf.PI / _cycleDist);
             float w = Mathf.Abs(Mathf.Sin(_phase));
-            if (_prevWave > 0.25f && w <= 0.25f && _energy > 0.4f)
+            float wave = Profile != null ? Profile.TouchdownWave : 0.25f;
+            if (_prevWave > wave && w <= wave && _energy > (Profile != null ? Profile.TouchdownMinEnergy : 0.4f))
             {
                 Touchdowns++;
                 if (HitFeedback.Instance != null)
-                    HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.12f, 2, DustColor);
+                    HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.12f, Profile != null ? Profile.TouchdownPuffs : 2, DustColor);
+                OnTouchdownSlime(); OnTouchdownFox(); OnTouchdownShroom();
             }
             _prevWave = w;
         }
 
         void Update()
         {
-            if (Visual == null) return;
+            if (Visual == null || Profile == null) return;
             if (_body != null && _body.IsDead) return;
-            if (Time.deltaTime <= 0f) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
             if (_punch == null) _punch = GetComponent<HitPunch>();
+            var P = Profile;
             Vector3 moved = transform.position - _lastPos; moved.y = 0f;
             _lastPos = transform.position;
-            float speed = moved.magnitude / Time.deltaTime;
-            _energy = Mathf.Lerp(_energy, Mathf.Clamp01(speed / 1.2f), 1f - Mathf.Exp(-6f * Time.deltaTime));
+            float speed = moved.magnitude / dt;
+            Measure(moved / dt, dt);
+            _energy = Mathf.Lerp(_energy, Mathf.Clamp01(speed / Mathf.Max(0.05f, P.EnergySpeed)), 1f - Mathf.Exp(-P.EnergySmoothing * dt));
             SimulateTravel(moved.magnitude);
-            _breathePhase += Time.deltaTime * 2.2f;
+            _breathePhase += dt * P.BreathRate;
 
             float wave = Mathf.Abs(Mathf.Sin(_phase));
             float hop = wave * _hopH * _energy;
-            float breathe = Mathf.Sin(_breathePhase) * 0.035f * (1f - _energy);
+            float breathe = Mathf.Sin(_breathePhase) * P.BreathAmp * (1f - _energy);
             float landing = (1f - wave) * (1f - wave) * _squashAmp * _energy;
-            float y = 1f + breathe - landing + hop * 0.35f;
-            float xz = 1f - breathe * 0.6f + landing * 0.8f - hop * 0.15f;
+            float y = 1f + breathe - landing + hop * P.HopStretchY;
+            float xz = 1f - breathe * P.BreathThinXZ + landing * P.LandingSpreadXZ - hop * P.HopThinXZ;
 
             // stride-synced body rock: pitch peaks mid-hop (gallop), roll peaks at touchdown (waddle)
             float pitch = Mathf.Sin(_phase) * _pitchAmp * _energy;
             float roll = Mathf.Cos(_phase) * _rollAmp * _energy;
 
+            Vector3 pos = new Vector3(0f, hop, 0f);
+            Vector3 euler = new Vector3(pitch, 0f, roll);
+            Vector3 scale = new Vector3(xz, y, xz);
+            StepSlime(dt, ref pos, ref euler, ref scale);
+            StepFox(dt, ref pos, ref euler, ref scale);
+            StepShroom(dt, ref pos, ref euler, ref scale);
+
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
             Vector3 pose = _ai != null ? _ai.PoseScale : Vector3.one;
-            Visual.localPosition = offset + new Vector3(0f, hop, 0f);
-            Visual.localRotation = Quaternion.Euler((_ai != null ? _ai.PoseTilt : 0f) + pitch, 0f, roll);
+            Visual.localPosition = offset + pos;
+            Visual.localRotation = Quaternion.Euler((_ai != null ? _ai.PoseTilt : 0f) + euler.x, euler.y, euler.z);
             var punch = _punch != null ? _punch.Factor : Vector3.one;
-            Visual.localScale = Vector3.Scale(Vector3.Scale(new Vector3(xz, y, xz), pose), punch);
+            Visual.localScale = Vector3.Scale(Vector3.Scale(scale, pose), punch);
+        }
+
+        void OnHit(float dmg, bool crit) { OnHitSlime(dmg, crit); OnHitFox(dmg, crit); OnHitShroom(dmg, crit); }
+
+        void Measure(Vector3 v, float dt)
+        {
+            if (v.magnitude > 30f) v = Vector3.zero;   // respawn teleport
+            _vel = Vector3.Lerp(_vel, v, 1f - Mathf.Exp(-dt * 14f));
+            _speed = _vel.magnitude;
+            Vector3 acc = (_vel - _prevVel) / dt;
+            _prevVel = _vel;
+            _accelFwd = Mathf.Lerp(_accelFwd, Vector3.Dot(acc, HeadingDir()), 1f - Mathf.Exp(-dt * 10f));
+            float yaw = Heading();
+            _yawRate = Mathf.Lerp(_yawRate, Mathf.DeltaAngle(_prevYaw, yaw) / dt, 1f - Mathf.Exp(-dt * 12f));
+            _prevYaw = yaw;
         }
     }
 }
