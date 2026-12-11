@@ -91,6 +91,7 @@
 - 잔상·발자국·몬스터 처치·피격 방향·젖은 땅 적용: 회피 잔상, 발자국, 마지막 일격 넉백+먼지 링, 피격 시 밀려남 수정, 비에 젖은 땅 웅덩이. GHOST/WETGROUND/DEATH/HITDIR PASS, OVERALL PASS(addon 78종).
 - 보물상자·새·날씨 적용: 상자 열림 연출, 하늘을 지나는 새 떼(인스턴싱 폴백 포함), 비가 차오르고 그치며 땅과 연못에 튀는 빗방울. CHEST/BIRDS/RAIN PASS, OVERALL PASS(addon 72종).
 - 구름 폴리지 적용 완료: 나무·덤불에도 구름 그늘 공유, LOOK_CLOUDS PASS 복귀. 카메라 전투 프레이밍은 LOOK_HUD 테스트 실패로 보류.
+- 카메라 팔로우·점프 포즈·넉백 먼지 적용: 타격 시 카메라 펀치, 웅크림에서 스프링처럼 열리는 몬스터 점프, 몬스터도 미끄럼 먼지. POUNCE/CAM_FOLLOW/KNOCK PASS, OVERALL PASS(addon 99종).
 - 카메라 전투·낮밤 팔레트·동적 해상도 적용: 전투 시 카메라 구도+줌 완화, 낮밤 색감을 프로파일 데이터로, 바쁜 장면에서 해상도를 낮춰 프레임 유지. LOOK_HUD/DAYNIGHT/DYNRES PASS, OVERALL PASS(addon 95종).
 - 몸 기울기 완화·넉백 미끄럼 적용: 선회 속도 필터+스냅 캡으로 흔들림 감소, 피격 시 미끄러지며 멈추고 먼지. BANK/KNOCK PASS, OVERALL PASS(addon 97종).
 - 2027 GOAT 제작 지침서 제정: 미·일 대형사 공개 제작법(공정·툴·AI QA) 전수조사 결과를 MORION 실정 로드맵으로 정리 (`MORION_GOAT_2027_BIBLE.md`).
