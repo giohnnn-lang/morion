@@ -56,7 +56,7 @@ namespace Morion
             m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
             m.SetInt("_ZWrite", 0);
-            m.SetColor("_BaseColor", new Color(c.r * 1.6f, c.g * 1.6f, c.b * 1.6f, 0.85f));
+            m.SetColor("_BaseColor", new Color(c.r * 0.9f, c.g * 0.9f, c.b * 0.9f, 0.5f));
             m.renderQueue = 3000;
             MatCache[key] = m;
             return m;
@@ -291,8 +291,13 @@ namespace Morion
             halo.GetComponent<Renderer>().sharedMaterial = GlowMat(s.EffectColor, 0.55f, 0.35f);
             foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
             var trail = go.AddComponent<TrailRenderer>();
-            trail.time = 0.28f;
-            trail.startWidth = 0.34f; trail.endWidth = 0f;
+            trail.time = 0.08f;
+            trail.startWidth = 0.14f; trail.endWidth = 0f;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0.55f, 0f), new GradientAlphaKey(0f, 1f) });
+            trail.colorGradient = grad;
             trail.material = TrailMat(s.EffectColor);
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             float speed = 18f;

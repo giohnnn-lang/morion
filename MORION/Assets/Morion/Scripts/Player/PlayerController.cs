@@ -28,10 +28,11 @@ namespace Morion.Player
         private Vector3 _moveVel, _moveAccel;
         private float _lungeTimer, _lastYaw, _lean, _roll;
         // Locomotion playback rates matched to foot speed (MotionDiag measured the run clip's
-        // foot-backward speed at ~2.66 m/s at rate 1; normal move 5.4 m/s -> x2.0, sprint 8.1 -> x3.0).
-        // Applied to the Walk/Run animator states by HeroineClips.FixLocomotion (editor).
-        public const float WalkPlaybackRate = 2.0f;
-        public const float RunPlaybackRate = 3.0f;
+        // foot-backward speed at ~2.66 m/s at rate 1; playtest round 1 lowered move speeds to
+        // sword 3.4 / mage 3.3 / archer 3.6 m/s for SD-proportion feel -> x1.3 walk, sprint
+        // (3.4*1.5=5.1) -> x1.9. Applied to Walk/Run states by HeroineClips.FixLocomotion (editor).
+        public const float WalkPlaybackRate = 1.3f;
+        public const float RunPlaybackRate = 1.9f;
         public const float DodgeDuration = 0.28f;
         public bool IsDodging => _dodgeTimer > 0f;
         public float DodgePitchAmount { get; private set; }
@@ -78,6 +79,27 @@ namespace Morion.Player
 
         public Vector3 FacingInputDir => transform.forward;
 
+        // Automated playtest hooks (-morionPlaytest): virtual movement/attack/jump drive the real
+        // controller code paths so captures reflect actual gameplay feel.
+        public Vector3 VirtualMoveDir;
+        public bool VirtualMoveActive;
+        public bool VirtualSprint;
+
+        public bool DebugAttack()
+        {
+            if (_attackCd > 0f || (_body != null && _body.IsDead)) return false;
+            DoAttack(State.ComputeStats());
+            return true;
+        }
+
+        public bool DebugJump()
+        {
+            if (_cc == null || !_cc.isGrounded || (_body != null && _body.IsDead)) return false;
+            _vy = 5.2f;
+            _animator?.SetTrigger("Jump");
+            return true;
+        }
+
         void Update()
         {
             if (State == null) return;
@@ -107,8 +129,8 @@ namespace Morion.Player
 
             // Inventory open: menu owns the keyboard (arrows/WS navigate), so no movement or attacks.
             bool menu = Morion.MenuState.AnyOpen;
-            float h = menu ? 0f : Input.GetAxisRaw("Horizontal");
-            float v = menu ? 0f : Input.GetAxisRaw("Vertical");
+            float h = menu ? 0f : (VirtualMoveActive ? VirtualMoveDir.x : Input.GetAxisRaw("Horizontal"));
+            float v = menu ? 0f : (VirtualMoveActive ? VirtualMoveDir.z : Input.GetAxisRaw("Vertical"));
             Vector3 inputDir = new Vector3(h, 0f, v);
             bool hasInput = inputDir.sqrMagnitude > 0.01f;
 
@@ -119,7 +141,7 @@ namespace Morion.Player
             Vector3 moveDir = Quaternion.Euler(0f, camYaw * Mathf.Rad2Deg, 0f) * inputDir;
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
-            bool sprint = Input.GetKey(KeyCode.LeftShift);
+            bool sprint = VirtualMoveActive ? VirtualSprint : Input.GetKey(KeyCode.LeftShift);
 
             // Dodge
             if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && hasInput)
