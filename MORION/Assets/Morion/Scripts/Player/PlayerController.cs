@@ -58,6 +58,7 @@ namespace Morion.Player
         Vector3 _dodgeBufDir;
         public int BufferedAttacks { get; private set; }
         public int BufferedDodges { get; private set; }
+        public int Dodges { get; private set; }   // read-out: dodges started (self-tests spot a second one)
         public float AttackCooldownRemaining => Mathf.Max(0f, _attackCd);
         public float DodgeCooldownRemaining => Mathf.Max(0f, _dodgeCooldown);
         public bool AttackBuffered => _attackBuf > 0f;
@@ -365,6 +366,7 @@ namespace Morion.Player
             if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
             _dodgeLen = Mathf.Max(0.05f, MP.DodgeSeconds);
             _dodgeTimer = _dodgeLen; _dodgeDir = dir.normalized;
+            Dodges++;
             _dodgeCooldown = _dodgeLen + Mathf.Max(0f, MP.DodgeCooldown);
             _animator?.SetTrigger("Dodge");
             if (_body != null) _body.Evade(MP.DodgeEvadeSeconds);
