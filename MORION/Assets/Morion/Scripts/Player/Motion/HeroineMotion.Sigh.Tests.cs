@@ -33,28 +33,21 @@ namespace Morion.Player
                 results.Add($"HMOTION_SIGH she is down (live not judged) due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
-            // Real monsters chasing her in the suite would keep her on guard: only the test fight counts here.
-            m.GuardIgnoreSceneForTest = true;
-            int s0 = m.Sighs;
-            m.GuardEngagedForTest = true;
-            float r0 = Time.realtimeSinceStartup;
-            while (m.GuardWeight < 0.95f && Time.realtimeSinceStartup - r0 < 1.5f) yield return null;
-            float reachedW = m.GuardWeight;
-            m.GuardEngagedForTest = false;
-            float r1 = Time.realtimeSinceStartup, peak = 0f, low = 0f, endSpeed = 0f;
-            bool ended = false;
-            while (Time.realtimeSinceStartup - r1 < m.Profile.GuardLinger + m.Profile.SighSeconds + 1.5f)
+            // The fight that leads to it is covered by HMOTION_GUARD; here the sigh itself is started directly
+            // (the suite's heroine is often walking or chased, so a real fight rarely ends with her standing).
+            int s0 = m.Sighs, f0 = m.FramesApplied, c0 = m.SighCuts;
+            m.SighNowForTest();
+            float r1 = Time.realtimeSinceStartup, g1 = Time.time, peak = 0f, low = 0f;
+            while (Time.time - g1 < m.Profile.SighSeconds + 0.2f && Time.realtimeSinceStartup - r1 < 4f)
             {
                 yield return null;
-                if (!ended && !m.GuardEngaged) { ended = true; endSpeed = m.PlanarSpeed; }
                 peak = Mathf.Max(peak, m.SighAmount); low = Mathf.Min(low, m.SighAmount);
-                if (ended && m.Sighs > s0 && m.SighAmount == 0f && peak > 0.9f) break;
             }
-            m.GuardIgnoreSceneForTest = false;
-            int got = m.Sighs - s0;
-            if (!ended || endSpeed > m.Profile.GuardStandSpeed || reachedW < m.Profile.SighMinGuard)
+            int got = m.Sighs - s0, frames = m.FramesApplied - f0, cuts = m.SighCuts - c0;
+            if (frames < 10 || cuts > 0 || (body != null && body.IsDead))
             {
-                results.Add($"HMOTION_SIGH fight did not end while standing (live not judged) ended={ended} speed={endSpeed:0.00} guard={reachedW:0.00} dead={(body != null && body.IsDead)} nowSpeed={m.PlanarSpeed:0.00} dodging={ctl.IsDodging} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
+                results.Add($"HMOTION_SIGH sigh was cut (off the ground, rolling, down or paused: live not judged) frames={frames} cuts={cuts} timeScale={Time.timeScale:0.00} " +
+                            $"in={peak:0.00} out={low:0.00} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
             bool live = got == 1 && peak > 0.9f && low < -0.4f && m.SighAmount == 0f;
