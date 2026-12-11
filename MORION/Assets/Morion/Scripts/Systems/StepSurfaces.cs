@@ -11,7 +11,7 @@ namespace Morion.Systems
     public static class StepSurfaces
     {
         static readonly RaycastHit[] Hits = new RaycastHit[8];
-        static readonly Dictionary<int, StepSurface> Cache = new Dictionary<int, StepSurface>();
+        static readonly Dictionary<Collider, StepSurface> Cache = new Dictionary<Collider, StepSurface>();
         static string _stoneKeys, _woodKeys;
         static string[] _stone = new string[0], _wood = new string[0];
 
@@ -32,8 +32,7 @@ namespace Morion.Systems
                 if (Hits[i].distance < bestD) { bestD = Hits[i].distance; best = c; }
             }
             if (best == null) { LastName = ""; return StepSurface.Soil; }
-            int id = best.GetInstanceID();
-            if (Cache.TryGetValue(id, out var s)) return s;
+            if (Cache.TryGetValue(best, out var s)) return s;
             var g = GrassField.Instance;
             if (g != null && g.IsGroundCollider(best)) s = StepSurface.Soil;
             else if (best is TerrainCollider) s = StepSurface.Soil;
@@ -45,7 +44,7 @@ namespace Morion.Systems
                 s = Classify(best.name + " " + mat, P);
             }
             if (Cache.Count > 512) Cache.Clear();
-            Cache[id] = s;
+            Cache[best] = s;
             return s;
         }
 
