@@ -17,7 +17,18 @@ namespace Morion.Systems
             var w = WaterPonds.Instance;
             if (w == null) { results.Add("LOOK_WATER no WaterPonds FAIL"); yield break; }
             var D = LookDirector.Instance != null && LookDirector.Instance.Data != null ? LookDirector.Instance.Data : LookProfile.LoadOrDefault();
-            bool shaderOk = w.Material != null && w.Material.shader != null && w.Material.shader.isSupported && w.Material.shader.name == "Morion/Water";
+            // isSupported is judged against shaders known to draw on this machine (shafts, motes, ground grass):
+            // on a GPU-less or software device every custom shader can report unsupported, which is not a water bug.
+            string refs = ""; bool refSupported = false;
+            foreach (var name in new[] { "MorionFeel/Shaft", "MorionFeel/MoteGlow", "MorionFeel/Grass" })
+            {
+                var rm = Resources.Load<Material>(name);
+                if (rm == null || rm.shader == null) continue;
+                refs += (refs.Length > 0 ? "," : "") + (rm.shader.isSupported ? "y" : "n");
+                refSupported |= rm.shader.isSupported;
+            }
+            bool named = w.Material != null && w.Material.shader != null && w.Material.shader.name == "Morion/Water";
+            bool shaderOk = named && (w.Material.shader.isSupported || !refSupported);
 
             Transform hero = null;
             foreach (var c in Object.FindObjectsByType<Combatant>(FindObjectsSortMode.None)) if (c.IsPlayer) { hero = c.transform; break; }
@@ -44,7 +55,7 @@ namespace Morion.Systems
 
             bool ok = shaderOk && up && built && onGround && inside && outside;
             string sh = w.Material == null ? "noMaterial" : w.Material.shader == null ? "noShader" : $"{w.Material.shader.name}/{(w.Material.shader.isSupported ? "supported" : "unsupported")}";
-            results.Add($"LOOK_WATER shader={(shaderOk ? "ok" : "BAD " + sh)} up={up} built={built} lift={gap:F2} covers in={inside} out={!outside} live={w.PondCount}{(D.Ponds.Count == 0 ? "(list empty)" : "")} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_WATER shader={(shaderOk ? "ok" : "BAD")} {sh} refs={refs} up={up} built={built} lift={gap:F2} covers in={inside} out={!outside} live={w.PondCount}{(D.Ponds.Count == 0 ? "(list empty)" : "")} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
