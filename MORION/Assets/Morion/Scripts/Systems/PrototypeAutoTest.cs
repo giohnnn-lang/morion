@@ -142,10 +142,10 @@ namespace Morion
                 c => c != null && c.name.ToLowerInvariant().Contains(n)) ? "y" : "n";
             bool ok = hasAnimator
                 && Param("Jump") == "y" && Param("Dodge") == "y" && Param("Hurt") == "y" && Param("IsDead") == "y"
-                && Param("Cast") == "y" && Param("Attack2") == "y"
+                && Param("Cast") == "y" && Param("Attack2") == "y" && Param("Victory") == "y"
                 && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y"
-                && Clip("cast") == "y" && Clip("attack2") == "y";
-            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} {Verdict(ok)}");
+                && Clip("cast") == "y" && Clip("attack2") == "y" && Clip("victory") == "y";
+            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} victory={Param("Victory")}/{Clip("victory")} {Verdict(ok)}");
         }
 
         // Esc pause: open freezes time + registers in MenuState; close restores.
@@ -335,6 +335,10 @@ namespace Morion
             if (anim != null)
             {
                 ctl.enabled = false;
+                // Let any Victory celebration (boss kill in KILL_LOOT) finish back to Idle first.
+                anim.SetFloat("Speed", 0f);
+                float idleDeadline = Time.realtimeSinceStartup + 8f;
+                while (Time.realtimeSinceStartup < idleDeadline && !anim.GetCurrentAnimatorStateInfo(0).IsName("Idle")) yield return null;
                 anim.SetFloat("Speed", 0.5f);
                 float deadline = Time.realtimeSinceStartup + 2f;
                 while (Time.realtimeSinceStartup < deadline && !anim.GetCurrentAnimatorStateInfo(0).IsName("Walk")) yield return null;

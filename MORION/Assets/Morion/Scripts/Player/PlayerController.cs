@@ -210,6 +210,13 @@ namespace Morion.Player
             return true;
         }
 
+        // Victory celebration (boss kill / quest complete): Tripo preset clip wired in HeroineClips.
+        public void PlayVictory()
+        {
+            if (_body != null && _body.IsDead) return;
+            _animator?.SetTrigger("Victory");
+        }
+
         // Landing impact feeds the squash spring in LeanBody (also called by tests).
         public void ApplyLandingSquash(float strength)
         {

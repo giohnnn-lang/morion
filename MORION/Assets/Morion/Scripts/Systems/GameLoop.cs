@@ -87,6 +87,7 @@ namespace Morion
                 var body = GetComponent<Combatant>();
                 body?.Heal(st.ComputeStats().MaxHP);
             }
+            if (ai.Data.XPReward >= 100) _player.PlayVictory(); // boss down: celebrate
             int dropIndex = 0;
             foreach (var (id, q) in LootTable.Roll(ai.Data.Loot, _lootRng))
             {
@@ -164,6 +165,7 @@ namespace Morion
             Log($"퀘스트 완료! {quest.Title} 보상: {quest.RewardGold}골드");
             var item = Catalog.Create(quest.RewardItemId, quest.RewardItemQuality);
             if (item != null) GiveItem(item, "퀘스트 보상");
+            _player.PlayVictory();
         }
 
         public void GrantChestReward(Interactable chest)

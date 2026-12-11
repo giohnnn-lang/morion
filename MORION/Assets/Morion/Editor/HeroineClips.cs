@@ -59,6 +59,63 @@ namespace MorionEditor
 
         static AnimationClip LoadClip(string w) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/{w}.anim");
 
+        const string VictorySrcFbx = "Assets/Morion/Art/Heroine/MorionHeroine_victory_src.fbx";
+
+        // GOAL 14: extract the victory celebration clip from the baked FBX export (preset retarget),
+        // then delete the source FBX so the 2M-face mesh never enters the build.
+        public static void ExtractVictory()
+        {
+            if (!AssetDatabase.IsValidFolder(ClipFolder)) AssetDatabase.CreateFolder("Assets/Morion/Art/Heroine", "Clips");
+            AssetDatabase.ImportAsset(VictorySrcFbx, ImportAssetOptions.ForceUpdate);
+            var clips = AssetDatabase.LoadAllAssetsAtPath(VictorySrcFbx).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).ToList();
+            Debug.Log($"[HCLIPS] victory fbx clips: {string.Join(", ", clips.Select(c => $"{c.name}({c.length:F2}s)"))}");
+            var src = clips.FirstOrDefault(c => c.name.ToLowerInvariant().Contains("victory")) ?? clips.OrderByDescending(c => c.length).FirstOrDefault();
+            if (src == null) throw new System.Exception("[HCLIPS] no clip found in victory FBX");
+            string path = $"{ClipFolder}/victory.anim";
+            if (AssetDatabase.LoadAssetAtPath<AnimationClip>(path) != null) AssetDatabase.DeleteAsset(path);
+            var copy = Object.Instantiate(src);
+            copy.name = "victory";
+            copy.wrapMode = WrapMode.ClampForever;
+            AssetDatabase.CreateAsset(copy, path);
+            Debug.Log($"[HCLIPS] extracted victory from '{src.name}' len={src.length:F2}s -> {path}");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.DeleteAsset(VictorySrcFbx);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HCLIPS] victory source FBX removed");
+        }
+
+        public static void ExtendControllerVictory()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null) throw new System.Exception("[HCLIPS] HeroineAnimator.controller missing");
+            if (!controller.parameters.Any(p => p.name == "Victory"))
+                controller.AddParameter("Victory", AnimatorControllerParameterType.Trigger);
+            var sm = controller.layers[0].stateMachine;
+            AnimatorState FindState2(string n) => sm.states.FirstOrDefault(s => s.state.name == n).state;
+            var victory = FindState2("Victory");
+            if (victory == null) { victory = sm.AddState("Victory"); Debug.Log("[HCLIPS] state Victory created"); }
+            var clip = LoadClip("victory");
+            if (clip != null) victory.motion = clip;
+            victory.speed = 1.4f; // 5.67s clip -> ~4s total, snappier celebration
+            bool HasTrans2(AnimatorState from, string param, AnimatorState to)
+                => from.transitions.Any(t => t.destinationState == to && t.conditions.Any(c => c.parameter == param));
+            var idle = FindState2("Idle"); var walk = FindState2("Walk"); var run = FindState2("Run");
+            foreach (var from in new[] { idle, walk, run })
+            {
+                if (from == null || HasTrans2(from, "Victory", victory)) continue;
+                var t = from.AddTransition(victory); t.hasExitTime = false;
+                t.AddCondition(AnimatorConditionMode.If, 0f, "Victory");
+            }
+            if (idle != null && !victory.transitions.Any(t => t.destinationState == idle))
+            {
+                var t = victory.AddTransition(idle); t.hasExitTime = true; t.exitTime = 0.9f;
+            }
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HCLIPS] controller extended: Victory");
+        }
+
         // GOAL 14 locomotion fix: MotionDiag measured foot-backward speed ~2.66 m/s for the run clip
         // at rate 1, while move speeds are 5.4 m/s (walk) and 8.1 m/s (sprint). The old walk clip
         // only reached 0.75 m/s, so feet slid badly. Point both Walk and Run states at the run clip
@@ -160,7 +217,7 @@ namespace MorionEditor
             if (hero == null) { Debug.LogError("[HCLIPS] HeroineHD not found"); return; }
             var cam = GameObject.Find("Main Camera").GetComponent<Camera>();
             var basePos = hero.transform.position;
-            foreach (var (name, atSec) in new[] { ("jump", 0.9f), ("dodge", 0.32f), ("hurt", 0.6f), ("death", 2.6f), ("cast", 0.8f), ("attack2", 0.4f) })
+            foreach (var (name, atSec) in new[] { ("jump", 0.9f), ("dodge", 0.32f), ("hurt", 0.6f), ("death", 2.6f), ("cast", 0.8f), ("attack2", 0.4f), ("victory", 0.8f) })
             {
                 var clip = LoadClip(name);
                 if (clip == null) { Debug.LogError($"[HCLIPS] missing clip {name}"); continue; }

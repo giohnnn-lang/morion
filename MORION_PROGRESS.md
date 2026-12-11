@@ -256,3 +256,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 원인: 스킬 재질이 Standard 셰이더에 _EmissionColor만 넣고 _EMISSION 키워드를 켜지 않아 발광이 전혀 없었고, 효과는 캐스트 시작 즉시 발생해 모션과 어긋났음.
 - 수정: HDR 가산 Unlit 글로우 재질(블룸 연동), 캐스트 딜레이(종류별 0.06~0.30초) 큐로 모션 릴리스와 동기화, 투사체를 코어+헤일로+트레일 혜성으로 교체, 플래시는 페이드되는 복제 재질, AoE/노바 링+임팩트 라이트, 힐 스파크 버스트, 실드 펄스.
 - 자기테스트 SKILLFX 추가(딜레이·HDR lum 1.6·트레일·플래시 페이드) PASS, Preview_skillfx.png 검수, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속45) — 승리 모션 추가 (COMPLETED, GOAL 14 진행 중)
+- Tripo 프리셋 victory_celebration을 히로인 rigged 모델에 리타겟→FBX 베이크→victory.anim(5.67s) 추출, Victory 상태(1.4x) 배선. 보스 처치/퀘스트 완료 시 재생.
+- 자기테스트 ANIM에 victory 검사 추가 PASS, Preview_heroine_victory.png 검수, 전체 OVERALL PASS.
