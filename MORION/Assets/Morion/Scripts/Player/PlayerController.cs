@@ -77,7 +77,9 @@ namespace Morion.Player
         public int Jumps { get; private set; }
         public int JumpsCut { get; private set; }
         public float VerticalSpeed => _vy;
-        public float SquashAmount => _squash;   // landing squash spring: + = squashed, - = stretched tall (tests)
+        public float SquashAmount => _squash;
+        public float LastLandStrength { get; private set; }   // 0..1 of the last dusty landing (tests)
+        public int LandCamDips { get; private set; }   // landing squash spring: + = squashed, - = stretched tall (tests)
         public bool JumpRising => _jump.Rising;
         // Remember a jump press (key or tests); it goes now if she may jump, or on touch-down within the buffer.
         public void QueueJump() { _jump.Press(MP.JumpBufferSeconds); }
@@ -268,6 +270,9 @@ namespace Morion.Player
             {
                 float land = Mathf.Clamp01(-vyBefore / Mathf.Max(0.1f, MP.LandFullFallSpeed));
                 EmitDust(MP.LandDustPuffs); ApplyLandingSquash(land); Sfx.PlayLand(land);
+                LastLandStrength = land;
+                // a real drop nudges the camera down a touch, springing back (QuarterViewCamera.Kick, real time)
+                if (land >= MP.LandCamDipMinStrength && MP.LandCamDip > 0f && _follow != null) { _follow.Kick(Vector3.down, MP.LandCamDip * land); LandCamDips++; }
             }
             _wasGrounded = groundedNow;
             Vector3 flatNow = velocity; flatNow.y = 0f;
