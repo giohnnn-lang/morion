@@ -10,7 +10,27 @@ namespace Morion
     {
         static readonly Dictionary<string, Texture2D> Cache = new();
 
-        public static Texture2D Item(ItemData d) => d == null ? null : d.Icon != null ? d.Icon : Load("MorionIcons/Items/" + d.Id);
+        // The item itself (cut out of its card art) when LookProfile.CutoutItemIcons is on, else the card icon.
+        public static Texture2D Item(ItemData d)
+        {
+            if (d == null) return null;
+            if (UseCutouts) { var cut = Load("MorionIcons/ItemsCut/" + d.Id); if (cut != null) return cut; }
+            return ItemCard(d);
+        }
+        // The original framed card art.
+        public static Texture2D ItemCard(ItemData d) => d == null ? null : d.Icon != null ? d.Icon : Load("MorionIcons/Items/" + d.Id);
+
+        static LookProfile _look;
+        static bool UseCutouts
+        {
+            get
+            {
+                var dir = Morion.Systems.LookDirector.Instance;
+                if (dir != null && dir.Data != null) return dir.Data.CutoutItemIcons;
+                if (_look == null) _look = LookProfile.LoadOrDefault();
+                return _look.CutoutItemIcons;
+            }
+        }
         public static Texture2D Skill(SkillData s) => s == null ? null : s.Icon != null ? s.Icon : Load("MorionIcons/Skills/" + s.Id);
 
         static Texture2D Load(string path)
