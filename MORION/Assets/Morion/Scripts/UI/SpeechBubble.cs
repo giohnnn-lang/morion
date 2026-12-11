@@ -80,7 +80,9 @@ namespace Morion
             if (b == null) { b = Build(speaker); _bubbles.Add(b); }
             b.Name.text = who ?? "";
             b.NameRt.gameObject.SetActive(!string.IsNullOrEmpty(who));
-            bool busy = b.Root.gameObject.activeSelf && b.Group.alpha > 0.01f;
+            // a line is in progress from the moment Begin() runs (its alpha is still 0 in that frame), until
+            // LateUpdate switches the bubble off at the end of its fade
+            bool busy = b.Root.gameObject.activeSelf && !string.IsNullOrEmpty(b.Line);
             if (queue && busy) { b.Pending.Enqueue(line); return; }
             if (!queue) b.Pending.Clear();
             Begin(b, line);
