@@ -260,3 +260,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속45) — 승리 모션 추가 (COMPLETED, GOAL 14 진행 중)
 - Tripo 프리셋 victory_celebration을 히로인 rigged 모델에 리타겟→FBX 베이크→victory.anim(5.67s) 추출, Victory 상태(1.4x) 배선. 보스 처치/퀘스트 완료 시 재생.
 - 자기테스트 ANIM에 victory 검사 추가 PASS, Preview_heroine_victory.png 검수, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속46) — 바람 셰이더 (COMPLETED, GOAL 14 진행 중)
+- Morion/WindLit: URP Lit 복사본 + 월드 공간 버텍스 바람(풀 0.05m/덤불 0.04/나무 0.12, 높이 가중). FBX 로컬 축·단위 편차 때문에 월드 Y 기준 가중으로 설계.
+- 빌드 시 다른 패스 CBUFFER 차이로 _Sway* 값이 탈락하는 문제를 런타임 WindMaterials.Apply로 우회.
+- 자기테스트 WIND PASS(grass/bush/tree), A/B 캡처 픽셀 차이 5.2%, 전체 OVERALL PASS.

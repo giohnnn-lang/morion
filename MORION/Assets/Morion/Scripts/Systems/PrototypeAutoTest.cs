@@ -116,6 +116,7 @@ namespace Morion
             yield return MotionTest(results);
             yield return MonsterMotionTest(results);
             yield return SkillFxTest(results);
+            WindTest(results);
             PotionTest(results);
             EnhanceTest(results);
             CodexTest(results);
@@ -518,6 +519,37 @@ namespace Morion
             st.CurrentJob = sword; // leave the player as a swordfighter for later tests
             bool ok = cast && delayed && seenProj && glowOk && cast2 && delayed2 && seenFx && faded;
             results.Add($"SKILLFX cast={cast} delayed={delayed} proj={seenProj} glow={projShader} lum={projLum:F2} trail={hasTrail} whirl={cast2} delayed2={delayed2} fxSeen={seenFx} faded={faded} {Verdict(ok)}");
+        }
+
+        // GOAL 14 wind: grass/bush/tree materials use Morion/WindLit with sway params + textures intact.
+        static void WindTest(System.Collections.Generic.List<string> results)
+        {
+            string Check(string rootPrefix)
+            {
+                var root = GameObject.Find(rootPrefix);
+                if (root == null) return "missing";
+                var r = root.GetComponentInChildren<Renderer>();
+                if (r == null || r.sharedMaterial == null) return "norender";
+                var m = r.sharedMaterial;
+                bool shaderOk = m.shader != null && m.shader.name == "Morion/WindLit";
+                // NOTE: Material.HasProperty returns false for these in built players even though the
+                // shader declares them (verified: shader prop list contains _SwayAmp/_SwayHeight).
+                // Judge by shader prop list + actual float values instead.
+                string found = "";
+                if (m.shader != null)
+                    for (int vi = 0; vi < m.shader.GetPropertyCount(); vi++)
+                    {
+                        string pn = m.shader.GetPropertyName(vi);
+                        if (pn.Contains("Sway")) found += pn + ",";
+                    }
+                bool swayOk = found.Contains("_SwayAmp") && found.Contains("_SwayHeight")
+                    && m.GetFloat("_SwayAmp") > 0.001f && m.GetFloat("_SwayHeight") > 0.1f;
+                string detail = $"({m.name} props={(m.shader != null ? m.shader.GetPropertyCount().ToString() : "?")} sway=[{found}] amp={m.GetFloat("_SwayAmp"):F3} h={m.GetFloat("_SwayHeight"):F2} tex={(m.mainTexture != null)})";
+                return shaderOk && swayOk && m.mainTexture != null ? "ok" : $"bad({m.shader?.name}){detail}";
+            }
+            string g = Check("FieldGrassHD"), b = Check("FieldBushHD"), t = Check("TreeHD");
+            bool ok = g == "ok" && b == "ok" && t == "ok";
+            results.Add($"WIND grass={g} bush={b} tree={t} {Verdict(ok)}");
         }
 
         // Potions: heal/refuse-at-full + counts survive a save round-trip.

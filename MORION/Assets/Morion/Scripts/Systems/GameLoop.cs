@@ -27,6 +27,7 @@ namespace Morion
             Bgm.Ensure();
             BossBarUI.Ensure();
             CodexUI.Ensure();
+            WindMaterials.Apply();
             WeatherSystem.Ensure();
             Catalog = ItemCatalog.Load();
             if (HitFeedback.Instance == null) new GameObject("HitFeedback").AddComponent<HitFeedback>();
