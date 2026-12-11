@@ -89,8 +89,7 @@ namespace Morion.Combat
             if (_prevWave > wave && w <= wave && _energy > (Profile != null ? Profile.TouchdownMinEnergy : 0.4f))
             {
                 Touchdowns++;
-                if (HitFeedback.Instance != null)
-                    HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.12f, Profile != null ? Profile.TouchdownPuffs : 2, DustColor);
+                TouchdownFx();   // dust by ground + paw sound, MonsterBounce.Surface.cs
                 OnTouchdownSlime(); OnTouchdownFox(); OnTouchdownShroom();
             }
             _prevWave = w;
