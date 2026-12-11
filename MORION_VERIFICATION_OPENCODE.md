@@ -184,6 +184,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 라운드 전체 보류 (BUTTERFLY outside가 이번 라운드에서 재현 — GrassField 성장 예산 변경(5e5b282)과의 상호작용 의심, 듀엣 확인 필요). SHA 4458a57 유지.
 
+## Duet 이동·UI 라운드 재검증 (팁 76bb82a, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건 (GrassField CS는 수정됨 확인):
+  `Assets\Morion\Scripts\UI\MonsterBars.Tests.cs(14,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
+- 판정: 팁 전체 보류 (컴파일 불가). 참고로 이전 exe 기준 LOOK_BUTTERFLY outside가 1→2→4로 실행마다 변동 (경계성 플레이키 의심, fix 228960e 포함 팁에서 판정 필요). SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

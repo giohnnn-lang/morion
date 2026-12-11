@@ -395,3 +395,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속77) — L15도 빌드 실패로 보류 (GrassField 선행 수정 필요)
 - 팁 2ffe83f(L15 장비 외형) 빌드 확인: 동일 CS0128/CS1503 잔존(exit 1). 전부 보류 지속, SHA 4458a57 유지.
+
+## 2026-12-11 (계속78) — 팁 76bb82a 빌드 실패 (MonsterBars CS0246)
+- GrassField 오류는 수정 확인됐으나 신규 `MonsterBars.Tests.cs(14,10)` CS0246(AddonSelfTestAttribute 미해석)으로 빌드 실패. 라운드 전체 보류, SHA 4458a57 유지.
