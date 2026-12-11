@@ -498,6 +498,14 @@
   `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Relief.Tests.cs(11,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
 - 판정: 놀람 시작(80a0733) 포함 전부 보류 지속. SHA b869d71 유지. Relief.Tests using 수정이 선행돼야 판정 가능.
 
+## Duet 점프착지POUNCE수정·회복호흡·몬스터놀람 검증 (팁 01ac034, 판정 선푸시)
+- 빌드 성공(errors=0, Relief using 수정 포함). 자기테스트 1차 COMBAT_EVADE FAIL 후 재실행 OVERALL PASS (addon found=131).
+  `[MORION-SELFTEST] MMOTION_POUNCELAND once=True here=Soil/Soil puffs=4 ripple=True pond=water rings+=1 attack landings=1 PASS`
+  `[MORION-SELFTEST] MMOTION_NOTICE rule=True pose=True notices=1 hop=0.18m over=True PASS`
+  `[MORION-SELFTEST] HMOTION_RELIEF math=True weary=0.30 reliefs=1 wind=0.85 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 5커밋 체리픽 후 SHA를 01ac034로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
