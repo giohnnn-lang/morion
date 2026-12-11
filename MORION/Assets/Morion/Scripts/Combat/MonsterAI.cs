@@ -474,7 +474,8 @@ namespace Morion.Combat
                     _wanderTarget = _home + new Vector3(Random.Range(-wr, wr), 0f, Random.Range(-wr, wr));
                 }
                 Vector3 toWander = _wanderTarget - transform.position; toWander.y = 0f;
-                if (toWander.magnitude > 0.5f) { move = toWander.normalized * Data.MoveSpeed * Motion.WanderSpeedShare; Face(toWander); }
+                if (toWander.magnitude > 0.5f) { move = toWander.normalized * Data.MoveSpeed * Motion.WanderSpeedShare; Face(toWander); _lookAroundT = -1f; }
+                else StepLookAround();
             }
 
             _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
