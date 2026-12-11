@@ -54,10 +54,36 @@ namespace Morion.Data
         [Tooltip("Putting on a piece of equipment: a cloth swish and a small clasp click.")]
         public float Equip = 0.42f;
 
+        [Header("Ambience: a quiet sound bed that follows the area she is in (see LookProfile.Regions)")]
+        public bool AmbienceEnabled = true;
+        public float AmbienceVolume = 0.32f;
+        [Tooltip("Seconds to cross-fade from one area's bed to the next.")]
+        public float AmbienceFade = 2.5f;
+        [Tooltip("Which bed plays in which area (by the region's name). Areas not listed get AmbienceDefaultBed.")]
+        public System.Collections.Generic.List<AmbienceZone> AmbienceZones = new System.Collections.Generic.List<AmbienceZone>
+        {
+            new AmbienceZone { Region = "모리온 마을", Bed = AmbienceBed.Birds, Volume = 1f },
+            new AmbienceZone { Region = "이끼 동굴", Bed = AmbienceBed.Cave, Volume = 1.1f },
+        };
+        public AmbienceBed AmbienceDefaultBed = AmbienceBed.Breeze;
+        [Tooltip("Birdsong level at night (1 = same as day); the beds go quieter while a menu is open.")]
+        [Range(0f, 1f)] public float AmbienceNightBirds = 0.15f;
+        [Range(0f, 1f)] public float AmbienceMenuDuck = 0.45f;
+
         public static SfxProfile LoadOrDefault()
         {
             var p = Resources.Load<SfxProfile>("MorionFeel/Sfx");
             return p != null ? p : CreateInstance<SfxProfile>();
         }
+    }
+
+    public enum AmbienceBed { None, Birds, Breeze, Cave }
+
+    [System.Serializable]
+    public class AmbienceZone
+    {
+        public string Region = "";
+        public AmbienceBed Bed = AmbienceBed.Breeze;
+        public float Volume = 1f;
     }
 }
