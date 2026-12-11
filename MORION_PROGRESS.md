@@ -466,6 +466,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속102) — 올클리어 스팅 검증 PASS
 - 팁 8f0bdea: 빌드 성공, BGMCOMBAT PASS, OVERALL PASS(found=113). 1커밋 체리픽한다.
 
+## 2026-12-11 (계속102) — 밤 음악 부드럽게 검증 PASS
+- 팁 d9e7def: 빌드 성공, BGMCOMBAT PASS(night 컷오프 포함), OVERALL PASS(found=113). 1커밋 체리픽한다.
+
 ## 2026-12-11 (계속100) — 보스 BGM 레이어 검증 PASS
 - 팁 693b3e6: 빌드 성공, BGMCOMBAT PASS(bossHeat), OVERALL PASS(found=113). 1커밋 체리픽한다.
 
