@@ -492,6 +492,9 @@ namespace Morion.Systems
             _mat.SetFloat("_PushOthers", D.GrassPushersEnabled ? D.GrassPushersStrength : 0f);
             _mat.SetVector("_WetGrass", D.GrassWetEnabled ? new Vector4(D.GrassWetDarkenScale, D.GrassWetDroop, D.GrassWetSwayDamp, D.GrassWetSheen) : Vector4.zero);
             _mat.SetFloat("_WetSheenPower", Mathf.Max(1f, D.GrassWetSheenPower));
+            // cloud shade only once the ground's noise texture is shared (CloudShadows), else blades would read black noise
+            var clouds = CloudShadows.Instance;
+            _mat.SetFloat("_CloudShare", D.CloudShadeEnabled && clouds != null && clouds.HasTexture ? D.CloudGrassShare : 0f);
             _mat.SetFloat("_Wrap", D.GrassWrap);
             _mat.SetFloat("_ShadowStrength", D.GrassShadowStrength);
             _mat.SetFloat("_Ambient", D.GrassAmbient);
@@ -509,6 +512,7 @@ namespace Morion.Systems
         public bool IsGroundCollider(Collider c) => c != null && c == _groundCol;
         // CPU mirror of the shader's wet darkening (tests): colour multiplier at blade height h (0 root .. 1 tip).
         public static float WetShade(float wet, float groundDarken, float scale, float h) => 1f - Mathf.Clamp01(wet) * groundDarken * scale * (1f - 0.35f * h);
+        public float MaterialCloudShare => _mat != null && _mat.HasProperty("_CloudShare") ? _mat.GetFloat("_CloudShare") : -1f;
         public Vector4 MaterialWetGrass => _mat != null && _mat.HasProperty("_WetGrass") ? _mat.GetVector("_WetGrass") : new Vector4(-1, -1, -1, -1);
         public Color MaterialTipColor => _mat != null ? _mat.GetColor("_TipColor") : Color.clear;
     }

@@ -33,6 +33,7 @@ Shader "Morion/Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../Shaders/MorionDapple.hlsl"
+            #include "../Shaders/MorionClouds.hlsl"
             float4 _MorionSeason;
             // rain wetness (LookDirector.Weather): x = wet 0..1, y = grass darken, z = dirt darken, w = puddle cover;
             // _MorionWet2: grass smoothness, dirt smoothness, puddle smoothness, puddle size (m); _MorionPuddleTint: rgb, a = darken
@@ -108,8 +109,9 @@ Shader "Morion/Ground"
                     albedo = lerp(albedo, albedo * _MorionPuddleTint.rgb * (1.0 - _MorionPuddleTint.a), puddle);
                     gloss = lerp(gloss, _MorionWet2.z, puddle);
                 }
-                half cloud = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, (p + _Time.y * float2(1.1, 0.5)) / 38.0).r;
-                albedo *= lerp(half3(0.78, 0.82, 0.9), half3(1.05, 1.03, 0.98), smoothstep(0.38, 0.58, cloud));
+                // drifting cloud shade, shared with the grass (MorionClouds.hlsl, CloudShadows.cs)
+                half cloud = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, MorionCloudUV(p)).r;
+                albedo *= MorionCloudTint(cloud);
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;
