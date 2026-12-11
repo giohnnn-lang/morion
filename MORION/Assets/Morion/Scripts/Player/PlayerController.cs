@@ -587,6 +587,7 @@ namespace Morion.Player
             HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
             GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
+            Wading.StrikeSplash(transform.position + transform.forward * reach, swing, transform.position.y);
         }
 
         // Where a swing's blade bites: reach ahead of her, radius, knockback; the finisher (3rd swing) hits wider and harder.

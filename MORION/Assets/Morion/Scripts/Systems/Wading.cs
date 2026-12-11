@@ -29,6 +29,7 @@ namespace Morion.Systems
         public int RingsMade { get; private set; }
         public int ActiveRings => _rings.Count;
         public int LastDroplets { get; private set; }
+        public int StrikeSplashes { get; private set; }
         public bool HeroInWater { get; private set; }
         public float RingRadius(int i) => i >= 0 && i < _rings.Count ? RadiusAt(_rings[i].T) * _rings[i].Scale : 0f;
 
@@ -79,6 +80,26 @@ namespace Morion.Systems
             Sfx.PlayWade(run ? 1f : 0.8f, Random.Range(0.92f, 1.1f) * (run ? 1.05f : 1f));
             foreach (var k in w._walkers) if (k.C != null && k.C.IsPlayer) { k.SinceStep = 0f; k.Travel = 0f; k.Idle = 0f; }
             return true;
+        }
+
+        // A swing's blade point over pond water: droplets and a ring there. `swing` 2 = finisher, -1 = skill burst.
+        // `groundY` = the swinger's feet. Returns the droplets thrown (0 = not over water / off).
+        public static int StrikeSplash(Vector3 point, int swing, float groundY)
+        {
+            var L = Look;
+            var w = Instance;
+            if (w == null || !L.WadeStrikeEnabled || !InWater(point)) return 0;
+            StrikeSize(L, swing, out int drops, out float scale);
+            w.Splash(new Vector3(point.x, groundY, point.z), drops, scale);
+            w.StrikeSplashes++;
+            Sfx.PlayWade(Mathf.Min(1f, 0.7f + 0.2f * scale), Random.Range(0.85f, 0.95f));
+            return Mathf.Max(0, drops);
+        }
+
+        public static void StrikeSize(LookProfile L, int swing, out int droplets, out float scale)
+        {
+            droplets = swing < 0 ? L.WadeStrikeSkillDroplets : swing == 2 ? L.WadeStrikeFinisherDroplets : L.WadeStrikeDroplets;
+            scale = swing < 0 ? L.WadeStrikeSkillScale : swing == 2 ? L.WadeStrikeFinisherScale : L.WadeStrikeScale;
         }
 
         // Height to draw on: the water surface of the pond under p (its disc sits at the ground height of its
