@@ -18,7 +18,7 @@ namespace Morion.Systems
             if (!D.DofEnabled) { results.Add("LOOK_DOF off in profile PASS"); yield break; }
             if (L == null) { results.Add("LOOK_DOF no LookDirector FAIL"); yield break; }
             for (int i = 0; i < 90; i++) yield return null;   // settle the zoom follow
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             Transform hero = null;
             foreach (var c in Object.FindObjectsByType<Combatant>(FindObjectsSortMode.None)) if (c.IsPlayer) { hero = c.transform; break; }
             if (cam == null || hero == null) { results.Add($"LOOK_DOF active={L.DofActive} (no camera/heroine, distance part skipped) {(L.DofActive ? "PASS" : "FAIL")}"); yield break; }
