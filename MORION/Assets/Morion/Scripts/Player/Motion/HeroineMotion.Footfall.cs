@@ -69,6 +69,8 @@ namespace Morion.Player
             if (side == 0) FootfallsLeft++; else FootfallsRight++;
             Footfall?.Invoke(side, _speed);
             if (_speed < P.FootfallMinSpeed) return;
+            // in pond water the step splashes instead (droplets, ripple, splash sound) and raises no dust
+            if (Morion.Systems.Wading.TakeStep(footPos, _speed, _root.position.y)) return;
             Morion.Systems.Sfx.PlayStep(side, _speed);
             Puff(footPos, _speed >= P.FootfallRunSpeed ? P.FootfallRunPuffs : P.FootfallWalkPuffs);
         }
@@ -76,7 +78,7 @@ namespace Morion.Player
         void Puff(Vector3 footPos, int count)
         {
             var hf = HitFeedback.Instance;
-            if (hf == null || count <= 0) return;
+            if (hf == null || count <= 0 || Morion.Systems.Wading.InWater(footPos)) return;
             hf.Burst(new Vector3(footPos.x, _root.position.y + 0.06f, footPos.z), count, Profile.FootfallDustColor);
         }
     }

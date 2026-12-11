@@ -59,6 +59,8 @@ namespace Morion.Data
         public float Potion = 0.45f;
         [Tooltip("Boss intro: a deep drum hit under a soft rising chord.")]
         public float BossIntro = 0.7f;
+        [Tooltip("A step in pond water: a soft splash with a bubble or two.")]
+        public float Wade = 0.22f;
 
         [Header("Ambience: a quiet sound bed that follows the area she is in (see LookProfile.Regions)")]
         public bool AmbienceEnabled = true;
