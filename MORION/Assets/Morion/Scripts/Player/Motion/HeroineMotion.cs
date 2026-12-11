@@ -42,6 +42,7 @@ namespace Morion.Player
         Vector3 _prevPos, _vel, _prevVel;
         float _prevYaw, _speed, _accelFwd, _yawRate;
         bool _grounded = true;
+        float _hurtFlinchMul = 1f;   // share of the generic (always-backward) hurt flinch; a directional react lowers it
 
         // feature hooks (implemented in HeroineMotion.<Feature>.cs)
         partial void AwakeFootIK();
@@ -49,6 +50,7 @@ namespace Morion.Player
         partial void AwakeBreath();
         partial void AwakeGait();
         partial void AwakeSwing();
+        partial void HurtReact(float dmg, bool crit);   // before HurtBreath: may turn down the generic flinch
         partial void HurtBreath(float dmg, bool crit);
         partial void FilterLocomotion(ref float speed01, float dt);
         partial void CrossFadeGait(string state, float duration, ref bool handled);
@@ -56,6 +58,7 @@ namespace Morion.Player
         partial void StepGaitLean(float dt);
         partial void StepSwing(float dt);
         partial void StepBreath(float dt);
+        partial void StepHitReact(float dt);
         partial void StepLook(float dt);
         partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
         partial void OnDeadFrame();
@@ -90,6 +93,7 @@ namespace Morion.Player
         void OnHurt(Combatant c, float dmg, bool crit)
         {
             if (dmg <= 0f || c.IsDead) return;
+            HurtReact(dmg, crit);
             HurtBreath(dmg, crit);
         }
 
@@ -147,6 +151,7 @@ namespace Morion.Player
                 StepGaitLean(dt);
                 StepSwing(dt);
                 StepBreath(dt);
+                StepHitReact(dt);
                 StepLook(dt);
                 StepLegIK(dt);
             }
