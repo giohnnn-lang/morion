@@ -106,6 +106,7 @@
 - 풀 파문·풀조각 적용: 마무리·회전 스킬이 풀밭에 파문을 보내고, 휘두르면 잘린 풀이 튐. GRASSWAVE/GRASSCLIPS PASS, OVERALL PASS(addon 115종).
 - 몬스터 착지감 적용: 땅 재질별로 발바닥/말랑/먼지색이 달라지는 몬스터 착지감. SURFACE/AIM PASS, OVERALL PASS(addon 109종).
 - 물속 타격·풀조각 제외 적용: 연못에서는 풀조각이 아닌 물보라가 튀고 파문이 번짐. WADESTRIKE PASS, OVERALL PASS(addon 122종).
+- 먼지 지면색·넉백 먼지 적용: 회피·착지 먼지와 넉백 미끄럼 먼지가 땅 색을 따르고 물에서는 튀김. FEET/KNOCKDUST PASS, OVERALL PASS(addon 124종).
 - 피격 도발 적용: 한 대 맞으면 시야 밖에서라도 주인공을 쫓아옴. PROVOKE PASS, OVERALL PASS(addon 111종).
 - 스트라이크 수치 프로파일화·이동 테스트 강화 적용: 베기 범위/넉백을 데이터로, 열려 있는 땅에서 측정하는 이동 테스트. STRIKE/MOVE PASS, OVERALL PASS(addon 110종).
 - 회피 무효·찢는 소리 적용: 타이밍 좋으면 몬스터 공격이 빗나가 HP 유지, 말랑한 몬스터는 찌그러지는 타격음. EVADE/HITFLAVOR PASS, OVERALL PASS(addon 106종).
