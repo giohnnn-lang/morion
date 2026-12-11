@@ -29,7 +29,12 @@ namespace Morion.Player
         }
 
         // Self-test: stretch now, and do not let walking cut it.
-        public void StretchNowForTest() { _stretchT = 0f; _stretchW = 1f; _stretchForce = true; Stretches++; }
+        // (and, as a natural one does, hold off the next natural stretch for StretchRepeat)
+        public void StretchNowForTest()
+        {
+            _stretchT = 0f; _stretchW = 1f; _stretchForce = true; Stretches++;
+            _stretchAt = _idleT + Mathf.Max(Profile.StretchSeconds, Profile.StretchRepeat);
+        }
 
         partial void StepStretch(float dt)
         {
