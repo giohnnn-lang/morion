@@ -163,7 +163,7 @@ namespace Morion
             return b;
         }
 
-        static float HeadHeight(Transform t)
+        internal static float HeadHeight(Transform t)
         {
             float top = float.NegativeInfinity;
             foreach (var r in t.GetComponentsInChildren<Renderer>())
