@@ -179,6 +179,13 @@ namespace Morion.Systems
                 float knock = Sin(Mathf.Lerp(260f, 230f, t / 0.12f), t) * 0.7f + Sin(520f, t) * 0.3f;
                 return knock * Dec(t, 0.025f) + woodGrit(t) * Dec(t, 0.015f) * 0.6f;
             });
+            // Squish (soft creatures): a falling wet bloop over low, slightly wobbling noise.
+            var squishBody = LowNoise(900f);
+            Make("squish", 0.14f, t =>
+            {
+                float bloop = Sin(Mathf.Lerp(320f, 140f, t / 0.14f), t) * Dec(t, 0.03f);
+                return bloop * 0.6f + squishBody(t) * Dec(t, 0.04f) * 1.2f * (1f + 0.3f * Sin(38f, t));
+            });
             var landTail = LowNoise(1200f);
             Make("land", 0.18f, t =>
             {
@@ -326,11 +333,35 @@ namespace Morion.Systems
             s.Play();   // each voice plays one sound at a time, so its pitch belongs to this sound alone
         }
 
-        public static void PlayHit(bool crit, bool killed)
+        public static void PlayHit(bool crit, bool killed, string species = null)
         {
             var P = Profile;
             if (killed) Play("kill", P.Kill);
             else Play(crit ? "crit" : "hit", crit ? P.Crit : P.Hit);
+            LastHitSquish = IsSquishy(species);
+            if (LastHitSquish && P.HitSquishMix > 0f)
+                Play("squish", (killed ? P.Kill : crit ? P.Crit : P.Hit) * P.HitSquishMix, killed ? 0.85f : crit ? 0.92f : 1f);
+        }
+
+        public static bool LastHitSquish { get; private set; }
+        static string _squishKeys;
+        static string[] _squish = new string[0];
+        // Whether a species id is on the profile's squish list (exact id match, case-insensitive).
+        public static bool IsSquishy(string species)
+        {
+            if (string.IsNullOrEmpty(species)) return false;
+            var P = Profile;
+            if (P.HitSquishSpecies != _squishKeys)
+            {
+                _squishKeys = P.HitSquishSpecies;
+                var list = new List<string>();
+                if (!string.IsNullOrEmpty(_squishKeys))
+                    foreach (var k in _squishKeys.Split(',')) { var t = k.Trim().ToLowerInvariant(); if (t.Length > 0) list.Add(t); }
+                _squish = list.ToArray();
+            }
+            string id = species.ToLowerInvariant();
+            foreach (var k in _squish) if (k == id) return true;
+            return false;
         }
 
         public static void PlayPickup() => Play("pickup", Profile.Pickup);

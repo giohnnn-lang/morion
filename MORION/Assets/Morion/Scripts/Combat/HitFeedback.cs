@@ -70,7 +70,7 @@ namespace Morion.Combat
         void OnDamaged(Combatant c, float dmg, bool crit, bool killed)
         {
             if (c == null) return;
-            if (dmg > 0f) Morion.Systems.Sfx.PlayHit(crit, killed);
+            if (dmg > 0f) Morion.Systems.Sfx.PlayHit(crit, killed, c.IsPlayer ? null : c.GetComponent<MonsterAI>()?.Data?.Id);
             if (c.IsPlayer)
             {
                 ShakeCamera(Data.ShakePlayerHit);
