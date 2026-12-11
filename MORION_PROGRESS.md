@@ -367,6 +367,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속72) — L12 fix3 통과, SHA 갱신 예정
 - 팁 16b552f 재검증: 빌드 성공, LOOK_WATER PASS(지원 판정 기준을 실제 그려지는 셰이더와 비교), OVERALL PASS(found=34). L12 체인 체리픽 후 SHA 갱신한다.
 
+## 2026-12-11 (계속73) — L14 나비 검증 통과
+- 팁 4458a57 재검증: 빌드 성공, LOOK_BUTTERFLY PASS(day=8/8, flee 0.6->2.1m), OVERALL PASS(found=35). 체리픽 후 SHA 갱신한다.
+
 ## 2026-12-11 (계속70) — L13 통과·체리픽, L12 물은 unsupported로 보류 지속
 - 팁 d9f9f7d 재검증: 빌드 성공, LOOK_SHAFTS PASS. LOOK_WATER는 shader=BAD Morion/Water/unsupported로 여전히 FAIL(live=0). L13만 체리픽한다.
 

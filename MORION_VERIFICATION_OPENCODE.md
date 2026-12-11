@@ -154,6 +154,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: L12 통과. 원본+fix1+fix2+fix3 체리픽(19a1ed0·fe0c05e·4de1246·eeca8d6) 완료, 재검증 OVERALL PASS(found=34). SHA를 16b552f로 갱신 — 듀엣 팁 전 커밋 적용 완료. (live pond는 테스트 씬 기준 0 — 실제 연못 배치·수영은 이후 라운드.)
 
+## Duet L14 검증 (팁 4458a57, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=35).
+  `[MORION-SELFTEST] LOOK_BUTTERFLY day=8/8 outside=0 flap=-1.00..0.81 flee=0.6->2.1m night=0 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: L14 통과. 체리픽 후 SHA를 4458a57로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
