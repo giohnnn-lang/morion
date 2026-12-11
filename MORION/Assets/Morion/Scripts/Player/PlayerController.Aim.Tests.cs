@@ -42,23 +42,31 @@ namespace Morion.Player
                 ctl.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(Quaternion.Euler(0f, 120f, 0f) * toward));
                 if (cc != null) cc.enabled = true;
                 yield return null;
-                float Angle()
-                {
-                    Vector3 to = slime.transform.position - ctl.transform.position; to.y = 0f;
-                    Vector3 f = ctl.transform.forward; f.y = 0f;
-                    return to.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, to);
-                }
-                float a0 = Angle();
+                Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+                Vector3 to0 = Flat(slime.transform.position - ctl.transform.position);
+                float a0 = Vector3.Angle(Flat(ctl.transform.forward), to0);
+                Vector3 fBefore = Flat(ctl.transform.forward);
                 typeof(PlayerController).GetMethod("DoAttack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     .Invoke(ctl, new object[] { ctl.State.ComputeStats() });
-                float firstStep = Mathf.Abs(a0 - Angle());   // DoAttack itself must not snap her round
+                float firstStep = Vector3.Angle(fBefore, Flat(ctl.transform.forward));   // DoAttack itself must not snap her round
+                // Judge the turn against the direction she chose at the swing (the creature may hop on, or a
+                // nearer one ahead may win the pick): that heading is fixed, so the residual doesn't depend on
+                // where the creatures wander during the wind-up.
+                var tgt = ctl.AimTarget;
+                Vector3 aimDir = tgt != null ? Flat(tgt.transform.position - ctl.transform.position) : to0;
+                if (aimDir.sqrMagnitude < 1e-4f) aimDir = to0;
+                float Angle() => Vector3.Angle(Flat(ctl.transform.forward), aimDir);
+                string picked = tgt == null ? "none" : tgt.gameObject == slime.gameObject ? "slime" : "other " + tgt.name;
                 float t0 = Time.time, maxStep = 0f, prev = Angle();
                 while (Time.time - t0 < PlayerController.StrikeDelay) { yield return null; float a = Angle(); maxStep = Mathf.Max(maxStep, Mathf.Abs(prev - a)); prev = a; }
                 float atStrike = Angle();
                 bool noSnap = firstStep < 1f, faced = atStrike < 12f;
+                if (tgt == null) { ok = false; why.Add("no aim target"); }
                 if (!noSnap) { ok = false; why.Add($"snap {firstStep:0}deg"); }
                 if (!faced) { ok = false; why.Add($"off by {atStrike:0}deg at the strike"); }
-                live = $"turn {a0:0}deg -> {atStrike:0.0}deg at strike, biggest frame step {maxStep:0}deg";
+                Vector3 toNow = Flat(slime.transform.position - ctl.transform.position);
+                float drift = toNow.sqrMagnitude > 1e-4f ? Vector3.Angle(aimDir, toNow) : 0f;
+                live = $"aim={picked} turn {a0:0}deg -> {atStrike:0.0}deg at strike, biggest frame step {maxStep:0}deg, slime drift {drift:0}deg";
                 yield return new WaitForSeconds(0.3f);
                 if (cc != null) cc.enabled = false;
                 ctl.transform.SetPositionAndRotation(home, homeRot);
