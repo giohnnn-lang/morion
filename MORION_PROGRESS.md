@@ -415,5 +415,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속84) — 보스인트로·NPC생활·연못·첨벙 검증 PASS
 - 팁 839a203: 빌드 성공, OVERALL PASS(found=69). BOSSINTRO/WADE PASS, 연못 1개 배치 확인. 새싹 인스턴싱 예외는 여전히 보류 사유로 남는다.
 
+## 2026-12-11 (계속84) — 보물상자·새수정·날씨·비 검증 PASS
+- 팁 b9c1331: 빌드 성공, OVERALL PASS(found=72). Birds 인스턴싱 예외 0건으로 수정 확인. 새싹 포함 6커밋 체리픽한다.
+
 ## 2026-12-11 (계속83) — 지역·앰비언스·콤보·알림·회복·페이드 검증 (새싹만 보류)
 - 팁 2a2777b: 빌드 성공, OVERALL PASS(found=66). 단 Birds.Draw가 미지원 장치에서 Instancing 예외를 매 프레임 던짐(로그 18,979행) → 새싹 2커밋 보류, 나머지 7커밋 체리픽한다.

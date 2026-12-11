@@ -235,6 +235,15 @@
 - 판정: 전부 통과. 단 Birds 인스턴싱 예외 스팸은 여전히 존재 (이전 보류 지속). 본 라운드 4커밋 체리픽 진행, SHA는 새싹 보류로 4458a57 유지.
 - 체리픽 완료(80cf5b3·ce41de4·861e2dc·225457b), 재검증 OVERALL PASS(found=68).
 
+## Duet 보물상자·새수정·날씨·비 검증 (팁 b9c1331, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=72). Birds 인스턴싱 예외 0건 (수정 확인).
+  `[MORION-SELFTEST] LOOK_BIRDS n=6 high=True V=True moved=16.0m beat=-48..48deg drawn=True instanced=False ends=True PASS`
+  `[MORION-SELFTEST] LOOK_CHEST lid=True squash=0.90 rest=True angle=105(peak 113) hinge=0.000m lift=0.48m light=True glints=36 gold=True sound=True cleaned=True PASS`
+  `[MORION-SELFTEST] LOOK_RAINSPLASH dry=True full=45/s(want 45) half=23/s pond dimples=172 skipped=45 ground=0 PASS`
+  `[MORION-SELFTEST] LOOK_RAIN starts=True half=0.50(rate 120/240) full=True grade=True(-0.18/-14) follows=True fadeOut=True stopped=True loop rms 0.112..0.198 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 새싹 원본+성능+수정 포함 6커밋 체리픽 후 SHA를 b9c1331로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
