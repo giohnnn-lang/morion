@@ -31,7 +31,7 @@ Shader "Morion/Grass"
         _PetalWeights ("Petal mix weights A, B, C", Vector) = (0.5, 0.3, 0.2, 0)
         _CenterColor ("Flower centre", Color) = (1, 0.82, 0.3, 1)
         _Wrap ("Light wrap (soft toon)", Range(0, 1)) = 0.6
-        _Backlit ("Sun through blades: strength, tightness", Vector) = (0, 3, 0, 0)
+        _Backlit ("Sun through blades: strength, tightness, flat share, high-sun fade", Vector) = (0, 3, 0, 0)
         _BacklitTint ("Sun-through-blade tint", Color) = (1, 0.95, 0.6, 1)
         _ShadowStrength ("Sun shadow strength", Range(0, 1)) = 0.75
         _Ambient ("Ambient strength", Range(0, 2)) = 1
@@ -190,7 +190,12 @@ Shader "Morion/Grass"
                 col += l.color * (spec * _WetGrass.w * wetF * shadow);
                 // sun shining through the blades when the camera looks toward it, mostly at the thin tips
                 // (CPU mirror: GrassField.BacklitGlow)
-                half back = (half)(pow(saturate(dot(-v, l.direction)), max(_Backlit.y, 0.5)) * _Backlit.x) * i.h * shadow;
+                // flat share: blades stand upright, so what matters is the sun being on the far side across the ground
+                // (seen from the high quarter view too), faded as the sun climbs
+                float3 vf = float3(-v.x, 0, -v.z), lf = float3(l.direction.x, 0, l.direction.z);
+                float flatDot = dot(vf, lf) * rsqrt(max(dot(vf, vf) * dot(lf, lf), 1e-6)) * (1.0 - saturate(l.direction.y) * _Backlit.w);
+                float facing = lerp(dot(-v, l.direction), flatDot, saturate(_Backlit.z));
+                half back = (half)(pow(saturate(facing), max(_Backlit.y, 0.5)) * _Backlit.x) * i.h * shadow;
                 col += i.color * l.color * _BacklitTint.rgb * back;
                 col = MixFog(col, i.fog);
                 return half4(col, 1);

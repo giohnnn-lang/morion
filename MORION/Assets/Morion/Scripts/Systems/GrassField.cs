@@ -498,7 +498,7 @@ namespace Morion.Systems
             _mat.SetFloat("_Wrap", D.GrassWrap);
             _mat.SetFloat("_ShadowStrength", D.GrassShadowStrength);
             _mat.SetFloat("_Ambient", D.GrassAmbient);
-            _mat.SetVector("_Backlit", D.GrassBacklitEnabled ? new Vector4(D.GrassBacklitStrength, Mathf.Max(0.5f, D.GrassBacklitPower), 0f, 0f) : Vector4.zero);
+            _mat.SetVector("_Backlit", D.GrassBacklitEnabled ? new Vector4(D.GrassBacklitStrength, Mathf.Max(0.5f, D.GrassBacklitPower), D.GrassBacklitFlat, D.GrassBacklitHighSunFade) : Vector4.zero);
             _mat.SetColor("_BacklitTint", D.GrassBacklitTint);
         }
 
@@ -518,8 +518,16 @@ namespace Morion.Systems
         public Vector4 MaterialWetGrass => _mat != null && _mat.HasProperty("_WetGrass") ? _mat.GetVector("_WetGrass") : new Vector4(-1, -1, -1, -1);
         // CPU mirror of the shader's sun-through-blade glow (tests): share of blade colour x sun added at height h
         // (0 root .. 1 tip). toCamera = unit direction from the blade to the camera, toSun = unit direction to the sun.
-        public static float BacklitGlow(Vector3 toCamera, Vector3 toSun, float h, float strength, float power, float shadow = 1f)
-            => Mathf.Pow(Mathf.Clamp01(Vector3.Dot(-toCamera, toSun)), Mathf.Max(power, 0.5f)) * strength * Mathf.Clamp01(h) * shadow;
+        // flat = share of the across-the-ground test (0 = plain 3D view-to-sun), highSunFade = how much a high sun dims that.
+        public static float BacklitGlow(Vector3 toCamera, Vector3 toSun, float h, float strength, float power, float shadow = 1f,
+                                        float flat = 0f, float highSunFade = 0f)
+        {
+            Vector3 vf = new Vector3(-toCamera.x, 0f, -toCamera.z), lf = new Vector3(toSun.x, 0f, toSun.z);
+            float flatDot = Vector3.Dot(vf, lf) / Mathf.Sqrt(Mathf.Max(vf.sqrMagnitude * lf.sqrMagnitude, 1e-6f))
+                            * (1f - Mathf.Clamp01(toSun.y) * highSunFade);
+            float facing = Mathf.Lerp(Vector3.Dot(-toCamera, toSun), flatDot, Mathf.Clamp01(flat));
+            return Mathf.Pow(Mathf.Clamp01(facing), Mathf.Max(power, 0.5f)) * strength * Mathf.Clamp01(h) * shadow;
+        }
         public Vector4 MaterialBacklit => _mat != null && _mat.HasProperty("_Backlit") ? _mat.GetVector("_Backlit") : new Vector4(-1, -1, -1, -1);
         public Color MaterialTipColor => _mat != null ? _mat.GetColor("_TipColor") : Color.clear;
     }
