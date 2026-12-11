@@ -32,7 +32,9 @@ namespace Morion.Systems
         Collider _groundCol;
         Material _groundMat, _mat;
         Mesh _tuft;
-        int _meshKey, _genKey, _sceneHandle = -1;
+        int _meshKey, _genKey;
+        Scene _scene;
+        bool _sceneSeen;
         float _groundTop;
         Vector4 _path0, _path1;
         float _edgeNoise;
@@ -277,10 +279,11 @@ namespace Morion.Systems
         {
             var D = Data;
             DrawnTufts = 0; DrawnCells = 0;
-            int handle = SceneManager.GetActiveScene().handle;
-            if (handle != _sceneHandle)
+            var scene = SceneManager.GetActiveScene();   // compare the Scene itself (SceneHandle -> int is obsolete in 6.6)
+            if (!_sceneSeen || scene != _scene)
             {
-                _sceneHandle = handle;
+                _sceneSeen = true;
+                _scene = scene;
                 _cells.Clear();
                 _player = null; _playerScan = 0f;
                 FindGround();
