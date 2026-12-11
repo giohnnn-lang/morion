@@ -68,7 +68,7 @@ namespace Morion.Combat
             var L = Look;
             bool skin = L.DmgSkinEnabled;
             pos += new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(-0.1f, 0.15f), 0f);
-            int level = skin ? StackLevel(pos, L) : 0;
+            int level = skin ? ComputeStackLevel(pos, L) : 0;
             pos.y += level * L.DmgStackStep;
 
             var n = Take();
@@ -118,7 +118,7 @@ namespace Morion.Combat
             return n;
         }
 
-        static int StackLevel(Vector3 pos, LookProfile L)
+        static int ComputeStackLevel(Vector3 pos, LookProfile L)
         {
             float now = Time.unscaledTime;
             Recent.RemoveAll(r => now - r.time > L.DmgStackSeconds);
