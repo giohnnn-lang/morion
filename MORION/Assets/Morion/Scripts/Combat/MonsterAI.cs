@@ -20,7 +20,31 @@ namespace Morion.Combat
         private float _staggerUntil;
         private float _attackStart = -1f;
         private bool _attackLanded;
-        const float Windup = 0.42f, Pounce = 0.2f, Recover = 0.25f;
+        // Attack timing, poses, stagger and steering: CreatureMotionProfile (per species, .Attack.cs).
+        CreatureMotionProfile _motion;
+        public CreatureMotionProfile Motion
+        {
+            get
+            {
+                if (_motion == null)
+                {
+                    var mb = GetComponent<MonsterBounce>();
+                    _motion = mb != null && mb.Profile != null ? mb.Profile : CreatureMotionProfile.Load(Data != null ? Data.Id : null);
+                }
+                return _motion;
+            }
+        }
+        float Windup => Mathf.Max(0.01f, Motion.AttackWindup);
+        float Pounce => Mathf.Max(0.01f, Motion.AttackPounce);
+        float Recover => Mathf.Max(0.01f, Motion.AttackRecover);
+
+        // pose blend: when the action changes, ease from the last pose shown to the new one
+        int _poseSrc = -1;
+        float _blendT = 1f;
+        Vector3 _fromOffset, _fromScale = Vector3.one;
+        float _fromTilt;
+        public int PoseSource => _poseSrc;
+        public bool HasTarget => _target != null;
 
         // Body pose requested by the current action; MonsterBounce applies it to the visual.
         public Vector3 PoseOffset { get; private set; }
@@ -34,7 +58,7 @@ namespace Morion.Combat
         public bool Attacking => _attackStart >= 0f;
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
-        public void ForceAttackForTest() { _attackCd = 1.5f; _attackStart = Time.time; _attackLanded = true; _moveVel = Vector3.zero; }
+        public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _moveVel = Vector3.zero; }
 
         void Awake()
         {
@@ -56,47 +80,86 @@ namespace Morion.Combat
             if (dmg <= 0f) return;
             bool heavy = Data != null && Data.XPReward >= 100; // the boss shrugs hits off
             if (heavy) return;
-            _staggerUntil = Time.time + (crit ? 0.45f : 0.28f);
+            _staggerUntil = Time.time + (crit ? Motion.StaggerCritSeconds : Motion.StaggerSeconds);
             _attackStart = -1f;
         }
 
-        void ResetPose() { PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
+        void ResetPose() { SetPose(0, Vector3.zero, Vector3.one, 0f); }
+        // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
+        void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
+
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger. A change of source starts a short
+        // blend from what was on screen, so a hit mid-crouch or the end of an attack no longer jumps.
+        void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
+        {
+            float blend = Motion.PoseBlendSeconds;
+            if (src != _poseSrc)
+            {
+                if (_poseSrc >= 0 && blend > 0f) { _fromOffset = PoseOffset; _fromScale = PoseScale; _fromTilt = PoseTilt; _blendT = 0f; }
+                else _blendT = 1f;
+                _poseSrc = src;
+            }
+            if (_blendT < 1f && blend > 0f)
+            {
+                _blendT = Mathf.Min(1f, _blendT + Time.deltaTime / blend);
+                float w = _blendT * _blendT * (3f - 2f * _blendT);
+                offset = Vector3.Lerp(_fromOffset, offset, w);
+                scale = Vector3.Lerp(_fromScale, scale, w);
+                tilt = Mathf.Lerp(_fromTilt, tilt, w);
+            }
+            PoseOffset = offset; PoseScale = scale; PoseTilt = tilt;
+        }
+
+        // The attack pose at time t into the attack (also used by the self-test). The crouch releases over the
+        // first PounceRelease share of the pounce, so the pose is continuous where the crouch ends.
+        public static void AttackPose(CreatureMotionProfile M, float t, out Vector3 offset, out Vector3 scale, out float tilt)
+        {
+            float wind = Mathf.Max(0.01f, M.AttackWindup), pounce = Mathf.Max(0.01f, M.AttackPounce), rec = Mathf.Max(0.01f, M.AttackRecover);
+            offset = Vector3.zero; scale = Vector3.one; tilt = 0f;
+            float crouch = 0f, arc = 0f;
+            if (t < wind) crouch = EaseOut(Mathf.Clamp01(t / wind));
+            else if (t < wind + pounce)
+            {
+                float k = (t - wind) / pounce;
+                arc = Mathf.Sin(k * Mathf.PI);
+                crouch = M.PounceRelease > 0f ? 1f - EaseOut(Mathf.Clamp01(k / M.PounceRelease)) : 0f;
+            }
+            else if (t < wind + pounce + rec)
+            {
+                float k = (t - wind - pounce) / rec;
+                float s = Mathf.Sin(k * Mathf.PI) * M.RecoverWobble;
+                scale = new Vector3(1f + s, 1f - s, 1f + s);
+                return;
+            }
+            offset = new Vector3(0f, arc * M.PounceHeight, arc * M.PounceForward - M.CrouchBack * crouch);
+            scale = new Vector3(1f + M.CrouchWiden * crouch - M.PounceNarrow * arc,
+                                1f - M.CrouchFlatten * crouch + M.PounceStretch * arc,
+                                1f + M.CrouchWiden * crouch - M.PounceNarrow * arc);
+            tilt = -M.CrouchTiltDeg * crouch + M.PounceTiltDeg * arc;
+        }
 
         // Crouch back (readable warning, can be dodged), spring forward, settle.
         void RunAttack()
         {
             float t = Time.time - _attackStart;
-            if (t < Windup)
+            var M = Motion;
+            if (t < Windup + Pounce + Recover)
             {
-                float k = EaseOut(t / Windup);
-                PoseOffset = new Vector3(0f, 0f, -0.25f * k);
-                PoseScale = new Vector3(1f + 0.18f * k, 1f - 0.22f * k, 1f + 0.18f * k);
-                PoseTilt = -10f * k;
+                AttackPose(M, t, out var po, out var ps, out var pt);
+                SetPose(1, po, ps, pt);
             }
-            else if (t < Windup + Pounce)
+            if (t >= Windup && t < Windup + Pounce)
             {
                 float k = (t - Windup) / Pounce;
-                float arc = Mathf.Sin(k * Mathf.PI);
-                PoseOffset = new Vector3(0f, arc * 0.45f, arc * 0.75f);
-                PoseScale = new Vector3(1f - 0.12f * arc, 1f + 0.2f * arc, 1f - 0.12f * arc);
-                PoseTilt = 22f * arc;
                 if (!_attackLanded && k >= 0.5f)
                 {
                     _attackLanded = true;
                     Vector3 gap = _target.position - transform.position; gap.y = 0f;
                     if (gap.magnitude <= Data.AttackRange + 0.35f)
-                        _target.GetComponent<Combatant>()?.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), 3f);
+                        _target.GetComponent<Combatant>()?.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
                 }
             }
-            else if (t < Windup + Pounce + Recover)
-            {
-                float k = (t - Windup - Pounce) / Recover;
-                float s = Mathf.Sin(k * Mathf.PI) * 0.14f;
-                PoseOffset = Vector3.zero;
-                PoseScale = new Vector3(1f + s, 1f - s, 1f + s);
-                PoseTilt = 0f;
-            }
-            else { _attackStart = -1f; ResetPose(); }
+            else if (t >= Windup + Pounce + Recover) { _attackStart = -1f; ResetPose(); }
         }
 
         private Quaternion _homeRot;
@@ -137,7 +200,7 @@ namespace Morion.Combat
             // rewards are handled by GameLoop; here: hop + spin + squash into a puff, then hide (and maybe respawn)
             StopAllCoroutines();
             _attackStart = -1f;
-            ResetPose();
+            SnapPose();
             StartCoroutine(DeathRoutine());
         }
 
@@ -275,10 +338,9 @@ namespace Morion.Combat
             if (Time.time < _staggerUntil)
             {
                 // reel backwards, then recover
-                float k = Mathf.Clamp01((_staggerUntil - Time.time) / 0.28f);
-                PoseOffset = Vector3.zero;
-                PoseScale = Vector3.one;
-                PoseTilt = -24f * k + Mathf.Sin(Time.time * 45f) * 5f * k;
+                var M = Motion;
+                float k = Mathf.Clamp01((_staggerUntil - Time.time) / Mathf.Max(0.01f, M.StaggerSeconds));
+                SetPose(2, Vector3.zero, Vector3.one, -M.StaggerTiltDeg * k + Mathf.Sin(Time.time * M.StaggerShakeRate) * M.StaggerShakeDeg * k);
                 _moveVel = Vector3.zero;
                 return;
             }
@@ -300,7 +362,7 @@ namespace Morion.Combat
                 Face(toTarget);
                 if (_attackCd <= 0f)
                 {
-                    _attackCd = 1.5f;
+                    _attackCd = Motion.AttackCooldown;
                     _attackStart = Time.time;
                     _attackLanded = false;
                     _moveVel = Vector3.zero;
@@ -311,14 +373,15 @@ namespace Morion.Combat
                 _wanderTimer -= Time.deltaTime;
                 if (_wanderTimer <= 0f)
                 {
-                    _wanderTimer = 2.5f;
-                    _wanderTarget = _home + new Vector3(Random.Range(-4f, 4f), 0f, Random.Range(-4f, 4f));
+                    float wr = Motion.WanderRadius;
+                    _wanderTimer = Motion.WanderInterval;
+                    _wanderTarget = _home + new Vector3(Random.Range(-wr, wr), 0f, Random.Range(-wr, wr));
                 }
                 Vector3 toWander = _wanderTarget - transform.position; toWander.y = 0f;
-                if (toWander.magnitude > 0.5f) { move = toWander.normalized * Data.MoveSpeed * 0.35f; Face(toWander); }
+                if (toWander.magnitude > 0.5f) { move = toWander.normalized * Data.MoveSpeed * Motion.WanderSpeedShare; Face(toWander); }
             }
 
-            _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-8f * Time.deltaTime));
+            _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
             if (_cc != null) _cc.Move(_moveVel * Time.deltaTime);
         }
 
@@ -326,7 +389,7 @@ namespace Morion.Combat
         {
             if (dir.sqrMagnitude < 0.001f) return;
             Quaternion q = Quaternion.LookRotation(dir) * ModelRotation;
-            transform.rotation = Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 8f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, q, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.TurnRate) * Time.deltaTime));
         }
     }
 }
