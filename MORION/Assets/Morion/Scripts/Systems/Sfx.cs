@@ -218,6 +218,13 @@ namespace Morion.Systems
                 float clasp = ct < 0f ? 0f : (Sin(2350f, ct) * 0.5f + Sin(3720f, ct) * 0.3f + Noise() * 0.25f) * Dec(ct, 0.018f);
                 return swish + clasp;
             });
+            // Alert: two quick rising pips, the second a fourth higher.
+            Make("alert", 0.16f, t =>
+            {
+                float f = t < 0.06f ? 990f : 1320f;
+                float local = t < 0.06f ? t : t - 0.06f;
+                return (Sin(f, t) * 0.65f + Sin(f * 2f, t) * 0.12f) * Mathf.Min(1f, local / 0.004f) * Dec(local, 0.03f);
+            });
             return Clips.Count;
         }
 
@@ -290,6 +297,7 @@ namespace Morion.Systems
         public static void PlayQuestTick(float frac) => Play("quest_tick", Profile.QuestTick, 1f + Mathf.Clamp01(frac) * Mathf.Max(0f, Profile.QuestTickRise));
         public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
         public static void PlayEquip() => Play("equip", Profile.Equip);
+        public static void PlayAlert() => Play("alert", Profile.Alert);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
