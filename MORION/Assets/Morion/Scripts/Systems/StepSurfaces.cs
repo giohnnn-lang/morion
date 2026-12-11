@@ -32,6 +32,7 @@ namespace Morion.Systems
                 if (Hits[i].distance < bestD) { bestD = Hits[i].distance; best = c; }
             }
             if (best == null) { LastName = ""; return StepSurface.Soil; }
+            LastName = best.name;
             if (Cache.TryGetValue(best, out var s)) return s;
             var g = GrassField.Instance;
             if (g != null && g.IsGroundCollider(best)) s = StepSurface.Soil;
