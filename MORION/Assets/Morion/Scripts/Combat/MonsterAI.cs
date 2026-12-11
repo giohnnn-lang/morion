@@ -132,32 +132,52 @@ namespace Morion.Combat
             StartCoroutine(DeathRoutine());
         }
 
+        // Read-outs for the self-test: how far the last defeat moved this monster and what it emitted.
+        public float LastDeathTravel { get; private set; }
+        public int LastDeathMotes { get; private set; }
+        public int LastDeathDust { get; private set; }
+
         System.Collections.IEnumerator DeathRoutine()
         {
+            var L = Morion.UiSkin.Look;
             Vector3 start = transform.position;
             Quaternion rot0 = transform.rotation;
-            const float Pop = 0.22f, Squash = 0.38f;
-            for (float t = 0f; t < Pop; t += Time.deltaTime)
+            float pop = Mathf.Max(0.05f, L.DeathPopSeconds), squash = Mathf.Max(0.05f, L.DeathSquashSeconds);
+
+            // the final blow knocks it away along the hit, stopping short of walls (the boss stays put)
+            Vector3 dir = _body != null ? _body.LastHitDirection : Vector3.zero;
+            bool boss = Data != null && Data.XPReward >= 100;
+            float travel = boss || dir.sqrMagnitude < 0.01f ? 0f : Mathf.Max(0f, L.DeathLaunch);
+            if (travel > 0f && Physics.SphereCast(start + Vector3.up * 0.4f, 0.25f, dir, out var wall, travel + 0.3f, ~0, QueryTriggerInteraction.Ignore)
+                && !wall.collider.transform.IsChildOf(transform))
+                travel = Mathf.Max(0f, wall.distance - 0.3f);
+            Vector3 land = start + dir * travel;
+            LastDeathTravel = travel;
+
+            for (float t = 0f; t < pop; t += Time.deltaTime)
             {
-                float k = t / Pop;
-                transform.position = start + Vector3.up * Mathf.Sin(k * Mathf.PI * 0.5f) * 0.45f;
+                float k = t / pop;
+                transform.position = Vector3.Lerp(start, land, EaseOut(k) * 0.6f) + Vector3.up * Mathf.Sin(k * Mathf.PI * 0.5f) * L.DeathHop;
                 transform.localScale = Vector3.Scale(_baseScale, new Vector3(1f + 0.15f * k, 1f + 0.2f * k, 1f + 0.15f * k));
-                transform.rotation = rot0 * Quaternion.Euler(0f, 220f * EaseOut(k), -18f * k);
+                transform.rotation = rot0 * Quaternion.Euler(0f, L.DeathSpin * EaseOut(k), -L.DeathTilt * k);
                 yield return null;
             }
             Vector3 top = transform.position;
-            for (float t = 0f; t < Squash; t += Time.deltaTime)
+            for (float t = 0f; t < squash; t += Time.deltaTime)
             {
-                float k = t / Squash;
-                transform.position = Vector3.Lerp(top, start, k * k);
-                float w = Mathf.Lerp(1.15f, 1.5f, k), h = Mathf.Lerp(1.2f, 0.05f, EaseOut(k));
+                float k = t / squash;
+                Vector3 flat = Vector3.Lerp(top, land, k);
+                transform.position = new Vector3(flat.x, Mathf.Lerp(top.y, land.y, k * k), flat.z);
+                float w = Mathf.Lerp(1.15f, 1.5f, k), h = Mathf.Lerp(1.2f, L.DeathFlatten, EaseOut(k));
                 transform.localScale = Vector3.Scale(_baseScale, new Vector3(w, h, w)) * (1f - 0.5f * k);
-                transform.rotation = rot0 * Quaternion.Euler(0f, 220f + 300f * k, -18f * (1f - k));
+                transform.rotation = rot0 * Quaternion.Euler(0f, L.DeathSpin + L.DeathSquashSpin * k, -L.DeathTilt * (1f - k));
                 yield return null;
             }
-            var puffAt = start + Vector3.up * 0.4f;
+            transform.position = land;
+            var tint = Data != null ? Data.DeathPuffColor : Color.white;
             var hf = HitFeedback.Instance;
-            if (hf != null) hf.Burst(puffAt, 26, Data != null ? Data.DeathPuffColor : Color.white);
+            if (hf != null) hf.Burst(land + Vector3.up * 0.4f, Mathf.Max(0, L.DeathPuffs), tint);
+            EmitDeathDustAndMotes(land, tint);
             SetVisible(false);
             Vanished = true;
 
@@ -183,16 +203,54 @@ namespace Morion.Combat
 
         System.Collections.IEnumerator PopIn()
         {
-            const float D = 0.35f;
-            for (float t = 0f; t < D; t += Time.deltaTime)
+            var L = Morion.UiSkin.Look;
+            float d = Mathf.Max(0.05f, L.RespawnPopSeconds);
+            for (float t = 0f; t < d; t += Time.deltaTime)
             {
-                float k = t / D;
-                float s = EaseOut(k) + Mathf.Sin(k * Mathf.PI) * 0.15f;
+                float k = t / d;
+                float s = EaseOut(k) + Mathf.Sin(k * Mathf.PI) * L.RespawnOvershoot;
                 transform.localScale = _baseScale * s;
                 yield return null;
             }
             transform.localScale = _baseScale;
-            if (HitFeedback.Instance != null) HitFeedback.Instance.Burst(_home + Vector3.up * 0.3f, 12, Data != null ? Data.DeathPuffColor : Color.white);
+            if (HitFeedback.Instance != null) HitFeedback.Instance.Burst(_home + Vector3.up * 0.3f, Mathf.Max(0, L.RespawnPuffs), Data != null ? Data.DeathPuffColor : Color.white);
+        }
+
+        // A ring of ground dust thrown outward where it landed, and a few soft motes drifting up from it.
+        void EmitDeathDustAndMotes(Vector3 at, Color tint)
+        {
+            var L = Morion.UiSkin.Look;
+            LastDeathMotes = 0; LastDeathDust = 0;
+            var hf = HitFeedback.Instance;
+            var ps = hf != null ? hf.Sparks : null;
+            if (ps == null) return;
+            if (!ps.isPlaying) ps.Play();
+            var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+            int dust = Mathf.Max(0, L.DeathDust);
+            for (int i = 0; i < dust; i++)
+            {
+                float a = (i + Random.value * 0.6f) / Mathf.Max(1, dust) * Mathf.PI * 2f;
+                var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                ep.position = at + out_ * 0.25f + Vector3.up * 0.08f;
+                ep.velocity = out_ * L.DeathDustSpeed * Random.Range(0.75f, 1.2f) + Vector3.up * Random.Range(0.2f, 0.6f);
+                ep.startLifetime = Random.Range(0.35f, 0.55f);
+                ep.startSize = Random.Range(0.12f, 0.2f);
+                ep.startColor = L.DeathDustColor;
+                ps.Emit(ep, 1);
+                LastDeathDust++;
+            }
+            var mote = Color.Lerp(tint, Color.white, L.DeathMoteWhiten); mote.a = 0.9f;
+            for (int i = 0; i < Mathf.Max(0, L.DeathMotes); i++)
+            {
+                var r = Random.insideUnitCircle * 0.35f;
+                ep.position = at + new Vector3(r.x, 0.3f + Random.value * 0.3f, r.y);
+                ep.velocity = new Vector3(r.x * 0.6f, L.DeathMoteRise * Random.Range(0.7f, 1.2f), r.y * 0.6f);
+                ep.startLifetime = L.DeathMoteLife * Random.Range(0.8f, 1.2f);
+                ep.startSize = L.DeathMoteSize * Random.Range(0.7f, 1.3f);
+                ep.startColor = mote;
+                ps.Emit(ep, 1);
+                LastDeathMotes++;
+            }
         }
 
         void SetVisible(bool on)
