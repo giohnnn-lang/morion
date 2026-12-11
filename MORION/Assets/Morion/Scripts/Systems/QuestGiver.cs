@@ -132,10 +132,31 @@ namespace Morion.Systems
                     _state = QState.Done;
                     QuestsCompleted++;
                     _loop.GrantQuestReward(Quest);
+                    SayFarewell();
                     AdvanceLine();
                 }
             }
             RefreshQuestText();
+        }
+
+        // Last thing said when a quest was turned in and the line moves on (self-test reads it).
+        public string LastFarewell { get; private set; } = "";
+
+        // Turned in and a next quest follows: say this quest's done lines (or the NPC's own, e.g. the slime
+        // quest's "동굴 쪽 슬라임킹도 조심하세요!") before offering the next one, so they are not skipped.
+        // At the end of the line nothing changes: the NPC stays Done and Talk() shows the done lines as before.
+        void SayFarewell()
+        {
+            var next = QuestCatalog.Find(Quest.NextQuestId);
+            if (next == null || next == Quest) return;
+            string[] done = Lines(QState.Done);
+            if (done == null) return;
+            foreach (var line in done)
+            {
+                if (string.IsNullOrEmpty(line)) continue;
+                _loop.Log($"【{NpcName}】 {line}");
+                LastFarewell = line;
+            }
         }
 
         // Turned in: move to the next quest of the line, if any.
