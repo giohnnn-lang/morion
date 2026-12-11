@@ -42,6 +42,11 @@ namespace Morion.Data
         public float UiOpen = 0.3f;
         public float UiDeny = 0.4f;
         public float Buy = 0.5f;
+        [Tooltip("Tiny chime as each kill orb reaches her; a quick stream climbs in pitch by OrbPitchStep per orb up to OrbPitchMax.")]
+        public float Orb = 0.12f;
+        public float OrbPitchStep = 0.035f;
+        public float OrbPitchMax = 1.4f;
+        public float OrbMinGap = 0.04f;
 
         public static SfxProfile LoadOrDefault()
         {

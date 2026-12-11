@@ -192,6 +192,8 @@ namespace Morion.Systems
                 float Coin(float lt) => lt < 0f ? 0f : (Sin(1568f, lt) * 0.5f + Sin(2093f, lt) * 0.35f + Sin(3307f, lt) * 0.15f) * Dec(lt, 0.07f);
                 return Coin(t) + Coin(t - 0.09f) * 0.85f;
             });
+            // Orb: a small glassy chime (two partials, fast decay).
+            Make("orb", 0.12f, t => (Sin(1760f, t) * 0.6f + Sin(2640f, t) * 0.3f + Sin(3520f, t) * 0.1f) * Dec(t, 0.035f));
             return Clips.Count;
         }
 
@@ -247,6 +249,17 @@ namespace Morion.Systems
             bool run = speed >= P.StepRunSpeed;
             float pitch = (side == 0 ? 1f - P.StepPitchSplit * 0.5f : 1f + P.StepPitchSplit * 0.5f) * (run ? 1.05f : 1f);
             Play("step", run ? P.StepRun : P.Step, pitch);
+        }
+
+        static float _lastOrb = -1f, _orbPitch = 1f;
+        public static void PlayOrb()
+        {
+            var P = Profile;
+            float now = Time.unscaledTime;
+            if (now - _lastOrb < P.OrbMinGap) return;
+            _orbPitch = now - _lastOrb < 0.35f ? Mathf.Min(P.OrbPitchMax, _orbPitch + P.OrbPitchStep) : 1f;
+            _lastOrb = now;
+            Play("orb", P.Orb, _orbPitch);
         }
 
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
