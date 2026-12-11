@@ -95,6 +95,7 @@ namespace Morion
             t.supportRichText = true; t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
             go.GetComponent<Outline>().effectColor = new Color(0, 0, 0, 0.85f);
+            UiSkin.Text(t);
             return t;
         }
 
@@ -104,14 +105,16 @@ namespace Morion
             s.Root = Rect(name, parent, anchor, pos, new Vector2(size, size));
             s.Frame = s.Root.gameObject.AddComponent<Image>();
             s.Frame.raycastTarget = false;
-            s.Back = Fill("Back", s.Root, 2f).gameObject.AddComponent<Image>();
+            bool skin = UiSkin.On;
+            s.Back = Fill("Back", s.Root, skin ? 3f : 2f).gameObject.AddComponent<Image>();
             s.Back.color = new Color(0.06f, 0.05f, 0.10f, 0.95f); s.Back.raycastTarget = false;
-            s.Icon = Fill("Icon", s.Root, 3f).gameObject.AddComponent<RawImage>();
+            s.Icon = Fill("Icon", s.Root, skin ? Mathf.Max(4f, size * 0.07f) : 3f).gameObject.AddComponent<RawImage>();
             s.Icon.raycastTarget = false;
             s.Shade = Fill("Shade", s.Root, 3f);
             s.Shade.anchorMax = new Vector2(1, 0); // height set by SetShade
             var shadeImg = s.Shade.gameObject.AddComponent<Image>();
-            shadeImg.color = new Color(0.02f, 0.02f, 0.06f, 0.72f); shadeImg.raycastTarget = false;
+            shadeImg.color = skin ? new Color(0.16f, 0.09f, 0.08f, 0.62f) : new Color(0.02f, 0.02f, 0.06f, 0.72f); shadeImg.raycastTarget = false;
+            UiSkin.Slot(s.Frame, s.Back, shadeImg);
             int fs = Mathf.Max(11, Mathf.RoundToInt(size * 0.2f));
             s.TopLeft = Label("TL", s.Root, fs, TextAnchor.UpperLeft, Vector2.zero, Vector2.one);
             s.TopRight = Label("TR", s.Root, fs, TextAnchor.UpperRight, Vector2.zero, Vector2.one);
@@ -122,10 +125,15 @@ namespace Morion
         // 0 = no shade, 1 = fully covered (from the bottom up).
         public void SetShade(float frac) => Shade.anchorMax = new Vector2(1, Mathf.Clamp01(frac));
 
+        // Skill art is painted on a square tile with its own dark border: show only the inner picture.
+        public bool CardCrop;
+        const float CropInset = 0.085f;
+
         public void Set(Texture2D icon, Color frame, Color tint)
         {
             Icon.texture = icon; Icon.enabled = icon != null; Icon.color = tint;
-            Frame.color = frame;
+            Icon.uvRect = CardCrop && UiSkin.On ? new Rect(CropInset, CropInset, 1f - 2f * CropInset, 1f - 2f * CropInset) : new Rect(0, 0, 1, 1);
+            Frame.color = UiSkin.SoftFrame(frame);
         }
     }
 }

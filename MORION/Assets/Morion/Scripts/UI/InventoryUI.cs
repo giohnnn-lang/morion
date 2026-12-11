@@ -52,6 +52,34 @@ namespace Morion
                 _equipLabels[i] = IconSlot.Label("Text", lr, 16, TextAnchor.MiddleLeft, Vector2.zero, Vector2.one);
             }
             _detailIcon = IconSlot.Create("DetailIcon", p, tl, new Vector2(24, -440), 128);
+            _cellScale = new float[_cells.Length];
+            for (int i = 0; i < _cellScale.Length; i++) _cellScale[i] = 1f;
+            // the panel and its texts come from the scene: skin them here (rounded warm panel, warm labels)
+            UiSkin.Panel(Panel.GetComponent<Image>());
+            foreach (var t in Panel.GetComponentsInChildren<Text>(true))
+            {
+                if (t.transform.parent == Panel.transform) { UiSkin.Text(t); t.text = UiSkin.WarmText(t.text); }
+            }
+        }
+
+        // Selected cell springs up to UiSelectScale (overshooting a touch), the others settle back to 1.
+        float[] _cellScale, _cellVel;
+        public float SelectedCellScale => _cells != null && _cursor >= 0 && _cursor < _cells.Length ? _cells[_cursor].Root.localScale.x : 1f;
+        void AnimateCells(float dt)
+        {
+            if (_cells == null || _cellScale == null || State == null) return;
+            if (_cellVel == null) _cellVel = new float[_cells.Length];
+            var L = UiSkin.Look;
+            float k = Mathf.Max(1f, L.UiSelectSpring);
+            int n = State.Inventory.Count;
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                float want = i == _cursor && i < n ? (UiSkin.On ? L.UiSelectScale : 1.08f) : 1f;
+                // critically under-damped spring: quick, with a small bounce
+                _cellVel[i] += ((want - _cellScale[i]) * k * k - _cellVel[i] * k * 1.1f) * dt;
+                _cellScale[i] += _cellVel[i] * dt;
+                _cells[i].Root.localScale = new Vector3(_cellScale[i], _cellScale[i], 1f);
+            }
         }
 
         GameState State => _player != null && _player.State != null ? _player.State : _preview;
@@ -96,6 +124,7 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.U)) EnhanceSelected();
             _cursor = bag.Count == 0 ? 0 : Mathf.Clamp(_cursor, 0, bag.Count - 1);
             Redraw();
+            AnimateCells(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
         }
 
         ItemInstance Selected
@@ -172,16 +201,16 @@ namespace Morion
                 var slot = GameState.EquipSlots[i];
                 var e = st.GetEquipped(slot);
                 var es = _equipSlots[i];
-                es.Set(IconLibrary.Item(e?.Data), e != null ? IconLibrary.RarityColor(e.Data.Rarity) * 0.9f : new Color(0.3f, 0.3f, 0.36f), Color.white);
+                es.Set(IconLibrary.Item(e?.Data), e != null ? IconLibrary.RarityColor(e.Data.Rarity) * 0.9f : (UiSkin.On ? new Color(0.62f, 0.48f, 0.42f) : new Color(0.3f, 0.3f, 0.36f)), Color.white);
                 es.SetShade(0f);
                 es.TopLeft.text = ""; es.TopRight.text = ""; es.Bottom.text = e != null ? $"Q{e.Quality}{(e.Enhance > 0 ? $" +{e.Enhance}" : "")}" : "";
-                _equipLabels[i].text = $"<color=#AFA8C8>{ItemData.SlotName(slot)}</color>\n" +
-                    (e != null ? Colored(e) : "<color=#777777>(비어 있음)</color>");
+                _equipLabels[i].text = UiSkin.WarmText($"<color=#AFA8C8>{ItemData.SlotName(slot)}</color>\n" +
+                    (e != null ? Colored(e) : "<color=#777777>(비어 있음)</color>"));
             }
 
             var bag = st.Inventory;
             if (BagText != null)
-                BagText.text = $"<b>가방 {bag.Count}/{GameState.InventoryCapacity}</b>   <size=14><color=#9C96B4><color=#7CFF7C>▲</color> 더 좋은 장비 · <color=#FF7070>Lv</color> 레벨 부족</color></size>";
+                BagText.text = UiSkin.WarmText($"<b>가방 {bag.Count}/{GameState.InventoryCapacity}</b>   <size=14><color=#9C96B4><color=#7CFF7C>▲</color> 더 좋은 장비 · <color=#FF7070>Lv</color> 레벨 부족</color></size>");
             for (int i = 0; _cells != null && i < _cells.Length; i++)
             {
                 var c = _cells[i];
@@ -189,10 +218,10 @@ namespace Morion
                 bool sel = it != null && i == _cursor;
                 if (it == null)
                 {
-                    c.Set(null, new Color(0.22f, 0.21f, 0.28f), Color.white);
+                    c.Set(null, UiSkin.On ? new Color(0.5f, 0.38f, 0.33f) : new Color(0.22f, 0.21f, 0.28f), Color.white);
                     c.TopLeft.text = c.TopRight.text = c.Bottom.text = "";
                     c.SetShade(0f);
-                    c.Root.localScale = Vector3.one;
+                    if (!Application.isPlaying) c.Root.localScale = Vector3.one;
                     continue;
                 }
                 bool lowLv = st.Level < it.Data.RequiredLevel;
@@ -202,18 +231,18 @@ namespace Morion
                 c.TopLeft.text = lowLv ? $"<color=#FF7070>Lv{it.Data.RequiredLevel}</color>" : "";
                 c.Bottom.text = $"Q{it.Quality}{(it.Enhance > 0 ? $" +{it.Enhance}" : "")}";
                 c.SetShade(0f);
-                c.Root.localScale = sel ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+                if (!Application.isPlaying) c.Root.localScale = sel ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
                 if (sel) c.Root.SetAsLastSibling();
             }
 
             var cur = Selected;
             if (_detailIcon != null)
             {
-                _detailIcon.Set(IconLibrary.Item(cur?.Data), cur != null ? IconLibrary.RarityColor(cur.Data.Rarity) : new Color(0.3f, 0.3f, 0.36f), Color.white);
+                _detailIcon.Set(IconLibrary.Item(cur?.Data), cur != null ? IconLibrary.RarityColor(cur.Data.Rarity) : (UiSkin.On ? new Color(0.62f, 0.48f, 0.42f) : new Color(0.3f, 0.3f, 0.36f)), Color.white);
                 _detailIcon.SetShade(0f);
                 _detailIcon.TopLeft.text = _detailIcon.TopRight.text = _detailIcon.Bottom.text = "";
             }
-            if (DetailText != null) DetailText.text = Detail(st, cur);
+            if (DetailText != null) DetailText.text = UiSkin.WarmText(Detail(st, cur));
         }
 
         public static string Detail(GameState st, ItemInstance it, string footer = null)

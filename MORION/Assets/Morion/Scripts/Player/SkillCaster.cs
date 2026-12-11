@@ -436,6 +436,7 @@ namespace Morion
             {
                 float x = (i - (Skills.Length - 1) * 0.5f) * SlotStep;
                 _slots[i] = IconSlot.Create($"Skill{i}", row, new Vector2(0.5f, 1f), new Vector2(x, 0), SlotSize);
+                _slots[i].CardCrop = true;
                 var nr = IconSlot.Rect($"Name{i}", row, new Vector2(0.5f, 0f), new Vector2(x, 0), new Vector2(SlotStep, 20));
                 _slotNames[i] = IconSlot.Label("Text", nr, 12, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one);
             }
@@ -479,8 +480,8 @@ namespace Morion
                 bool noMp = st.CurrentMP < effMp;
                 Color frame, tint;
                 string bottom = "";
-                if (jobLock) { frame = new Color(0.25f, 0.24f, 0.3f); tint = new Color(0.32f, 0.32f, 0.36f); bottom = "<color=#9A94B0>직업</color>"; }
-                else if (lvLock) { frame = new Color(0.3f, 0.28f, 0.34f); tint = new Color(0.4f, 0.38f, 0.42f); bottom = $"<color=#FF8A8A>Lv.{s.RequiredLevel}</color>"; }
+                if (jobLock) { frame = new Color(0.36f, 0.28f, 0.26f); tint = new Color(0.42f, 0.37f, 0.35f); bottom = UiSkin.WarmText("<color=#9A94B0>직업</color>"); }
+                else if (lvLock) { frame = new Color(0.42f, 0.32f, 0.29f); tint = new Color(0.5f, 0.44f, 0.41f); bottom = $"<color=#FF8A8A>Lv.{s.RequiredLevel}</color>"; }
                 else if (cd > 0f) { frame = new Color(0.55f, 0.55f, 0.62f); tint = new Color(0.75f, 0.75f, 0.8f); bottom = $"{cd:F1}"; }
                 else if (noMp) { frame = new Color(0.35f, 0.5f, 0.95f); tint = new Color(0.55f, 0.62f, 1f); bottom = "<color=#9CC0FF>MP</color>"; }
                 else { frame = new Color(1f, 0.86f, 0.45f); tint = Color.white; }
@@ -489,7 +490,7 @@ namespace Morion
                 slot.TopLeft.text = s.Slot.ToString();
                 slot.TopRight.text = $"<size=11><color=#A8D0FF>{Mathf.RoundToInt(effMp)}</color></size>";
                 slot.Bottom.text = bottom;
-                _slotNames[i].text = jobLock || lvLock ? $"<color=#8A84A0>{s.DisplayName}</color>" : s.DisplayName;
+                _slotNames[i].text = jobLock || lvLock ? UiSkin.WarmText($"<color=#8A84A0>{s.DisplayName}</color>") : s.DisplayName;
             }
         }
     }
