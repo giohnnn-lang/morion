@@ -11,7 +11,7 @@ namespace Morion.Systems
     // instead of the dusty step; monsters ripple once per WadeStride of travel; anyone standing still in the
     // water sends out a slow ring now and then. Rings are drawn flat on the water with the additive spark
     // material. Tunables: LookProfile.Wade*, SfxProfile.Wade.
-    public class Wading : MonoBehaviour
+    public partial class Wading : MonoBehaviour
     {
         public static Wading Instance { get; private set; }
 
@@ -219,6 +219,7 @@ namespace Morion.Systems
             HeroInWater = false;
             if (L.WadeEnabled && L.WaterEnabled && L.Ponds != null && L.Ponds.Count > 0)
                 foreach (var k in _walkers) Track(k, L, dt);
+            StepDrip(L, dt);
 
             Age(Time.unscaledDeltaTime);
             Draw(L);
@@ -234,7 +235,7 @@ namespace Morion.Systems
             var ai = k.C.IsPlayer ? null : k.C.GetComponent<MonsterAI>();
             bool hidden = k.C.IsDead || (ai != null && ai.Vanished);
             bool inside = !hidden && InWater(p);
-            if (k.C.IsPlayer) HeroInWater = inside;
+            if (k.C.IsPlayer) { HeroInWater = inside; _hero = tr; }
             if (!inside) { k.In = false; k.Travel = 0f; k.Idle = 0f; return; }
             float scale = k.C.IsPlayer ? 1f : Mathf.Max(0.1f, L.WadeMonsterScale);
             float step = move.magnitude;
@@ -267,6 +268,8 @@ namespace Morion.Systems
                 }
             }
         }
+
+        partial void StepDrip(LookProfile L, float dt);
 
         void Age(float dt)
         {
