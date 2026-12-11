@@ -290,3 +290,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - MotionDiag stance 측정: walk 클립 stance 속도 ~0.57m/s(양쪽 지지, 대칭), run 클립 ~2.83m/s(비대칭 stance). 이동속도를 2.6/2.5/2.8로 낮추고 Walk=walk 클립 3.5x, Run=run 클립 1.4x로 stance 기준 매칭. 상태 전이 시간 0.25→0.12s.
 - 플레이테스트 재실행: walk 2.75m/s sprint 4.67m/s 실측, 보행 시트에서 스텝·먼지 확인. 자기테스트 MOTION walkSpeed=3.50 runSpeed=1.40 PASS, 전체 OVERALL PASS.
 - 다음 루프 대기열: 스킬창 위치, 아이템 네모 드롭, 몬스터 접근감.
+
+## 2026-12-11 (계속52) — Duet 모션 디테일 검증·체리픽 (H0~H3·M0~M2·M4)
+- 듀엣 브랜치 `duet/motion-quest`(384897d 기준 12커밋) PC 검증: 빌드 성공(errors=0), addon tests found=10. HMOTION_HOST/FEET(err=0.7cm)/LOOK/BREATH/MOTION·MMOTION·VISUAL_ALIGN 기존 테스트 유지 PASS.
+- 보류 2건: H4 `d3c983c` HMOTION_GAIT lean=False FAIL, M3 `02aca09` MMOTION_SHROOM settle=1.02s FAIL. 통과 10커밋만 visual-upgrade에 체리픽(a81e931..2cd8d7b, 백업 `backup-pre-duet-motion`).
+- 체리픽 후 재검증: 빌드 성공, 자기테스트 OVERALL PASS(addon found=8). 캡처는 옆 카메라 뒤집힘(기존 하니스)으로 발 접지를 눈으로 판정 못 해 FEET 수치로 대체.
