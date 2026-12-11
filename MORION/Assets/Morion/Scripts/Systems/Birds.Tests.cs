@@ -56,7 +56,7 @@ namespace Morion.Systems
             bool ends = !b.Flying;
 
             bool ok = count && high && leaderFront && moves && beats && drawn && ends;
-            results.Add($"LOOK_BIRDS n={n} high={high} V={leaderFront} moved={covered:0.0}m beat={minW:0}..{maxW:0}deg drawn={drawn} ends={ends} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_BIRDS n={n} high={high} V={leaderFront} moved={covered:0.0}m beat={minW:0}..{maxW:0}deg drawn={drawn} instanced={b.Instanced}{(b.InstancingRefused ? "(refused->per-bird)" : "")} ends={ends} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
