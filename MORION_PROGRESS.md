@@ -510,3 +510,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속95) — 착지딥·발소리 재질 빌드 실패로 보류
 - 팁 678dd28 검증: 빌드 실패 CS0619(StepSurfaces.cs:35 GetInstanceID 폐지). 라운드 전체 보류, SHA 41fb0b5 유지.
+
+## 2026-12-11 (계속106) — 먼지 지면색·FEET 블렌드백 수정·넉백 먼지 검증 PASS
+- 팁 855072e: 빌드 성공, FEET PASS(스킵 프레임 포함 판정), OVERALL PASS(found=124). 3커밋 체리픽한다.
