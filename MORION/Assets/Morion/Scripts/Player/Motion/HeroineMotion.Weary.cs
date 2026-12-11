@@ -25,6 +25,7 @@ namespace Morion.Player
             var P = Profile;
             float frac = WearyHpOverride ?? (_body != null && _body.MaxHP > 0f ? _body.HP / _body.MaxHP : 1f);
             float target = P.WearyEnabled ? WearyTarget(frac, P.WearyHpFraction) : 0f;
+            StepRelief(target);
             _weary = Mathf.MoveTowards(_weary, target, dt * Mathf.Max(0.05f, P.WearyFadeRate));
             _slumpNow = 0f;
             if (_weary <= 1e-3f) return;
