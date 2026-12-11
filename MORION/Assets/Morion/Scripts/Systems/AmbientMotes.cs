@@ -22,7 +22,7 @@ namespace Morion.Systems
         readonly List<Tree> _trees = new List<Tree>();
         Scene _scene; bool _sceneSeen;
         Transform _player;
-        float _playerScan, _leafAcc;
+        float _playerScan, _leafAcc, _fireflyTidy;
         float? _previewNight;
         ParticleSystem.Particle[] _buf;
 
@@ -184,6 +184,10 @@ namespace Morion.Systems
             float dayW = 1f - Night;
             Vector3 p = _player.position;
 
+            // fireflies: retire the ones that wandered off or were left behind, then top up around her
+            _fireflyTidy -= Time.unscaledDeltaTime;
+            if (_fireflyTidy <= 0f) { _fireflyTidy = 0.25f; RetireStrayFireflies(p, D); }
+
             // fireflies: keep about FireflyCount * night alive
             int wantF = D.FirefliesEnabled ? Mathf.RoundToInt(D.FireflyCount * Mathf.SmoothStep(0f, 1f, (Night - 0.3f) / 0.5f)) : 0;
             for (int i = 0; i < 3 && _fireflies.particleCount < wantF; i++)
@@ -251,6 +255,30 @@ namespace Morion.Systems
                 }
                 if (_leafAcc > 1f) _leafAcc = 1f;   // all leaves taken: don't bank a burst
             }
+        }
+
+        public int FirefliesRetired { get; private set; }
+
+        void RetireStrayFireflies(Vector3 p, LookProfile D)
+        {
+            int n = _fireflies.particleCount;
+            if (n == 0) return;
+            if (_buf == null || _buf.Length < _fireflies.main.maxParticles) _buf = new ParticleSystem.Particle[_fireflies.main.maxParticles];
+            n = _fireflies.GetParticles(_buf);
+            float slack = Mathf.Max(0f, D.FireflyRecycleSlack);
+            float r = D.FireflyRadius + slack, r2 = r * r;
+            float lo = D.FireflyHeight.x - slack, hi = D.FireflyHeight.y + slack;
+            bool changed = false;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 d = _buf[i].position - p;
+                if (d.x * d.x + d.z * d.z > r2 || d.y < lo || d.y > hi)
+                {
+                    _buf[i].remainingLifetime = 0f;   // tiny and far away: gone between two blinks
+                    changed = true; FirefliesRetired++;
+                }
+            }
+            if (changed) _fireflies.SetParticles(_buf, n);
         }
 
         // Positions of the live particles of one layer (tests). which: 0 fireflies, 1 dust, 2 leaves.
