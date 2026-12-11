@@ -247,3 +247,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 수정: Walk/Run 상태 모두 run 클립 사용 + 재생배율 2.0x/3.0x (HeroineClips.FixLocomotion, PlayerController 상수), 가속/감속 스무딩 0.09→0.05로 단축.
 - 착지 스쿼시 스프링 + 회피 다이브 피치(36도)+홉 아크 + 회피 먼지 추가.
 - 자기테스트 MOTION 추가(walkSpeed=2.00 runSpeed=3.00, 스쿼시 딥 0.919→복귀, 회피 피치 max36) PASS, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속43) — 몬스터 이동 모션 수정 (COMPLETED, GOAL 14 진행 중)
+- MonsterBounce 재작성: 홉 위상을 시간→이동거리 기반으로 전환(종별 스트라이드 길이 fox 1.15m/shroom 0.75m/slime 0.85m/킹 1.5m), 여우 갤럽 피치·버섯 워들 롤·슬라임 스쿼시 홉, 접지 시 먼지 버스트 카운터.
+- 자기테스트 MMOTION 추가(위상 전진·터치다운·여우 피치 max 8.2°·버섯 롤 max 9.7°) PASS, 전체 OVERALL PASS.

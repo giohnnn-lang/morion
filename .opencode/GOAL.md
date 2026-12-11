@@ -302,7 +302,7 @@
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] 주인공 보행: 스트라이드 속도 일치(런 클립 2.0x/3.0x), 착지 스쿼시, 회피 다이브 (MOTION 테스트 PASS)
-  - [ ] 몬스터 이동: 거리 동기 바운스/워들/갤럽 + 접지 먼지 (MONSTER MOTION 테스트 PASS)
+  - [x] 몬스터 이동: 거리 동기 바운스/워들/갤럽 + 접지 먼지 (MONSTER MOTION 테스트 PASS)
   - [ ] 스킬 임펙트: HDR 발광 재질, 캐스트 딜레이 동기, 투사체 트레일·궤적, 플래시 페이드 (SKILLFX 테스트 PASS)
   - [ ] 그래픽: 바람 셰이더(풀/덤불/나무), 그라데이션 하늘+밤 별, (가능하면 SSAO+벤치)
   - [ ] 캡처 검수 + Windows 빌드/자기테스트 OVERALL PASS + 단계별 로컬 커밋
@@ -310,3 +310,4 @@
 ## 증거 (GOAL 14, 진행 중)
 - 진단: MotionDiag — walk 발 후방속도 ~0.75m/s vs 이동 5.4m/s (미끄러짐 원인), run ~2.66m/s.
 - 주인공 모션: MOTION walkSpeed=2.00 runSpeed=3.00 loco=True squashDip=True(0.919/1.000) settled=True dodge=True/False pitch=True(max36.0) done=True PASS, OVERALL PASS (morion_selftest_motion2.log)
+- 몬스터 모션: MMOTION fox=True phase=True pitchMax=8.2 foxRock=True shroomRollMax=9.7 shroomRock=True PASS (morion_selftest_mmotion3.log)

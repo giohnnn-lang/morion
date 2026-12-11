@@ -114,6 +114,7 @@ namespace Morion
             yield return BossBarTest(results);
             DustTest(results);
             yield return MotionTest(results);
+            yield return MonsterMotionTest(results);
             PotionTest(results);
             EnhanceTest(results);
             CodexTest(results);
@@ -376,6 +377,58 @@ namespace Morion
             bool dodgeDone = !ctl.IsDodging;
             bool ok = locoOk && squashDip && squashSettled && pitchOk && dodgeDone;
             results.Add($"MOTION walkSpeed={walkSpeed:F2} runSpeed={runSpeed:F2} loco={locoOk} squashDip={squashDip}({minY:F3}/{restY:F3}) settled={squashSettled} dodge={started}/{again} pitch={pitchOk}(max{maxPitch:F1}) done={dodgeDone} {Verdict(ok)}");
+        }
+
+        // GOAL 14 monster gait: distance-driven phase, touchdown dust counter, fox pitch / shroom roll.
+        static System.Collections.IEnumerator MonsterMotionTest(System.Collections.Generic.List<string> results)
+        {
+            Combat.MonsterBounce FindBounce(string id)
+            {
+                foreach (var b in FindObjectsByType<Combat.MonsterBounce>(FindObjectsInactive.Exclude))
+                {
+                    var ai = b.GetComponent<Combat.MonsterAI>();
+                    if (ai != null && ai.Data != null && ai.Data.Id == id) return b;
+                }
+                return null;
+            }
+            var fox = FindBounce("fox");
+            var shroom = FindBounce("shroom");
+            bool foxPhase = false, foxRock = false, shroomRock = false;
+            float foxPitchMax = 0f, shroomRollMax = 0f;
+            if (fox != null)
+            {
+                int t0 = fox.Touchdowns;
+                float p0 = fox.PhaseForTest;
+                for (int i = 0; i < 35; i++) fox.SimulateTravel(0.1f); // 3.5m in per-frame steps
+                foxPhase = fox.PhaseForTest - p0 > 5f && fox.Touchdowns > t0 + 1;
+                for (int i = 0; i < 40; i++)
+                {
+                    fox.SimulateTravel(0.15f);
+                    yield return null;
+                    if (fox.Visual != null)
+                    {
+                        var e = fox.Visual.localEulerAngles;
+                        foxPitchMax = Mathf.Max(foxPitchMax, Mathf.Abs(Mathf.DeltaAngle(0f, e.x)));
+                    }
+                }
+                foxRock = foxPitchMax > 4f;
+            }
+            if (shroom != null)
+            {
+                for (int i = 0; i < 40; i++)
+                {
+                    shroom.SimulateTravel(0.12f);
+                    yield return null;
+                    if (shroom.Visual != null)
+                    {
+                        var e = shroom.Visual.localEulerAngles;
+                        shroomRollMax = Mathf.Max(shroomRollMax, Mathf.Abs(Mathf.DeltaAngle(0f, e.z)));
+                    }
+                }
+                shroomRock = shroomRollMax > 5f;
+            }
+            bool ok = fox != null && shroom != null && foxPhase && foxRock && shroomRock;
+            results.Add($"MMOTION fox={(fox != null)} phase={foxPhase} pitchMax={foxPitchMax:F1} foxRock={foxRock} shroomRollMax={shroomRollMax:F1} shroomRock={shroomRock} {Verdict(ok)}");
         }
 
         // Potions: heal/refuse-at-full + counts survive a save round-trip.
