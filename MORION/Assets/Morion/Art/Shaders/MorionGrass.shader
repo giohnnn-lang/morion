@@ -31,6 +31,8 @@ Shader "Morion/Grass"
         _PetalWeights ("Petal mix weights A, B, C", Vector) = (0.5, 0.3, 0.2, 0)
         _CenterColor ("Flower centre", Color) = (1, 0.82, 0.3, 1)
         _Wrap ("Light wrap (soft toon)", Range(0, 1)) = 0.6
+        _Backlit ("Sun through blades: strength, tightness", Vector) = (0, 3, 0, 0)
+        _BacklitTint ("Sun-through-blade tint", Color) = (1, 0.95, 0.6, 1)
         _ShadowStrength ("Sun shadow strength", Range(0, 1)) = 0.75
         _Ambient ("Ambient strength", Range(0, 2)) = 1
     }
@@ -60,6 +62,8 @@ Shader "Morion/Grass"
             float _WetSheenPower;
             half _CloudShare;
             half4 _PetalA, _PetalB, _PetalC, _PetalWeights, _CenterColor;
+            float4 _Backlit;
+            half4 _BacklitTint;
         CBUFFER_END
 
         float4 _MorionPlayerPos;   // xyz heroine, w = 1 when present (global)
@@ -74,6 +78,7 @@ Shader "Morion/Grass"
             float3 positionWS : TEXCOORD0;
             half3 color : TEXCOORD1;
             float fog : TEXCOORD2;
+            half h : TEXCOORD3;   // 0 root .. 1 tip
         };
 
         float Hash(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
@@ -148,6 +153,7 @@ Shader "Morion/Grass"
             o.positionCS = TransformWorldToHClip(posWS);
             o.color = c;
             o.fog = ComputeFogFactor(o.positionCS.z);
+            o.h = (half)h;
             return o;
         }
 
@@ -182,6 +188,10 @@ Shader "Morion/Grass"
                 float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
                 half spec = pow(saturate(dot(half3(0, 1, 0), (half3)normalize(l.direction + v))), max(_WetSheenPower, 1.0));
                 col += l.color * (spec * _WetGrass.w * wetF * shadow);
+                // sun shining through the blades when the camera looks toward it, mostly at the thin tips
+                // (CPU mirror: GrassField.BacklitGlow)
+                half back = (half)(pow(saturate(dot(-v, l.direction)), max(_Backlit.y, 0.5)) * _Backlit.x) * i.h * shadow;
+                col += i.color * l.color * _BacklitTint.rgb * back;
                 col = MixFog(col, i.fog);
                 return half4(col, 1);
             }
