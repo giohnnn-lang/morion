@@ -59,9 +59,9 @@ namespace Morion.Combat
         public bool Attacking => _attackStart >= 0f;
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
-        public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _whiff = 0f; _moveVel = Vector3.zero; }
+        public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _whiff = 0f; _gloat = 0f; _moveVel = Vector3.zero; }
         // Self-test: start a real bite at the current target (it can hurt, or whiff if she is evading).
-        public void ForceBiteForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = false; _whiff = 0f; _moveVel = Vector3.zero; }
+        public void ForceBiteForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = false; _whiff = 0f; _gloat = 0f; _moveVel = Vector3.zero; }
 
         // A dodged bite overreaches: the attack runs WhiffExtraSeconds longer with a forward pitch (WhiffPose).
         float _whiff;
@@ -229,6 +229,11 @@ namespace Morion.Combat
                 WhiffPose(M, (t - Windup - Pounce - Recover) / _whiff, out var wo, out var wt);
                 SetPose(1, wo, Vector3.one, wt);
             }
+            else if (_gloat > 0f && t < Windup + Pounce + Recover + _gloat)
+            {
+                GloatPose(M, (t - Windup - Pounce - Recover) / _gloat, out var go, out var gs);   // MonsterAI.Gloat
+                SetPose(1, go, gs, 0f);
+            }
             if (t >= Windup && t < Windup + Pounce)
             {
                 float k = (t - Windup) / Pounce;
@@ -245,11 +250,14 @@ namespace Morion.Combat
                             if (_whiff > 0f) Whiffs++;
                         }
                         else if (victim != null)
+                        {
                             victim.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            StartGloat();   // MonsterAI.Gloat: a couple of pleased hops after the bite
+                        }
                     }
                 }
             }
-            else if (t >= Windup + Pounce + Recover + _whiff) { _attackStart = -1f; _whiff = 0f; ResetPose(); }
+            else if (t >= Windup + Pounce + Recover + _whiff + _gloat) { _attackStart = -1f; _whiff = 0f; _gloat = 0f; ResetPose(); }
         }
 
         private Quaternion _homeRot;
@@ -465,6 +473,7 @@ namespace Morion.Combat
                     _attackStart = Time.time;
                     _attackLanded = false;
                     _whiff = 0f;
+                    _gloat = 0f;
                     _moveVel = Vector3.zero;
                 }
             }
