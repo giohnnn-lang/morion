@@ -239,20 +239,50 @@ namespace Morion
         bool DashStrike(SkillData s, float dmg, string pfx, Combatant best)
         {
             if (best == null) return false;
+            StartCoroutine(DashStrikeRoutine(s, dmg, pfx, best));
+            return true;
+        }
+
+        HeroineMotionProfile _dashProfile;
+        public bool Dashing { get; private set; }
+        public float LastDashSeconds { get; private set; }
+
+        // Travel to the target over a few frames through the CharacterController (collisions kept, the camera
+        // follows smoothly) instead of setting the position in one frame, which read as a teleport.
+        System.Collections.IEnumerator DashStrikeRoutine(SkillData s, float dmg, string pfx, Combatant best)
+        {
+            if (_dashProfile == null) _dashProfile = HeroineMotionProfile.LoadOrDefault();
+            var P = _dashProfile;
             Vector3 dir = (transform.position - best.transform.position); dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) dir = -best.transform.forward;
+            Vector3 start = transform.position;
             Vector3 dest = best.transform.position + dir.normalized * 1.6f;
-            dest.y = transform.position.y;
-            if (_cc != null) _cc.enabled = false;
-            transform.position = dest;
-            if (_cc != null) _cc.enabled = true;
-            transform.rotation = Quaternion.LookRotation((best.transform.position - transform.position).normalized);
+            dest.y = start.y;
+            float dist = Vector3.Distance(start, dest);
+            float dur = Mathf.Clamp(dist / Mathf.Max(1f, P.DashStrikeSpeed), P.DashStrikeSeconds.x, P.DashStrikeSeconds.y);
+            Vector3 face = best.transform.position - start; face.y = 0f;
+            if (face.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(face.normalized);
+            Dashing = true; LastDashSeconds = dur;
+            Combat.CombatFx.Ring(start, s.EffectColor, 0.9f);
+            for (float t = 0f; t < dur; )
+            {
+                t = Mathf.Min(dur, t + Time.deltaTime);
+                float k = t / dur, ease = 1f - (1f - k) * (1f - k);
+                Vector3 want = Vector3.Lerp(start, dest, ease);
+                Vector3 step = want - transform.position; step.y = 0f;
+                if (_cc != null && _cc.enabled) _cc.Move(step); else transform.position += step;
+                yield return null;
+                if (best == null || best.IsDead) break;
+            }
+            Dashing = false;
+            if (best == null || best.IsDead) yield break;
+            Vector3 look = best.transform.position - transform.position; look.y = 0f;
+            if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look.normalized);
             SpawnFlash(transform.position + Vector3.up, 1.4f, s.EffectColor);
             Combat.CombatFx.Ring(transform.position, s.EffectColor, 1.6f);
             Combat.CombatFx.ImpactLight(best.transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
-            float dealt = best.TakeDamage(dmg, best.transform.position - (dest + Vector3.up), 9f, pfx.Contains("CRIT"));
+            float dealt = best.TakeDamage(dmg, best.transform.position - (transform.position + Vector3.up), 9f, pfx.Contains("CRIT"));
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
-            return true;
         }
 
         void HitSphere(Vector3 center, float radius, float raw, string pfx, float knock, SkillData s)

@@ -18,5 +18,9 @@ namespace Morion.Data
         [Tooltip("Space with no direction held dashes the way she faces (otherwise nothing happens).")]
         public bool DodgeWithoutInput = true;
 
+        [Header("Dash strike skill: she dashes to the target instead of appearing next to it")]
+        [Tooltip("Dash speed (m/s); the dash takes distance / speed, clamped to the min..max seconds.")]
+        public float DashStrikeSpeed = 24f;
+        public Vector2 DashStrikeSeconds = new Vector2(0.07f, 0.2f);
     }
 }
