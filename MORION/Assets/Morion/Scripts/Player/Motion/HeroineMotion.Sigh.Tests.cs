@@ -27,6 +27,14 @@ namespace Morion.Player
                 results.Add($"HMOTION_SIGH no heroine/sigh off or time paused (live skipped) due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
+            var body = ctl.GetComponent<Morion.Combat.Combatant>();
+            if (body != null && body.IsDead)
+            {
+                results.Add($"HMOTION_SIGH she is down (live not judged) due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
+                yield break;
+            }
+            // Real monsters chasing her in the suite would keep her on guard: only the test fight counts here.
+            m.GuardIgnoreSceneForTest = true;
             int s0 = m.Sighs;
             m.GuardEngagedForTest = true;
             float r0 = Time.realtimeSinceStartup;
@@ -42,10 +50,11 @@ namespace Morion.Player
                 peak = Mathf.Max(peak, m.SighAmount); low = Mathf.Min(low, m.SighAmount);
                 if (ended && m.Sighs > s0 && m.SighAmount == 0f && peak > 0.9f) break;
             }
+            m.GuardIgnoreSceneForTest = false;
             int got = m.Sighs - s0;
             if (!ended || endSpeed > m.Profile.GuardStandSpeed || reachedW < m.Profile.SighMinGuard)
             {
-                results.Add($"HMOTION_SIGH fight did not end while standing (live not judged) ended={ended} speed={endSpeed:0.00} guard={reachedW:0.00} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
+                results.Add($"HMOTION_SIGH fight did not end while standing (live not judged) ended={ended} speed={endSpeed:0.00} guard={reachedW:0.00} dead={(body != null && body.IsDead)} nowSpeed={m.PlanarSpeed:0.00} dodging={ctl.IsDodging} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
             bool live = got == 1 && peak > 0.9f && low < -0.4f && m.SighAmount == 0f;
