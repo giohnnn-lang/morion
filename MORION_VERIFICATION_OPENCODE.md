@@ -47,6 +47,15 @@
 - 체리픽 완료(visual-upgrade 6c32c83·e892942·386d2eb·0afc4c6), 재검증 OVERALL PASS. 헤드리스에서 "Screen position out of view frustum" 경고가 반복 출력됐으나 테스트는 PASS(비차단).
 - FEET 플레이키 fix `8a13558` (서 있지 않을 때 FAIL하던 테스트를 "not judged"로 PASS 처리): 검증·체리픽(5aa3646) 완료, 재검증 OVERALL PASS. PC 자동 점검은 듀엣의 매시 23분 확인(09~22시) 전에 결과가 올라가도록 완료 시점을 맞춘다.
 
+## Duet 손맛 2차 검증 (F4·F5·L0·L1, 팁 07d7f1f)
+- F4 `8cacb0a` 보스 리코일: MMOTION_BOSS_RECOIL PASS (tip 6.0deg, slide 0.12m). 체리픽 완료(efe0c71).
+- L0 `473959a` 색감: LOOK_GRADE PASS (temp noon 7.0 / dusk 21.0 / night -9.0). 체리픽 완료(ed3a523).
+- L1 `07d7f1f` 화면효과: LOOK_COMBAT PASS (hurt vignette 0.26->0.46, low-HP heartbeat). 체리픽 완료(6bd8b37).
+- F5 `e14100d` 주인공 피격: HMOTION_HITREACT 자체는 PASS(side=7.4deg headYaw=-14.8deg)이나 HMOTION_BREATH 회귀(3회 재현 동일):
+  `[MORION-SELFTEST] HMOTION_BREATH advances=True flinchPeak=1.1deg settled=False wind+=0.15 FAIL`
+  (F5 적용 전 flinchPeak=3.6deg settled=True PASS. Breath.cs 변경은 e14100d에 포함.) → F5 보류. SHA는 규칙대로 8a13558 유지 (팁 07d7f1f ≠ SHA이므로 다음 라운드 시작 전에 F5/BREATH 수정 필요).
+- 재검증(visual-upgrade): 빌드 성공, OVERALL PASS(addon found=20, BREATH 3.6deg 복귀).
+
 ## 비고
 - 좌상단 스탯 박스에서 "가방 3" 줄바꿈이 보이는 기존 현상은 범위 외로 수정하지 않음.
 - 이 보고서는 GitHub 이력에 남겨 듀엣이 직접 읽을 수 있게 한다(핸드오프 파일).

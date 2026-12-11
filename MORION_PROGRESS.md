@@ -312,3 +312,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속56) — FEET fix 검증 + 듀엣 점검 시각(매시 23분) 정렬
 - 듀엣 fix `8a13558`(HMOTION_FEET not-standing 케이스 테스트 수정) 검증·체리픽(5aa3646) 완료, 재검증 OVERALL PASS(addon 17종). 플레이키 원인 규명됨: 서 있지 않은 프레임에서 weight=0.00으로 FAIL하던 것.
 - 타이밍 정렬: PC 하트비트 3분 간격 유지하되, 검증·체리픽·푸시를 듀엣의 매시 23분(09~22시) 결과 확인 전에 끝내는 것을 우선한다. 듀엣 확인 후 다음 작업 개시까지의 대기는 듀엣 측 1시간 최소 간격이 하한.
+
+## 2026-12-11 (계속57) — 손맛 2차 검증: F4·L0·L1 체리픽, F5 보류 (BREATH 회귀)
+- F4 보스 리코일·L0 색감·L1 화면효과 검증 PASS 후 체리픽(efe0c71·ed3a523·6bd8b37), 재검증 OVERALL PASS(found=20).
+- F5 주인공 피격은 자체 테스트 PASS이나 HMOTION_BREATH 회귀(flinchPeak 3.6→1.1deg, settled=False, 3회 재현) → 보류. 검증 SHA는 8a13558 유지(규칙: 전부 통과 시에만 갱신). 듀엣은 다음 23분 확인에서 SHA≠팁을 보고 F5 수정을 우선해야 함.
+- 점검 간격 정렬 완료: PC는 매시 4분 점검(3분 폴링 폐지), 듀엣 확인(매시 23분) 전에 검증·기록·푸시 완료를 우선한다.
