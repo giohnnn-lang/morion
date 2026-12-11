@@ -42,7 +42,8 @@ namespace Morion.Player
                 results.Add($"HMOTION_STRETCH cut by a roll, down or paused (live not judged) frames={frames} {vals} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
-            bool live = got >= 1 && peak > 0.9f && low < -0.1f && m.StretchAmount == 0f;
+            // the let-go dip is brief, so a long frame can step over its bottom (-0.15): -0.05 still shows it
+            bool live = got == 1 && peak > 0.9f && low < -0.05f && m.StretchAmount == 0f;
             bool ok = rule && live;
             results.Add($"HMOTION_STRETCH {vals} due={due} curve={curve} {(ok ? "PASS" : "FAIL")}");
         }
