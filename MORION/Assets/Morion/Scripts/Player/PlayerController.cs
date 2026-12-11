@@ -71,6 +71,15 @@ namespace Morion.Player
         private Vector3 _visualRestPos, _visualRestScale = Vector3.one;
         private Morion.Camera.QuarterViewCamera _follow;
         private bool _wasGrounded = true;
+        JumpGate _jump;
+        bool _jumpFromKey;   // the current jump came from the key, so letting go early may cut it short
+        // Jumps started (key, buffered press or playtest hook) and how many were cut short by an early release (tests).
+        public int Jumps { get; private set; }
+        public int JumpsCut { get; private set; }
+        public float VerticalSpeed => _vy;
+        public bool JumpRising => _jump.Rising;
+        // Remember a jump press (key or tests); it goes now if she may jump, or on touch-down within the buffer.
+        public void QueueJump() { _jump.Press(MP.JumpBufferSeconds); }
         private float _stepTimer;
         public int DustPuffs { get; private set; }
         // Set by HeroineMotion's footfall layer: step dust comes from the real foot plants, not this timer.
@@ -134,10 +143,20 @@ namespace Morion.Player
 
         public bool DebugJump()
         {
-            if (_cc == null || !_cc.isGrounded || (_body != null && _body.IsDead)) return false;
-            _vy = 5.2f;
-            _animator?.SetTrigger("Jump");
+            if (_cc == null || (_body != null && _body.IsDead)) return false;
+            _jump.Tick(0f, _cc.isGrounded, _vy);
+            _jump.Press(1f);
+            if (!_jump.TryConsume(MP.JumpCoyoteSeconds, _vy)) { _jump.BufferLeft = -1f; return false; }
+            StartJump(false);
             return true;
+        }
+
+        void StartJump(bool fromKey)
+        {
+            _vy = MP.JumpSpeed;
+            _jumpFromKey = fromKey;
+            Jumps++;
+            _animator?.SetTrigger("Jump");
         }
 
         void Update()
@@ -200,7 +219,20 @@ namespace Morion.Player
             _dodgeFresh = false;
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
-            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) { _vy = 5.2f; _animator?.SetTrigger("Jump"); }
+            // Coyote time + buffered press (JumpGate): a press a moment after leaving the ground or a moment before
+            // landing still jumps; letting go early while rising cuts the jump short (HeroineMotionProfile.Jump).
+            _jump.Tick(Time.deltaTime, _cc.isGrounded, _vy);
+            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt)) QueueJump();
+            if (menu || (_body != null && _body.IsDead)) _jump.BufferLeft = -1f;
+            if (_jump.TryConsume(MP.JumpCoyoteSeconds, _vy)) StartJump(true);
+            _jump.Age(Time.deltaTime);
+            if (_jumpFromKey && _vy > 0f && !Input.GetKey(KeyCode.LeftAlt))
+            {
+                _vy *= Mathf.Clamp(MP.JumpReleaseCut, 0.2f, 1f);
+                _jumpFromKey = false;
+                if (MP.JumpReleaseCut < 0.999f) JumpsCut++;
+            }
+            if (_vy <= 0f) _jumpFromKey = false;
 
             _dodgeTimer -= Time.deltaTime;
             _dodgeCooldown -= Time.deltaTime;
@@ -225,7 +257,7 @@ namespace Morion.Player
 
             float vyBefore = _vy;
             if (_cc.isGrounded && _vy < 0f) _vy = -1f;
-            _vy += Physics.gravity.y * Time.deltaTime;
+            _vy += Physics.gravity.y * FallGravityScale(_vy, _cc.isGrounded, MP.JumpFallGravityScale) * Time.deltaTime;
             velocity.y = _vy;
             _cc.Move(velocity * Time.deltaTime);
             // footstep + landing dust
@@ -335,6 +367,9 @@ namespace Morion.Player
             _animator?.SetTrigger("Victory");
         }
 
+        // Heavier gravity only while falling through the air (rising and standing keep plain gravity).
+        public static float FallGravityScale(float vy, bool grounded, float scale) => (vy < 0f && !grounded) ? Mathf.Max(1f, scale) : 1f;
+
         // Landing impact feeds the squash spring in LeanBody (also called by tests).
         public void ApplyLandingSquash(float strength)
         {
@@ -442,6 +477,7 @@ namespace Morion.Player
             if (_cc != null) _cc.enabled = true;
             _vy = 0f; _dodgeTimer = 0f;
             _moveVel = _moveAccel = Vector3.zero; _lungeTimer = 0f; _aimTurn = 0f;
+            _jump.Reset(); _jumpFromKey = false;
             if (_follow == null) _follow = FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
             if (_follow != null) _follow.Snap();   // a real warp: cut the camera there instead of sweeping
             var stats = State.ComputeStats();
