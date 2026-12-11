@@ -412,6 +412,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속78) — 팁 76bb82a 빌드 실패 (MonsterBars CS0246)
 - GrassField 오류는 수정 확인됐으나 신규 `MonsterBars.Tests.cs(14,10)` CS0246(AddonSelfTestAttribute 미해석)으로 빌드 실패. 라운드 전체 보류, SHA 4458a57 유지.
 
+## 2026-12-11 (계속85) — HUD수정·잔상·발자국·몬스터처치·피격방향·젖은땅 검증 PASS
+- 팁 d87c9bc: 빌드 성공, HMOTION_FEET 1차 err=3.1cm FAIL 후 재실행 PASS(err=0.0cm) → OVERALL PASS(found=78). 6커밋 체리픽한다.
+
 ## 2026-12-11 (계속84) — 보스인트로·NPC생활·연못·첨벙 검증 PASS
 - 팁 839a203: 빌드 성공, OVERALL PASS(found=69). BOSSINTRO/WADE PASS, 연못 1개 배치 확인. 새싹 인스턴싱 예외는 여전히 보류 사유로 남는다.
 

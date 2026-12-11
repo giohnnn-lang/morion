@@ -245,6 +245,15 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 새싹 원본+성능+수정 포함 6커밋 체리픽 후 SHA를 b9c1331로 갱신 예정.
 
+## Duet HUD수정·잔상·발자국·몬스터처치·피격방향·젖은땅 검증 (팁 d87c9bc, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 HMOTION_FEET err=3.1cm FAIL 후 재실행 PASS(err=0.0cm) → 최종 OVERALL PASS (addon found=78).
+  `[MORION-SELFTEST] LOOK_GHOST quiet=True dodged=True made=7/3 parts=3 peak=7 a=0.03->0.55 spread=1.06 gone=True pooled=7 PASS`
+  `[MORION-SELFTEST] LOOK_WETGROUND full=(1.00,0.16,0.32,0.45) puddleGloss=0.90 dry=0.00 ground=Morion/Ground PASS`
+  `[MORION-SELFTEST] LOOK_DEATH WestShroom vanished=True in 0.80s travel=0.90 moved=0.90 along=True dust=10 motes=8 back=True PASS`
+  `[MORION-SELFTEST] COMBAT_HITDIR math=True dir=True moved=0.03 away=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 6커밋 체리픽 후 SHA를 d87c9bc로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
