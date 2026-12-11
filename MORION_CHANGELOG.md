@@ -99,6 +99,7 @@
 - 올클리어 스팅 적용: 이긴 전투가 끝나면 부드러운 두 코드 화음이 울림. BGMCOMBAT PASS 유지, OVERALL PASS.
 - 보스 BGM 레이어 적용: 보스전 중 오스티나토·현악 팽창·팀파니가 전투 음악 위에 얹힘. BGMCOMBAT PASS, OVERALL PASS 유지.
 - 밤 음악 부드럽게 적용: 어두워지면 잔잔한 루프가 둥글고 부드러워짐. BGMCOMBAT PASS 유지.
+- 보스 슬램 파문·스킬 풀버스트 적용: 슬라임킹 착지가 풀밭에 큰 파문을 보내고 스킬마다 풀반응이 다름. SKILLGRASS/WAVELAND PASS, OVERALL PASS(addon 117종).
 - 풀조각 명중·착지 파문 적용: 몬스터를 때려도 잘린 풀이 튀고, 착지하면 풀밭에 작은 파문이 번짐. CLIPS/WAVELAND PASS, OVERALL PASS(addon 116종).
 - 풀 파문·풀조각 적용: 마무리·회전 스킬이 풀밭에 파문을 보내고, 휘두르면 잘린 풀이 튐. GRASSWAVE/GRASSCLIPS PASS, OVERALL PASS(addon 115종).
 - 몬스터 착지감 적용: 땅 재질별로 발바닥/말랑/먼지색이 달라지는 몬스터 착지감. SURFACE/AIM PASS, OVERALL PASS(addon 109종).
