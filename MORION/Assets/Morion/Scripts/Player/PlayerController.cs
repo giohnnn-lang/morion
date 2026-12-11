@@ -56,6 +56,8 @@ namespace Morion.Player
         private bool _wasGrounded = true;
         private float _stepTimer;
         public int DustPuffs { get; private set; }
+        // Set by HeroineMotion's footfall layer: step dust comes from the real foot plants, not this timer.
+        public bool StepDustFromFeet { get; set; }
         private Vector3 _spawnPos;
         private Quaternion _spawnRot;
         private float _respawnTimer = -1f;
@@ -198,7 +200,7 @@ namespace Morion.Player
             if (groundedNow && flatNow.magnitude > 0.5f)
             {
                 _stepTimer -= Time.deltaTime;
-                if (_stepTimer <= 0f) { EmitDust(2); _stepTimer = sprint ? 0.16f : 0.24f; }
+                if (_stepTimer <= 0f) { if (!StepDustFromFeet) EmitDust(2); _stepTimer = sprint ? 0.16f : 0.24f; }
             }
 
             if (_animator != null)

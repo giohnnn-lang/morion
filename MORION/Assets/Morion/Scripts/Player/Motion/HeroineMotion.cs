@@ -50,6 +50,7 @@ namespace Morion.Player
         partial void AwakeBreath();
         partial void AwakeGait();
         partial void AwakeSwing();
+        partial void AwakeFootfall();
         partial void HurtReact(float dmg, bool crit);   // before HurtBreath: may turn down the generic flinch
         partial void HurtBreath(float dmg, bool crit);
         partial void FilterLocomotion(ref float speed01, float dt);
@@ -61,6 +62,7 @@ namespace Morion.Player
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
         partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
+        partial void StepFootfall(float dt);       // after the pose is final: reads where the feet ended up
         partial void OnDeadFrame();
 
         void Awake()
@@ -76,7 +78,7 @@ namespace Morion.Player
             ResolveBones();
             _prevPos = _root.position;
             _prevYaw = _root.eulerAngles.y;
-            AwakeFootIK(); AwakeLook(); AwakeBreath(); AwakeGait(); AwakeSwing();
+            AwakeFootIK(); AwakeLook(); AwakeBreath(); AwakeGait(); AwakeSwing(); AwakeFootfall();
         }
 
         void OnEnable()
@@ -154,6 +156,7 @@ namespace Morion.Player
                 StepHitReact(dt);
                 StepLook(dt);
                 StepLegIK(dt);
+                StepFootfall(dt);
             }
             CapturePost();
             FramesApplied++;
