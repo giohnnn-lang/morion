@@ -26,7 +26,11 @@ namespace Morion.Systems
             var chest = chestGo.AddComponent<Interactable>();
             chest.RewardGold = 0;
             Vector3 side = hero.right;
-            void Place(float meters) => chestGo.transform.position = hero.position + side * (meters + 0.3f) + Vector3.up * 0.25f;
+            void Place(float meters)
+            {
+                chestGo.transform.position = hero.position + side * (meters + 0.3f) + Vector3.up * 0.25f;
+                Physics.SyncTransforms();   // ClosestPoint must see the moved collider without waiting for a physics step
+            }
 
             Place(1.2f);
             h.ScanNow();
