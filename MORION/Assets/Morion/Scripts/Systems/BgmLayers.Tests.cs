@@ -16,6 +16,8 @@ namespace Morion.Systems
             var P = Sfx.Profile;
             var calm = Bgm.Ensure();
             var layers = BgmLayers.Instance;
+            var bossClip = BgmLayers.BossClip;
+            if (bossClip == null || Bgm.Clip == null || bossClip.samples != Bgm.Clip.samples) why.Add("boss clip length");
             var clip = BgmLayers.CombatClip;
             if (clip == null || Bgm.Clip == null || clip.samples != Bgm.Clip.samples) why.Add("clip length");
             else
@@ -54,7 +56,18 @@ namespace Morion.Systems
                 if (heat < 0.9f) why.Add($"heat {heat:0.00}");
                 if (layers.Combat.volume < P.BgmCombatVolume * 0.8f) why.Add("layer quiet");
                 if (P.BgmCalmInCombat < 1f && calm.volume > P.BgmCalmVolume * (P.BgmCalmInCombat + 0.15f)) why.Add("calm not stepped back");
-                live = $"heat={heat:0.00} layerVol={layers.Combat.volume:0.00} calmVol={calm.volume:0.00} drift={drift:0.000}s resyncs={layers.Resyncs}";
+                float bossDrift = layers.BossDriftSeconds;
+                if (calm.isPlaying && layers.Boss.isPlaying && bossDrift > 0.1f) why.Add($"boss drift {bossDrift:0.00}s");
+                bool bossUp = Morion.BossBarUI.Instance != null && Morion.BossBarUI.Instance.BarVisible;
+                if (P.BgmBossEnabled)
+                {
+                    layers.ForceBossForTest(true);
+                    float b0 = Time.realtimeSinceStartup;
+                    while (Time.realtimeSinceStartup - b0 < P.BgmBossFadeIn + 0.3f) yield return null;
+                    if (layers.BossHeat < 0.9f || layers.Boss.volume < P.BgmBossVolume * 0.8f) why.Add($"boss layer {layers.BossHeat:0.00}");
+                    layers.ForceBossForTest(false);
+                }
+                live = $"bossHeat={layers.BossHeat:0.00} bossBar={bossUp} heat={heat:0.00} layerVol={layers.Combat.volume:0.00} calmVol={calm.volume:0.00} drift={drift:0.000}s resyncs={layers.Resyncs}";
             }
             bool ok = why.Count == 0;
             results.Add($"SFX_BGMCOMBAT {live} {(ok ? "PASS" : string.Join(",", why) + " FAIL")}");
