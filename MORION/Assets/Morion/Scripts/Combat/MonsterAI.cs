@@ -210,11 +210,14 @@ namespace Morion.Combat
             tilt = -M.CrouchTiltDeg * crouch + M.PounceTiltDeg * arc;
         }
 
+        partial void StepPounceLand(float t);
+
         // Crouch back (readable warning, can be dodged), spring forward, settle.
         void RunAttack()
         {
             float t = Time.time - _attackStart;
             var M = Motion;
+            StepPounceLand(t);
             if (t < Windup + Pounce + Recover)
             {
                 AttackPose(M, t, out var po, out var ps, out var pt);
