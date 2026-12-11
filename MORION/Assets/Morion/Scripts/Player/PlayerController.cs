@@ -366,6 +366,7 @@ namespace Morion.Player
             _dodgeTimer = _dodgeLen; _dodgeDir = dir.normalized;
             _dodgeCooldown = _dodgeLen + Mathf.Max(0f, MP.DodgeCooldown);
             _animator?.SetTrigger("Dodge");
+            if (_body != null) _body.Evade(MP.DodgeEvadeSeconds);
             EmitDust(4);
             Sfx.PlayDodge();
             return true;

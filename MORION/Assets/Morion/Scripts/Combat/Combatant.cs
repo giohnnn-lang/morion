@@ -31,7 +31,30 @@ namespace Morion.Combat
 
         public void Init(float maxHP, float defense)
         {
-            MaxHP = maxHP; DefenseStat = defense; HP = maxHP; IsDead = false;
+            MaxHP = maxHP; DefenseStat = defense; HP = maxHP; IsDead = false; _evadeUntil = -1f;
+        }
+
+        // Evade window (the heroine's dodge): attacks that check TryEvade miss while it is open.
+        float _evadeUntil = -1f;
+        public bool Evading => !IsDead && Time.time < _evadeUntil;
+        public int Evaded { get; private set; }
+        public static event System.Action<Combatant> AnyEvaded;
+        public void Evade(float seconds) { if (seconds > 0f) _evadeUntil = Mathf.Max(_evadeUntil, Time.time + seconds); }
+        public void EndEvade() { _evadeUntil = -1f; }
+
+        // Called by an attack about to land: true (and the miss is shown) when the target is evading.
+        public bool TryEvade()
+        {
+            if (!Evading) return false;
+            Evaded++;
+            var F = Feel;
+            var hf = HitFeedback.Instance;
+            Vector3 at = transform.position + Vector3.up * 0.9f;
+            if (hf != null && F.EvadeBurstPuffs > 0) hf.Burst(at, F.EvadeBurstPuffs, F.EvadeBurstColor);
+            if (IsPlayer && F.EvadeShowText && !string.IsNullOrEmpty(F.EvadeText))
+                DamageNumber.Show(at + Vector3.up * 0.6f, F.EvadeText, DamageNumber.NumberKind.Guard);
+            try { AnyEvaded?.Invoke(this); } catch (System.Exception e) { Debug.LogException(e); }
+            return true;
         }
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
