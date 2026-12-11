@@ -19,7 +19,7 @@ MonoBehaviour:
   RewardGold: 220
   RewardItemId: guardian_shield
   RewardItemQuality: 90
-  NextQuestId: 
+  NextQuestId: shroom_cleanse
   TargetName: "\uD480\uC232 \uC5EC\uC6B0"
   CountFromAccept: 1
   BeforeLines:
