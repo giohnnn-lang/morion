@@ -19,6 +19,7 @@ namespace Morion.Camera
             float remaining = Shaking ? _shakeAmp * (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur) : 0f;
             if (amplitude < remaining) return;
             _shakeAmp = amplitude; _shakeDur = duration; _shakeEnd = Time.realtimeSinceStartup + duration;
+            _shakeSeed = Random.Range(0f, 100f);   // each shake takes a different path through the noise
         }
 
         // Trees and houses standing between the camera and the player are drawn as shadow only.
@@ -55,6 +56,58 @@ namespace Morion.Camera
 
         // Brief zoom-in on strong hits.
         public void Punch(float degrees) { _fovKick = Mathf.Max(_fovKick, degrees); }
+
+        // ---- feel: smooth shake + directional kick (tunables in HitFeelData.Camera.cs) ----------------------
+        private Morion.Data.HitFeelData _feel;
+        private Morion.Core.Spring _kx, _ky, _kz;
+        private float _shakeSeed = 0f;
+        Morion.Data.HitFeelData Feel
+        {
+            get
+            {
+                if (_feel == null) _feel = Resources.Load<Morion.Data.HitFeelData>("MorionFeel/HitFeel");
+                if (_feel == null) _feel = ScriptableObject.CreateInstance<Morion.Data.HitFeelData>();
+                return _feel;
+            }
+        }
+        public Vector3 KickOffset => new Vector3(_kx.Value, _ky.Value, _kz.Value);
+
+        // Jolt the camera along a world direction (e.g. the hit direction); springs back on real time.
+        public void Kick(Vector3 worldDir, float meters)
+        {
+            if (meters <= 0f || worldDir.sqrMagnitude < 1e-6f) return;
+            float w = 2f * Mathf.PI * Mathf.Max(0.1f, Feel.KickHz);
+            Vector3 v = worldDir.normalized * meters * w * 2f;   // peak offset ~ meters at damping 0.6
+            _kx.Kick(v.x); _ky.Kick(v.y); _kz.Kick(v.z);
+        }
+
+        // Smooth noise in -1..1 (also used by the self-test).
+        public static float ShakeNoise(float t, float hz, float seed) => Mathf.Clamp(Mathf.PerlinNoise(seed, t * hz) * 2f - 1f, -1f, 1f);
+
+        void ApplyFeel()
+        {
+            var F = Feel;
+            float dt = Time.unscaledDeltaTime;
+            if (dt > 0f)
+            {
+                float hz = Mathf.Max(0.1f, F.KickHz), d = F.KickDamping;
+                _kx.Step(0f, hz, d, dt); _ky.Step(0f, hz, d, dt); _kz.Step(0f, hz, d, dt);
+                transform.position += KickOffset;
+            }
+            if (!Shaking) return;
+            float k = (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur);
+            if (!F.SmoothShake)
+            {
+                transform.position += (transform.right * (Random.value * 2f - 1f) + transform.up * (Random.value * 2f - 1f)) * _shakeAmp * k;
+                return;
+            }
+            float t = Time.realtimeSinceStartup, e = k * k;   // ease out
+            float nx = ShakeNoise(t, F.ShakeNoiseHz, _shakeSeed + 1.3f);
+            float ny = ShakeNoise(t, F.ShakeNoiseHz, _shakeSeed + 7.9f);
+            float nr = ShakeNoise(t, F.ShakeNoiseHz * 0.7f, _shakeSeed + 13.7f);
+            transform.position += (transform.right * nx + transform.up * ny) * _shakeAmp * e;
+            transform.rotation *= Quaternion.Euler(0f, 0f, nr * _shakeAmp * F.ShakeRollDegPerMeter * e);
+        }
 
         void LateUpdate()
         {
@@ -93,11 +146,7 @@ namespace Morion.Camera
             transform.position = look + rot * Vector3.back * Distance;
             transform.rotation = rot;
             HideOccluders();
-            if (Shaking)
-            {
-                float k = (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur);
-                transform.position += (transform.right * (Random.value * 2f - 1f) + transform.up * (Random.value * 2f - 1f)) * _shakeAmp * k;
-            }
+            ApplyFeel();
         }
 
         public void Snap()
