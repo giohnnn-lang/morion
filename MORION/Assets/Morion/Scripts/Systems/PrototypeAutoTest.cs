@@ -16,6 +16,7 @@ namespace Morion
                 if (args[i] == "-morionSelfTest") selfTest = true;
                 if (args[i] == "-morionShots" && i + 1 < args.Length) shotsDir = args[i + 1];
             }
+            if (System.Array.IndexOf(args, "-morionBench") >= 0) { yield return null; yield return RuntimeShots.Benchmark(); Application.Quit(0); yield break; }
             if (shotsDir != null) { yield return null; yield return RuntimeShots.DeathSequence(shotsDir); Application.Quit(0); yield break; }
             if (!selfTest) yield break;
             yield return null; // let PlayerController.Start -> GameLoop.Init run first
@@ -88,6 +89,7 @@ namespace Morion
             KillRewardTest(results);
             yield return FeelTest(results);
             yield return DeathTest(results);
+            yield return CombatTimingTest(results);
             yield return PlayerDeathTest(results);
             yield return NpcIdleTest(results);
             IconTest(results);
@@ -431,6 +433,53 @@ namespace Morion
             bool scaleOk = slime.transform.localScale.y > 0.5f; // pop-in finished (not left squashed)
             bool ok = hidden && took < 2f && respawnData && alive && visible && scaleOk;
             results.Add($"DEATH vanished={hidden} in {took:F2}s respawnData={respawnData} respawned={alive} visible={visible} scale={scaleOk} {Verdict(ok)}");
+        }
+
+        // A monster in reach warns before it hurts, and a player swing lands shortly after the input.
+        static System.Collections.IEnumerator CombatTimingTest(System.Collections.Generic.List<string> results)
+        {
+            yield return new WaitForSecondsRealtime(0.4f);
+            var player = FindAnyObjectByType<Player.PlayerController>();
+            Combat.MonsterAI slime = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.Id == "slime" && !ai.GetComponent<Combat.Combatant>().IsDead) { slime = ai; break; }
+            if (player == null || slime == null) { results.Add("COMBAT_TIMING setup FAIL"); yield break; }
+            var me = player.GetComponent<Combat.Combatant>();
+            var foe = slime.GetComponent<Combat.Combatant>();
+            var cc = player.GetComponent<CharacterController>();
+            var back = player.transform.position;
+            cc.enabled = false;
+            player.transform.position = slime.transform.position + new Vector3(0f, 0f, -1.4f);
+            cc.enabled = true;
+            slime.Bind(player.transform);
+            var full = player.State.ComputeStats();
+            me.Init(full.MaxHP, full.Defense);
+            yield return null;
+            float hp0 = me.HP;
+            // wait for the crouch to start (the monster may still be on cooldown), health must be untouched then
+            float t0 = Time.time;
+            while (slime.PoseScale.y > 0.95f && Time.time - t0 < 3f) yield return null;
+            float crouchAt = Time.time;
+            bool warned = slime.PoseScale.y <= 0.95f && Mathf.Approximately(me.HP, hp0);
+            while (me.HP >= hp0 && Time.time - crouchAt < 1.5f) yield return null;
+            float delay = Time.time - crouchAt;
+            bool bit = me.HP < hp0;
+            Debug.Log($"[MORION-COMBAT] crouchAfter={crouchAt - t0:F2}s hitAfterCrouch={delay:F2}s");
+
+            float foe0 = foe.HP;
+            typeof(Player.PlayerController).GetMethod("DoAttack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(player, new object[] { player.State.ComputeStats() });
+            yield return new WaitForSeconds(0.3f);
+            bool landed = foe.HP < foe0 || foe.IsDead;
+
+            cc.enabled = false;
+            player.transform.position = back;
+            cc.enabled = true;
+            var stats = player.State.ComputeStats();
+            me.Init(stats.MaxHP, stats.Defense);
+            slime.Respawn();
+            yield return new WaitForSeconds(0.5f);
+            results.Add($"COMBAT_TIMING windup={warned} reaction={delay:F2}s monsterHit={bit} swingHit={landed} {Verdict(warned && bit && landed)}");
         }
 
         // B-009: every character's drawn body must sit on its controller (horizontal distance of render bounds center).

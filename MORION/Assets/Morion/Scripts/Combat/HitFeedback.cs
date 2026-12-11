@@ -57,7 +57,13 @@ namespace Morion.Combat
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.06f; r.lengthScale = 1.5f;
-            if (Data.SparkMaterial != null) r.sharedMaterial = Data.SparkMaterial;
+            if (Data.SparkMaterial != null)
+            {
+                // round glowing dots; without a texture the particles show as paper squares
+                var mat = new Material(Data.SparkMaterial);
+                mat.SetTexture("_BaseMap", Morion.Systems.Atmosphere.SoftDot());
+                r.sharedMaterial = mat;
+            }
         }
 
         void OnDamaged(Combatant c, float dmg, bool crit, bool killed)
@@ -80,6 +86,14 @@ namespace Morion.Combat
             FlashRenderers(c, Data.FlashMaterial);
             PunchVisual(c);
             Burst(HitPoint(c), count, col);
+            CombatFx.ImpactLight(HitPoint(c), col, killed ? 7f : crit ? 5f : 3f);
+            if (crit || killed)
+            {
+                CombatFx.Ring(c.transform.position, col, killed ? 2.2f : 1.5f);
+                var main = UnityEngine.Camera.main;
+                var follow = main != null ? main.GetComponent<Morion.Camera.QuarterViewCamera>() : null;
+                if (follow != null) follow.Punch(killed ? 3.5f : 2f);
+            }
         }
 
         public static Vector3 HitPoint(Combatant c)

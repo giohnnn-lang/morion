@@ -82,6 +82,7 @@ namespace Morion.Systems
                 if (dayFactor < 0.25f) col = Color.Lerp(new Color(0.45f, 0.55f, 0.85f), col, dayFactor / 0.25f);
                 _sun.color = col;
             }
+            RenderSettings.fogColor = Color.Lerp(new Color(0.06f, 0.09f, 0.16f), new Color(0.74f, 0.85f, 0.93f), dayFactor);
             _torchBoost = 0.55f + (1f - dayFactor) * 1.15f;
             for (int i = 0; i < _torches.Count; i++) _torches[i].intensity = _torchBase[i] * _torchBoost;
             RenderSettings.ambientIntensity = 0.35f + dayFactor * 0.65f;

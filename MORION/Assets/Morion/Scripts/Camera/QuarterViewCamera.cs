@@ -21,9 +21,49 @@ namespace Morion.Camera
             _shakeAmp = amplitude; _shakeDur = duration; _shakeEnd = Time.realtimeSinceStartup + duration;
         }
 
+        // Trees and houses standing between the camera and the player are drawn as shadow only.
+        private Renderer[] _occluders;
+
+        void HideOccluders()
+        {
+            if (_occluders == null)
+            {
+                var found = new System.Collections.Generic.List<Renderer>();
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+                    for (var t = r.transform; t != null; t = t.parent)
+                        if (t.name.StartsWith("TreeHD_") || t.name.StartsWith("HouseHD") || t.name.StartsWith("RockHD_") || t.name == "CaveHD") { found.Add(r); break; }
+                _occluders = found.ToArray();
+            }
+            Vector3 head = Target.position + Vector3.up * 0.9f;
+            Vector3 toPlayer = head - transform.position;
+            float reach = toPlayer.magnitude - 0.5f;
+            var ray = new Ray(transform.position, toPlayer.normalized);
+            foreach (var r in _occluders)
+            {
+                if (r == null) continue;
+                var b = r.bounds;
+                b.Expand(-0.15f * Mathf.Min(b.size.x, b.size.z));
+                bool blocks = b.Contains(transform.position) || (b.IntersectRay(ray, out float hit) && hit < reach);
+                r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
+
+        private Vector3 _focus, _focusVel, _lead, _leadVel, _lastTarget;
+        private float _baseFov, _fovKick;
+        private UnityEngine.Camera _cam;
+
+        // Brief zoom-in on strong hits.
+        public void Punch(float degrees) { _fovKick = Mathf.Max(_fovKick, degrees); }
+
         void LateUpdate()
         {
             if (Target == null) return;
+            if (_cam == null) { _cam = GetComponent<UnityEngine.Camera>(); if (_cam != null) _baseFov = _cam.fieldOfView; }
+            if (_cam != null)
+            {
+                _fovKick = Mathf.MoveTowards(_fovKick, 0f, Time.unscaledDeltaTime * 14f);
+                _cam.fieldOfView = _baseFov - _fovKick;
+            }
             if (Input.GetMouseButton(1))
             {
                 YawDegrees += Input.GetAxis("Mouse X") * 3f;
@@ -34,9 +74,21 @@ namespace Morion.Camera
             Distance = Mathf.Clamp(Distance - Input.GetAxis("Mouse ScrollWheel") * 2f, 5f, 15f);
 
             Quaternion rot = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
-            Vector3 desired = Target.position + Vector3.up * 1.2f + rot * Vector3.back * Distance;
-            transform.position = Vector3.Lerp(transform.position, desired, Time.deltaTime * 8f);
-            transform.LookAt(Target.position + Vector3.up * 1.2f);
+            // look slightly ahead of where the player is going; teleports snap instead of sweeping
+            Vector3 moved = Target.position - _lastTarget;
+            _lastTarget = Target.position;
+            if (moved.sqrMagnitude > 9f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; }
+            else if (Time.deltaTime > 0.0001f)
+            {
+                moved.y = 0f;
+                Vector3 wanted = Vector3.ClampMagnitude(moved / Time.deltaTime * 0.22f, 1.2f);
+                _lead = Vector3.SmoothDamp(_lead, wanted, ref _leadVel, 0.35f);
+                _focus = Vector3.SmoothDamp(_focus, Target.position, ref _focusVel, 0.12f);
+            }
+            Vector3 look = _focus + _lead + Vector3.up * 1.0f;
+            transform.position = look + rot * Vector3.back * Distance;
+            transform.rotation = rot;
+            HideOccluders();
             if (Shaking)
             {
                 float k = (_shakeEnd - Time.realtimeSinceStartup) / Mathf.Max(0.01f, _shakeDur);
@@ -48,8 +100,11 @@ namespace Morion.Camera
         {
             if (Target == null) return;
             Quaternion rot = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
-            transform.position = Target.position + Vector3.up * 1.2f + rot * Vector3.back * Distance;
-            transform.LookAt(Target.position + Vector3.up * 1.2f);
+            _focus = _lastTarget = Target.position;
+            _lead = _focusVel = _leadVel = Vector3.zero;
+            transform.position = _focus + Vector3.up * 1.0f + rot * Vector3.back * Distance;
+            transform.rotation = rot;
+            if (Application.isPlaying) HideOccluders();
         }
     }
 }

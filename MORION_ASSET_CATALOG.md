@@ -40,6 +40,8 @@
 | A-029 | 던전 횃불 | Tripo HD v3.5 → decimate_fbx.py 3k (Art/Dungeon/MorionTorch_HD_v1.fbx, 원본 ArtSource/TripoDungeonTorch) | ✅ INTEGRATED | 3곳 배치(2.6m), 기존 점광원 유지, 프리미티브 폴/불꽃 렌더러 끔 |
 | A-030 | 동굴 입구 | Tripo HD v3.5 → decimate_fbx.py 12k (Art/Dungeon/MorionCave_HD_v1.fbx, 원본 ArtSource/TripoCave) | ✅ INTEGRATED | 기존 아치 위치(12,10)에 배치(3.9m), 공 모양 바위 렌더러 끔·충돌체 유지. Preview_cave_hd.png |
 | A-031 | 서쪽 표지판 | Tripo HD v3.5 → decimate_fbx.py 4k (Art/Field/MorionSignpost_HD_v1.fbx, 원본 ArtSource/TripoSignpost) | ✅ INTEGRATED | 서쪽 길 입구(-3.4,-4.4)에 배치(1.9m), BoxCollider 포함. Preview_westzone.png |
+| A-032 | 초록 슬라임 | Tripo HD v3.1 (원본 ArtSource/TripoSlime) → bake_lowpoly.py 15k + tint_slime.py (Art/Monsters/MorionSlime_HD_v1.fbx) | ✅ INTEGRATED | 필드·서쪽 슬라임 5마리 교체 |
+| A-033 | 바닥 텍스처(풀·흙·판석·노이즈) | 자체 제작 Tools/make_ground.py (Art/Ground) | ✅ INTEGRATED | 외부 소스 없음 |
 
 ## 금지
 - 출처/라이선스 불명 모델·텍스처 사용, 타 게임 에셋 추출, 저해상도 임시본의 정식 채용.

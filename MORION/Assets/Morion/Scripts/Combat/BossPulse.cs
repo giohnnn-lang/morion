@@ -24,7 +24,12 @@ namespace Morion.Combat
             float sy = 1f + Mathf.Sin(t) * 0.07f;
             float sxz = 1f - Mathf.Sin(t) * 0.045f;
             var punch = _punch != null ? _punch.Factor : Vector3.one;
-            transform.localScale = Vector3.Scale(new Vector3(_baseScale.x * sxz, _baseScale.y * sy, _baseScale.z * sxz), punch);
+            // the imported mesh is tipped upright, so find which of its axes is "up" before squashing
+            Vector3 up = transform.InverseTransformDirection(Vector3.up).normalized;
+            var weight = new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z));
+            var pulse = new Vector3(Mathf.Lerp(sxz, sy, weight.x), Mathf.Lerp(sxz, sy, weight.y), Mathf.Lerp(sxz, sy, weight.z));
+            var hit = new Vector3(Mathf.Lerp(punch.x, punch.y, weight.x), Mathf.Lerp(punch.x, punch.y, weight.y), Mathf.Lerp(punch.x, punch.y, weight.z));
+            transform.localScale = Vector3.Scale(_baseScale, Vector3.Scale(pulse, hit));
         }
     }
 }

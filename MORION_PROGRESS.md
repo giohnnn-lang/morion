@@ -198,3 +198,26 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속24) — GOAL 8 착수: Esc 일시정지 메뉴 (COMPLETED)
 - `UI/PauseMenu.cs`: Esc 토글, timeScale 0/1, MenuState 등록(입력 차단), 계속/저장(GameLoop.SaveNow)/종료 버튼, ↑↓+Enter·클릭 지원. GameLoop.Update에서 Esc 폴링(상점/인벤토리 열려 있으면 양보).
 - 자기테스트 PAUSE PASS + Preview_pause.png 캡처 검수, 25항목 OVERALL PASS.
+
+## 2026-12-11 — 화면 품질 개선 (사용자 피드백 "완전 별로") (COMPLETED)
+- 바닥: 자체 제작 절차 텍스처(Tools/make_ground.py) + Morion/Ground 셰이더(풀 타일·가장자리가 불규칙한 흙길). 던전 바닥 판석.
+- 슬라임 5마리: 임시 구체 → Tripo HD(원본 ArtSource/TripoSlime) 15k 재베이크(Tools/bake_lowpoly.py, tint_slime.py).
+- 카메라 9m→6m·FOV 42, 주인공을 가리는 나무·집·바위는 그림자만 표시. 태양 소프트 섀도, MSAA 4x, 원경 안개.
+- 던전 입구: 벽에 파묻힌 동굴 아치를 정문 앞으로 이동·회전, 임시 회색 구체 제거, 벽 안 나무·바위 정리.
+- 검증: 빌드 성공, 자기테스트 OVERALL PASS, 인게임 캡처(-morionShots). 실기 FPS·드로우콜은 미측정.
+- 재적용: -executeMethod MorionEditor.VisualUpgrade.Apply
+
+## 2026-12-11 (2) — 움직임·타격감·반응·광원 (COMPLETED)
+- 이동 가속/감속, 몸 기울임, 카메라 선행 추적·강타 줌, 공격 자동 조준+전진 스텝(타격 0.09초 지연).
+- 검 궤적·타격 섬광·충격파(CombatFx), 튀어 오르는 데미지 숫자(DamageNumber).
+- 몬스터: 피격 시 휘청, 0.42초 예비 동작 후 덮치기(피할 수 있음), 이동 시 통통·정지 시 호흡.
+- 광원/분위기: 색 보정·블룸, 흐르는 구름 그림자, 꽃가루/반딧불, 나무 흔들림, 밤에 주인공 주변 조명(Atmosphere).
+- 나무·바위 밑 원판 제거, 길 위 풀·바위 정리, 덤불·풀 잎 텍스처 교체(Editor/VisualPolish).
+- 검증: 빌드 성공, 자기테스트 OVERALL PASS(COMBAT_TIMING 추가). 실기 FPS 미측정, 조작감·반딧불은 직접 플레이 확인 필요.
+
+## 2026-12-11 (3) — 머리카락·방향 버그·보스·성능 (COMPLETED)
+- 주인공 머리카락에 결·윤기 베이크(Editor/HeroineHair, 원본 텍스처 보존, 얼굴 제외).
+- 버그: 주인공·여우·버섯·보스가 90도 옆을 보고 이동/공격 → 수정.
+- 버그: 보스 충돌체가 실제 11m 크기라 공중에 뜸, 추격 시 모델이 눕는 회전 → 수정. 받침대는 낮은 원판(충돌 없음).
+- 성능(-morionBench, 창 없이 1080p MSAA4, GTX 1050 Ti/i5-10400): 중앙값 4.4~5.1ms, 상위5% ≤5.6ms. 실제 화면 FPS(HUD 포함)와는 차이 가능.
+- 검증: 자기테스트 OVERALL PASS, 인게임 캡처.

@@ -25,6 +25,11 @@ namespace Morion.Player
         private float _comboWindow;
         private float _skillCd;
         private float _swingT = 1f;
+        private Vector3 _moveVel, _moveAccel;
+        private float _lungeTimer, _lastYaw, _lean, _roll;
+        private Transform _visual;
+        private Quaternion _visualRest = Quaternion.identity;
+        private Morion.Camera.QuarterViewCamera _follow;
         private bool _wasGrounded = true;
         private float _stepTimer;
         public int DustPuffs { get; private set; }
@@ -40,6 +45,9 @@ namespace Morion.Player
             _animator = GetComponentInChildren<Animator>();
             _spawnPos = transform.position;
             _spawnRot = transform.rotation;
+            _visual = transform.Find("Visual");
+            if (_visual != null) _visualRest = _visual.localRotation;
+            _lastYaw = transform.eulerAngles.y;
         }
 
         void Start()
@@ -91,8 +99,8 @@ namespace Morion.Player
 
             // Camera-relative movement (cam yaw from QuarterViewCamera)
             float camYaw = 0f;
-            var cam = FindFirstObjectByType<Morion.Camera.QuarterViewCamera>();
-            if (cam != null) camYaw = cam.YawRadians;
+            if (_follow == null) _follow = FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
+            if (_follow != null) camYaw = _follow.YawRadians;
             Vector3 moveDir = Quaternion.Euler(0f, camYaw * Mathf.Rad2Deg, 0f) * inputDir;
             if (moveDir.sqrMagnitude > 1f) moveDir.Normalize();
 
@@ -117,8 +125,14 @@ namespace Morion.Player
             }
             else
             {
-                velocity = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f);
+                // ease into and out of a run; while swinging, feet stay mostly planted
+                Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f) * (_lungeTimer > -0.12f ? 0.3f : 1f);
+                _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, hasInput ? 0.09f : 0.07f);
+                velocity = _moveVel;
+                if (_lungeTimer > 0f) velocity += transform.forward * 4.2f * (_lungeTimer / 0.14f);
             }
+            if (_dodgeTimer > 0f) _moveVel = velocity;
+            _lungeTimer -= Time.deltaTime;
 
             float vyBefore = _vy;
             if (_cc.isGrounded && _vy < 0f) _vy = -1f;
@@ -142,10 +156,10 @@ namespace Morion.Player
                 _animator.SetFloat("Speed", flat.magnitude / Mathf.Max(0.1f, stats.MoveSpeed));
             }
 
-            if (hasInput && _dodgeTimer <= 0f)
+            if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
             {
                 Quaternion q = Quaternion.LookRotation(moveDir);
-                transform.rotation = Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 12f);
+                transform.rotation = Quaternion.Slerp(transform.rotation, q, 1f - Mathf.Exp(-14f * Time.deltaTime));
             }
 
             if (!menu && Input.GetKeyDown(KeyCode.R)) UsePotion(true);
@@ -171,10 +185,22 @@ namespace Morion.Player
                 float a = _swingT < 1f ? Mathf.Sin(_swingT * Mathf.PI) : 0f;
                 WeaponSocket.localRotation = Quaternion.Euler(-110f * a, 0f, 30f * a * (_comboStep % 2 == 0 ? 1f : -1f));
             }
-            // Wiggle visual: walk bob
-            var visual = transform.Find("Visual");
-            if (visual != null && hasInput && _cc.isGrounded)
-                visual.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * (sprint ? 12f : 9f))) * 0.06f, 0f);
+            LeanBody(stats.MoveSpeed);
+        }
+
+        // Tip forward with speed and bank into turns, like a body with weight.
+        void LeanBody(float moveSpeed)
+        {
+            if (_visual == null || Time.deltaTime <= 0f) return;
+            float yaw = transform.eulerAngles.y;
+            float turn = Mathf.DeltaAngle(_lastYaw, yaw) / Time.deltaTime;
+            _lastYaw = yaw;
+            Vector3 flat = _moveVel; flat.y = 0f;
+            float speed01 = Mathf.Clamp(flat.magnitude / Mathf.Max(0.1f, moveSpeed), 0f, 1.6f);
+            float smooth = 1f - Mathf.Exp(-10f * Time.deltaTime);
+            _lean = Mathf.Lerp(_lean, speed01 * 7f, smooth);
+            _roll = Mathf.Lerp(_roll, Mathf.Clamp(-turn * 0.03f, -10f, 10f) * speed01, smooth);
+            _visual.localRotation = _visualRest * Quaternion.Euler(_lean, 0f, _roll);
         }
 
         // Red potion (R): heal 40% MaxHP. Blue potion (F): restore 40% MaxMP. Refused at full / when empty.
@@ -217,6 +243,7 @@ namespace Morion.Player
             transform.SetPositionAndRotation(_spawnPos, _spawnRot);
             if (_cc != null) _cc.enabled = true;
             _vy = 0f; _dodgeTimer = 0f;
+            _moveVel = _moveAccel = Vector3.zero; _lungeTimer = 0f;
             var stats = State.ComputeStats();
             _body.Init(stats.MaxHP, stats.Defense);
             State.CurrentHP = _body.HP;
@@ -239,6 +266,36 @@ namespace Morion.Player
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
+            AimAtNearest(3.2f);
+            _lungeTimer = 0.14f;
+            StartCoroutine(Strike(swing, raw, crit));
+        }
+
+        // Turn toward the closest living monster so swings connect the way the player means them to.
+        void AimAtNearest(float range)
+        {
+            Combatant best = null;
+            float bestDist = range * range;
+            foreach (var hit in Physics.OverlapSphere(transform.position, range))
+            {
+                var c = hit.GetComponent<Combatant>();
+                if (c == null || c.IsPlayer || c.IsDead) continue;
+                float d = (c.transform.position - transform.position).sqrMagnitude;
+                if (d < bestDist) { best = c; bestDist = d; }
+            }
+            if (best == null) return;
+            Vector3 to = best.transform.position - transform.position; to.y = 0f;
+            if (to.sqrMagnitude < 0.01f) return;
+            transform.rotation = Quaternion.LookRotation(to);
+            if (to.magnitude < 1.3f) _lungeTimer = 0f; // already in reach: no step into the target
+        }
+
+        // The hit lands a beat after the click, when the blade is actually in front.
+        System.Collections.IEnumerator Strike(int swing, float raw, bool crit)
+        {
+            yield return new WaitForSeconds(0.09f);
+            if (_body != null && _body.IsDead) yield break;
+            CombatFx.Slash(transform, swing);
             HitSphere(transform.position + transform.forward * 1.4f, 1.6f, raw, crit ? "CRIT " : "");
         }
 

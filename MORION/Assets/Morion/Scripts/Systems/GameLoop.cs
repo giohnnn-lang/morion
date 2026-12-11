@@ -19,7 +19,6 @@ namespace Morion
         private PlayerController _player;
         private HudController _hud;
         public int SlimeKills { get; private set; }
-        private readonly List<GameObject> _damageTexts = new();
 
         public void Init(PlayerController player)
         {
@@ -230,31 +229,7 @@ namespace Morion
             Debug.Log($"[MORION] {msg}");
         }
 
-        public void SpawnDamageNumber(Vector3 pos, string text)
-        {
-            var go = new GameObject("DmgNum");
-            go.transform.position = pos;
-            var tm = go.AddComponent<TextMesh>();
-            tm.text = text; tm.fontSize = 48; tm.characterSize = 0.08f;
-            tm.color = text.Contains("CRIT") ? new Color(1f, 0.75f, 0.2f) : Color.white;
-            tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-            _damageTexts.Add(go);
-            // face camera each frame in Update via simple lookat in coroutine-less way: store, billboard in LateUpdate
-            Destroy(go, 0.9f);
-        }
-
-        void LateUpdate()
-        {
-            var cam = UnityEngine.Camera.main;
-            if (cam == null) return;
-            for (int i = _damageTexts.Count - 1; i >= 0; i--)
-            {
-                var go = _damageTexts[i];
-                if (go == null) { _damageTexts.RemoveAt(i); continue; }
-                go.transform.position += Vector3.up * Time.deltaTime * 1.2f;
-                go.transform.rotation = cam.transform.rotation;
-            }
-        }
+        public void SpawnDamageNumber(Vector3 pos, string text) => Morion.Combat.DamageNumber.Spawn(pos, text);
     }
 
     public class Interactable : MonoBehaviour
