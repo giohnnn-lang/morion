@@ -225,6 +225,7 @@
 - 통과: LOOK_REGION/AMBIENCE/COMBO/PROMPT/ALERT/RESTORE/FADE 전부 PASS. MMOTION_FOX PASS(hitPitch=-4.2deg).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 새싹(Birds) 2커밋(dd9fd77·a89bb84)은 인스턴싱 가드 수정까지 보류, 나머지 7커밋 체리픽 진행. SHA는 보류로 4458a57 유지.
+- 체리픽 완료(08e938c·75d0791·3d1888f·c92340c·aacfc0b·575a3e5·2a2777b), 재검증 OVERALL PASS(found=65, 예외 0건).
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
