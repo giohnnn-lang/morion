@@ -21,6 +21,8 @@ Shader "Morion/Grass"
         _PushRadius ("Push-away radius (m)", Float) = 0.9
         _PushStrength ("Push-away bend (m)", Float) = 0.35
         _PushOthers ("Bend away from monsters/villagers (m)", Float) = 0.3
+        _WetGrass ("Wet: darken scale, droop (m), sway damp, sheen", Vector) = (1, 0.06, 0.3, 0.3)
+        _WetSheenPower ("Wet sheen tightness", Float) = 18
         _FlowerMode ("Flower clumps (vertex colour marks petals)", Float) = 0
         _PetalA ("Petal colour A", Color) = (1, 0.62, 0.78, 1)
         _PetalB ("Petal colour B", Color) = (1, 0.97, 0.92, 1)
@@ -51,11 +53,14 @@ Shader "Morion/Grass"
             float _SwayAmp, _SwaySpeed, _GustAmp, _PushRadius, _PushStrength, _PushOthers;
             half _Wrap, _ShadowStrength, _Ambient;
             float _FlowerMode;
+            float4 _WetGrass;
+            float _WetSheenPower;
             half4 _PetalA, _PetalB, _PetalC, _PetalWeights, _CenterColor;
         CBUFFER_END
 
         float4 _MorionPlayerPos;   // xyz heroine, w = 1 when present (global)
         float4 _MorionGrassFade;   // x = centre x, y = centre z, z = radius, w = fade width (global)
+        float4 _MorionWet;   // x = wetness 0..1, y = ground grass darken (global, LookDirector.Weather)
         float4 _MorionGrassPushers[6];   // monsters/villagers: xyz feet, w = push radius (0 = unused) (global, GrassField.Pushers)
 
         struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 vcolor : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -88,7 +93,9 @@ Shader "Morion/Grass"
             float ph = dot(root.xz, float2(0.37, 0.29)) + rnd * 6.2831;
             float gust = saturate(sin(dot(root.xz, float2(0.045, 0.03)) - _Time.y * 0.6) * 0.5 + 0.5);
             float w = sin(_Time.y * _SwaySpeed + ph) + 0.4 * sin(_Time.y * _SwaySpeed * 2.3 + ph * 1.7);
-            float sway = (w * _SwayAmp + gust * gust * _GustAmp) * bend * edge;
+            float wet = saturate(_MorionWet.x);
+            float sway = (w * _SwayAmp + gust * gust * _GustAmp) * bend * edge * (1.0 - wet * _WetGrass.z);
+            posWS.y -= wet * _WetGrass.y * bend * edge;   // wet blades droop
             posWS.x += sway;
             posWS.z += sway * 0.55;
 
@@ -129,6 +136,8 @@ Shader "Morion/Grass"
                 c = v.vcolor.a >= 0.9 ? petal * lerp(0.9, 1.08, rnd) : _CenterColor.rgb;
             }
 
+            c *= 1.0 - wet * _MorionWet.y * _WetGrass.x * (1.0 - 0.35 * h);   // darken like the wet ground, tips a little less
+
             o.positionWS = posWS;
             o.positionCS = TransformWorldToHClip(posWS);
             o.color = c;
@@ -162,6 +171,11 @@ Shader "Morion/Grass"
                 shadow = lerp(shadow, 1.0, saturate(MorionDapple(i.positionWS)) * (1.0 - l.shadowAttenuation));
                 half3 lit = l.color * (ndl * shadow) + SampleSH(n) * _Ambient;
                 half3 col = i.color * lit;
+                // soft wet glint toward the sun in rain
+                half wetF = (half)saturate(_MorionWet.x);
+                float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
+                half spec = pow(saturate(dot(half3(0, 1, 0), (half3)normalize(l.direction + v))), max(_WetSheenPower, 1.0));
+                col += l.color * (spec * _WetGrass.w * wetF * shadow);
                 col = MixFog(col, i.fog);
                 return half4(col, 1);
             }
