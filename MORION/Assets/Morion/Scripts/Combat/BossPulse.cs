@@ -11,7 +11,7 @@ namespace Morion.Combat
     // a slow second rhythm), MonsterAI's windup/pounce pose finally shows (crouch back, lunge, land), the
     // landing splats the jelly and throws a dust ring, hits wobble it, and the CharacterController is no
     // longer scaled by the pulse. Without the profile it behaves exactly as before (root scale pulse).
-    public class BossPulse : MonoBehaviour
+    public partial class BossPulse : MonoBehaviour
     {
         public CreatureMotionProfile Profile;
 
@@ -55,8 +55,11 @@ namespace Morion.Combat
                 if (dmg <= 0f || self.IsDead || !Detailed) return;
                 float k = crit ? 1.5f : 1f;
                 _jelly.Kick(-Profile.BossHitJellyKick * k);
-                _wobbleRoll.Kick(Profile.BossHitWobbleKick * k * (Random.value < 0.5f ? -1f : 1f));
-                _wobblePitch.Kick(-Profile.BossHitWobbleKick * 0.5f * k);
+                float wob = Profile.BossHitWobbleKick * k;
+                AdjustHitWobble(ref wob);
+                _wobbleRoll.Kick(wob * (Random.value < 0.5f ? -1f : 1f));
+                _wobblePitch.Kick(-wob * 0.5f);
+                OnHitRecoil(crit);
             };
         }
 
@@ -135,6 +138,7 @@ namespace Morion.Combat
             // World-space pose about the base: offset along heading, tilt about the heading's right axis.
             Vector3 worldOff = (right * poseOff.x + Vector3.up * poseOff.y + fwd * poseOff.z) * P.BossPoseOffsetScale;
             Quaternion d = Quaternion.AngleAxis(poseTilt * P.BossPoseTiltScale + wp + lean, right) * Quaternion.AngleAxis(-wr, fwd);
+            StepRecoil(dt, ref d, ref worldOff);
             Quaternion r = transform.rotation;
             _pivot.localRotation = Quaternion.Inverse(r) * d * r;
             _pivot.localPosition = _pivotLocal + transform.InverseTransformVector(worldOff);
@@ -142,6 +146,11 @@ namespace Morion.Combat
             var w = new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z));
             _pivot.localScale = new Vector3(Mathf.Lerp(sxz, sy, w.x), Mathf.Lerp(sxz, sy, w.y), Mathf.Lerp(sxz, sy, w.z));
         }
+
+        // Optional layers (BossPulse.Recoil.cs).
+        partial void AdjustHitWobble(ref float wobbleKick);
+        partial void OnHitRecoil(bool crit);
+        partial void StepRecoil(float dt, ref Quaternion worldDelta, ref Vector3 worldOffset);
 
         void Slam()
         {
