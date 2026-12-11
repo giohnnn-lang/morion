@@ -113,6 +113,7 @@
 - 물속 타격·풀조각 제외 적용: 연못에서는 풀조각이 아닌 물보라가 튀고 파문이 번짐. WADESTRIKE PASS, OVERALL PASS(addon 122종).
 - 먼지 지면색·넉백 먼지 적용: 회피·착지 먼지와 넉백 미끄럼 먼지가 땅 색을 따르고 물에서는 튀김. FEET/KNOCKDUST PASS, OVERALL PASS(addon 124종).
 - 처치 착지 지면반응 적용: 쓰러진 몬스터의 착지가 땅·물에 따라 다르게 반응. DEATHGROUND PASS, OVERALL PASS(addon 125종).
+- 접지 안정화 적용: 모든 모션 레이어가 접지 깜빡임을 무시해 자세가 흔들리지 않음. GUARD/GROUNDING PASS, OVERALL PASS(addon 138종).
 - 물방울·루트 물튀김 적용: 연못에서 나오면 한동안 물방울이 떨어지고, 연못에 떨어진 루트는 튀며 뜸. WADEDRIP/LOOTWATER PASS, OVERALL PASS(addon 127종).
 - 점프 착지 먼지·회복 호흡·몬스터 놀람 적용: 몬스터 점프 착지에 먼지와 파문, 낫자마자 깊은 한숨, 주인공을 발견하면 흠칫. POUNCELAND/NOTICE/RELIEF PASS, OVERALL PASS(addon 131종).
 - 드롭 흘끗 적용: 근처에 떨어진 아이템을 주인공이 흘끗 봄. LOOKLOOT PASS. 몬스터 점프 착지 먼지는 테스트 실패로 보류.
