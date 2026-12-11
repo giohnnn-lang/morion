@@ -139,3 +139,4 @@
 - 나비 시선 테스트 판정 보정: 이전 프레임 나비 위치 기준으로 판정해 플레이키 제거. LOOKFLY PASS, OVERALL PASS(addon 148종).
 - 몬스터 야간 졸림 적용: 밤이 되면 몬스터가 꾸벅꾸벅졸며 쉴 때 졸음 자세가 됨. DROWSY PASS, OVERALL PASS(addon 149종).
 - 졸림 테스트 프레임별 판정: 가중치를 프레임마다 추적해 정착을 판정, 편차 해소. DROWSY PASS, OVERALL PASS(addon 149종).
+- 몬스터 나비 응시 적용: 쉬고 있는 몬스터가 지나가는 나비를 고개를 들어 바라봄. WATCHFLY PASS, OVERALL PASS(addon 150종).
