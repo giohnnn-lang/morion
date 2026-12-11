@@ -38,7 +38,7 @@ namespace Morion.Systems
         static void Boot()
         {
             if (Instance == null) new GameObject("CloudShadows").AddComponent<CloudShadows>();
-            else Instance._tex = null;   // new scene: find its ground again
+            else { Instance._tex = null; Instance._texScan = 0f; }   // new scene: find its ground again at once
         }
 
         void Awake()
