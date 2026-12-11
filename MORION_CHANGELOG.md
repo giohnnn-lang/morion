@@ -131,3 +131,4 @@
 - 카메라 전투·낮밤 팔레트·동적 해상도 적용: 전투 시 카메라 구도+줌 완화, 낮밤 색감을 프로파일 데이터로, 바쁜 장면에서 해상도를 낮춰 프레임 유지. LOOK_HUD/DAYNIGHT/DYNRES PASS, OVERALL PASS(addon 95종).
 - 몸 기울기 완화·넉백 미끄럼 적용: 선회 속도 필터+스냅 캡으로 흔들림 감소, 피격 시 미끄러지며 멈추고 먼지. BANK/KNOCK PASS, OVERALL PASS(addon 97종).
 - 2027 GOAT 제작 지침서 제정: 미·일 대형사 공개 제작법(공정·툴·AI QA) 전수조사 결과를 MORION 실정 로드맵으로 정리 (`MORION_GOAT_2027_BIBLE.md`).
+- 비 웅크림 적용: 비가 오면 몸을 살짝 숙임. RAINHUNCH PASS, OVERALL PASS(addon 145종).
