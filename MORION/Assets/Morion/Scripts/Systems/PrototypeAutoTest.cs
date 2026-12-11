@@ -58,20 +58,30 @@ namespace Morion
             var jobDefs = Morion.Data.JobDefinitions.CreateAll();
             var swordDef = Morion.Data.JobDefinitions.FindById(jobDefs, Morion.Data.JobDefinitions.SwordfighterId);
             var mageDef = Morion.Data.JobDefinitions.FindById(jobDefs, Morion.Data.JobDefinitions.MageId);
-            bool jobDefsOk = swordDef != null && mageDef != null
+            var archerDef = Morion.Data.JobDefinitions.FindById(jobDefs, Morion.Data.JobDefinitions.ArcherId);
+            bool jobDefsOk = swordDef != null && mageDef != null && archerDef != null
                 && swordDef.AllowsSkill("whirlwind") && swordDef.AllowsSkill("power_slash") && !swordDef.AllowsSkill("fireball")
                 && mageDef.AllowsSkill("fireball") && mageDef.AllowsSkill("holy_light") && !mageDef.AllowsSkill("power_slash")
+                && archerDef.AllowsSkill("multi_shot") && archerDef.AllowsSkill("shadow_strike") && !archerDef.AllowsSkill("whirlwind") && !archerDef.AllowsSkill("holy_light")
                 && swordDef.MeleeDamageMultiplier > mageDef.MeleeDamageMultiplier
-                && mageDef.MagicDamageMultiplier > swordDef.MagicDamageMultiplier;
+                && mageDef.MagicDamageMultiplier > swordDef.MagicDamageMultiplier
+                && archerDef.BasicAttackMultiplier > swordDef.BasicAttackMultiplier
+                && archerDef.BaseStats.AttackSpeed > swordDef.BaseStats.AttackSpeed
+                && archerDef.RequiredLevel == 3;
             var jobState = new Systems.GameState();
             jobState.EnsureDefaultJob(jobDefs);
             jobState.CurrentHP = 65f; // 50% of swordfighter base HP (130)
+            bool archerLocked = !jobState.SwitchJob(archerDef); // Lv.1: required level not met
             bool toMage = jobState.SwitchJob(mageDef);
             bool fracOk = toMage && Mathf.Approximately(jobState.CurrentHP, mageDef.BaseStats.MaxHP * 0.5f);
             var mageStats = jobState.ComputeStats();
             bool mageSave = jobState.ToSave(Vector3.zero).JobId == mageDef.Id;
             bool toSword = jobState.SwitchJob(swordDef);
-            results.Add($"JOBS assets={jobAssets.Length} defsOk={jobDefsOk} switchMage={toMage} fracOk={fracOk} mageSave={mageSave} back={toSword} mageMP={Mathf.RoundToInt(mageStats.MaxMP)} {(jobAssets.Length == 2 && jobDefsOk && toMage && fracOk && mageSave && toSword ? "PASS" : "FAIL")}");
+            jobState.Level = 3;
+            bool toArcher = jobState.SwitchJob(archerDef);
+            bool archerSave = toArcher && jobState.ToSave(Vector3.zero).JobId == archerDef.Id;
+            bool archerFast = toArcher && jobState.ComputeStats().AttackSpeed > swordDef.BaseStats.AttackSpeed;
+            results.Add($"JOBS assets={jobAssets.Length} defsOk={jobDefsOk} lockLv3={archerLocked} switchMage={toMage} fracOk={fracOk} mageSave={mageSave} back={toSword} toArcher={toArcher} archerSave={archerSave} archerFast={archerFast} mageMP={Mathf.RoundToInt(mageStats.MaxMP)} {(jobAssets.Length == 3 && jobDefsOk && archerLocked && toMage && fracOk && mageSave && toSword && toArcher && archerSave && archerFast ? "PASS" : "FAIL")}");
             // Boss presence (dungeon vertical slice)
             var ais = FindObjectsByType<Morion.Combat.MonsterAI>(FindObjectsInactive.Exclude);
             bool hasBoss = false;

@@ -109,7 +109,7 @@ namespace Morion.Systems
         }
 
         public JobData CurrentJob;
-        public readonly System.Collections.Generic.List<string> UnlockedJobIds = new() { JobDefinitions.SwordfighterId, JobDefinitions.MageId };
+        public readonly System.Collections.Generic.List<string> UnlockedJobIds = new() { JobDefinitions.SwordfighterId, JobDefinitions.MageId, JobDefinitions.ArcherId };
 
         public void EnsureDefaultJob(JobData[] available = null)
         {

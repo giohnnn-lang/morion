@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2596b5b301b16314aa1f3b471175bc44, type: 3}
+  m_Name: archer
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.JobData
+  Id: archer
+  DisplayName: "\uAD81\uC218"
+  Description: "\uBE60\uB978 \uC5F0\uC18D \uC0AC\uACA9\uACFC \uD68C\uD53C \uAE30\uB3D9\uC774 \uD2B9\uAE30\uB2E4. \uBA40\uD2F0 \uC560\uB85C\uC6B0\xB7\uADF8\uB9BC\uC790 \uAE09\uC2B5\uC774 \uAC15\uD558\uB2E4. Lv.3\uBD80\uD130 \uC804\uD658 \uAC00\uB2A5."
+  RequiredLevel: 3
+  BaseStats:
+    MaxHP: 110
+    MaxMP: 70
+    Attack: 11
+    Defense: 5
+    CritChance: 0.1
+    MoveSpeed: 5.8
+    AttackSpeed: 1.3
+  GrowthPerLevel:
+    MaxHP: 11
+    MaxMP: 4
+    Attack: 2.8
+    Defense: 1
+    CritChance: 0.006
+    MoveSpeed: 0
+    AttackSpeed: 0.02
+  AllowedSkillIds:
+  - multi_shot
+  - fireball
+  - shadow_strike
+  - ice_nova
+  - barrier
+  BasicAttackMultiplier: 1.3
+  MeleeDamageMultiplier: 0.85
+  MagicDamageMultiplier: 1.35
+  HealMultiplier: 0.9
+  ShieldMultiplier: 1
+  MPCostMultiplier: 0.95
+  CooldownMultiplier: 0.85
+  AccentColor: {r: 0.55, g: 1, b: 0.65, a: 1}

@@ -8,6 +8,7 @@ namespace Morion.Data
     {
         public const string SwordfighterId = "swordfighter";
         public const string MageId = "mage";
+        public const string ArcherId = "archer";
 
         public static JobData[] CreateAll()
         {
@@ -45,7 +46,24 @@ namespace Morion.Data
             mage.CooldownMultiplier = 0.9f;
             mage.AccentColor = new Color(1f, 0.75f, 0.45f);
 
-            return new[] { sword, mage };
+            var archer = ScriptableObject.CreateInstance<JobData>();
+            archer.Id = ArcherId;
+            archer.DisplayName = "궁수";
+            archer.Description = "빠른 연속 사격과 회피 기동이 특기다. 멀티 애로우·그림자 급습이 강하다. Lv.3부터 전환 가능.";
+            archer.RequiredLevel = 3;
+            archer.BaseStats = new StatBlock { MaxHP = 110f, MaxMP = 70f, Attack = 11f, Defense = 5f, CritChance = 0.10f, MoveSpeed = 5.8f, AttackSpeed = 1.30f };
+            archer.GrowthPerLevel = new StatBlock { MaxHP = 11f, MaxMP = 4f, Attack = 2.8f, Defense = 1.0f, CritChance = 0.006f, MoveSpeed = 0f, AttackSpeed = 0.02f };
+            archer.AllowedSkillIds = new[] { "multi_shot", "fireball", "shadow_strike", "ice_nova", "barrier" };
+            archer.BasicAttackMultiplier = 1.30f;
+            archer.MeleeDamageMultiplier = 0.85f;
+            archer.MagicDamageMultiplier = 1.35f;
+            archer.HealMultiplier = 0.9f;
+            archer.ShieldMultiplier = 1.0f;
+            archer.MPCostMultiplier = 0.95f;
+            archer.CooldownMultiplier = 0.85f;
+            archer.AccentColor = new Color(0.55f, 1f, 0.65f);
+
+            return new[] { sword, mage, archer };
         }
 
         public static JobData FindById(JobData[] jobs, string id)

@@ -221,3 +221,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 버그: 보스 충돌체가 실제 11m 크기라 공중에 뜸, 추격 시 모델이 눕는 회전 → 수정. 받침대는 낮은 원판(충돌 없음).
 - 성능(-morionBench, 창 없이 1080p MSAA4, GTX 1050 Ti/i5-10400): 중앙값 4.4~5.1ms, 상위5% ≤5.6ms. 실제 화면 FPS(HUD 포함)와는 차이 가능.
 - 검증: 자기테스트 OVERALL PASS, 인게임 캡처.
+
+## 2026-12-11 (계속38) — GOAL 13 착수: 궁수 직업 (COMPLETED, GOAL 13 진행 중)
+- 궁수(archer, Lv.3 해금) JobData 추가: HP110/MP70/공격11/치명10%/공속1.30, 허용 스킬 멀티 애로우·파이어볼·그림자 급습·아이스 노바·가드 배리어, 기본공격×1.30·마법×1.35·쿨다운×0.85. GameState.UnlockedJobIds에 추가해 Lv 게이트와 함께 전환 가능.
+- JobSetup 재실행으로 archer.asset 생성·씬 Jobs=3 배선. 자기테스트 JOBS 확장(assets=3, Lv.1 잠금 거부, Lv.3 전환·세이브 JobId·공속 우위) PASS, 전체 OVERALL PASS, 빌드 246MB.

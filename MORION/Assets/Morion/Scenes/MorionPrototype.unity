@@ -2128,6 +2128,7 @@ MonoBehaviour:
   Jobs:
   - {fileID: 11400000, guid: eaeae1de629f7b747ac8c576ab4cd032, type: 2}
   - {fileID: 11400000, guid: 2baa391963840934788b3ae8b8bf9cc7, type: 2}
+  - {fileID: 11400000, guid: 19281d0a7ab79554294e770d12be0431, type: 2}
   StartingItemIds:
   - novice_sword
   - novice_shield
