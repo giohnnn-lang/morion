@@ -8,8 +8,8 @@ namespace Morion.Player
 {
     public static class RainHunchTests
     {
-        // HMOTION_RAINHUNCH: the hunch follows the wetness and gives way to her ready stance; live: she is told it
-        // pours until the hunch is full, then that it is dry, and the hunch fades out.
+        // HMOTION_RAINHUNCH: the hunch follows the wetness and gives way to her ready stance; live: with nearby
+        // monsters ignored she is told it pours until the hunch is full, then that it is dry, and the hunch fades out.
         [AddonSelfTest]
         static IEnumerator RainHunchTest(List<string> results)
         {
@@ -25,8 +25,13 @@ namespace Morion.Player
                 yield break;
             }
             float rate = Mathf.Max(0.1f, m.Profile.RainHunchRate), wetW = 0f, dryW = 1f, guardMax = 0f;
+            bool ignored = m.GuardIgnoreSceneForTest;
             try
             {
+                // monsters near her keep her on guard, which rightly cancels the hunch: let the guard go first
+                m.GuardIgnoreSceneForTest = true;
+                float r0 = Time.realtimeSinceStartup, g0 = Time.time;
+                while (m.GuardWeight > 0.02f && Time.time - g0 < 5f && Time.realtimeSinceStartup - r0 < 8f) yield return null;
                 m.RainWetOverride = 1f;
                 float r1 = Time.realtimeSinceStartup, g1 = Time.time;
                 while (Time.time - g1 < 1f / rate + 0.3f && Time.realtimeSinceStartup - r1 < 5f) { yield return null; guardMax = Mathf.Max(guardMax, m.GuardWeight); }
@@ -36,7 +41,7 @@ namespace Morion.Player
                 while (Time.time - g2 < 1f / rate + 0.3f && Time.realtimeSinceStartup - r2 < 5f) yield return null;
                 dryW = m.RainHunchNow;
             }
-            finally { m.RainWetOverride = null; }
+            finally { m.RainWetOverride = null; m.GuardIgnoreSceneForTest = ignored; }
             string vals = $"wet={wetW:0.00} dry={dryW:0.00} guard={guardMax:0.00}";
             if (guardMax > 0.1f)
             {
