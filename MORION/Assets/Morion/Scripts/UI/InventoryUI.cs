@@ -11,7 +11,7 @@ namespace Morion
     // I: open/close · arrows or WASD: move in the bag grid · Enter: equip · X: sell · U: enhance.
     // Shows equipped slots (icon rows), the bag as a 6x4 icon grid, and the selected item's
     // stat change versus what is worn in that slot.
-    public class InventoryUI : MonoBehaviour
+    public partial class InventoryUI : MonoBehaviour
     {
         public static bool IsOpen { get; private set; }
 
@@ -56,6 +56,7 @@ namespace Morion
             for (int i = 0; i < _cellScale.Length; i++) _cellScale[i] = 1f;
             // the panel and its texts come from the scene: skin them here (rounded warm panel, warm labels)
             UiSkin.Panel(Panel.GetComponent<Image>());
+            JuiceLayout();
             foreach (var t in Panel.GetComponentsInChildren<Text>(true))
             {
                 if (t.transform.parent == Panel.transform) { UiSkin.Text(t); t.text = UiSkin.WarmText(t.text); }
@@ -115,6 +116,7 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
 
             var bag = State.Inventory;
+            int cursorBefore = _cursor;
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) _cursor--;
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) _cursor++;
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) _cursor -= Cols;
@@ -123,8 +125,10 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.X)) SellSelected();
             if (Input.GetKeyDown(KeyCode.U)) EnhanceSelected();
             _cursor = bag.Count == 0 ? 0 : Mathf.Clamp(_cursor, 0, bag.Count - 1);
+            if (_cursor != cursorBefore) JuiceCursorMoved();
             Redraw();
             AnimateCells(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
+            AnimateJuice(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
         }
 
         ItemInstance Selected
@@ -144,8 +148,9 @@ namespace Morion
             {
                 _player.ApplyEquipTint();
                 _loop?.Log($"장착: {item.Data.DisplayName} Q{item.Quality}");
+                JuiceEquipped(System.Array.IndexOf(GameState.EquipSlots, item.Data.Slot));
             }
-            else _loop?.Log($"장착 불가: {item.Data.DisplayName} ({reason})");
+            else { _loop?.Log($"장착 불가: {item.Data.DisplayName} ({reason})"); JuiceDenied(); }
         }
 
         public void SellSelected()
@@ -153,7 +158,8 @@ namespace Morion
             var item = Selected;
             if (item == null) return;
             int value = item.SellValue;
-            if (State.Sell(item)) _loop?.Log($"판매: {item.Data.DisplayName} +{value}G");
+            if (State.Sell(item)) { _loop?.Log($"판매: {item.Data.DisplayName} +{value}G"); JuiceSold(); }
+            else JuiceDenied();
         }
 
         // U: enhance the selected bag item. Failure loses gold only — the item is never destroyed.
@@ -166,12 +172,15 @@ namespace Morion
             {
                 case GameState.EnhanceOutcome.Success:
                     Sfx.PlayLevelUp();
+                    JuiceEnhanced();
                     _loop?.Log($"강화 성공! {Colored(item)} -{cost}G (보너스 +{Mathf.RoundToInt((ItemInstance.BonusScale(item.Enhance) - 1f) * 100f)}%)");
                     break;
                 case GameState.EnhanceOutcome.Failed:
+                    JuiceDenied();
                     _loop?.Log($"강화 실패… {item.Data.DisplayName} +{item.Enhance} 유지 -{cost}G (아이템은 안전합니다)");
                     break;
                 default:
+                    JuiceDenied();
                     _loop?.Log($"강화 불가: {item.Data.DisplayName} ({reason})");
                     break;
             }

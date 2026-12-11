@@ -209,6 +209,15 @@ namespace Morion.Systems
                 float shimmer = t < 0.24f ? 0f : (Sin(2093f, t) * 0.12f + Sin(3136f, t) * 0.07f) * Dec(t - 0.24f, 0.22f) * (0.75f + 0.25f * Sin(11f, t));
                 return arp + shimmer;
             });
+            // Equip: a short swish of cloth, then a small metal clasp click.
+            var equipAir = AirNoise(t => Mathf.Lerp(700f, 2600f, Swell(t, 0.16f, 0.4f)), 300f);
+            Make("equip", 0.26f, t =>
+            {
+                float swish = t < 0.16f ? equipAir(t) * Swell(t, 0.16f, 0.4f) * 0.8f : 0f;
+                float ct = t - 0.13f;
+                float clasp = ct < 0f ? 0f : (Sin(2350f, ct) * 0.5f + Sin(3720f, ct) * 0.3f + Noise() * 0.25f) * Dec(ct, 0.018f);
+                return swish + clasp;
+            });
             return Clips.Count;
         }
 
@@ -280,6 +289,7 @@ namespace Morion.Systems
         // frac: how far toward the goal this kill brought the quest (0..1); the tick rises with it.
         public static void PlayQuestTick(float frac) => Play("quest_tick", Profile.QuestTick, 1f + Mathf.Clamp01(frac) * Mathf.Max(0f, Profile.QuestTickRise));
         public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
+        public static void PlayEquip() => Play("equip", Profile.Equip);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
