@@ -115,6 +115,7 @@
 - 먼지 지면색·넉백 먼지 적용: 회피·착지 먼지와 넉백 미끄럼 먼지가 땅 색을 따르고 물에서는 튀김. FEET/KNOCKDUST PASS, OVERALL PASS(addon 124종).
 - 처치 착지 지면반응 적용: 쓰러진 몬스터의 착지가 땅·물에 따라 다르게 반응. DEATHGROUND PASS, OVERALL PASS(addon 125종).
 - 몬스터 둘러보기 적용: 쉬고 있는 몬스터가 가끔 주변을 둘러봄. LOOKAROUND PASS, OVERALL PASS(addon 139종).
+- 추격 포기 피격컷 적용: 포기하려는 몬스터를 때리면 포기가 끊기고 다시 쫓아옴. GIVEUP PASS, OVERALL PASS(addon 144종).
 - 물 털기 적용: 연못에서 나오면 몸을 흔들어 물을 털어냄. WADE PASS, OVERALL PASS(addon 142종).
 - 처치 시선 고정 적용: 쓰러지는 적을 잠시 응시함. LOOKKILL PASS, OVERALL PASS(addon 140종).
 - 동료 쓰러짐 반응 적용: 같은 종의 동료가 쓰러지면 남은 몬스터가 움찔함. FALLEN PASS, OVERALL PASS(addon 141종).
