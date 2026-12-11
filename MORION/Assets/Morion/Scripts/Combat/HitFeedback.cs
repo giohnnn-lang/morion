@@ -73,6 +73,7 @@ namespace Morion.Combat
             if (c.IsPlayer)
             {
                 ShakeCamera(Data.ShakePlayerHit);
+                if (dmg > 0f) KickCamera(c.LastHitDirection, Data.KickPlayerHit);
                 FlashRenderers(c, Data.PlayerFlashMaterial);
                 return;
             }
@@ -83,6 +84,7 @@ namespace Morion.Combat
             Color col = killed ? Data.KillColor : crit ? Data.CritColor : Data.SparkColor;
             HitStop(stop);
             ShakeCamera(shake);
+            KickCamera(c.LastHitDirection, killed ? Data.KickKill : crit ? Data.KickCrit : Data.KickNormal);
             FlashRenderers(c, Data.FlashMaterial);
             PunchVisual(c);
             Burst(HitPoint(c), count, col);
@@ -113,6 +115,13 @@ namespace Morion.Combat
         {
             var cam = UnityEngine.Camera.main != null ? UnityEngine.Camera.main.GetComponent<Morion.Camera.QuarterViewCamera>() : null;
             if (cam != null) cam.Shake(amplitude, Data.ShakeDuration);
+        }
+
+        // Directional jolt along the hit (needs QuarterViewCamera.Kick); no-op without a direction.
+        public void KickCamera(Vector3 dir, float meters)
+        {
+            var cam = UnityEngine.Camera.main != null ? UnityEngine.Camera.main.GetComponent<Morion.Camera.QuarterViewCamera>() : null;
+            if (cam != null) cam.Kick(dir, meters);
         }
 
         public void FlashRenderers(Combatant c, Material overlay)
