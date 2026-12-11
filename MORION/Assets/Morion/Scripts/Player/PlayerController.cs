@@ -79,6 +79,10 @@ namespace Morion.Player
         private Quaternion _spawnRot;
         private float _respawnTimer = -1f;
         const float RespawnDelay = 2.0f; // fall-down anim plays, then respawn at spawn (10% gold lost)
+        // Seconds until the respawn warp while she is down (-1 otherwise), and the moment it happens; ScreenFade
+        // uses both to cover the cut.
+        public float RespawnIn => _respawnTimer;
+        public static event System.Action<PlayerController> Respawned;
 
         void Awake()
         {
@@ -425,6 +429,8 @@ namespace Morion.Player
             _animator?.SetBool("IsDead", false);
             GetComponent<GameLoop>()?.Log($"쓰러졌어요... 마을에서 다시 일어났어요 (골드 -{lost}G)");
             FindAnyObjectByType<HudController>()?.Refresh(this);
+            try { Respawned?.Invoke(this); }
+            catch (System.Exception e) { Debug.LogException(e); }
         }
 
         void DoAttack(Morion.Core.StatBlock stats)
