@@ -49,6 +49,9 @@ namespace Morion.Combat
         partial void StepSlime(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
         partial void StepFox(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
         partial void StepShroom(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
+        // Shared (all species) hit reaction, MonsterBounce.Recoil.cs.
+        partial void OnHitRecoil(float dmg, bool crit);
+        partial void StepRecoil(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
 
         void Start()
         {
@@ -126,6 +129,7 @@ namespace Morion.Combat
             StepSlime(dt, ref pos, ref euler, ref scale);
             StepFox(dt, ref pos, ref euler, ref scale);
             StepShroom(dt, ref pos, ref euler, ref scale);
+            StepRecoil(dt, ref pos, ref euler, ref scale);
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
             Vector3 pose = _ai != null ? _ai.PoseScale : Vector3.one;
@@ -135,7 +139,7 @@ namespace Morion.Combat
             Visual.localScale = Vector3.Scale(Vector3.Scale(scale, pose), punch);
         }
 
-        void OnHit(float dmg, bool crit) { OnHitSlime(dmg, crit); OnHitFox(dmg, crit); OnHitShroom(dmg, crit); }
+        void OnHit(float dmg, bool crit) { OnHitSlime(dmg, crit); OnHitFox(dmg, crit); OnHitShroom(dmg, crit); OnHitRecoil(dmg, crit); }
 
         void Measure(Vector3 v, float dt)
         {
