@@ -19,20 +19,25 @@ namespace Morion.Combat
                 && MonsterBounce.WindedStep(0.9f, true, 1f, 0.25f, 0.12f) == 1f && MonsterBounce.WindedStep(0.05f, false, 1f, 0.25f, 0.12f) == 0f;
 
             string live = "no live creature (not judged)"; bool liveOk = true;
-            MonsterBounce pick = null;
+            MonsterBounce pick = null; float pickGap = -1f;
+            var hero = Object.FindAnyObjectByType<Morion.Player.PlayerController>();
             if (Time.timeScale >= 0.05f)
                 foreach (var b in Object.FindObjectsByType<MonsterBounce>(FindObjectsInactive.Exclude))
                 {
                     var c = b.GetComponent<Combatant>();
-                    if (b.Visual == null || b.Profile == null || !b.Profile.WindedEnabled || (c != null && c.IsDead)) continue;
-                    pick = b; break;
+                    var ai = b.GetComponent<MonsterAI>();
+                    if (b.Visual == null || b.Profile == null || !b.Profile.WindedEnabled || (c != null && c.IsDead) || (ai != null && ai.Vanished)) continue;
+                    float gap = hero != null ? Vector3.Distance(hero.transform.position, b.transform.position) : 0f;
+                    if (gap > pickGap) { pickGap = gap; pick = b; }   // the one farthest from her is the least likely to be hit meanwhile
                 }
             if (pick != null)
             {
                 // judged frame by frame: each frame the weight must take one WindedStep from the last, and the breath
                 // rate must be the calm rate times the drowsy and winded multipliers of that frame
                 var P = pick.Profile;
-                float worstW = 0f, worstRate = 0f, peak = 0f, after = 1f; int frames = 0;
+                var body = pick.GetComponent<Combatant>();
+                var mai = pick.GetComponent<MonsterAI>();
+                float worstW = 0f, worstRate = 0f, peak = 0f, after = 1f; int frames = 0, gone = 0;
                 try
                 {
                     foreach (bool chase in new[] { true, false })
@@ -45,6 +50,9 @@ namespace Morion.Combat
                         {
                             yield return null;
                             if (Time.deltaTime <= 0f) continue;
+                            // another self-test may kill, hide or disable it meanwhile: its Update skips those frames
+                            if (pick == null || !pick.isActiveAndEnabled || (body != null && body.IsDead) || (mai != null && mai.Vanished))
+                            { gone++; if (pick == null) break; prev = pick.WindedWeight; continue; }
                             float want = MonsterBounce.WindedStep(prev, chase, Time.deltaTime, P.WindedGainPerSecond, P.WindedRecoverPerSecond);
                             worstW = Mathf.Max(worstW, Mathf.Abs(pick.WindedWeight - want));
                             float rate = P.BreathRate * Mathf.Lerp(1f, P.DrowsyBreathRateMul, pick.DrowsyWeight) * Mathf.Lerp(1f, P.WindedBreathRateMul, pick.WindedWeight);
@@ -52,15 +60,15 @@ namespace Morion.Combat
                             prev = pick.WindedWeight;
                             frames++;
                         }
+                        if (pick == null) break;
                         if (chase) peak = pick.WindedWeight; else after = pick.WindedWeight;
                     }
                 }
-                finally { pick.WindedChasingOverride = null; }
-                var body = pick.GetComponent<Combatant>();
-                bool notJudged = (body != null && body.IsDead) || frames < 10;
+                finally { if (pick != null) pick.WindedChasingOverride = null; }
+                bool notJudged = pick == null || gone > 0 || frames < 10;
                 float wantPeak = Mathf.Min(1f, 1.5f * P.WindedGainPerSecond);
                 liveOk = notJudged || (worstW < 1e-3f && worstRate < 1e-3f && Mathf.Abs(peak - wantPeak) < 0.1f && after < 0.02f);
-                live = (notJudged ? "died or paused (not judged) " : "") + $"{pick.SpeciesId} track={worstW:0.0000} rate={worstRate:0.0000} frames={frames} peak={peak:0.00}/{wantPeak:0.00} after={after:0.00}";
+                live = (notJudged ? "died, hidden or paused (not judged) " : "") + $"{(pick != null ? pick.SpeciesId : "gone")} gone={gone} track={worstW:0.0000} rate={worstRate:0.0000} frames={frames} peak={peak:0.00}/{wantPeak:0.00} after={after:0.00}";
             }
             bool ok = rule && liveOk;
             results.Add($"MMOTION_WINDED rule={rule} {live} {(ok ? "PASS" : "FAIL")}");
