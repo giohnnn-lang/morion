@@ -361,6 +361,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속69) — L12 연못 물 보류 (셰이더 미발견)
 - 팁 84074aa 빌드 성공이나 LOOK_WATER shader=missing/live=0 FAIL. 플레이어 빌드 셰이더 포함 등록 필요. SHA c1a45db 유지, 판정 선푸시 완료.
 
+## 2026-12-11 (계속71) — L12 fix2도 실패, 보류 지속
+- 팁 081976e 재검증: 빌드 성공, LOOK_WATER shader=BAD Morion/Water/unsupported + live=0(list empty) FAIL 지속. L12 보류, SHA c1a45db 유지.
+
 ## 2026-12-11 (계속70) — L13 통과·체리픽, L12 물은 unsupported로 보류 지속
 - 팁 d9f9f7d 재검증: 빌드 성공, LOOK_SHAFTS PASS. LOOK_WATER는 shader=BAD Morion/Water/unsupported로 여전히 FAIL(live=0). L13만 체리픽한다.
 

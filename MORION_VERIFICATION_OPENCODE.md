@@ -142,6 +142,12 @@
 - 판정: L13 통과(체리픽 진행), L12 보류(셰이더 이름은 찾으나 unsupported 판정 + live pond 0). SHA c1a45db 유지.
 - L13 체리픽(b371e14) 완료, 재검증 OVERALL PASS(found=33).
 
+## Duet L12 fix2 검증 (팁 081976e, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=34), FAIL은 LOOK_WATER 1건 지속:
+  `[MORION-SELFTEST] LOOK_WATER shader=BAD Morion/Water/unsupported up=True built=True lift=0.04 covers in=True out=False live=0(list empty) FAIL`
+- 판정: L12 보류 지속 (fix2 후에도 unsupported + live pond 0). 체리픽 없이 판정만 푸시, SHA c1a45db 유지.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
