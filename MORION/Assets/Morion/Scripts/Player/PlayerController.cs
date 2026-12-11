@@ -226,7 +226,7 @@ namespace Morion.Player
             _cc.Move(velocity * Time.deltaTime);
             // footstep + landing dust
             bool groundedNow = _cc.isGrounded;
-            if (groundedNow && !_wasGrounded && vyBefore < -2f) { EmitDust(7); ApplyLandingSquash(Mathf.Clamp01(-vyBefore / 8f)); }
+            if (groundedNow && !_wasGrounded && vyBefore < -2f) { EmitDust(7); ApplyLandingSquash(Mathf.Clamp01(-vyBefore / 8f)); Sfx.PlayLand(Mathf.Clamp01(-vyBefore / 8f)); }
             _wasGrounded = groundedNow;
             Vector3 flatNow = velocity; flatNow.y = 0f;
             if (groundedNow && flatNow.magnitude > 0.5f)
@@ -310,6 +310,7 @@ namespace Morion.Player
             _dodgeCooldown = _dodgeLen + Mathf.Max(0f, MP.DodgeCooldown);
             _animator?.SetTrigger("Dodge");
             EmitDust(4);
+            Sfx.PlayDodge();
             return true;
         }
 
@@ -419,6 +420,7 @@ namespace Morion.Player
         void DoAttack(Morion.Core.StatBlock stats)
         {
             int swing = _comboStep;
+            Sfx.PlaySwing(swing);
             if (_animator != null)
             {
                 // play the swing immediately (triggers queued behind the previous action and fired late)

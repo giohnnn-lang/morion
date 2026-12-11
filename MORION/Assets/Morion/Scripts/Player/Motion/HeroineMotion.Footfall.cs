@@ -69,6 +69,7 @@ namespace Morion.Player
             if (side == 0) FootfallsLeft++; else FootfallsRight++;
             Footfall?.Invoke(side, _speed);
             if (_speed < P.FootfallMinSpeed) return;
+            Morion.Systems.Sfx.PlayStep(side, _speed);
             Puff(footPos, _speed >= P.FootfallRunSpeed ? P.FootfallRunPuffs : P.FootfallWalkPuffs);
         }
 

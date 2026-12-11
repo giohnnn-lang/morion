@@ -145,6 +145,7 @@ namespace Morion
             {
                 _loop?.Log($"구매 불가: {ware.Data.DisplayName} — {reason}");
                 _fxRow = _cursor; _shakeT = 0f; _flashT = -1f;
+                Sfx.PlayUiDeny();
                 Redraw();
                 return false;
             }
@@ -152,6 +153,7 @@ namespace Morion
             _loop?.Log($"구매: {ware.Data.DisplayName} Q{ware.Quality} -{price}G → {where}");
             _player?.ApplyEquipTint();
             _fxRow = _cursor; _flashT = 0f; _shakeT = -1f;
+            Sfx.PlayBuy();
             Redraw();
             return true;
         }
