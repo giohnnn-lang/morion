@@ -45,6 +45,8 @@ namespace Morion.Player
         public const float AttackCommit = 0.22f, CastCommit = 0.3f;
         public const float FinisherKnockback = 11f, NormalKnockback = 7.5f;
         public bool IsDodging => _dodgeTimer > 0f;
+        // Fires when a sword swing starts (combo step 0, 1, 2); HeroineMotion.Swing adds wind-up/follow-through.
+        public event System.Action<int> Swung;
         public float DodgePitchAmount { get; private set; }
         private float _squash, _squashVel;
         private Transform _visual;
@@ -385,6 +387,7 @@ namespace Morion.Player
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
             AimAtNearest(3.2f);
             _lungeTimer = 0.14f;
+            Swung?.Invoke(swing);
             StartCoroutine(Strike(swing, raw, crit));
         }
 
