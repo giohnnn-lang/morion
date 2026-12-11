@@ -352,6 +352,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속66) — L10 꽃밭 검증 PASS, 단독 체리픽
 - L10 `9f39b85` LOOK_FLOWERS PASS(cached=670 drawn=346). MOTES(outside=6)·OUTLINE 실패 지속으로 팁 전체는 FAIL. L10만 체리픽해 재검증한다.
 
+## 2026-12-11 (계속67) — L7 fix2도 실패, 보류 지속
+- 팁 0e81809 재검증: 빌드 성공, OVERALL FAIL(found=32). LOOK_OUTLINE near=1.00 hint=0.00(none, player=same) before=on far=off opened=off — fix 후에도 하이라이트가 선택되지 않음. L7 보류, SHA a902437 유지.
+
 ## 2026-12-11 (계속67) — L8/L9/L11 통과, L7만 보류
 - 팁 e15e87a 재검증: LOOK_MOTES PASS(outside=0), LOOK_FRAMING·LOOK_AUTUMN PASS. 남은 실패는 LOOK_OUTLINE(near=1.00/hint=0.00) 1건으로 L7 fix 후에도 동일.
 - L8·L9·L11+수정 체리픽 진행, L7 보류. SHA a902437 유지.

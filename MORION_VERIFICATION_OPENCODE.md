@@ -118,6 +118,9 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: L8·L9·L11 통과(체리픽 진행), L7만 보류(아웃라인 테스트가 far/opened까지 도달하지 못함 — 상호작용 판정 경로 확인 필요). SHA는 L7 보류로 a902437 유지.
 - 체리픽 완료(f7c59b8·a6de124·2b76d0d·410feb7), 재검증 OVERALL PASS(found=31).
+- L7 fix2 `0e81809` 재검증: 빌드 성공이나 LOOK_OUTLINE 여전히 FAIL (진단 확장됨):
+  `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.00(target 0.35, none, player=same) before=on far=off opened=off FAIL`
+  L7 보류 지속. SHA a902437 유지.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
