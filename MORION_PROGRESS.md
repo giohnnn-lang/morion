@@ -447,3 +447,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속87) — 스킬북·연기·바람 라운드: 구름 폴리지만 보류
 - 팁 3c7ef29: 빌드 성공, LOOK_CLOUDS(grass tex=False/share=0)만 2회 재현 FAIL. FEET는 재실행 PASS. 구름 폴리지 2커밋을 제외하고 13커밋 체리픽한다.
+
+## 2026-12-11 (계속92) — 스윙조준·풀역광·점프게이트 검증 PASS
+- 팁 fa8c3a2: 빌드 성공, BACKLIT/AIM/JUMP PASS, OVERALL PASS(found=102). 4커밋 체리픽한다.

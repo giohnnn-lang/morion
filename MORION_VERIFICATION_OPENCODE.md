@@ -316,6 +316,14 @@
   `Assets\Morion\Scripts\Systems\GrassField.Backlit.Tests.cs(40,23): error CS0234: The type or namespace name 'main' does not exist in the namespace 'Morion.Camera' (are you missing a using directive or an assembly reference?)`
 - 판정: 라운드 전체 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). `UnityEngine.Camera.main` 참조로 고친 fix 커밋 대기. SHA 8e3431b 유지.
 
+## Duet 스윙조준·풀역광·점프게이트 검증 (팁 fa8c3a2, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=102).
+  `[MORION-SELFTEST] LOOK_GRASSBACKLIT mat=True (0.45,3.0) into=0.45 half=0.159 side=0.000 behind=0.00 root=0.00 liveTip=0.000 PASS`
+  `[MORION-SELFTEST] HMOTION_AIM front=2.00 back=2.56 turn 120deg -> 7.7deg at strike, biggest frame step 7deg PASS`
+  `[MORION-SELFTEST] HMOTION_JUMP coyote/buffer 30-144fps ok live went=True again=False landed=True rise=1.32 want=1.38 profile speed=5.2 coyote=0.10 buffer=0.12 cut=0.60 fall=1.20 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 4커밋 체리픽 후 SHA를 fa8c3a2로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
