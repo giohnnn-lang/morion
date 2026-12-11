@@ -472,6 +472,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속100) — 피격 도발 검증 PASS
 - 팁 fe2ea66: 빌드 성공, TOUCHSFX 1차 FAIL 후 재실행 OVERALL PASS(found=111). PROVOKE PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속101) — 콤뱃BGM·TOUCHSFX 판정수정·팩콜 검증 PASS
+- 팁 71e6b6d: 빌드 성공, PACKCALL/BGMCOMBAT PASS, OVERALL PASS(found=113). 3커밋 체리픽한다.
+
 ## 2026-12-11 (계속98) — KNOCK 테스트 수정 검증 PASS
 - 팁 aacc028: 빌드 성공, AIM 1차 FAIL 후 재실행 OVERALL PASS(found=108). KNOCK slid 1.08m PASS. 1커밋 체리픽한다.
 
