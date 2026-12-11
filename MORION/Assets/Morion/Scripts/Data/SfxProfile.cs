@@ -61,6 +61,8 @@ namespace Morion.Data
         public float BossIntro = 0.7f;
         [Tooltip("A step in pond water: a soft splash with a bubble or two.")]
         public float Wade = 0.22f;
+        [Tooltip("Opening a treasure chest: a short wooden creak, then a bright rising chime.")]
+        public float Chest = 0.5f;
 
         [Header("Ambience: a quiet sound bed that follows the area she is in (see LookProfile.Regions)")]
         public bool AmbienceEnabled = true;
