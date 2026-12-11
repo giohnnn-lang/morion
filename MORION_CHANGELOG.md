@@ -79,6 +79,7 @@
 - 꽃밭 L10 (Duet 협업): 초원 패치에 야생화 클럼프. LOOK_FLOWERS PASS, 체리픽 완료. 반딧불(L8)·가을(L9)·아웃라인(L7)은 테스트 실패로 보류 중.
 - 반딧불·가을·프레이밍 L8/L9/L11 적용 완료: 밤 반딧불/낮 먼지/낙엽, 가을 블렌드, 넓은 쿼터뷰 A/B 데이터. MOTES/AUTUMN/FRAMING PASS, OVERALL PASS. 아웃라인(L7)만 보류.
 - 상호작용 아웃라인 L7 적용 완료: 힌트 림 우선순위 수정 후 LOOK_OUTLINE PASS. 톤 라운드(L0~L11) 전체 적용 완료, OVERALL PASS(addon 32종).
+- 이동·UI·효과 라운드 적용: 회피 이징·워프 카메라 컷·대시 이동, 아이템 컷아웃 아이콘+바닥 루트, 스토리북 UI 스킨+HUD 카드+몬스터/보스 바, 장비 외형 표시, 입력 버퍼, 데미지 넘버 v2·사운드·킬 오브·텔레그래프. SKILLFX/BUTTERFLY 포함 OVERALL PASS(addon 52종). 말풍선만 보류.
 - 햇살 샤프트 L13 적용: 가까운 나뭇잎 사이 부드러운 빛줄기. LOOK_SHAFTS PASS, 체리픽 완료. 연못 물(L12)은 셰이더 unsupported로 보류 중.
 - 연못 물 L12 적용 완료: 스타일라이즈드 물 셰이더+프로파일(씬 배치 없음). LOOK_WATER PASS 후 체리픽, OVERALL PASS(addon 34종). 듀엣 팁 전 커밋 반영 완료.
 - 나비 L14 적용: 낮 꽃밭 위를 펄럭이며 주인공이 다가가면 도망감. LOOK_BUTTERFLY PASS, 체리픽 완료 (addon 35종).

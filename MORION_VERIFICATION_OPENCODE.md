@@ -117,6 +117,7 @@
 - 통과 복귀: LOOK_MOTES PASS (outside=0, fix 97e9154 반영), LOOK_FRAMING PASS (on=10.5m/55deg), LOOK_AUTUMN PASS.
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: L8·L9·L11 통과(체리픽 진행), L7만 보류(아웃라인 테스트가 far/opened까지 도달하지 못함 — 상호작용 판정 경로 확인 필요). SHA는 L7 보류로 a902437 유지.
+- (갱신) 이후 L7 적용 완료. 본 라운드 체리픽 27커밋 완료, 재검증 OVERALL PASS(found=52). 말풍선(ea79af2)만 보류, SHA는 4458a57 유지.
 - 체리픽 완료(f7c59b8·a6de124·2b76d0d·410feb7), 재검증 OVERALL PASS(found=31).
 - L7 fix2 `0e81809` 재검증: 빌드 성공이나 LOOK_OUTLINE 여전히 FAIL (진단 확장됨):
   `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.00(target 0.35, none, player=same) before=on far=off opened=off FAIL`
