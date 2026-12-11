@@ -45,6 +45,11 @@ namespace Morion.Player
         public const float AttackCommit = 0.22f, CastCommit = 0.3f;
         public const float FinisherKnockback = 11f, NormalKnockback = 7.5f;
         public bool IsDodging => _dodgeTimer > 0f;
+        Morion.Data.HeroineMotionProfile _mp;
+        Morion.Data.HeroineMotionProfile MP => _mp != null ? _mp : (_mp = (_motion != null && _motion.Profile != null) ? _motion.Profile : Morion.Data.HeroineMotionProfile.LoadOrDefault());
+        float _dodgeLen = DodgeDuration, _dodgeCooldown;
+        // 0 at the start of a dash .. 1 at its end (tests / visuals)
+        public float DodgeProgress => _dodgeTimer > 0f ? 1f - _dodgeTimer / Mathf.Max(0.01f, _dodgeLen) : 1f;
         // Fires when a sword swing starts (combo step 0, 1, 2); HeroineMotion.Swing adds wind-up/follow-through.
         public event System.Action<int> Swung;
         public float DodgePitchAmount { get; private set; }
@@ -163,18 +168,21 @@ namespace Morion.Player
             bool sprint = VirtualMoveActive ? VirtualSprint : Input.GetKey(KeyCode.LeftShift);
 
             // Dodge
-            if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && hasInput)
-                TryStartDodge(moveDir);
+            if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && (hasInput || MP.DodgeWithoutInput))
+                TryStartDodge(hasInput ? moveDir : transform.forward);
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
             if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) { _vy = 5.2f; _animator?.SetTrigger("Jump"); }
 
             _dodgeTimer -= Time.deltaTime;
+            _dodgeCooldown -= Time.deltaTime;
             Vector3 velocity;
             if (_dodgeTimer > 0f)
             {
-                velocity = _dodgeDir * stats.MoveSpeed * 2.6f;
-                if (!hasInput) velocity = transform.forward * stats.MoveSpeed * 2.6f;
+                // fast start, eased out into the run speed (no dead stop, no sudden jump at either end)
+                float p = DodgeProgress, ease = 1f - (1f - p) * (1f - p) * (1f - p);
+                float mul = Mathf.Lerp(MP.DodgeSpeedStart, MP.DodgeSpeedEnd, ease);
+                velocity = _dodgeDir * stats.MoveSpeed * mul;
             }
             else
             {
@@ -211,7 +219,9 @@ namespace Morion.Player
                 CancelActionIntoLocomotion(speed01);
             }
 
-            if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
+            if (_dodgeTimer > 0f && _dodgeDir.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(_dodgeDir), 1f - Mathf.Exp(-20f * Time.deltaTime));
+            else if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
             {
                 Quaternion q = Quaternion.LookRotation(moveDir);
                 transform.rotation = Quaternion.Slerp(transform.rotation, q, 1f - Mathf.Exp(-14f * Time.deltaTime));
@@ -262,8 +272,12 @@ namespace Morion.Player
         // Dodge start (input or tests): dash impulse + dust kick. Returns false while on cooldown.
         public bool TryStartDodge(Vector3 dir)
         {
-            if (_dodgeTimer > 0f || (_body != null && _body.IsDead)) return false;
-            _dodgeTimer = DodgeDuration; _dodgeDir = dir;
+            if (_dodgeTimer > 0f || _dodgeCooldown > 0f || (_body != null && _body.IsDead)) return false;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) dir = transform.forward;
+            _dodgeLen = Mathf.Max(0.05f, MP.DodgeSeconds);
+            _dodgeTimer = _dodgeLen; _dodgeDir = dir.normalized;
+            _dodgeCooldown = _dodgeLen + Mathf.Max(0f, MP.DodgeCooldown);
             _animator?.SetTrigger("Dodge");
             EmitDust(4);
             return true;
@@ -299,10 +313,9 @@ namespace Morion.Player
             float dodgePitch = 0f, hopY = 0f;
             if (_dodgeTimer > 0f)
             {
-                float p = 1f - _dodgeTimer / DodgeDuration;
-                float arc = Mathf.Sin(Mathf.Clamp01(p) * Mathf.PI);
-                dodgePitch = arc * 36f;
-                hopY = arc * 0.16f;
+                float arc = Mathf.Sin(Mathf.Clamp01(DodgeProgress) * Mathf.PI);
+                dodgePitch = arc * MP.DodgePitchDeg;
+                hopY = arc * MP.DodgeHop;
             }
             DodgePitchAmount = dodgePitch;
 
@@ -360,6 +373,8 @@ namespace Morion.Player
             if (_cc != null) _cc.enabled = true;
             _vy = 0f; _dodgeTimer = 0f;
             _moveVel = _moveAccel = Vector3.zero; _lungeTimer = 0f;
+            if (_follow == null) _follow = FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
+            if (_follow != null) _follow.Snap();   // a real warp: cut the camera there instead of sweeping
             var stats = State.ComputeStats();
             _body.Init(stats.MaxHP, stats.Defense);
             State.CurrentHP = _body.HP;
