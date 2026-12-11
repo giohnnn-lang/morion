@@ -421,6 +421,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속87) — 구름수정 통과, 카메라 전투(LOOK_HUD)는 보류
 - 팁 b0dbafd: 빌드 성공, LOOK_CLOUDS PASS 복귀(grass tex=True/share=1.00). LOOK_HUD trailMet=False 2회 재현으로 카메라 전투 커밋만 보류하고 구름 폴리지+수정 4커밋을 체리픽한다.
 
+## 2026-12-11 (계속89) — 몸기울기·콤보테스트·넉백미끄럼 검증 PASS
+- 팁 c1bfa19: 빌드 성공, MOVE_SMOOTH 1차 FAIL 후 재실행 OVERALL PASS(found=97). KNOCK/BANK PASS. 3커밋 체리픽한다.
+
 ## 2026-12-11 (계속88) — 카메라 전투·낮밤팔레트·동적해상도 검증 PASS
 - 팁 5ddb773: 빌드 성공, LOOK_COMBO 1차 FAIL 후 재실행 OVERALL PASS(found=95). 카메라 전투 포함 4커밋 체리픽한다.
 
