@@ -7,8 +7,8 @@ namespace Morion.Systems
     // (hard-coded speed, size and tints) but the grass on top did not, so under a cloud the blades stayed
     // sunny on a shaded floor. This drives both from the same globals (MorionClouds.hlsl):
     // size, wind, tints and cover come from the profile; the drift is integrated here so changing the wind
-    // never makes the clouds jump; the grass samples the ground's own noise texture (_MorionCloudTex) at the
-    // same uv, so the two line up. Rain closes the sky in (CloudRainCover). Tunables: LookProfile.Cloud*.
+    // never makes the clouds jump; ground, grass, trees and water all work out the same cloud pattern in the
+    // shader (MorionCloudNoise), so their shade lines up with no texture to share. Rain closes the sky in (CloudRainCover). Tunables: LookProfile.Cloud*.
     public class CloudShadows : MonoBehaviour
     {
         public static CloudShadows Instance { get; private set; }
@@ -17,16 +17,16 @@ namespace Morion.Systems
         static readonly int OffsetId = Shader.PropertyToID("_MorionCloudOffset");
         static readonly int ShadeId = Shader.PropertyToID("_MorionCloudShade");
         static readonly int SunId = Shader.PropertyToID("_MorionCloudSun");
-        static readonly int TexId = Shader.PropertyToID("_MorionCloudTex");
         static readonly int FoliageId = Shader.PropertyToID("_MorionCloudFoliage");
 
         Vector2 _offset;
-        Texture _tex;
-        float _texScan;
 
         public Vector2 Offset => _offset;
         public Vector4 LastCloud { get; private set; }
-        public bool HasTexture => _tex != null;
+        // The cloud pattern is worked out in the shaders now (MorionCloudNoise), so it is always there. (It used to
+        // be the ground's noise texture, which the build could not hand over: PC LOOK_CLOUDS withTex=0.)
+        public bool HasTexture => true;
+        public string LastScan => "procedural";
         public float LastFoliageShare { get; private set; }
 
         // Share of the cloud tint the foliage takes: none until the ground's texture is shared.
@@ -38,7 +38,6 @@ namespace Morion.Systems
         static void Boot()
         {
             if (Instance == null) new GameObject("CloudShadows").AddComponent<CloudShadows>();
-            else { Instance._tex = null; Instance._texScan = 0f; }   // new scene: find its ground again at once
         }
 
         void Awake()
@@ -65,54 +64,9 @@ namespace Morion.Systems
             return Color.Lerp(L.CloudShadeColor, L.CloudSunColor, k);
         }
 
-        // Where the shared noise came from ("ground", "resources" or "none") and what the last scan saw (self-test diagnostics).
-        public string TextureSource { get; private set; } = "none";
-        public string LastScan { get; private set; } = "";
-
-        void FindTexture()
-        {
-            int grounds = 0, withTex = 0;
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                var m = r.sharedMaterial;
-                if (m == null || m.shader == null || m.shader.name != "Morion/Ground") continue;
-                grounds++;
-                if (!m.HasProperty("_NoiseTex")) continue;
-                var t = m.GetTexture("_NoiseTex");
-                if (t == null) continue;
-                withTex++;
-                if (_tex == null) { _tex = t; TextureSource = "ground"; }
-            }
-            // fallback: a copy of the ground material kept in Resources (same noise asset), so the grass and trees
-            // still get cloud shade when the scene's ground could not hand its texture over
-            if (_tex == null && grounds > 0)
-            {
-                var refMat = Resources.Load<Material>("MorionFeel/CloudNoise");
-                if (refMat != null && refMat.HasProperty("_NoiseTex")) _tex = refMat.GetTexture("_NoiseTex");
-                if (_tex != null)
-                {
-                    TextureSource = "resources";
-                    // the ground had no noise of its own: hand it the same one so its shade lines up with the grass
-                    var mpb = new MaterialPropertyBlock();
-                    foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-                    {
-                        var m = r.sharedMaterial;
-                        if (m == null || m.shader == null || m.shader.name != "Morion/Ground") continue;
-                        r.GetPropertyBlock(mpb); mpb.SetTexture("_NoiseTex", _tex); r.SetPropertyBlock(mpb);
-                    }
-                }
-            }
-            LastScan = $"grounds={grounds} withTex={withTex} src={TextureSource}";
-        }
-
         void Update()
         {
             var L = Look;
-            if (_tex == null)
-            {
-                _texScan -= Time.unscaledDeltaTime;
-                if (_texScan <= 0f) { _texScan = 2f; FindTexture(); }
-            }
             _offset += L.CloudWind * (Time.deltaTime * WindDirector.Current);   // shared wind: gusts and rain speed the clouds
             float wrap = Mathf.Max(1f, L.CloudScale) * 64f;   // the noise tiles every CloudScale m; keep the float small
             if (Mathf.Abs(_offset.x) > wrap) _offset.x -= Mathf.Sign(_offset.x) * wrap;
@@ -122,11 +76,10 @@ namespace Morion.Systems
             var g = CloudGlobal(L, wet);
             LastCloud = g;
             Shader.SetGlobalVector(CloudId, g);
-            Shader.SetGlobalVector(OffsetId, new Vector4(_offset.x, _offset.y, 0f, 0f));
+            Shader.SetGlobalVector(OffsetId, new Vector4(_offset.x, _offset.y, Mathf.Max(0.5f, L.CloudNoiseCells), 0f));
             Shader.SetGlobalColor(ShadeId, L.CloudShadeColor);
             Shader.SetGlobalColor(SunId, L.CloudSunColor);
-            if (_tex != null) Shader.SetGlobalTexture(TexId, _tex);
-            LastFoliageShare = FoliageShare(L, _tex != null);
+            LastFoliageShare = FoliageShare(L, HasTexture);
             Shader.SetGlobalVector(FoliageId, new Vector4(LastFoliageShare, 0f, 0f, 0f));
         }
     }

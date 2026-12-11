@@ -110,7 +110,7 @@ Shader "Morion/Ground"
                     gloss = lerp(gloss, _MorionWet2.z, puddle);
                 }
                 // drifting cloud shade, shared with the grass (MorionClouds.hlsl, CloudShadows.cs)
-                half cloud = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, MorionCloudUV(p)).r;
+                half cloud = MorionCloudNoise(p);
                 albedo *= MorionCloudTint(cloud);
 
                 InputData input = (InputData)0;
