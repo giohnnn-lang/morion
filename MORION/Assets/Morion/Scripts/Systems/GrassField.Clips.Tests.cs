@@ -8,7 +8,7 @@ namespace Morion.Systems
     {
         // LOOK_GRASSCLIPS: a normal swing, the finisher and the spin skill throw GrassClips / Finisher / Skill bits;
         // a spot on the grass field near the heroine counts as grass, a point far outside the drawn radius does not,
-        // and Clip() there throws nothing. A creature
+        // and Clip() there throws nothing; nor does a pond's centre. A creature
         // standing on the grass spot is looked through.
         [AddonSelfTest]
         static IEnumerator ClipsTest(List<string> results)
@@ -25,6 +25,20 @@ namespace Morion.Systems
             Vector3 far = g.Focus + new Vector3(L.GrassRadius + 30f, 0f, 0f);
             int before = GrassField.ClipBursts;
             bool farNo = !GrassField.OverGrass(far, null, out _) && GrassField.Clip(far, 2, null) == 0 && GrassField.ClipBursts == before;
+            // a pond inside the drawn radius is not grass
+            string pond = "no pond near";
+            bool pondNo = true;
+            var D0 = LookDirector.Instance != null && LookDirector.Instance.Data != null ? LookDirector.Instance.Data : L;
+            if (D0.Ponds != null)
+                foreach (var ps in D0.Ponds)
+                {
+                    if (ps == null) continue;
+                    var c = new Vector3(ps.Center.x, g.Focus.y, ps.Center.y);
+                    if (new Vector2(c.x - g.Focus.x, c.z - g.Focus.z).magnitude > L.GrassRadius - 1f) continue;
+                    pondNo = !GrassField.OverGrass(c, null, out _) && GrassField.Clip(c, 2, null) == 0 && GrassField.ClipBursts == before;
+                    pond = $"pondNo={pondNo}";
+                    break;
+                }
 
             var heroine = FindHeroine();
             bool here = GrassField.FindGrassNear(g.Focus, L.GrassRadius - 1f, heroine, out var spot, out var ground);
@@ -46,8 +60,8 @@ namespace Morion.Systems
                 Object.Destroy(probe);
                 thrown = got == L.GrassClipsFinisher && GrassField.ClipBursts == before + 1 && GrassField.LastClipCount == got && aliveAdded > 0;
             }
-            bool ok = counts && farNo && thrown;
-            results.Add($"LOOK_GRASSCLIPS counts={counts} farNo={farNo} {where} thrown={got} bits+={aliveAdded} {(ok ? "PASS" : "FAIL")}");
+            bool ok = counts && farNo && pondNo && thrown;
+            results.Add($"LOOK_GRASSCLIPS counts={counts} farNo={farNo} {pond} {where} thrown={got} bits+={aliveAdded} {(ok ? "PASS" : "FAIL")}");
         }
 
         static Transform FindHeroine()
