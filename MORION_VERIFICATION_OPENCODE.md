@@ -195,6 +195,7 @@
 - 통과: LOOK_BUTTERFLY PASS(outside=0, fix 반영), MOVE_SMOOTH/MOVE_DODGE/INPUT_BUFFER/EQUIP_LOOK/LOOK_ICONS/LOOK_LOOT/LOOK_LEVELUP/LOOK_MONSTERBAR 전부 PASS. FEEL_CAMERA는 재실행 PASS(플레이키).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: SKILLFX 회귀로 팁 전체 보류. 원인 후보 eff7a04(dash travel, SkillCaster 변경) — 해당 커밋 이전 3개(5e5b282·376a92e·09e8995)만 골라 체리픽해 귀속을 확인한다. SHA 4458a57 유지.
+- 귀속 결과: eff7a04 없이 3커밋+예산수정(8eb2647)만 얹어도 SKILLFX 동일 FAIL 재현 → 원인은 eff7a04가 아니며 5e5b282·376a92e·09e8995 중 하나 (카메라 워프 컷 09e8995의 테스트 카메라 전제 변경 등 유력). 선택 체리픽은 되돌렸고 visual-upgrade는 보고서 커밋(76de1d4) 상태 유지.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.

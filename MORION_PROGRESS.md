@@ -369,6 +369,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속78) — 이동·아이템·UI·장비·입력 라운드: BUTTERFLY 재현으로 보류
 - 팁 e35ea8e 빌드 성공(GrassField 수정 확인). LOOK_BUTTERFLY outside=1→2로 2회 재현 FAIL, FEEL_CAMERA는 재실행 PASS(플레이키). 라운드 전체 보류, SHA 4458a57 유지.
+- 귀속: eff7a04 제외 선택 체리픽에서도 SKILLFX 동일 FAIL 재현 → 원인 후보는 5e5b282·376a92e·09e8995 중 하나. 선택분은 되돌림(76de1d4 유지).
 
 ## 2026-12-11 (계속74) — 이동·카메라 수정 라운드 빌드 실패로 보류
 - 팁 1fc09c2(6커밋) 검증: 빌드 실패 CS0128(GrassField.cs:424 budget 중복)·CS1503(435 double→float). 전부 보류, SHA 4458a57 유지, 판정 선푸시 완료.
