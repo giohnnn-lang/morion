@@ -71,16 +71,34 @@ namespace Morion.Player
             if (_speed < P.FootfallMinSpeed) return;
             // in pond water the step splashes instead (droplets, ripple, splash sound) and raises no dust
             if (Morion.Systems.Wading.TakeStep(footPos, _speed, _root.position.y)) return;
-            Morion.Systems.Sfx.PlayStep(side, _speed, Morion.Systems.StepSurfaces.At(footPos, _root));
-            Morion.Systems.Footprints.Leave(side, footPos, _root.forward, _speed, _root, _root.position.y);
-            Puff(footPos, _speed >= P.FootfallRunSpeed ? P.FootfallRunPuffs : P.FootfallWalkPuffs);
+            var surface = Morion.Systems.StepSurfaces.At(footPos, _root);
+            LastPlantSurface = surface;
+            Morion.Systems.Sfx.PlayStep(side, _speed, surface);
+            // prints only in soft ground unless the profile says otherwise
+            if (surface == Morion.Systems.StepSurface.Soil || P.FootprintsOnHardGround)
+                Morion.Systems.Footprints.Leave(side, footPos, _root.forward, _speed, _root, _root.position.y);
+            int puffs = PuffsFor(_speed >= P.FootfallRunSpeed ? P.FootfallRunPuffs : P.FootfallWalkPuffs, surface, P.FootfallHardPuffShare);
+            Puff(footPos, puffs, DustColorFor(surface, P));
         }
 
-        void Puff(Vector3 footPos, int count)
+        public Morion.Systems.StepSurface LastPlantSurface { get; private set; }
+
+        // Dust colour for the ground under a step (also used by the self-test).
+        public static Color DustColorFor(Morion.Systems.StepSurface surface, HeroineMotionProfile P)
+            => surface == Morion.Systems.StepSurface.Stone ? P.FootfallStoneDustColor
+             : surface == Morion.Systems.StepSurface.Wood ? P.FootfallWoodDustColor : P.FootfallDustColor;
+
+        // Puffs for a step: soil keeps the count; hard ground keeps `hardShare` of it, rounded half up.
+        public static int PuffsFor(int count, Morion.Systems.StepSurface surface, float hardShare)
+            => surface == Morion.Systems.StepSurface.Soil ? count : Mathf.FloorToInt(count * Mathf.Clamp01(hardShare) + 0.5f);
+
+        void Puff(Vector3 footPos, int count) => Puff(footPos, count, Profile.FootfallDustColor);
+
+        void Puff(Vector3 footPos, int count, Color color)
         {
             var hf = HitFeedback.Instance;
             if (hf == null || count <= 0 || Morion.Systems.Wading.InWater(footPos)) return;
-            hf.Burst(new Vector3(footPos.x, _root.position.y + 0.06f, footPos.z), count, Profile.FootfallDustColor);
+            hf.Burst(new Vector3(footPos.x, _root.position.y + 0.06f, footPos.z), count, color);
         }
     }
 }
