@@ -643,6 +643,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(a33e733) 완료, 재검증에서 COMBAT_EVADE·STRETCH 플레이키가 번갈아 뜬 뒤 재실행 OVERALL PASS(found=148). SHA를 80c3e2b로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 몬스터 야간 졸림 검증 — 보류 (팁 a501f37, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 3회 실행: 1회 PASS, 2회 FAIL(졸림 테스트 자체).
+  1차 `[MORION-SELFTEST] MMOTION_DROWSY rule=True slime night=1.00/1.00 day=0.00 PASS` (단, HMOTION_STRETCH 플레이키 FAIL)
+  2차 `[MORION-SELFTEST] MMOTION_DROWSY rule=True shroom night=0.10/0.62 day=0.00 FAIL`
+  3차 `[MORION-SELFTEST] MMOTION_DROWSY rule=True slime night=0.05/0.41 day=0.00 FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 규칙(rule)은 전 실행 True이나, 실측 가중치가 목표에 따라가지 못해 3회 중 2회 FAIL이 재현됐다(`MonsterBounce.Drowsy.Tests.cs:37`의 대기 `1/rate+0.5`초 후 판정 시점에 가중치가 0.05~0.10에 머무름). fix 커밋으로 가중치가 목표에 정착할 때까지 기다리거나 판정 방식을 바꾼 뒤 재제출해 달라. SHA는 `80c3e2b` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
