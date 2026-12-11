@@ -20,6 +20,7 @@ Shader "Morion/Grass"
         _GustAmp ("Gust extra sway (m)", Float) = 0.08
         _PushRadius ("Push-away radius (m)", Float) = 0.9
         _PushStrength ("Push-away bend (m)", Float) = 0.35
+        _PushOthers ("Bend away from monsters/villagers (m)", Float) = 0.3
         _FlowerMode ("Flower clumps (vertex colour marks petals)", Float) = 0
         _PetalA ("Petal colour A", Color) = (1, 0.62, 0.78, 1)
         _PetalB ("Petal colour B", Color) = (1, 0.97, 0.92, 1)
@@ -47,7 +48,7 @@ Shader "Morion/Grass"
             half4 _GroundTint;
             half4 _TipColor;
             half _TipBlend, _BaseShade, _TipShade, _HueJitter;
-            float _SwayAmp, _SwaySpeed, _GustAmp, _PushRadius, _PushStrength;
+            float _SwayAmp, _SwaySpeed, _GustAmp, _PushRadius, _PushStrength, _PushOthers;
             half _Wrap, _ShadowStrength, _Ambient;
             float _FlowerMode;
             half4 _PetalA, _PetalB, _PetalC, _PetalWeights, _CenterColor;
@@ -55,6 +56,7 @@ Shader "Morion/Grass"
 
         float4 _MorionPlayerPos;   // xyz heroine, w = 1 when present (global)
         float4 _MorionGrassFade;   // x = centre x, y = centre z, z = radius, w = fade width (global)
+        float4 _MorionGrassPushers[6];   // monsters/villagers: xyz feet, w = push radius (0 = unused) (global, GrassField.Pushers)
 
         struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 vcolor : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Varyings
@@ -97,6 +99,23 @@ Shader "Morion/Grass"
             float2 dir = d / max(dist, 0.001);
             posWS.xz += dir * (k * _PushStrength * bend);
             posWS.y -= k * _PushStrength * 0.6 * bend;
+
+            // ...and from monsters and villagers walking through it
+            float2 push = 0;
+            float down = 0;
+            [unroll] for (int pi = 0; pi < 6; pi++)
+            {
+                float4 pp = _MorionGrassPushers[pi];
+                float2 dp = root.xz - pp.xz;
+                float dl = length(dp);
+                float kp = saturate(1.0 - dl / max(pp.w, 0.01)) * step(0.001, pp.w) * step(abs(root.y - pp.y), 2.0);
+                push += dp / max(dl, 0.001) * kp;
+                down = max(down, kp);
+            }
+            float pl = length(push);
+            push *= min(1.0, 1.0 / max(pl, 0.001));   // several close together bend it no further than one
+            posWS.xz += push * (_PushOthers * bend);
+            posWS.y -= down * _PushOthers * 0.6 * bend;
 
             half3 ground = SAMPLE_TEXTURE2D_LOD(_GrassTex, sampler_GrassTex, root.xz / max(_GrassMeters, 0.01), 0).rgb * _GroundTint.rgb;
             half3 c = ground * lerp(_BaseShade, _TipShade, h);
