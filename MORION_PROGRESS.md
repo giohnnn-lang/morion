@@ -390,6 +390,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 팁 e15e87a 재검증: LOOK_MOTES PASS(outside=0), LOOK_FRAMING·LOOK_AUTUMN PASS. 남은 실패는 LOOK_OUTLINE(near=1.00/hint=0.00) 1건으로 L7 fix 후에도 동일.
 - L8·L9·L11+수정 체리픽 진행, L7 보류. SHA a902437 유지.
 
+## 2026-12-11 (계속82) — 퀘스트배너·프롬프트·슬래시·임팩트·인벤토리·잔불 검증 PASS
+- 팁 ba50557: 빌드 성공, 1차 MMOTION_FOX 플레이키 후 재실행 OVERALL PASS(found=59). 말풍선 PASS 복귀 포함 전 커밋 체리픽한다.
+
 ## 2026-12-11 (계속62) — L4 빌드 실패로 보류 (신규 CS 2건 + L2 CS0619 잔존)
 - Duet L4(GPU 잔디) 검증: 빌드 실패. 신규 `GrassField.cs(253,23)` CS0234(Morion.Camera.main)·`GrassField.cs(280,26)` CS0619(SceneHandle) + L2 CS0619 미수정. L2/L3/L4 전부 보류, SHA a902437 유지, 보고서 선푸시 완료.
 

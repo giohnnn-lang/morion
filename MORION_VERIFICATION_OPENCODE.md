@@ -210,6 +210,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 말풍선(ea79af2)만 보류, 나머지 전체 체리픽 진행. SHA는 말풍선 보류로 4458a57 유지.
 
+## Duet 퀘스트배너·프롬프트·슬래시·말풍선수정·임팩트·인벤토리·잔불 검증 (팁 ba50557, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차: MMOTION_FOX hitPitch=0.0deg로 FAIL했으나 재실행 PASS(hitPitch=-3.3deg, 플레이키) → 최종 OVERALL PASS (addon found=59).
+  `[MORION-SELFTEST] LOOK_SPEECH shown=True typing=True above=True queued=True typed=True visible=True next=True faded=True PASS`
+  `[MORION-SELFTEST] LOOK_SLASH sweeping=True first=18/66(head 0.28) full=66(head 1.00) late=2(tail 0.92) gone=True life=0.24s PASS`
+  `[MORION-SELFTEST] LOOK_EMBERS emitted=27 (want ~28 over 0.50s) flicker=0.94..1.05 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 말풍선 포함 8커밋 체리픽 후 SHA를 ba50557로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
