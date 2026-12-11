@@ -30,6 +30,11 @@ namespace Morion.Combat
             tilt = -M.NoticeTiltDeg * hop;
         }
 
+        // Every monster's notice, counted, with where the last one stood (the heroine startles at a close one).
+        public static int AnyNotices { get; private set; }
+        public static Vector3 LastNoticeAt { get; private set; }
+        internal static void FakeNoticeForTest(Vector3 at) { AnyNotices++; LastNoticeAt = at; }
+
         internal void ForgetForTest() { _aware = false; _lastNotice = -99f; _noticeStart = -99f; }
 
         // Called each frame before the move logic; true while the startle holds the monster in place.
@@ -44,6 +49,7 @@ namespace Morion.Combat
             {
                 _noticeStart = Time.time; _lastNotice = Time.time;
                 Notices++;
+                AnyNotices++; LastNoticeAt = transform.position;   // HeroineMotion.Startle reads these
             }
             if (inSight || Provoked) _aware = true;
             else if (dist > Data.SightRange * Mathf.Max(1f, M.NoticeForgetMul)) _aware = false;
