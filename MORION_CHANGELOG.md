@@ -94,6 +94,7 @@
 - 스윙 조준·풀 역광·점프 보정 적용: 밀고 있는 쪽을 선호하는 부드러운 조준, 해를 향하면 풀끝이 빛남, 코요테 타임+버퍼 점프. AIM/BACKLIT/JUMP PASS, OVERALL PASS(addon 102종).
 - 풀 역광 쿼터뷰 가시화·이동 수치 프로파일화 적용: 쿼터뷰에서도 풀끝 역광 확인, 이동 수치 전부 프로파일 데이터로. BACKLIT/MOVE_SMOOTH PASS, OVERALL PASS(addon 103종).
 - 점프 이륙 스트레치 적용: 점프 순간 키가 살짝 늘어나는 스프링감. HMOTION_JUMP PASS, OVERALL PASS 유지.
+- 기지개 스트레치 적용: 오래 서 있으면 쭉 펴는 기지개. STRETCH PASS, OVERALL PASS(addon 144종).
 - 전투 종료 한숨 적용: 싸움이 끝나면 깊은 한숨과 함께 몸이 풀림. SIGH PASS, OVERALL PASS(addon 136종).
 - 전투 준비 자세 적용: 싸움이 가까우면 몸이 살짝 웅크려 준비 자세가 됨. GUARD PASS, OVERALL PASS(addon 135종).
 - 캐치 가슴들기 적용: 떨어지는 아이템이 닿으면 가슴이 살짝 들리며 받아냄. CATCH PASS, OVERALL PASS(addon 132종).
