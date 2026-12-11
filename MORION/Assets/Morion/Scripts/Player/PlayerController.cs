@@ -247,10 +247,10 @@ namespace Morion.Player
             else
             {
                 // ease into and out of a run; while swinging, feet stay mostly planted
-                Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f) * (_lungeTimer > -0.12f ? 0.3f : 1f);
-                _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, hasInput ? 0.05f : 0.045f);
+                Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? MP.SprintMultiplier : 1f) * (_lungeTimer > -MP.SwingSettleSeconds ? MP.SwingMoveShare : 1f);
+                _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, Mathf.Max(0.005f, hasInput ? MP.MoveSmoothTime : MP.StopSmoothTime));
                 velocity = _moveVel;
-                if (_lungeTimer > 0f) velocity += transform.forward * 4.2f * (_lungeTimer / 0.14f);
+                if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed, MP.LungeSeconds);
             }
             if (_dodgeTimer > 0f) _moveVel = velocity;
             _lungeTimer -= Time.deltaTime;
@@ -262,13 +262,17 @@ namespace Morion.Player
             _cc.Move(velocity * Time.deltaTime);
             // footstep + landing dust
             bool groundedNow = _cc.isGrounded;
-            if (groundedNow && !_wasGrounded && vyBefore < -2f) { EmitDust(7); ApplyLandingSquash(Mathf.Clamp01(-vyBefore / 8f)); Sfx.PlayLand(Mathf.Clamp01(-vyBefore / 8f)); }
+            if (groundedNow && !_wasGrounded && vyBefore < -MP.LandDustMinFallSpeed)
+            {
+                float land = Mathf.Clamp01(-vyBefore / Mathf.Max(0.1f, MP.LandFullFallSpeed));
+                EmitDust(MP.LandDustPuffs); ApplyLandingSquash(land); Sfx.PlayLand(land);
+            }
             _wasGrounded = groundedNow;
             Vector3 flatNow = velocity; flatNow.y = 0f;
             if (groundedNow && flatNow.magnitude > 0.5f)
             {
                 _stepTimer -= Time.deltaTime;
-                if (_stepTimer <= 0f) { if (!StepDustFromFeet) EmitDust(2); _stepTimer = sprint ? 0.16f : 0.24f; }
+                if (_stepTimer <= 0f) { if (!StepDustFromFeet) EmitDust(MP.StepDustPuffs); _stepTimer = sprint ? MP.StepIntervalSprint : MP.StepIntervalWalk; }
             }
 
             if (_animator != null)
@@ -291,10 +295,10 @@ namespace Morion.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, _aimRot, 1f - Mathf.Exp(-Mathf.Max(0.1f, MP.AimTurnRate) * Time.deltaTime));
                 if (_aimTurn <= 0f && Quaternion.Angle(transform.rotation, _aimRot) < 4f) transform.rotation = _aimRot;
             }
-            else if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
+            else if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -MP.SwingSettleSeconds)
             {
                 Quaternion q = Quaternion.LookRotation(moveDir);
-                transform.rotation = Quaternion.Slerp(transform.rotation, q, 1f - Mathf.Exp(-14f * Time.deltaTime));
+                transform.rotation = Quaternion.Slerp(transform.rotation, q, 1f - Mathf.Exp(-MP.FaceTurnRate * Time.deltaTime));
             }
 
             if (!menu && Input.GetKeyDown(KeyCode.R)) UsePotion(true);
@@ -366,6 +370,9 @@ namespace Morion.Player
             if (_body != null && _body.IsDead) return;
             _animator?.SetTrigger("Victory");
         }
+
+        // Step-in speed on a swing: full at the start, fading linearly to 0 over `seconds`.
+        public static float LungeSpeedAt(float timeLeft, float speed, float seconds) => timeLeft > 0f ? speed * Mathf.Clamp01(timeLeft / Mathf.Max(0.01f, seconds)) : 0f;
 
         // Heavier gravity only while falling through the air (rising and standing keep plain gravity).
         public static float FallGravityScale(float vy, bool grounded, float scale) => (vy < 0f && !grounded) ? Mathf.Max(1f, scale) : 1f;
@@ -511,7 +518,7 @@ namespace Morion.Player
             bool crit = Random.value < stats.CritChance;
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
             AimAtNearest(MP.AimRange);
-            _lungeTimer = 0.14f;
+            _lungeTimer = Mathf.Max(0.01f, MP.LungeSeconds);
             Swung?.Invoke(swing);
             StartCoroutine(Strike(swing, raw, crit));
         }
