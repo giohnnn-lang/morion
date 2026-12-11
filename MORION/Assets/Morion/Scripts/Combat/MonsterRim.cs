@@ -145,7 +145,9 @@ namespace Morion.Combat
                 e.Warm = Mathf.MoveTowards(e.Warm, e.AI.WindingUp ? 1f : 0f, dt * Mathf.Max(0.1f, L.MonsterRimWarmRate));
                 if (!want)
                 {
-                    if (rescan) Strip(e);   // dead or switched off: take the material away (checked on the scan beat)
+                    // dead or switched off: take the material away. A dead one is checked every frame: the killing
+                    // blow's hit flash puts back the material list it saved (rim included) when it ends.
+                    if (rescan || dead) Strip(e);
                     continue;
                 }
                 var col = ColorFor(L, e.Warm, night, false, e.AI.WindupProgress);
