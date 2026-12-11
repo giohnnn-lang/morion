@@ -89,6 +89,13 @@
 - 판정: L2·L5 통과(팁 기준), L3·L4·L6 보류. SHA는 보류가 있어 a902437 유지.
 - 체리픽 경과: L5는 MorionGrass.shader(L4 파일) 수정 포함으로 L4 없이 체리픽 충돌(modify/delete) → L5도 L4 수정 전까지 보류. L2+fix만 체리픽(7bdb21a·6f767ce), 재검증 OVERALL PASS(found=23, FEEL_CAMERA rest=0.000 복귀).
 
+## Duet L3~L7 재검증 (팁 0e3381d, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=28), FAIL은 LOOK_OUTLINE 1건만.
+  `[MORION-SELFTEST] LOOK_OUTLINE near=0.18 hint=0.15(target 0.35) far=ON opened=ON FAIL`
+- 통과: LOOK_BLOB PASS (fix 57e3311 반영), LOOK_GRASS PASS (인스턴싱 불가 환경 폴백 drawn=5907, 예외 0건 — fix 8b597a7), LOOK_DAPPLE PASS, LOOK_DOF PASS, FEEL_CAMERA PASS 복귀(rest=0.000).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: L3·L4·L5·L6 통과(체리픽 진행), L7 보류(아웃라인 강도 near/hint가 목표 0.35 미만). SHA는 L7 보류로 a902437 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
