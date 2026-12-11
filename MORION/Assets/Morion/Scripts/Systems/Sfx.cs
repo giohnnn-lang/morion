@@ -240,6 +240,16 @@ namespace Morion.Systems
                 }
                 return (b1 + b2) * 0.6f + sparkle;
             });
+            // Wade: a soft splash (filtered noise sweeping down) with two small bubble blips after it.
+            var wadeAir = AirNoise(t => Mathf.Lerp(3000f, 900f, Mathf.Clamp01(t / 0.25f)), 260f);
+            Make("wade", 0.3f, t =>
+            {
+                float splash = wadeAir(t) * Mathf.Clamp01(t / 0.008f) * Dec(t, 0.06f) * 1.7f;
+                float t1 = t - 0.05f, t2 = t - 0.13f;
+                float b1 = t1 >= 0f && t1 < 0.06f ? Sin(360f + 640f * t1 / 0.06f, t1) * Dec(t1, 0.022f) : 0f;
+                float b2 = t2 >= 0f && t2 < 0.05f ? Sin(540f + 760f * t2 / 0.05f, t2) * Dec(t2, 0.018f) : 0f;
+                return splash + b1 * 0.35f + b2 * 0.22f;
+            });
             // Boss intro: a deep drum hit (falling pitch + thump of noise), then a soft rising minor chord.
             Make("boss", 1.3f, t =>
             {
@@ -328,6 +338,7 @@ namespace Morion.Systems
         public static void PlayAlert() => Play("alert", Profile.Alert);
         public static void PlayPotion() => Play("potion", Profile.Potion);
         public static void PlayBossIntro() => Play("boss", Profile.BossIntro);
+        public static void PlayWade(float volumeScale = 1f, float pitch = 1f) => Play("wade", Profile.Wade * Mathf.Clamp01(volumeScale), pitch);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
