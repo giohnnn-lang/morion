@@ -427,6 +427,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속88) — 카메라 전투·낮밤팔레트·동적해상도 검증 PASS
 - 팁 5ddb773: 빌드 성공, LOOK_COMBO 1차 FAIL 후 재실행 OVERALL PASS(found=95). 카메라 전투 포함 4커밋 체리픽한다.
 
+## 2026-12-11 (계속90) — 림마지막타·카메라팔로우·넉백먼지·점프포즈 검증 PASS
+- 팁 8e3431b: 빌드 성공, OVERALL PASS(found=99). POUNCE/CAM_FOLLOW/KNOCK PASS. 4커밋 체리픽한다.
+
 ## 2026-12-11 (계속84) — 보스인트로·NPC생활·연못·첨벙 검증 PASS
 - 팁 839a203: 빌드 성공, OVERALL PASS(found=69). BOSSINTRO/WADE PASS, 연못 1개 배치 확인. 새싹 인스턴싱 예외는 여전히 보류 사유로 남는다.
 
