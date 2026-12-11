@@ -330,6 +330,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(cc87173·bb467c7) 완료, 재검증 OVERALL PASS(found=103). SHA를 cbd6d41로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 점프 이륙 스트레치 검증 (팁 41fb0b5, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=103).
+  `[MORION-SELFTEST] HMOTION_JUMP coyote/buffer 30-144fps ok live went=True again=False landed=True rise=1.33 want=1.38 takeoffStretch=-0.13 profile speed=5.2 coyote=0.10 buffer=0.12 cut=0.60 fall=1.20 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 1커밋 체리픽 후 SHA를 41fb0b5로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
