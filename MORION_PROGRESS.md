@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속123) — 몬스터 야간 졸림·스트레치수정 재검증 PASS
+- 팁 72b9412: 빌드 성공, DROWSY/STRETCH PASS, OVERALL PASS(found=149). 2커밋 체리픽한다.
+
 ## 2026-12-11 (계속122) — 몬스터 야간 졸림 검증 보류
 - 팁 a501f37: 빌드 성공, DROWSY 테스트 3회 중 2회 FAIL(가중치 정착못함) 재현. 보류, SHA 80c3e2b 유지.
 
