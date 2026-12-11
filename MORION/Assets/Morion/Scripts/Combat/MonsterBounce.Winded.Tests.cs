@@ -1,0 +1,69 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Morion.Systems;
+
+namespace Morion.Combat
+{
+    public static class MonsterWindedTests
+    {
+        // MMOTION_WINDED: moving above the chase share counts as chasing; the weight gains while chasing and recovers
+        // otherwise, inside 0..1; live: a creature told it chases gets winded at the profile's rate and breathes that
+        // much faster, then gets its breath back when told it stopped.
+        [AddonSelfTest]
+        static IEnumerator WindedTest(List<string> results)
+        {
+            bool rule = MonsterBounce.WindedChasing(2.5f, 3f, 0.7f) && !MonsterBounce.WindedChasing(1f, 3f, 0.7f) && !MonsterBounce.WindedChasing(2f, 0f, 0.7f)
+                && Mathf.Approximately(MonsterBounce.WindedStep(0f, true, 1f, 0.25f, 0.12f), 0.25f)
+                && Mathf.Approximately(MonsterBounce.WindedStep(0.5f, false, 1f, 0.25f, 0.12f), 0.38f)
+                && MonsterBounce.WindedStep(0.9f, true, 1f, 0.25f, 0.12f) == 1f && MonsterBounce.WindedStep(0.05f, false, 1f, 0.25f, 0.12f) == 0f;
+
+            string live = "no live creature (not judged)"; bool liveOk = true;
+            MonsterBounce pick = null;
+            if (Time.timeScale >= 0.05f)
+                foreach (var b in Object.FindObjectsByType<MonsterBounce>(FindObjectsInactive.Exclude))
+                {
+                    var c = b.GetComponent<Combatant>();
+                    if (b.Visual == null || b.Profile == null || !b.Profile.WindedEnabled || (c != null && c.IsDead)) continue;
+                    pick = b; break;
+                }
+            if (pick != null)
+            {
+                // judged frame by frame: each frame the weight must take one WindedStep from the last, and the breath
+                // rate must be the calm rate times the drowsy and winded multipliers of that frame
+                var P = pick.Profile;
+                float worstW = 0f, worstRate = 0f, peak = 0f, after = 1f; int frames = 0;
+                try
+                {
+                    foreach (bool chase in new[] { true, false })
+                    {
+                        pick.WindedChasingOverride = chase;
+                        float prev = pick.WindedWeight;
+                        float secs = chase ? 1.5f : 1.5f * P.WindedGainPerSecond / Mathf.Max(0.01f, P.WindedRecoverPerSecond) + 0.3f;
+                        float g = Time.time, r = Time.realtimeSinceStartup;
+                        while (Time.time - g < secs && Time.realtimeSinceStartup - r < 8f)
+                        {
+                            yield return null;
+                            if (Time.deltaTime <= 0f) continue;
+                            float want = MonsterBounce.WindedStep(prev, chase, Time.deltaTime, P.WindedGainPerSecond, P.WindedRecoverPerSecond);
+                            worstW = Mathf.Max(worstW, Mathf.Abs(pick.WindedWeight - want));
+                            float rate = P.BreathRate * Mathf.Lerp(1f, P.DrowsyBreathRateMul, pick.DrowsyWeight) * Mathf.Lerp(1f, P.WindedBreathRateMul, pick.WindedWeight);
+                            worstRate = Mathf.Max(worstRate, Mathf.Abs(pick.BreathRateNow - rate));
+                            prev = pick.WindedWeight;
+                            frames++;
+                        }
+                        if (chase) peak = pick.WindedWeight; else after = pick.WindedWeight;
+                    }
+                }
+                finally { pick.WindedChasingOverride = null; }
+                var body = pick.GetComponent<Combatant>();
+                bool notJudged = (body != null && body.IsDead) || frames < 10;
+                float wantPeak = Mathf.Min(1f, 1.5f * P.WindedGainPerSecond);
+                liveOk = notJudged || (worstW < 1e-3f && worstRate < 1e-3f && Mathf.Abs(peak - wantPeak) < 0.1f && after < 0.02f);
+                live = (notJudged ? "died or paused (not judged) " : "") + $"{pick.SpeciesId} track={worstW:0.0000} rate={worstRate:0.0000} frames={frames} peak={peak:0.00}/{wantPeak:0.00} after={after:0.00}";
+            }
+            bool ok = rule && liveOk;
+            results.Add($"MMOTION_WINDED rule={rule} {live} {(ok ? "PASS" : "FAIL")}");
+        }
+    }
+}
