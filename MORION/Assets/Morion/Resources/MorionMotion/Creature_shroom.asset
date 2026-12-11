@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fa2b5c09b7d434f93fe4285fd942f36, type: 3}
+  m_Name: Creature_shroom
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.CreatureMotionProfile
+  SpeciesId: shroom
+  CycleDist: 0.75
+  HopHeight: 0.07
+  PitchAmp: 3
+  RollAmp: 13
+  SquashAmp: 0.10
+  EnergySpeed: 1.2
+  EnergySmoothing: 6
+  HopStretchY: 0.35
+  HopThinXZ: 0.15
+  LandingSpreadXZ: 0.8
+  BreathRate: 2.2
+  BreathAmp: 0.035
+  BreathThinXZ: 0.6
+  TouchdownWave: 0.25
+  TouchdownMinEnergy: 0.4
+  TouchdownPuffs: 2
+  ShroomDetails: 1
+  CapHz: 2.6
+  CapDamping: 0.22
+  CapAccelDeg: 3
+  CapTurnDeg: 0.05
+  CapMaxDeg: 14
+  CapStopKick: 60
+  ShroomIdleSwayDeg: 1.5
+  ShroomIdleSwayHz: 0.22
+  ShroomShiverEvery: {x: 5, y: 10}
+  ShroomShiverDuration: 0.45
+  ShroomShiverDeg: 1.8
+  ShroomShiverHz: 13
+  ShroomHitKick: 160
