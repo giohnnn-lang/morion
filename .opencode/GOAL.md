@@ -290,4 +290,4 @@
 - 강화: [ENHANCE] ... early=True scale=True fails50=14 failSafe=True maxRefused=Refused poorRefused=Refused saveV3=True migV2=True PASS, 빌드 246MB, OVERALL PASS (morion_selftest_enhance3.log)
 - 도감: [CODEX] species=4 counts=True open=True save=True close=True total=4 PASS, 빌드 246MB, OVERALL PASS (morion_selftest_codex2.log)
 - 캡처: Preview_inventory_enhance.png, Preview_codex.png 검수 (도감 패널 pivot 버그 수정).
-- 최종: 빌드 246MB, 자기테스트 35항목 OVERALL PASS (morion_selftest_goal13final.log).
+- 최종: 빌드 246MB, 자기테스트 38항목 OVERALL PASS (morion_selftest_goal13final.log).

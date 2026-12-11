@@ -16,7 +16,7 @@
 | 4 | 월드 콘텐츠 | 마을·필드·던전·NPC·보스·퀘스트 | COMPLETED (GOAL 12 서쪽 확장 포함) |
 | 5 | 확장 시스템 | 직업/전직/세트/제작/강화/도감/펫 구조 | IN_PROGRESS (직업 3종·강화·도감 완료, GOAL 13; 세트/제작/펫 후속) |
 | 6 | 그래픽·UX 완성 | UI, 이펙트, 조명, 사운드 | COMPLETED (GOAL 9~12 + 비주얼 업그레이드) |
-| 7 | 통합 QA | 회귀/성능/크로스체크 | IN_PROGRESS (자기테스트 35항목 회귀 상시 통과; Gemini 교차검토 미연결) |
+| 7 | 통합 QA | 회귀/성능/크로스체크 | IN_PROGRESS (자기테스트 38항목 회귀 상시 통과; Gemini 교차검토 미연결) |
 | 8 | 최종 빌드 | Windows 실행 파일, 자동 빌드 | COMPLETED (Windows + WebGL 검증, GOAL 8) |
 
 ## 결정된 기본 방향 (ADR 상세는 MORION_DECISIONS.md)
