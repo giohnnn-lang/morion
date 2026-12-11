@@ -280,7 +280,7 @@
 - 완료 기준:
   - [x] 궁수 직업: JobData 에셋 3종, Lv.3 게이트, 허용 스킬·배율·세이브 JobId (JOBS 테스트 확장 PASS)
   - [x] 장비 강화: +0~+10, 골드 비용·성공률, 실패해도 파괴 없음, 세이브 v3 왕복 (ENHANCE 테스트 PASS)
-  - [ ] 몬스터 도감: 종별 처치 수 기록·세이브, C키 창 표시 (CODEX 테스트 PASS)
+  - [x] 몬스터 도감: 종별 처치 수 기록·세이브, C키 창 표시 (CODEX 테스트 PASS)
   - [ ] 인벤토리 강화·도감 캡처 검수
   - [x] Windows 빌드 + 자기테스트 OVERALL PASS (각 단계)
   - [ ] 로컬 커밋 (단계별)
@@ -288,3 +288,4 @@
 ## 증거 (GOAL 13, 진행 중)
 - 궁수: [JOBS] assets=3 defsOk=True lockLv3=True switchMage=True fracOk=True mageSave=True back=True toArcher=True archerSave=True archerFast=True mageMP=110 PASS, 빌드 246MB, 자기테스트 OVERALL PASS (morion_selftest_archer.log)
 - 강화: [ENHANCE] ... early=True scale=True fails50=14 failSafe=True maxRefused=Refused poorRefused=Refused saveV3=True migV2=True PASS, 빌드 246MB, OVERALL PASS (morion_selftest_enhance3.log)
+- 도감: [CODEX] species=4 counts=True open=True save=True close=True total=4 PASS, 빌드 246MB, OVERALL PASS (morion_selftest_codex2.log)

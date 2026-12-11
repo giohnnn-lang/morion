@@ -28,6 +28,9 @@ namespace Morion.Core
         // v3: enhancement level per item, parallel to the id arrays above (absent in v1/v2 saves -> 0).
         public int[] EquippedEnhances = Array.Empty<int>();
         public int[] InventoryEnhances = Array.Empty<int>();
+        // v3: monster codex kill counts (parallel id/count arrays; absent in older saves -> empty).
+        public string[] KillMonsterIds = Array.Empty<string>();
+        public int[] KillCounts = Array.Empty<int>();
         public Vector3 PlayerPosition;
     }
 

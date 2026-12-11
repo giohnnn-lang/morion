@@ -115,6 +115,7 @@ namespace Morion
             DustTest(results);
             PotionTest(results);
             EnhanceTest(results);
+            CodexTest(results);
             DayNightTest(results);
             WeatherTest(results);
             WestZoneTest(results);
@@ -393,6 +394,36 @@ namespace Morion
                 && mig.Inventory.Count == 1 && mig.Inventory[0].Enhance == 0 && mig.Inventory[0].Quality == 70;
             bool ok = earlyOk && scaleOk && failSafe && refuseOk && saveOk && migOk;
             results.Add($"ENHANCE e={sword.Enhance} early={earlyOk} scale={scaleOk} atk{atk0:0}->{st.ComputeStats().Attack:0} fails50={fails} failSafe={failSafe} maxRefused={oMax}({maxReason}) poorRefused={oPoor} saveV3={saveOk} migV2={migOk} {Verdict(ok)}");
+        }
+
+        // Monster codex (GOAL 13): kill recording, C-panel content, input block, save round-trip.
+        static void CodexTest(System.Collections.Generic.List<string> results)
+        {
+            var st = new Systems.GameState();
+            st.RecordKill("slime"); st.RecordKill("slime");
+            st.RecordKill("slime");
+            st.RecordKill("slime_king");
+            st.RecordKill("");
+            bool countsOk = st.GetKills("slime") == 3 && st.GetKills("slime_king") == 1
+                && st.GetKills("fox") == 0 && st.TotalKills == 4;
+
+            var ui = CodexUI.Ensure();
+            ui.Open(st);
+            string slimeName = null;
+            foreach (var m in Resources.FindObjectsOfTypeAll<Morion.Data.MonsterData>())
+                if (m.Id == "slime") slimeName = m.DisplayName;
+            string body = ui.BodyText;
+            bool openOk = CodexUI.IsOpen && ui.PanelActive && Morion.MenuState.AnyOpen
+                && slimeName != null && body.Contains(slimeName) && body.Contains("처치 3회") && body.Contains("???");
+
+            var back = new Systems.GameState();
+            back.ApplyItems(Morion.Core.SaveSystem.Parse(JsonUtility.ToJson(st.ToSave(Vector3.zero))), Systems.ItemCatalog.Load());
+            bool saveOk = back.GetKills("slime") == 3 && back.GetKills("slime_king") == 1 && back.TotalKills == 4;
+
+            ui.Close();
+            bool closeOk = !CodexUI.IsOpen && !ui.PanelActive && !Morion.MenuState.AnyOpen;
+            bool ok = countsOk && openOk && saveOk && closeOk;
+            results.Add($"CODEX species={ui.SpeciesCount} counts={countsOk} open={openOk} save={saveOk} close={closeOk} total={st.TotalKills} {Verdict(ok)}");
         }
 
         // West zone: >=3 monsters west of x=-18, fence run + signpost under WestZone.

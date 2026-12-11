@@ -231,3 +231,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 인벤토리 U키 강화, 상세에 비용·성공률·골드부족 빨강 표시, 이름/칸에 +N 표기, 강화분 판매가 반영.
 - 세이브 v3: EquippedEnhances/InventoryEnhances 병렬 배열, v2 이하 세이브는 0으로 마이그레이션.
 - 자기테스트 ENHANCE 추가(초기 3회 보장, 스케일, +9 실패 50회 중 14회·파괴 없음, 최대/골드 거부, v3 왕복, v2 마이그레이션) PASS, 전체 OVERALL PASS, 빌드 246MB.
+
+## 2026-12-11 (계속40) — 몬스터 도감 (COMPLETED, GOAL 13 진행 중)
+- GameState.KillCounts(종별 처치 수) + RecordKill/GetKills/TotalKills, GameLoop 처치 시 기록, 세이브 v3(KillMonsterIds/KillCounts) 왕복·구세이브 마이그레이션.
+- CodexUI(C키): 씬 MonsterAI 데이터에서 종 4종 자동 수집(XP 순), 발견 종은 이름·처치수·XP·골드, 미발견은 ???. 열려 있으면 MenuState가 게임 입력을 차단, Esc 닫기 시 Pause 동시 토글 방지(LastCloseFrame).
+- 자기테스트 CODEX 추가(기록·패널 내용·입력차단·세이브·닫기) PASS, ENHANCE 포함 전체 OVERALL PASS, 빌드 246MB.

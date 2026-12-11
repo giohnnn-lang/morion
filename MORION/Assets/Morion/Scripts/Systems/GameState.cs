@@ -152,6 +152,23 @@ namespace Morion.Systems
             CurrentMP = UnityEngine.Mathf.Min(CurrentMP, s.MaxMP);
         }
 
+        // Monster codex (GOAL 13): kills per monster species id, saved in v3.
+        public readonly System.Collections.Generic.Dictionary<string, int> KillCounts = new();
+
+        public void RecordKill(string monsterId)
+        {
+            if (string.IsNullOrEmpty(monsterId)) return;
+            KillCounts[monsterId] = GetKills(monsterId) + 1;
+        }
+
+        public int GetKills(string monsterId)
+            => monsterId != null && KillCounts.TryGetValue(monsterId, out var n) ? n : 0;
+
+        public int TotalKills
+        {
+            get { int t = 0; foreach (var kv in KillCounts) t += kv.Value; return t; }
+        }
+
         public JobData CurrentJob;
         public readonly System.Collections.Generic.List<string> UnlockedJobIds = new() { JobDefinitions.SwordfighterId, JobDefinitions.MageId, JobDefinitions.ArcherId };
 
@@ -235,12 +252,16 @@ namespace Morion.Systems
                 if (e?.Data == null) continue;
                 eqIds.Add(e.Data.Id); eqQs.Add(e.Quality); eqEs.Add(e.Enhance);
             }
+            var killIds = new System.Collections.Generic.List<string>(KillCounts.Keys);
+            var killNs = new int[killIds.Count];
+            for (int i = 0; i < killIds.Count; i++) killNs[i] = KillCounts[killIds[i]];
             return new SaveData
             {
                 Level = Level, XP = XP, Gold = Gold, RedPotions = RedPotions, BluePotions = BluePotions, HP = CurrentHP, CurrentMP = CurrentMP,
                 JobId = CurrentJob?.Id ?? "",
                 EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(), EquippedEnhances = eqEs.ToArray(),
                 InventoryItemIds = ids, InventoryItemQualities = qs, InventoryEnhances = es,
+                KillMonsterIds = killIds.ToArray(), KillCounts = killNs,
                 PlayerPosition = playerPos
             };
         }
@@ -251,6 +272,13 @@ namespace Morion.Systems
         {
             Level = UnityEngine.Mathf.Max(1, save.Level); XP = save.XP; Gold = save.Gold;
             RedPotions = UnityEngine.Mathf.Max(0, save.RedPotions); BluePotions = UnityEngine.Mathf.Max(0, save.BluePotions);
+            KillCounts.Clear();
+            if (save.KillMonsterIds != null)
+                for (int i = 0; i < save.KillMonsterIds.Length; i++)
+                {
+                    int n = save.KillCounts != null && i < save.KillCounts.Length ? save.KillCounts[i] : 0;
+                    if (!string.IsNullOrEmpty(save.KillMonsterIds[i]) && n > 0) KillCounts[save.KillMonsterIds[i]] = n;
+                }
             Equipped.Clear(); Inventory.Clear();
             int skipped = 0;
             if (save.InventoryItemIds != null)

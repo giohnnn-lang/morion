@@ -26,6 +26,7 @@ namespace Morion
             _hud = FindFirstObjectByType<HudController>();
             Bgm.Ensure();
             BossBarUI.Ensure();
+            CodexUI.Ensure();
             WeatherSystem.Ensure();
             Catalog = ItemCatalog.Load();
             if (HitFeedback.Instance == null) new GameObject("HitFeedback").AddComponent<HitFeedback>();
@@ -75,6 +76,7 @@ namespace Morion
             if (ai == null || ai.Data == null) return;
             if (ai.Data.Id == "slime") SlimeKills++;
             var st = _player.State;
+            st.RecordKill(ai.Data.Id);
             st.Gold += ai.Data.GoldReward;
             bool leveled = st.GainXP(ai.Data.XPReward, out int lv);
             Log($"{ai.Data.DisplayName} 처치! +{ai.Data.XPReward} XP, +{ai.Data.GoldReward}골드");
@@ -203,7 +205,8 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen) PauseMenu.Ensure().TogglePause();
+            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen && !CodexUI.IsOpen
+                && Time.frameCount != CodexUI.LastCloseFrame) PauseMenu.Ensure().TogglePause();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();
