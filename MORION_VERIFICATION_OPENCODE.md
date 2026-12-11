@@ -278,6 +278,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 통과: LOOK_RIM PASS, LOOK_WATERSKY PASS, HMOTION_FEET PASS(신규 판정). 판정: 신규 4커밋 통과(체리픽 진행), 구름 폴리지(d597983·1a9af82) 보류 지속. SHA 4458a57 유지.
 
+## Duet 구름수정·카메라전투 검증 (팁 b0dbafd, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (found=93), FAIL은 LOOK_HUD 1건 (2회 재현):
+  `[MORION-SELFTEST] LOOK_HUD textHidden=True placed=True hpMatch=0.000 glided=True trailHeld=True trailMet=False goldCounts=True/True FAIL`
+- 통과 복귀: LOOK_CLOUDS PASS (grass tex=True share=1.00 procedural — 수정 802fddf 반영), COMBAT_TIMING/GAIT/FOX 전부 PASS(재실행).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 카메라 전투 프레이밍(3d111e6) 보류 (LOOK_HUD trailMet 회귀 의심). 구름 폴리지 2커밋+수정 2커밋은 체리픽 진행. SHA는 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

@@ -418,6 +418,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속85) — HUD수정·잔상·발자국·몬스터처치·피격방향·젖은땅 검증 PASS
 - 팁 d87c9bc: 빌드 성공, HMOTION_FEET 1차 err=3.1cm FAIL 후 재실행 PASS(err=0.0cm) → OVERALL PASS(found=78). 6커밋 체리픽한다.
 
+## 2026-12-11 (계속87) — 구름수정 통과, 카메라 전투(LOOK_HUD)는 보류
+- 팁 b0dbafd: 빌드 성공, LOOK_CLOUDS PASS 복귀(grass tex=True/share=1.00). LOOK_HUD trailMet=False 2회 재현으로 카메라 전투 커밋만 보류하고 구름 폴리지+수정 4커밋을 체리픽한다.
+
 ## 2026-12-11 (계속84) — 보스인트로·NPC생활·연못·첨벙 검증 PASS
 - 팁 839a203: 빌드 성공, OVERALL PASS(found=69). BOSSINTRO/WADE PASS, 연못 1개 배치 확인. 새싹 인스턴싱 예외는 여전히 보류 사유로 남는다.
 
