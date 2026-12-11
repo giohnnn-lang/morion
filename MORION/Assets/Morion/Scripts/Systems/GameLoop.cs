@@ -140,6 +140,14 @@ namespace Morion
             body?.SetHealth(st.CurrentHP, stats.MaxHP);
 
             _player.ApplyEquipTint();
+
+            // Quest line position (older saves have none: keep the scene's quest).
+            if (!string.IsNullOrEmpty(save.QuestId))
+            {
+                var giver = FindFirstObjectByType<QuestGiver>();
+                if (giver != null && !giver.Restore(save.QuestId, save.QuestState, save.QuestBaseline))
+                    Debug.LogWarning($"[MORION] saved quest '{save.QuestId}' not found (kept the scene quest)");
+            }
         }
 
         public void TryInteract()
@@ -219,7 +227,10 @@ namespace Morion
 
         public void SaveNow()
         {
-            bool ok = SaveSystem.Save(_player.State.ToSave(transform.position));
+            var data = _player.State.ToSave(transform.position);
+            var giver = FindFirstObjectByType<QuestGiver>();
+            if (giver != null) { data.QuestId = giver.CurrentQuestId; data.QuestState = giver.QuestState; data.QuestBaseline = giver.Baseline; }
+            bool ok = SaveSystem.Save(data);
             Log(ok ? "저장 완료 (F5)" : "저장 실패");
         }
 
