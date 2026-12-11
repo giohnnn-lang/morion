@@ -33,21 +33,33 @@ namespace Morion.Combat
                 float hp = body.HP;
                 int puffs0 = body.KnockDustPuffs;
                 bool grounded = cc != null && body.OnGround();
-                body.TakeDamage(1f, Vector3.right, 11f);
+                // knock it toward open ground: a wall, tree or the heroine right behind it would stop the slide
+                Vector3 dir = Vector3.right;
+                float r = cc != null ? cc.radius : 0.3f;
+                foreach (var d in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+                {
+                    bool blocked = false;
+                    foreach (var h in Physics.SphereCastAll(home + Vector3.up * (r + 0.15f), r * 0.9f, d, 1.6f, ~0, QueryTriggerInteraction.Ignore))
+                        if (h.collider != null && !h.collider.transform.IsChildOf(slime.transform)) { blocked = true; break; }
+                    if (!blocked) { dir = d; break; }
+                }
+                body.TakeDamage(1f, dir, 11f);
                 if (body.IsDead) { live = "slime died from 1 damage (not judged)"; }
                 else
                 {
-                    // the slide covers ~1.1 m in its first 0.2 s; the slime's own steps can't undo that in the same time
-                    float t0 = Time.realtimeSinceStartup; bool stopped = false; Vector3 moved = Vector3.zero; bool sampled = false;
-                    while (Time.realtimeSinceStartup - t0 < 1.5f)
+                    // the slide covers ~1.1 m in its first 0.2 s of game time (hit stop slows game time, so the
+                    // sample waits on game time); the slime's own steps can't undo that in the same time
+                    float t0 = Time.realtimeSinceStartup, g0 = Time.time; bool stopped = false; Vector3 moved = Vector3.zero; bool sampled = false;
+                    while (Time.realtimeSinceStartup - t0 < 2.5f)
                     {
-                        if (!sampled && Time.realtimeSinceStartup - t0 >= 0.2f) { moved = slime.transform.position - home; moved.y = 0f; sampled = true; }
+                        if (!sampled && Time.time - g0 >= 0.2f) { moved = slime.transform.position - home; moved.y = 0f; sampled = true; }
                         if (sampled && body.KnockVelocity.sqrMagnitude < 1e-6f) { stopped = true; break; }
                         yield return null;
                     }
-                    bool slid = moved.x > 0.3f || cc == null;
+                    float along = Vector3.Dot(moved, dir);
+                    bool slid = along > 0.3f || cc == null;
                     bool dust = !grounded || 11f <= dustMin || body.KnockDustPuffs > puffs0;
-                    if (!slid) { ok = false; why.Add($"slide {moved.x:0.00}m"); }
+                    if (!slid) { ok = false; why.Add($"slide {along:0.00}m dir={dir} timeScale={Time.timeScale:0.00}"); }
                     if (!stopped) { ok = false; why.Add("never stopped"); }
                     if (!dust) { ok = false; why.Add("no dust"); }
                     live = $"slid {moved.magnitude:0.00}m stopped={stopped} puffs={body.KnockDustPuffs - puffs0}{(grounded ? "" : " (not grounded: dust not judged)")}";
