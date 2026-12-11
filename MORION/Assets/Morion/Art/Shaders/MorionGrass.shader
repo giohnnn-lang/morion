@@ -70,6 +70,8 @@ Shader "Morion/Grass"
         float4 _MorionGrassFade;   // x = centre x, y = centre z, z = radius, w = fade width (global)
         float4 _MorionWet;   // x = wetness 0..1, y = ground grass darken (global, LookDirector.Weather)
         float4 _MorionGrassPushers[6];   // monsters/villagers: xyz feet, w = push radius (0 = unused) (global, GrassField.Pushers)
+        float4 _MorionGrassWave;    // ring from a big swing: xyz centre, w = ring radius (global, GrassField.Wave)
+        float4 _MorionGrassWaveK;   // x = tip bend (m, 0 = none), y = band width (m)
 
         struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 vcolor : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Varyings
@@ -132,6 +134,14 @@ Shader "Morion/Grass"
             push *= min(1.0, 1.0 / max(pl, 0.001));   // several close together bend it no further than one
             posWS.xz += push * (_PushOthers * bend);
             posWS.y -= down * _PushOthers * 0.6 * bend;
+
+            // ...and lie outward as a ring from a big swing passes over them
+            float2 dw = root.xz - _MorionGrassWave.xz;
+            float dwl = length(dw);
+            float tw = saturate(1.0 - abs(dwl - _MorionGrassWave.w) / max(_MorionGrassWaveK.y, 0.01));
+            float kw = tw * tw * _MorionGrassWaveK.x * step(abs(root.y - _MorionGrassWave.y), 2.0);
+            posWS.xz += dw / max(dwl, 0.001) * (kw * bend);
+            posWS.y -= kw * 0.5 * bend;
 
             half cloudN = MorionCloudNoise(root.xz);
             half3 ground = SAMPLE_TEXTURE2D_LOD(_GrassTex, sampler_GrassTex, root.xz / max(_GrassMeters, 0.01), 0).rgb * _GroundTint.rgb;
