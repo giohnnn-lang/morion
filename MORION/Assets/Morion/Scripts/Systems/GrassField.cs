@@ -387,18 +387,18 @@ namespace Morion.Systems
             // grow the nearest missing cells first
             _missing.Sort((a, b) => CellDist(a, focus, size).CompareTo(CellDist(b, focus, size)));
             int grow = Mathf.Max(1, D.GrassCellsPerFrame);
-            double budget = Mathf.Max(0.2f, D.GrassGrowBudgetMs);
+            double growBudgetMs = Mathf.Max(0.2f, D.GrassGrowBudgetMs);
             _sw.Restart();
             int grown = 0;
             if (_building != null && !_missing.Contains(_building.Key)) _building = null;   // walked away from it
-            while (grown < grow && _sw.Elapsed.TotalMilliseconds < budget)
+            while (grown < grow && _sw.Elapsed.TotalMilliseconds < growBudgetMs)
             {
                 if (_building == null)
                 {
                     if (_missing.Count == 0) break;
                     _building = NewBuilder(_missing[0], D);
                 }
-                if (!StepBuilder(_building, D, budget)) break;
+                if (!StepBuilder(_building, D, growBudgetMs)) break;
                 var cell = FinishBuilder(_building, D);
                 _cells[_building.Key] = cell;
                 _visible.Add(cell);
