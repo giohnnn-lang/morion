@@ -480,6 +480,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 3커밋 체리픽(f42b70b·dcc2327·4fc09b6) 완료, 재검증 OVERALL PASS(found=127). SHA를 b869d71로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 점프착지 먼지·드롭 흘끗 검증 (팁 55db124, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=129), FAIL은 MMOTION_POUNCELAND 1건 (2회 재현 동일):
+  `[MORION-SELFTEST] MMOTION_POUNCELAND once=False here=Soil/Soil puffs=4 ripple=False pond=water rings+=1 attack landings=1 FAIL`
+- 통과: HMOTION_LOOKLOOT PASS (몬스터가 시선을 끌면 판정 보류).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 점프착지(9a6c620) 보류, 드롭 흘끗(55db124)만 체리픽 진행. SHA는 b869d71 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

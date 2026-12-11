@@ -478,6 +478,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속104) — 저체력 지침·괴물 절뚝·풀조각 색 검증 PASS
 - 팁 b8d4073: 빌드 성공, WEARY/HURTGAIT PASS, OVERALL PASS(found=121). 3커밋 체리픽한다.
 
+## 2026-12-11 (계속106) — 점프착지 보류, 드롭 흘끗만 체리픽
+- 팁 55db124: 빌드 성공, MMOTION_POUNCELAND가 2회 재현 FAIL(once=False/ripple=False). 점프착지는 보류하고 드롭 흘끗만 체리픽한다.
+
 ## 2026-12-11 (계속103) — 저체력 심장박동·음악 좁혀짐 검증 PASS
 - 팁 af06f4d: 빌드 성공, HEARTBEAT/BGMLOWHP PASS, OVERALL PASS(found=119). 2커밋 체리픽한다.
 
