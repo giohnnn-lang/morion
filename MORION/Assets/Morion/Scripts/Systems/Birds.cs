@@ -119,7 +119,9 @@ namespace Morion.Systems
             _mat = new Material(sh) { name = "BirdMat" };
             _mat.SetFloat("_Cull", 0f); // wings are single sheets
             _mat.SetFloat("_Smoothness", 0.1f);
-            _mat.enableInstancing = true;       // whole flock in one call per mesh
+            // whole flock in one call per mesh where the device can instance; headless / unsupported devices
+            // throw "Instancing is not supported" every frame, so they draw bird by bird instead
+            _mat.enableInstancing = SystemInfo.supportsInstancing;
             return _mat;
         }
 
@@ -260,19 +262,30 @@ namespace Morion.Systems
             }
             if (mat.enableInstancing)
             {
-                Graphics.RenderMeshInstanced(rp, _body, 0, _mB, Drawn);
-                Graphics.RenderMeshInstanced(rp, _wingR, 0, _mR, Drawn);
-                Graphics.RenderMeshInstanced(rp, _wingL, 0, _mL, Drawn);
-            }
-            else
-                for (int i = 0; i < Drawn; i++)
+                try
                 {
-                    Graphics.RenderMesh(rp, _body, 0, _mB[i]);
-                    Graphics.RenderMesh(rp, _wingR, 0, _mR[i]);
-                    Graphics.RenderMesh(rp, _wingL, 0, _mL[i]);
+                    Graphics.RenderMeshInstanced(rp, _body, 0, _mB, Drawn);
+                    Graphics.RenderMeshInstanced(rp, _wingR, 0, _mR, Drawn);
+                    Graphics.RenderMeshInstanced(rp, _wingL, 0, _mL, Drawn);
+                    return;
                 }
+                catch (System.InvalidOperationException)
+                {
+                    // the device said it could instance but refused: stop trying (once, not every frame)
+                    mat.enableInstancing = false;
+                    InstancingRefused = true;
+                }
+            }
+            for (int i = 0; i < Drawn; i++)
+            {
+                Graphics.RenderMesh(rp, _body, 0, _mB[i]);
+                Graphics.RenderMesh(rp, _wingR, 0, _mR[i]);
+                Graphics.RenderMesh(rp, _wingL, 0, _mL[i]);
+            }
         }
 
+        public bool Instanced => _mat != null && _mat.enableInstancing;
+        public bool InstancingRefused { get; private set; }
         internal void ClearForTest() { _birds.Clear(); }
     }
 }
