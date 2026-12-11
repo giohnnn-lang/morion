@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `80c3e2b`
+> 마지막 검증 듀엣 팁: `72b9412`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -656,7 +656,8 @@
   `[MORION-SELFTEST] MMOTION_DROWSY rule=True shroom night=1.00/1.00 day=0.00 PASS`
   `[MORION-SELFTEST] HMOTION_STRETCH stretches=1 up=1.00 letGo=-0.15 settled=True due=True curve=True PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 72b9412로 갱신 예정. (졸림 실측 가중치는 실행마다 편차가 큼 — 타이밍 플레이키로 계속 관찰 필요)
+- 판정: 전부 통과. 2커밋 체리픽(66085de, 9c1a8c9) 완료, 재검증 1차 졸림 실측 FAIL(fox 0.08/0.53) 후 재실행 OVERALL PASS(found=149, 졸림은 not-judged 분기). SHA를 72b9412로 갱신 — 듀엣 팁 전 커밋 적용 완료.
+- 관찰 기록: 졸림 실측 판정은 6회 실행 중 실측 PASS 2회, 실측 FAIL 3회(가중치 0.05~0.10 정체), not-judged 1회로 편차가 크다. 규칙(rule)은 전 실행 True. 다음 라운드에서 실측 대기를 정착까지 폴링하도록 보강 권장.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.

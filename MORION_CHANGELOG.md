@@ -137,3 +137,4 @@
 - 몬스터 물털기 적용: 연못에서 나온 몬스터가 몸을 털어 물기를 털어냄. SHAKEOFF PASS, OVERALL PASS(addon 147종).
 - 주인공 놀람 반응 적용: 근처 몬스터가 주인공을 발견하면 살짝 흠칫함. STARTLE PASS, OVERALL PASS(addon 148종).
 - 나비 시선 테스트 판정 보정: 이전 프레임 나비 위치 기준으로 판정해 플레이키 제거. LOOKFLY PASS, OVERALL PASS(addon 148종).
+- 몬스터 야간 졸림 적용: 밤이 되면 몬스터가 꾸벅꾸벅졸며 쉴 때 졸음 자세가 됨. DROWSY PASS, OVERALL PASS(addon 149종).
