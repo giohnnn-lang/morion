@@ -96,6 +96,7 @@
 - 점프 이륙 스트레치 적용: 점프 순간 키가 살짝 늘어나는 스프링감. HMOTION_JUMP PASS, OVERALL PASS 유지.
 - 착지 딥·발소리 재질 적용: 떨어지면 카메라가 살짝 내려앉고, 땅 재질별로 발소리가 달라짐. JUMP/SFX_SURFACE PASS, OVERALL PASS(addon 104종).
 - 콤뱃 BGM·팩콜 적용: 전투 진입 시 음악 레이어 페이드인, 한 마리를 치면 같은 종 무리가 몰려옴. BGMCOMBAT/PACKCALL PASS, OVERALL PASS(addon 113종).
+- 올클리어 스팅 적용: 이긴 전투가 끝나면 부드러운 두 코드 화음이 울림. BGMCOMBAT PASS 유지, OVERALL PASS.
 - 몬스터 착지감 적용: 땅 재질별로 발바닥/말랑/먼지색이 달라지는 몬스터 착지감. SURFACE/AIM PASS, OVERALL PASS(addon 109종).
 - 피격 도발 적용: 한 대 맞으면 시야 밖에서라도 주인공을 쫓아옴. PROVOKE PASS, OVERALL PASS(addon 111종).
 - 스트라이크 수치 프로파일화·이동 테스트 강화 적용: 베기 범위/넉백을 데이터로, 열려 있는 땅에서 측정하는 이동 테스트. STRIKE/MOVE PASS, OVERALL PASS(addon 110종).
