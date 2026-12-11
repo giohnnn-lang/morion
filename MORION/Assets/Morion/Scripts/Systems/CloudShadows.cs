@@ -84,7 +84,7 @@ namespace Morion.Systems
                 _texScan -= Time.unscaledDeltaTime;
                 if (_texScan <= 0f) { _texScan = 2f; FindTexture(); }
             }
-            _offset += L.CloudWind * Time.deltaTime;
+            _offset += L.CloudWind * (Time.deltaTime * WindDirector.Current);   // shared wind: gusts and rain speed the clouds
             float wrap = Mathf.Max(1f, L.CloudScale) * 64f;   // the noise tiles every CloudScale m; keep the float small
             if (Mathf.Abs(_offset.x) > wrap) _offset.x -= Mathf.Sign(_offset.x) * wrap;
             if (Mathf.Abs(_offset.y) > wrap) _offset.y -= Mathf.Sign(_offset.y) * wrap;

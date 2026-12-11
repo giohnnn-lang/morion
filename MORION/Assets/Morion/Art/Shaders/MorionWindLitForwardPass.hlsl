@@ -4,6 +4,7 @@
 #include "MorionWindLitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "MorionClouds.hlsl"
+#include "MorionWind.hlsl"
 
 // Drifting cloud shade on trees and bushes too (CloudShadows.cs): the ground's noise texture and a share,
 // 0 until the texture is shared, so an unset texture never darkens the foliage.
@@ -180,7 +181,7 @@ Varyings LitPassVertex(Attributes input)
     VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);
     float swayW = saturate(vertexInput.positionWS.y / max(_SwayHeight, 0.001));
     float swayPh = dot(vertexInput.positionWS.xz, float2(0.37, 0.29));
-    float swayBend = swayW * swayW;
+    float swayBend = swayW * swayW * MorionWindStrength();   // shared wind: gusts, stronger in rain (WindDirector.cs)
     vertexInput.positionWS.x += sin(_Time.y * 1.7 + swayPh) * _SwayAmp * swayBend;
     vertexInput.positionWS.z += cos(_Time.y * 1.32 + swayPh * 1.27) * _SwayAmp * 0.7 * swayBend;
     vertexInput.positionCS = TransformWorldToHClip(vertexInput.positionWS);

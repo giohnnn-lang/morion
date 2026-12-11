@@ -175,6 +175,11 @@ namespace Morion.Systems
                 if (e == null) continue;
                 var em = e.emission;
                 if (!Mathf.Approximately(em.rateOverTime.constant, rate)) em.rateOverTime = rate;
+                // shared wind: the plume leans further in a gust
+                var vel = e.velocityOverLifetime;
+                float ws = WindDirector.Current;
+                vel.x = new ParticleSystem.MinMaxCurve(L.SmokeWind.x * ws);
+                vel.z = new ParticleSystem.MinMaxCurve(L.SmokeWind.y * ws);
                 // keep the emitter on its chimney if the house moved
                 if (i < _hosts.Count && _hosts[i] != null && ChimneyTop(_hosts[i], L.SmokeChimneyLocal, out var top) && (top - e.transform.position).sqrMagnitude > 0.0001f)
                     e.transform.position = top;
