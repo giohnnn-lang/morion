@@ -11,7 +11,7 @@ namespace Morion.Combat
     // upward instead of overlapping, and the heroine's own hurt shows in coral above her. Objects are pooled.
     public class DamageNumber : MonoBehaviour
     {
-        public enum NumberKind { Normal, Crit, Hurt, Guard }
+        public enum NumberKind { Normal, Crit, Hurt, Guard, Heal, Mana }
 
         TextMesh _text;
         readonly TextMesh[] _outline = new TextMesh[4];
@@ -81,8 +81,8 @@ namespace Morion.Combat
             bool crit = kind == NumberKind.Crit;
             if (skin)
             {
-                n._size = kind switch { NumberKind.Crit => L.DmgCritSize, NumberKind.Hurt => L.DmgHurtSize, NumberKind.Guard => L.DmgHurtSize, _ => L.DmgSize };
-                n._color = kind switch { NumberKind.Crit => L.DmgCritColor, NumberKind.Hurt => L.DmgHurtColor, NumberKind.Guard => L.DmgGuardColor, _ => L.DmgColor };
+                n._size = kind switch { NumberKind.Crit => L.DmgCritSize, NumberKind.Hurt => L.DmgHurtSize, NumberKind.Guard => L.DmgHurtSize, NumberKind.Heal or NumberKind.Mana => L.RestoreNumberSize, _ => L.DmgSize };
+                n._color = kind switch { NumberKind.Crit => L.DmgCritColor, NumberKind.Hurt => L.DmgHurtColor, NumberKind.Guard => L.DmgGuardColor, NumberKind.Heal => L.RestoreHealColor, NumberKind.Mana => L.RestoreManaColor, _ => L.DmgColor };
                 n._life = Mathf.Max(0.2f, crit ? L.DmgCritLife : L.DmgLife);
                 n._pop = crit ? L.DmgCritPop : L.DmgPop;
                 n._wobble = crit ? L.DmgCritWobble : 0f;

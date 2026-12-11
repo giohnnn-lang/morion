@@ -363,28 +363,38 @@ namespace Morion.Player
                 _visualRestScale.z * (1f + 0.22f * q));
         }
 
+        // A potion was drunk: (who, red?, HP or MP restored). RestoreFx draws the sparkle, ring and number.
+        public static event System.Action<PlayerController, bool, float> PotionUsed;
+
         // Red potion (R): heal 40% MaxHP. Blue potion (F): restore 40% MaxMP. Refused at full / when empty.
         public bool UsePotion(bool red)
         {
             if (State == null || _body == null || _body.IsDead) return false;
             var stats = State.ComputeStats();
             var loop = GetComponent<GameLoop>();
+            float restored;
             if (red)
             {
                 if (State.RedPotions <= 0) { loop?.Log("빨간 포션이 없어요"); return false; }
                 if (_body.HP >= stats.MaxHP) { loop?.Log("체력이 가득 찼어요"); return false; }
                 State.RedPotions--;
+                float hp0 = _body.HP;
                 _body.Heal(stats.MaxHP * 0.4f);
                 State.CurrentHP = _body.HP;
+                restored = _body.HP - hp0;
             }
             else
             {
                 if (State.BluePotions <= 0) { loop?.Log("파란 포션이 없어요"); return false; }
                 if (State.CurrentMP >= stats.MaxMP) { loop?.Log("마나가 가득 찼어요"); return false; }
                 State.BluePotions--;
+                float mp0 = State.CurrentMP;
                 State.CurrentMP = Mathf.Min(stats.MaxMP, State.CurrentMP + stats.MaxMP * 0.4f);
+                restored = State.CurrentMP - mp0;
             }
-            Sfx.PlayPickup();
+            Sfx.PlayPotion();
+            try { PotionUsed?.Invoke(this, red, restored); }
+            catch (System.Exception e) { Debug.LogException(e); }
             return true;
         }
 
