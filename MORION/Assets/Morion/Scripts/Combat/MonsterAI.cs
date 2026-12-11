@@ -85,7 +85,7 @@ namespace Morion.Combat
                     _attackLanded = true;
                     Vector3 gap = _target.position - transform.position; gap.y = 0f;
                     if (gap.magnitude <= Data.AttackRange + 0.35f)
-                        _target.GetComponent<Combatant>()?.TakeDamage(Data.Attack, transform.position - _target.position, 3f);
+                        _target.GetComponent<Combatant>()?.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), 3f);
                 }
             }
             else if (t < Windup + Pounce + Recover)
@@ -106,6 +106,15 @@ namespace Morion.Combat
 
         // Pop-in after respawn and the death squash share this; Time-scaled so hit stop freezes them too.
         static float EaseOut(float k) => 1f - (1f - k) * (1f - k);
+
+        // Direction a monster's hit pushes its target: from the attacker toward the target (what knockback, the
+        // heroine's hurt lean and the camera kick expect). It used to be the other way round, which pulled her
+        // toward the monster and tipped her into the blow.
+        public static Vector3 HitDirection(Vector3 attacker, Vector3 target)
+        {
+            Vector3 d = target - attacker; d.y = 0f;
+            return d;
+        }
 
         void Start()
         {
