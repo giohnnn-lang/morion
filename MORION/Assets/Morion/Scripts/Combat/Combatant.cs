@@ -63,7 +63,20 @@ namespace Morion.Combat
             return dmg;
         }
 
-        public void Heal(float amount) { if (!IsDead) HP = Mathf.Min(MaxHP, HP + amount); }
+        // Any combatant gaining HP (skill, potion): the amount actually restored. Used by RestoreFx.
+        public static event System.Action<Combatant, float> AnyHealed;
+
+        public void Heal(float amount)
+        {
+            if (IsDead) return;
+            float before = HP;
+            HP = Mathf.Min(MaxHP, HP + amount);
+            if (HP - before > 0.01f)
+            {
+                try { AnyHealed?.Invoke(this, HP - before); }
+                catch (System.Exception e) { Debug.LogException(e); }
+            }
+        }
 
         // Used when MaxHP changes (level/job): set health directly without healing/damage events.
         public void SetHealth(float hp, float maxHP)

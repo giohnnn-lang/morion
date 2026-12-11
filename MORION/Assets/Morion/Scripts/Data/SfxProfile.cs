@@ -55,6 +55,8 @@ namespace Morion.Data
         public float Equip = 0.42f;
         [Tooltip("A monster noticing her: two quick rising pips.")]
         public float Alert = 0.3f;
+        [Tooltip("Drinking a potion: two little bubbles, then a rising sparkle.")]
+        public float Potion = 0.45f;
 
         [Header("Ambience: a quiet sound bed that follows the area she is in (see LookProfile.Regions)")]
         public bool AmbienceEnabled = true;

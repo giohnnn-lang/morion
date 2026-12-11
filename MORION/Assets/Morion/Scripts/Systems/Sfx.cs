@@ -225,6 +225,21 @@ namespace Morion.Systems
                 float local = t < 0.06f ? t : t - 0.06f;
                 return (Sin(f, t) * 0.65f + Sin(f * 2f, t) * 0.12f) * Mathf.Min(1f, local / 0.004f) * Dec(local, 0.03f);
             });
+            // Potion: two soft bubble blips (pitch bends up as each bubble pops), then a short rising sparkle.
+            Make("potion", 0.42f, t =>
+            {
+                float b1 = t < 0.07f ? Sin(420f + 900f * t / 0.07f, t) * Dec(t, 0.025f) : 0f;
+                float t2 = t - 0.08f;
+                float b2 = t2 >= 0f && t2 < 0.07f ? Sin(520f + 1100f * t2 / 0.07f, t2) * Dec(t2, 0.025f) : 0f;
+                float t3 = t - 0.16f;
+                float sparkle = 0f;
+                if (t3 >= 0f)
+                {
+                    float f = 1320f * Mathf.Pow(2f, Mathf.Floor(t3 / 0.05f) * (4f / 12f));
+                    sparkle = (Sin(f, t3) * 0.45f + Sin(f * 2f, t3) * 0.1f) * Dec(t3 % 0.05f, 0.03f) * Dec(t3, 0.16f);
+                }
+                return (b1 + b2) * 0.6f + sparkle;
+            });
             return Clips.Count;
         }
 
@@ -298,6 +313,7 @@ namespace Morion.Systems
         public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
         public static void PlayEquip() => Play("equip", Profile.Equip);
         public static void PlayAlert() => Play("alert", Profile.Alert);
+        public static void PlayPotion() => Play("potion", Profile.Potion);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
