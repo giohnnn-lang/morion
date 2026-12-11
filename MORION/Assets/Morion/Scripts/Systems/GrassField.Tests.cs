@@ -11,6 +11,7 @@ namespace Morion.Systems
         // (tufts drawn > 0 and within the per-frame cap), no tuft stands on a dirt path (inside the path
         // keep-out), and sampled tufts sit on the ground surface (within 3 cm) rather than floating or
         // buried under a house/rock. The tuft mesh has the planned blade count and triangle budget.
+        // On a device without GPU instancing (batchmode, no graphics) "drawn" is what would be drawn.
         [AddonSelfTest]
         static IEnumerator GrassTest(List<string> results)
         {
@@ -48,7 +49,7 @@ namespace Morion.Systems
                 }
             }
             bool ok = meshOk && g.DrawnTufts > 0 && g.DrawnTufts <= look.GrassMaxTufts && onPath == 0 && floating == 0;
-            results.Add($"LOOK_GRASS drawn={g.DrawnTufts} cells={g.DrawnCells}/{g.CachedCells} cached={total} onPath={onPath} offGround={floating}/{checkedN} tris/tuft={tris} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_GRASS instancing={g.InstancingAvailable} drawn={g.DrawnTufts} cells={g.DrawnCells}/{g.CachedCells} cached={total} onPath={onPath} offGround={floating}/{checkedN} tris/tuft={tris} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

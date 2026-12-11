@@ -44,6 +44,10 @@ namespace Morion.Systems
         public int CachedCells => _cells.Count;
         public bool HasGround => _ground != null;
         public Vector3 Focus { get; private set; }
+        // False where the device can't do GPU instancing (e.g. a batchmode run with no graphics device):
+        // the grass is still grown and counted (DrawnTufts = what would be drawn) but nothing is submitted.
+        public bool InstancingAvailable { get; private set; } = true;
+        bool _warnedNoInstancing;
 
         static readonly int PlayerPosId = Shader.PropertyToID("_MorionPlayerPos");
         static readonly int FadeId = Shader.PropertyToID("_MorionGrassFade");
@@ -345,14 +349,33 @@ namespace Morion.Systems
                 motionVectorMode = MotionVectorGenerationMode.Camera,
             };
             int budget = Mathf.Max(0, D.GrassMaxTufts);
+            InstancingAvailable = InstancingAvailable && SystemInfo.supportsInstancing;
+            if (!InstancingAvailable && !_warnedNoInstancing)
+            {
+                _warnedNoInstancing = true;
+                Debug.LogWarning("[MORION] GrassField: GPU instancing not available on this device; grass is grown but not drawn.");
+            }
             foreach (var cell in _visible)
             {
                 if (cell.Tufts.Length == 0) continue;
                 if (budget <= 0) break;
                 int n = Mathf.Min(cell.Tufts.Length, budget);
                 rp.worldBounds = cell.Bounds;
-                for (int s = 0; s < n; s += 1023)
-                    Graphics.RenderMeshInstanced(rp, _tuft, 0, cell.Tufts, Mathf.Min(1023, n - s), s);
+                if (InstancingAvailable)
+                {
+                    try
+                    {
+                        for (int s = 0; s < n; s += 1023)
+                            Graphics.RenderMeshInstanced(rp, _tuft, 0, cell.Tufts, Mathf.Min(1023, n - s), s);
+                    }
+                    catch (System.InvalidOperationException e)
+                    {
+                        // never spam the log every frame: stop submitting and say so once
+                        InstancingAvailable = false;
+                        _warnedNoInstancing = true;
+                        Debug.LogWarning("[MORION] GrassField: instanced draw refused (" + e.Message + "); grass is grown but not drawn.");
+                    }
+                }
                 budget -= n;
                 DrawnTufts += n;
                 DrawnCells++;
