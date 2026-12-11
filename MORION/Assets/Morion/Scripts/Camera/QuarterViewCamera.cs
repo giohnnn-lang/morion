@@ -49,7 +49,8 @@ namespace Morion.Camera
         }
 
         private Vector3 _focus, _focusVel, _lead, _leadVel, _lastTarget;
-        private float _baseFov, _fovKick;
+        private float _baseFov, _fovKick, _speedFov;
+        public float SpeedFov => _speedFov;
         private UnityEngine.Camera _cam;
 
         // Brief zoom-in on strong hits.
@@ -62,7 +63,7 @@ namespace Morion.Camera
             if (_cam != null)
             {
                 _fovKick = Mathf.MoveTowards(_fovKick, 0f, Time.unscaledDeltaTime * 14f);
-                _cam.fieldOfView = _baseFov - _fovKick;
+                _cam.fieldOfView = _baseFov - _fovKick + _speedFov; // sprint widens FOV (updated below)
             }
             if (Input.GetMouseButton(1))
             {
@@ -77,10 +78,13 @@ namespace Morion.Camera
             // look slightly ahead of where the player is going; teleports snap instead of sweeping
             Vector3 moved = Target.position - _lastTarget;
             _lastTarget = Target.position;
-            if (moved.sqrMagnitude > 9f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; }
+            if (moved.sqrMagnitude > 9f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; _speedFov = 0f; }
             else if (Time.deltaTime > 0.0001f)
             {
                 moved.y = 0f;
+                float tgtSpeed = moved.magnitude / Time.deltaTime;
+                float wantFov = Mathf.Clamp01((tgtSpeed - 2.5f) / 3f) * 5f; // widens only near sprint/dodge speeds
+                _speedFov = Mathf.Lerp(_speedFov, wantFov, 1f - Mathf.Exp(-6f * Time.deltaTime));
                 Vector3 wanted = Vector3.ClampMagnitude(moved / Time.deltaTime * 0.22f, 1.2f);
                 _lead = Vector3.SmoothDamp(_lead, wanted, ref _leadVel, 0.35f);
                 _focus = Vector3.SmoothDamp(_focus, Target.position, ref _focusVel, 0.12f);

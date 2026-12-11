@@ -330,3 +330,4 @@
   - [x] 라운드2~3 재플레이 검증 (보행 시트·HUD 720p·파이어볼 캡처)
   - [ ] 사용자 실기 재확인
 - 증거: morion_playtest3.log walkSpeed=3.64 sprintSpeed=5.91, Preview_play_walk_sheet.png / Preview_play_hud720.png, 자기테스트 43항목 PASS
+- 라운드2~4: 트레일 빔→혜성, 스탯 포션줄·인벤토리 강화줄 표시, 스프린트 FOV 킥. 재플레이 캡처(play4)로 확인.

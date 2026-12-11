@@ -43,6 +43,18 @@ namespace MorionEditor
                 if (hud.HelpText != null) hud.HelpText.fontSize = 14;
             }
 
+            // Inventory detail: taller rect + smaller font so the enhance line/footer are not clipped.
+            var inv = Object.FindAnyObjectByType<Morion.InventoryUI>();
+            if (inv != null && inv.DetailText != null)
+            {
+                var rt = inv.DetailText.rectTransform;
+                rt.anchoredPosition = new Vector2(166, -415);
+                rt.sizeDelta = new Vector2(810, 175);
+                inv.DetailText.fontSize = 15;
+                EditorUtility.SetDirty(rt);
+                Debug.Log("[HUDFIX] inventory detail rect resized");
+            }
+
             var minimap = GameObject.Find("HUDCanvas/MinimapFrame");
             if (minimap != null)
             {
