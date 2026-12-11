@@ -32,7 +32,11 @@ namespace Morion.Combat
             {
                 path = "sim";
                 back = 0f;
-                for (int i = 0; i < 15; i++) back = Mathf.Min(back, kicked.Step(before, P.FoxPitchHz, P.FoxPitchDamping, 1f / 60f) - before);
+                // the hit on its own, from rest: a spring already swinging the other way when the hit came (PC:
+                // hitPitch=-1.3 once, rerun PASS) must not hide the kick
+                kicked.Reset(0f);
+                kicked.Kick(-P.FoxHitKick);
+                for (int i = 0; i < 15; i++) back = Mathf.Min(back, kicked.Step(0f, P.FoxPitchHz, P.FoxPitchDamping, 1f / 60f));
             }
             bool ok = bankRight < -2f && bankRight >= -P.FoxBankMax - 1e-3f && Mathf.Abs(bankStill) < 1e-3f && back < -2f;
             results.Add($"MMOTION_FOX bankRight={bankRight:F1}deg still={bankStill:F1} hitPitch={back:F1}deg ({path}) {(ok ? "PASS" : "FAIL")}");
