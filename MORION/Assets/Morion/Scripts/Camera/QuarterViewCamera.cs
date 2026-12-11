@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Morion.Camera
 {
     // ADR-001: third-person quarter-view follow. Fixed ~42deg pitch, mouse-drag orbit (limited), wheel zoom.
-    public class QuarterViewCamera : MonoBehaviour
+    public partial class QuarterViewCamera : MonoBehaviour
     {
         public Transform Target;
         public float Distance = 9f;
@@ -113,6 +113,7 @@ namespace Morion.Camera
         {
             if (Target == null) return;
             if (_cam == null) { _cam = GetComponent<UnityEngine.Camera>(); if (_cam != null) _baseFov = _cam.fieldOfView; }
+            if (!_framed) ApplyFraming(CurrentLook());
             if (_cam != null)
             {
                 _fovKick = Mathf.MoveTowards(_fovKick, 0f, Time.unscaledDeltaTime * 14f);
