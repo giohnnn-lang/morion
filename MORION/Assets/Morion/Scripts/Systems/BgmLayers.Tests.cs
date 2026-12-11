@@ -41,6 +41,13 @@ namespace Morion.Systems
             Sfx.EnsureClips();
             if (!(Sfx.Peak("clear") > 0.05f && Sfx.Length("clear") > 0.5f && Sfx.Length("clear") < 1.2f)) why.Add("clear clip");
 
+            // night muffle: day = wide open, full night = the night cutoff, half way = the octave midpoint
+            float cDay = BgmLayers.NightCutoff(0f, P.BgmDayCutoffHz, P.BgmNightCutoffHz);
+            float cNight = BgmLayers.NightCutoff(1f, P.BgmDayCutoffHz, P.BgmNightCutoffHz);
+            float cMid = BgmLayers.NightCutoff(0.5f, P.BgmDayCutoffHz, P.BgmNightCutoffHz);
+            float geo = Mathf.Sqrt(cDay * cNight);
+            if (Mathf.Abs(cDay - P.BgmDayCutoffHz) > 1f || Mathf.Abs(cNight - P.BgmNightCutoffHz) > 1f || Mathf.Abs(cMid - geo) > 1f) why.Add($"night cutoff {cDay:0}/{cMid:0}/{cNight:0}");
+
             string live = "no layer player (skipped)";
             if (layers != null && calm != null && P.BgmCombatEnabled)
             {
@@ -67,7 +74,7 @@ namespace Morion.Systems
                     if (layers.BossHeat < 0.9f || layers.Boss.volume < P.BgmBossVolume * 0.8f) why.Add($"boss layer {layers.BossHeat:0.00}");
                     layers.ForceBossForTest(false);
                 }
-                live = $"bossHeat={layers.BossHeat:0.00} bossBar={bossUp} heat={heat:0.00} layerVol={layers.Combat.volume:0.00} calmVol={calm.volume:0.00} drift={drift:0.000}s resyncs={layers.Resyncs}";
+                live = $"night={layers.Night:0.00} cutoff={layers.CutoffHz:0}Hz bossHeat={layers.BossHeat:0.00} bossBar={bossUp} heat={heat:0.00} layerVol={layers.Combat.volume:0.00} calmVol={calm.volume:0.00} drift={drift:0.000}s resyncs={layers.Resyncs}";
             }
             bool ok = why.Count == 0;
             results.Add($"SFX_BGMCOMBAT {live} {(ok ? "PASS" : string.Join(",", why) + " FAIL")}");

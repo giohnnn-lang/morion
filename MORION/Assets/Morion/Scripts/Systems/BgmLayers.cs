@@ -8,7 +8,7 @@ namespace Morion.Systems
     // volume and fades in while creatures are aware of her (MonsterAlerts) or blows land, then fades out a few
     // seconds after it calms down. Same length and rate as Bgm's loop, kept sample-aligned. Unscaled time, so
     // hit stop never stalls a fade. Numbers: SfxProfile.BgmCombat.
-    public class BgmLayers : MonoBehaviour
+    public partial class BgmLayers : MonoBehaviour
     {
         public static BgmLayers Instance { get; private set; }
         public AudioSource Combat { get; private set; }
@@ -94,7 +94,9 @@ namespace Morion.Systems
             BossHeat = StepHeat(BossHeat, BossWanted, Time.unscaledDeltaTime, P.BgmBossFadeIn, P.BgmCombatFadeOut);
             float kb = BossHeat * BossHeat * (3f - 2f * BossHeat);
             Boss.volume = P.BgmBossVolume * kb;
-            calm.volume = P.BgmCalmVolume * Mathf.Lerp(1f, P.BgmCalmInCombat, k) * Mathf.Lerp(1f, P.BgmCalmInBoss, kb);
+            calm.volume = P.BgmCalmVolume * Mathf.Lerp(1f, P.BgmCalmInCombat, k) * Mathf.Lerp(1f, P.BgmCalmInBoss, kb)
+                          * NightCalmShare(P);
+            NightMuffle(P, Mathf.Max(k, kb));   // BgmLayers.Night.cs
 
             // keep the layers on the calm loop's beat
             Follow(calm, Combat);
