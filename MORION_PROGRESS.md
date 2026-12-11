@@ -535,6 +535,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속106) — 먼지 지면색·FEET 블렌드백 수정·넉백 먼지 검증 PASS
 - 팁 855072e: 빌드 성공, FEET PASS(스킵 프레임 포함 판정), OVERALL PASS(found=124). 3커밋 체리픽한다.
 
+## 2026-12-11 (계속115) — 처치 시선 고정 검증 PASS
+- 팁 7bfccad: 빌드 성공, LOOKKILL PASS, OVERALL PASS(found=140). 1커밋 체리픽한다.
+
 ## 2026-12-11 (계속114) — 몬스터 둘러보기 검증 PASS
 - 팁 1305a2d: 빌드 성공, LOOKAROUND PASS, OVERALL PASS(found=139). 1커밋 체리픽한다.
 
