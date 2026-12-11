@@ -23,6 +23,7 @@ Shader "Morion/Grass"
         _PushOthers ("Bend away from monsters/villagers (m)", Float) = 0.3
         _WetGrass ("Wet: darken scale, droop (m), sway damp, sheen", Vector) = (1, 0.06, 0.3, 0.3)
         _WetSheenPower ("Wet sheen tightness", Float) = 18
+        _CloudShare ("Cloud shade share", Range(0, 1)) = 1
         _FlowerMode ("Flower clumps (vertex colour marks petals)", Float) = 0
         _PetalA ("Petal colour A", Color) = (1, 0.62, 0.78, 1)
         _PetalB ("Petal colour B", Color) = (1, 0.97, 0.92, 1)
@@ -41,8 +42,10 @@ Shader "Morion/Grass"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "MorionDapple.hlsl"
+        #include "MorionClouds.hlsl"
 
         TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
+        TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);   // the ground's noise texture (global, CloudShadows.cs)
 
         CBUFFER_START(UnityPerMaterial)
             float4 _GrassTex_ST;
@@ -55,6 +58,7 @@ Shader "Morion/Grass"
             float _FlowerMode;
             float4 _WetGrass;
             float _WetSheenPower;
+            half _CloudShare;
             half4 _PetalA, _PetalB, _PetalC, _PetalWeights, _CenterColor;
         CBUFFER_END
 
@@ -124,6 +128,7 @@ Shader "Morion/Grass"
             posWS.xz += push * (_PushOthers * bend);
             posWS.y -= down * _PushOthers * 0.6 * bend;
 
+            half cloudN = SAMPLE_TEXTURE2D_LOD(_MorionCloudTex, sampler_MorionCloudTex, MorionCloudUV(root.xz), 0).r;
             half3 ground = SAMPLE_TEXTURE2D_LOD(_GrassTex, sampler_GrassTex, root.xz / max(_GrassMeters, 0.01), 0).rgb * _GroundTint.rgb;
             half3 c = ground * lerp(_BaseShade, _TipShade, h);
             c = lerp(c, c * 0.5 + _TipColor.rgb * 0.6, _TipBlend * h);
@@ -137,6 +142,7 @@ Shader "Morion/Grass"
             }
 
             c *= 1.0 - wet * _MorionWet.y * _WetGrass.x * (1.0 - 0.35 * h);   // darken like the wet ground, tips a little less
+            c *= lerp(half3(1, 1, 1), MorionCloudTint(cloudN), _CloudShare);   // same cloud shade as the ground under it
 
             o.positionWS = posWS;
             o.positionCS = TransformWorldToHClip(posWS);
