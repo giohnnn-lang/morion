@@ -403,5 +403,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속77) — L15도 빌드 실패로 보류 (GrassField 선행 수정 필요)
 - 팁 2ffe83f(L15 장비 외형) 빌드 확인: 동일 CS0128/CS1503 잔존(exit 1). 전부 보류 지속, SHA 4458a57 유지.
 
+## 2026-12-11 (계속81) — 이동·UI·효과 라운드: 말풍선만 보류, 나머지 체리픽
+- 팁 a64b288 빌드 성공·SKILLFX PASS 복귀·BUTTERFLY PASS. 남은 실패는 LOOK_SPEECH(queued/typed=False) 1건. 말풍선 제외 전 커밋 체리픽한다.
+
 ## 2026-12-11 (계속78) — 팁 76bb82a 빌드 실패 (MonsterBars CS0246)
 - GrassField 오류는 수정 확인됐으나 신규 `MonsterBars.Tests.cs(14,10)` CS0246(AddonSelfTestAttribute 미해석)으로 빌드 실패. 라운드 전체 보류, SHA 4458a57 유지.

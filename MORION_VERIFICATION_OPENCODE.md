@@ -202,6 +202,13 @@
   `Assets\Morion\Scripts\Combat\DamageNumber.cs(121,20): error CS0102: The type 'DamageNumber' already contains a definition for 'StackLevel'`
 - 판정: 팁 전체 보류 (컴파일 불가, 테스트·캡처는 이전 exe 기준이라 무효). DamageNumber.cs 121행 중복 정의 수정 커밋 대기. SHA 4458a57 유지.
 
+## Duet 이동·UI·효과 라운드 재검증 (팁 a64b288, 판정 선푸시)
+- 빌드 성공(errors=0, DamageNumber CS0102 수정 포함). 자기테스트 OVERALL FAIL (addon found=53), FAIL은 LOOK_SPEECH 1건:
+  `[MORION-SELFTEST] LOOK_SPEECH shown=True typing=True above=True queued=False typed=False visible=True next=True faded=True FAIL`
+- 통과: SKILLFX PASS 복귀(proj=True lum=1.70), LOOK_TELEGRAPH PASS, LOOK_BUTTERFLY PASS(outside=0), MOVE_SMOOTH/MOVE_DODGE/INPUT_BUFFER/EQUIP_LOOK/LOOK_ICONS/LOOK_LOOT/LOOK_LEVELUP/LOOK_MONSTERBAR 전부 PASS.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 말풍선(ea79af2)만 보류, 나머지 전체 체리픽 진행. SHA는 말풍선 보류로 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
