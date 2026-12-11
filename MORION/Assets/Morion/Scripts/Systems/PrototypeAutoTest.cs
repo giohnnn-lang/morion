@@ -117,6 +117,7 @@ namespace Morion
             yield return MonsterMotionTest(results);
             yield return SkillFxTest(results);
             WindTest(results);
+            SkyTest(results);
             PotionTest(results);
             EnhanceTest(results);
             CodexTest(results);
@@ -550,6 +551,29 @@ namespace Morion
             string g = Check("FieldGrassHD"), b = Check("FieldBushHD"), t = Check("TreeHD");
             bool ok = g == "ok" && b == "ok" && t == "ok";
             results.Add($"WIND grass={g} bush={b} tree={t} {Verdict(ok)}");
+        }
+
+        // GOAL 14 sky: gradient skybox assigned; DayNightCycle drives zenith/stars per time of day.
+        static void SkyTest(System.Collections.Generic.List<string> results)
+        {
+            var sky = RenderSettings.skybox;
+            var cycle = FindAnyObjectByType<Systems.DayNightCycle>();
+            bool assigned = sky != null && sky.shader != null && sky.shader.name == "Morion/GradientSky" && cycle != null;
+            bool differs = false, starsOk = false;
+            if (assigned)
+            {
+                cycle.Apply(0.25f);
+                var noonZen = sky.GetColor("_ZenithColor");
+                float noonStars = sky.GetFloat("_StarFade");
+                cycle.Apply(0.75f);
+                var nightZen = sky.GetColor("_ZenithColor");
+                float nightStars = sky.GetFloat("_StarFade");
+                differs = noonZen != nightZen && noonZen.b > nightZen.b;
+                starsOk = nightStars > noonStars + 0.3f;
+                cycle.Apply(0.08f);
+            }
+            bool ok = assigned && differs && starsOk;
+            results.Add($"SKY assigned={assigned} zenithDiffers={differs} starsNight={starsOk} {Verdict(ok)}");
         }
 
         // Potions: heal/refuse-at-full + counts survive a save round-trip.

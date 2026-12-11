@@ -265,3 +265,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - Morion/WindLit: URP Lit 복사본 + 월드 공간 버텍스 바람(풀 0.05m/덤불 0.04/나무 0.12, 높이 가중). FBX 로컬 축·단위 편차 때문에 월드 Y 기준 가중으로 설계.
 - 빌드 시 다른 패스 CBUFFER 차이로 _Sway* 값이 탈락하는 문제를 런타임 WindMaterials.Apply로 우회.
 - 자기테스트 WIND PASS(grass/bush/tree), A/B 캡처 픽셀 차이 5.2%, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속47) — 그라데이션 하늘 (COMPLETED, GOAL 14 진행 중)
+- Morion/GradientSky 스카이박스: 시간대별 지니스/지평선/태양 글로우/밤 별을 DayNightCycle이 매 프레임 구동. 정오·황혼·밤 캡처 검수.
+- SSAO는 헤드리스 벤치가 Null GPU라 비용 검증 불가로 보류.
+- 자기테스트 SKY PASS, 전체 OVERALL PASS.

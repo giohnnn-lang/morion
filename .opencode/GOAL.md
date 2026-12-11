@@ -305,7 +305,7 @@
   - [x] 몬스터 이동: 거리 동기 바운스/워들/갤럽 + 접지 먼지 (MONSTER MOTION 테스트 PASS)
   - [x] 스킬 임펙트: HDR 발광 재질, 캐스트 딜레이 동기, 투사체 트레일·궤적, 플래시 페이드 (SKILLFX 테스트 PASS)
   - [x] 그래픽 바람: 풀/덤불/나무 흔들림 (WIND PASS)
-  - [ ] 그래픽 하늘: 그라데이션 하늘+밤 별, (가능하면 SSAO+벤치)
+  - [x] 그래픽 하늘: 그라데이션 하늘+밤 별 (SKY PASS); SSAO는 Null GPU 벤치로 검증 불가해 보류
   - [ ] 캡처 검수 + Windows 빌드/자기테스트 OVERALL PASS + 단계별 로컬 커밋
 
 ## 증거 (GOAL 14, 진행 중)
@@ -314,3 +314,4 @@
 - 몬스터 모션: MMOTION fox=True phase=True pitchMax=8.2 foxRock=True shroomRollMax=9.7 shroomRock=True PASS (morion_selftest_mmotion3.log)
 - 스킬 임펙트: SKILLFX cast=True delayed=True proj=True lum=1.60 trail=True whirl=True delayed2=True fxSeen=True faded=True PASS (morion_selftest_skillfx2.log), Preview_skillfx.png 검수
 - 바람: WIND grass=ok bush=ok tree=ok PASS, A/B 픽셀차 5.2% (morion_selftest_wind6.log)
+- 하늘: SKY assigned=True zenithDiffers=True starsNight=True PASS (morion_selftest_sky.log), Preview_sky_noon/dusk/night.png 검수
