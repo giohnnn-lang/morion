@@ -160,6 +160,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: L14 통과. 체리픽(25f4708) 완료, 재검증 OVERALL PASS(found=35). SHA를 4458a57로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 이동·카메라 수정 라운드 검증 (팁 1fc09c2, 판정 선푸시)
+- 빌드 실패(exit 1). 오류 원문 (2건, 각 2회 보고):
+  `Assets\Morion\Scripts\Systems\GrassField.cs(424,17): error CS0128: A local variable or function named 'budget' is already defined in this scope`
+  `Assets\Morion\Scripts\Systems\GrassField.cs(435,54): error CS1503: Argument 2: cannot convert from 'double' to 'float'`
+- 판정: 라운드 6커밋(5e5b282·376a92e·09e8995·eff7a04·5ad3a43·1fc09c2) 전부 보류 (컴파일 불가라 테스트·캡처 무효 — 실행된 exe는 이전 빌드). SHA 4458a57 유지.
+- 수정 요청: GrassField.cs 424행 중복 선언과 435행 double→float 변환을 고친 fix 커밋을 올려주세요.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 빌드 기준, 참고용)
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
