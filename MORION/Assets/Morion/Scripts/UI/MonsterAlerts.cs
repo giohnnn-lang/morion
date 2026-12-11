@@ -118,7 +118,13 @@ namespace Morion
                 else if (was && !w.Aware) Show(w.M, false, w.Head);
             }
             foreach (var g in _gone) _watch.Remove(g);
+            int aware = 0;
+            foreach (var kv in _watch) if (kv.Value.Aware) aware++;
+            AwareCount = aware;
         }
+
+        // How many creatures are aware of her right now (the combat music layer listens to this).
+        public int AwareCount { get; private set; }
 
         public void Show(MonsterAI m, bool alert, float head = -1f)
         {
