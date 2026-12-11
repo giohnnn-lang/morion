@@ -17,5 +17,8 @@ namespace Morion.Data
         public float BgmCombatHold = 3f;
         [Tooltip("The calm loop's level during combat, as a share of BgmCalmVolume (it steps back under the drums).")]
         [Range(0f, 1f)] public float BgmCalmInCombat = 0.7f;
+        [Tooltip("When a fight in which she felled at least one creature winds down (the combat layer starts to fade), a soft two-chord 'all clear' plays.")]
+        public bool BgmClearEnabled = true;
+        [Range(0f, 1f)] public float BgmClear = 0.3f;
     }
 }

@@ -32,7 +32,22 @@ namespace Morion.Systems
         void OnDisable() { Combatant.AnyDamaged -= OnDamaged; }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
-        void OnDamaged(Combatant c, float dmg, bool crit, bool killed) { if (dmg > 0f) _lastSignal = Time.unscaledTime; }
+        void OnDamaged(Combatant c, float dmg, bool crit, bool killed)
+        {
+            if (dmg > 0f) _lastSignal = Time.unscaledTime;
+            if (killed && c != null) { if (c.IsPlayer) { _fightKills = 0; _herDown = true; } else _fightKills++; }
+        }
+
+        // The fight's tally, for the "all clear": creatures felled since the layer came up; her fall cancels it.
+        int _fightKills;
+        bool _herDown;
+        public int FightKills => _fightKills;
+        public int Clears { get; private set; }
+
+        // The all-clear plays once, as the fight winds down (wanted -> not wanted), if she felled something and
+        // wasn't felled herself.
+        public static bool ShouldClear(bool wasWanted, bool nowWanted, int kills, bool herDown)
+            => wasWanted && !nowWanted && kills > 0 && !herDown;
 
         public void MarkCombatForTest() { _lastSignal = Time.unscaledTime; }
 
@@ -51,7 +66,14 @@ namespace Morion.Systems
             float now = Time.unscaledTime;
             var alerts = Morion.MonsterAlerts.Instance;
             if (alerts != null && alerts.AwareCount > 0) _lastSignal = now;
+            bool was = Wanted;
             Wanted = P.BgmCombatEnabled && now - _lastSignal < Mathf.Max(0f, P.BgmCombatHold);
+            if (was && !Wanted)
+            {
+                if (ShouldClear(was, Wanted, _fightKills, _herDown)) { Sfx.PlayClear(); Clears++; }
+                _fightKills = 0; _herDown = false;
+            }
+            else if (!was && Wanted) { _fightKills = 0; _herDown = false; }
             Heat = StepHeat(Heat, Wanted, Time.unscaledDeltaTime, P.BgmCombatFadeIn, P.BgmCombatFadeOut);
             float k = Heat * Heat * (3f - 2f * Heat);
             Combat.volume = P.BgmCombatVolume * k;

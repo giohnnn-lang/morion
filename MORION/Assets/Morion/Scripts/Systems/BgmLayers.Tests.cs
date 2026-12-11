@@ -32,6 +32,13 @@ namespace Morion.Systems
             float half = BgmLayers.StepHeat(0f, true, P.BgmCombatFadeIn * 0.5f, P.BgmCombatFadeIn, P.BgmCombatFadeOut);
             if (up < 0.999f || down > 0.001f || Mathf.Abs(half - 0.5f) > 0.01f) why.Add($"fade {up:0.00}/{down:0.00}/{half:0.00}");
 
+            // all clear: only on the fight's wind-down, only with a kill, never after her fall
+            if (!BgmLayers.ShouldClear(true, false, 1, false) || BgmLayers.ShouldClear(true, true, 3, false)
+                || BgmLayers.ShouldClear(true, false, 0, false) || BgmLayers.ShouldClear(true, false, 2, true)
+                || BgmLayers.ShouldClear(false, false, 2, false)) why.Add("clear rule");
+            Sfx.EnsureClips();
+            if (!(Sfx.Peak("clear") > 0.05f && Sfx.Length("clear") > 0.5f && Sfx.Length("clear") < 1.2f)) why.Add("clear clip");
+
             string live = "no layer player (skipped)";
             if (layers != null && calm != null && P.BgmCombatEnabled)
             {
