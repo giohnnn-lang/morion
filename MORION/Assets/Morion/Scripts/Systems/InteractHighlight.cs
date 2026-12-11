@@ -96,7 +96,7 @@ namespace Morion.Systems
             _scan -= Time.unscaledDeltaTime;
             if (_scan <= 0f) { _scan = 1f; Scan(); }
 
-            MonoBehaviour pick = null; float pickD = float.MaxValue; int pickP = 9;
+            MonoBehaviour pick = null; float pickD = float.MaxValue; int pickP = int.MaxValue;
             string skip = !D.OutlineEnabled ? "off" : _player == null ? "noPlayer" : MenuState.AnyOpen ? "menu" : "";
             if (skip.Length == 0)
             {
