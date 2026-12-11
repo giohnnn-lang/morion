@@ -59,7 +59,9 @@ namespace Morion.Combat
             if (mb != null)
             {
                 int t0 = mb.Touchdowns;
-                for (int i = 0; i < 40 && mb.Touchdowns == t0; i++) mb.SimulateTravel(mb._cycleDist * 0.25f);
+                // small steps (1/20 of a stride = pi/20 of phase): a quarter-stride step repeats the same phases
+                // every 4 calls and can step over the narrow touchdown window every time (PC flake "no touchdown")
+                for (int i = 0; i < 100 && mb.Touchdowns == t0; i++) mb.SimulateTravel(mb._cycleDist * 0.05f);
                 if (mb.Touchdowns == t0) why.Add("no touchdown");
                 else
                 {
