@@ -444,6 +444,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(d4bacd8·ad76f6d) 완료, 재검증 OVERALL PASS(found=119). SHA를 af06f4d로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 저체력 지침·괴물 절뚝·풀조각 색 검증 (팁 b8d4073, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=121).
+  `[MORION-SELFTEST] HMOTION_WEARY math=True weary=0.82/0.83 wind=0.99 slump=4.1deg -> 0.00/0.0 PASS`
+  `[MORION-SELFTEST] MMOTION_HURTGAIT math=True species=slime hurt=0.84/0.86 list=5.0deg -> 0.00/0.0 PASS`
+  `[MORION-SELFTEST] LOOK_GRASSCLIPS counts=True farNo=True spot 2.0m from her, ground y=0.00 thrown=7 bits+=7 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 b8d4073으로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
