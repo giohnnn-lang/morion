@@ -14,8 +14,22 @@ namespace Morion.Combat
         float _grow0 = 1f, _grow1 = 1f, _spin;
         bool _unscaled;
 
-        public static void Slash(Transform owner, int comboStep)
+        // Sweep mode (LookProfile.SlashSweepEnabled): each vertex knows where it sits along the arc (0 = tail,
+        // 1 = leading edge). The lit part runs from a tail cut up to a head that sweeps across in SlashReveal,
+        // brightest at the head; then the tail cut runs after it until the arc is gone.
+        float[] _along;
+        Color[] _unit;
+        float _reveal, _tailStart, _tailSoft;
+        public bool Sweeping => _along != null;
+        public float Head { get; private set; }
+        public float TailCut { get; private set; }
+        public int LitVertices { get; private set; }
+        public float Life => _life;
+
+        public static CombatFx Slash(Transform owner, int comboStep)
         {
+            var L = Morion.UiSkin.Look;
+            if (L.SlashSweepEnabled) return SweepSlash(owner, comboStep, L);
             bool finisher = comboStep == 2;
             float dir = comboStep == 1 ? -1f : 1f;
             float sweep = finisher ? 250f : 150f;
@@ -55,6 +69,89 @@ namespace Morion.Combat
             var fx = go.AddComponent<CombatFx>();
             fx.Build(v, c, tris, 0.2f);
             fx._grow0 = 0.85f; fx._grow1 = 1.12f; fx._spin = 55f * dir;
+            return fx;
+        }
+
+        static CombatFx SweepSlash(Transform owner, int comboStep, Morion.Data.LookProfile L)
+        {
+            bool finisher = comboStep == 2;
+            float dir = comboStep == 1 ? -1f : 1f;
+            float sweep = finisher ? L.SlashFinisherSweep : L.SlashSweep;
+            float outer = Mathf.Max(0.3f, finisher ? L.SlashFinisherOuter : L.SlashOuter);
+            float bandW = Mathf.Clamp(L.SlashWidth, 0.05f, outer - 0.05f);
+            var color = (finisher ? L.SlashFinisherColor : L.SlashColor) * Mathf.Max(0f, L.SlashBrightness);
+            var edge = Color.Lerp(color, Color.white * Mathf.Max(0f, L.SlashBrightness), Mathf.Clamp01(L.SlashEdgeWhite)) * 0.9f;
+
+            const int N = 32;
+            var v = new Vector3[(N + 1) * 3];
+            var unit = new Color[v.Length];
+            var along = new float[v.Length];
+            var tris = new int[N * 24];
+            for (int i = 0; i <= N; i++)
+            {
+                float k = i / (float)N;
+                float a = (-sweep * 0.5f + sweep * k) * dir * Mathf.Deg2Rad;
+                var radial = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                // fuller in the middle of the swing, thin at both ends
+                float width = Mathf.Sin(k * Mathf.PI * 0.85f + 0.1f) * bandW;
+                v[i * 3] = radial * (outer - width);
+                v[i * 3 + 1] = radial * (outer - 0.12f);
+                v[i * 3 + 2] = radial * outer;
+                unit[i * 3] = Color.black; unit[i * 3 + 1] = color; unit[i * 3 + 2] = edge;
+                along[i * 3] = along[i * 3 + 1] = along[i * 3 + 2] = k;
+            }
+            int t = 0;
+            for (int i = 0; i < N; i++)
+                for (int band = 0; band < 2; band++)
+                {
+                    int a = i * 3 + band, b = a + 1, d = a + 3, e = a + 4;
+                    tris[t++] = a; tris[t++] = d; tris[t++] = b; tris[t++] = b; tris[t++] = d; tris[t++] = e;
+                    tris[t++] = a; tris[t++] = b; tris[t++] = d; tris[t++] = b; tris[t++] = e; tris[t++] = d;
+                }
+
+            var go = new GameObject("SlashFx");
+            go.transform.position = owner.position + Vector3.up * 0.75f;
+            go.transform.rotation = owner.rotation * Quaternion.Euler(finisher ? 0f : 8f, 0f, -14f * dir);
+            var fx = go.AddComponent<CombatFx>();
+            float life = Mathf.Max(0.08f, L.SlashLife) * (finisher ? Mathf.Max(1f, L.SlashFinisherLife) : 1f);
+            fx.Build(v, new Color[v.Length], tris, life);
+            fx._unit = unit; fx._along = along;
+            fx._reveal = Mathf.Clamp(L.SlashReveal, 0.01f, life * 0.8f);
+            fx._tailStart = Mathf.Clamp01(L.SlashTailStart); fx._tailSoft = Mathf.Clamp(L.SlashTailSoft, 0.05f, 1f);
+            fx._grow0 = 0.94f; fx._grow1 = 1.06f; fx._spin = 0f;   // the sweep itself carries the motion now
+            fx.Sweep(0f);
+            return fx;
+        }
+
+        // Self-test: light the arc as it would be at this age (does not move its clock).
+        public int SampleForTest(float age) { if (_along != null) Sweep(age); return LitVertices; }
+
+        void Sweep(float age)
+        {
+            float head = Mathf.Clamp01(age / _reveal);
+            // ease out: fast start, settles onto the end of the arc
+            head = 1f - (1f - head) * (1f - head);
+            float after = Mathf.Clamp01((age - _reveal) / Mathf.Max(0.01f, _life - _reveal));
+            float tail = Mathf.Clamp01((after - _tailStart) / Mathf.Max(0.01f, 1f - _tailStart));
+            tail = tail * tail * (3f - 2f * tail);
+            float cut = Mathf.Lerp(-_tailSoft, 1f, tail);   // starts below 0 so the whole revealed arc is lit at first
+            Head = head; TailCut = Mathf.Clamp01(cut);
+            int lit = 0;
+            for (int i = 0; i < _colors.Length; i++)
+            {
+                float k = _along[i];
+                float w = 0f;
+                if (k <= head + 1e-4f && k > cut)
+                {
+                    float fromTail = Mathf.Clamp01((k - cut) / _tailSoft);
+                    float toHead = head - k;
+                    w = fromTail * fromTail * Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(toHead * 2.2f));
+                }
+                _colors[i] = _unit[i] * w;
+                if (w > 0.02f && _unit[i].maxColorComponent > 0f) lit++;
+            }
+            LitVertices = lit;
+            _mesh.colors = _colors;
         }
 
         public static void Ring(Vector3 groundPos, Color color, float radius)
@@ -120,7 +217,12 @@ namespace Morion.Combat
             float k = Mathf.Clamp01(_age / _life);
             float fade = 1f - k * k;
             if (_light != null) _light.intensity = _lightPeak * fade;
-            if (_mesh != null)
+            if (_mesh != null && _along != null)
+            {
+                Sweep(_age);
+                transform.localScale = Vector3.one * Mathf.Lerp(_grow0, _grow1, 1f - (1f - k) * (1f - k));
+            }
+            else if (_mesh != null)
             {
                 for (int i = 0; i < _colors.Length; i++) _colors[i] = _base[i] * fade;
                 _mesh.colors = _colors;
