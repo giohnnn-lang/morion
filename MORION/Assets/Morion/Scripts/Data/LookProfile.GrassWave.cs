@@ -16,5 +16,8 @@ namespace Morion.Data
         [Tooltip("Bend at the blade tip (m) from the finisher, and from the spin skill.")]
         public float GrassWaveBend = 0.45f;
         public float GrassWaveSkillBend = 0.6f;
+        [Tooltip("A landing on grass sends a small ring too: tip bend (m) for the hardest landing, and the landing strength (0..1) below which there is none.")]
+        public float GrassWaveLandBend = 0.3f;
+        [Range(0f, 1f)] public float GrassWaveLandMin = 0.35f;
     }
 }
