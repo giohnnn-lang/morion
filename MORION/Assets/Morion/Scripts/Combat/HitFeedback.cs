@@ -32,7 +32,8 @@ namespace Morion.Combat
         void OnDisable()
         {
             Combatant.AnyDamaged -= OnDamaged;
-            if (_stopping) Time.timeScale = 1f;
+            if (_stopping && !Morion.PauseMenu.IsOpen) Time.timeScale = 1f;
+            _stopping = false;
             foreach (var f in _flashes) if (f.R != null) f.R.sharedMaterials = f.Original;
             _flashes.Clear();
         }
@@ -106,7 +107,7 @@ namespace Morion.Combat
 
         public void HitStop(float realSeconds)
         {
-            if (realSeconds <= 0f) return;
+            if (realSeconds <= 0f || Morion.PauseMenu.IsOpen) return;   // never touch time while the game is paused
             HitStopEndRealtime = Mathf.Max(HitStopEndRealtime, Time.realtimeSinceStartup + realSeconds);
             if (!_stopping) { _stopping = true; Time.timeScale = Data.HitStopTimeScale; }
         }
@@ -169,7 +170,9 @@ namespace Morion.Combat
         void Update()
         {
             float now = Time.realtimeSinceStartup;
-            if (_stopping && now >= HitStopEndRealtime) { _stopping = false; Time.timeScale = 1f; }
+            // end of the hit stop: back to normal speed, unless the pause menu opened meanwhile (it owns time then;
+            // setting 1 here would let the game run on under the pause menu)
+            if (_stopping && now >= HitStopEndRealtime) { _stopping = false; if (!Morion.PauseMenu.IsOpen) Time.timeScale = 1f; }
 
             for (int i = _flashes.Count - 1; i >= 0; i--)
             {
