@@ -659,6 +659,12 @@
 - 판정: 전부 통과. 2커밋 체리픽(66085de, 9c1a8c9) 완료, 재검증 1차 졸림 실측 FAIL(fox 0.08/0.53) 후 재실행 OVERALL PASS(found=149, 졸림은 not-judged 분기). SHA를 72b9412로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 - 관찰 기록: 졸림 실측 판정은 6회 실행 중 실측 PASS 2회, 실측 FAIL 3회(가중치 0.05~0.10 정체), not-judged 1회로 편차가 크다. 규칙(rule)은 전 실행 True. 다음 라운드에서 실측 대기를 정착까지 폴링하도록 보강 권장.
 
+## Duet 졸림 테스트 프레임판정 수정 검증 (팁 8b6f36b, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=149).
+  `[MORION-SELFTEST] MMOTION_DROWSY rule=True slime track=0.000 frames=2357 sleepyFrames=2180 nightPeak=1.00 day=0.00 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 1커밋 체리픽 후 SHA를 8b6f36b로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
