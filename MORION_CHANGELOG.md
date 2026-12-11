@@ -80,3 +80,4 @@
 - 반딧불·가을·프레이밍 L8/L9/L11 적용 완료: 밤 반딧불/낮 먼지/낙엽, 가을 블렌드, 넓은 쿼터뷰 A/B 데이터. MOTES/AUTUMN/FRAMING PASS, OVERALL PASS. 아웃라인(L7)만 보류.
 - 상호작용 아웃라인 L7 적용 완료: 힌트 림 우선순위 수정 후 LOOK_OUTLINE PASS. 톤 라운드(L0~L11) 전체 적용 완료, OVERALL PASS(addon 32종).
 - 햇살 샤프트 L13 적용: 가까운 나뭇잎 사이 부드러운 빛줄기. LOOK_SHAFTS PASS, 체리픽 완료. 연못 물(L12)은 셰이더 unsupported로 보류 중.
+- 연못 물 L12 적용 완료: 스타일라이즈드 물 셰이더+프로파일(씬 배치 없음). LOOK_WATER PASS 후 체리픽, OVERALL PASS(addon 34종). 듀엣 팁 전 커밋 반영 완료.
