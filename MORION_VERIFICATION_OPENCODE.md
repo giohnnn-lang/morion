@@ -57,6 +57,9 @@
   → 해결: fix `29a314c` (BREATH 테스트가 generic flinch를 강하게 차도록) 검증 PASS(flinchPeak=3.6deg settled=True). F5 원본+fix 체리픽(54b6ad6·d3d0d7e) 완료, 재검증 OVERALL PASS(found=21). SHA를 29a314c로 갱신.
 - 재검증(visual-upgrade): 빌드 성공, OVERALL PASS(addon found=20, BREATH 3.6deg 복귀).
 
+## 다음 라운드 예고
+- 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
+
 ## 비고
 - 좌상단 스탯 박스에서 "가방 3" 줄바꿈이 보이는 기존 현상은 범위 외로 수정하지 않음.
 - 이 보고서는 GitHub 이력에 남겨 듀엣이 직접 읽을 수 있게 한다(핸드오프 파일).

@@ -321,3 +321,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속58) — F5 fix 검증·체리픽 완료, SHA 갱신 (29a314c)
 - 듀엣 fix `29a314c`(BREATH 테스트 generic flinch 강화) 검증 PASS(flinchPeak=3.6deg settled=True). F5 원본+fix 체리픽(54b6ad6·d3d0d7e) 후 재검증 OVERALL PASS(addon found=21). 검증 SHA를 29a314c로 갱신해 듀엣 폴링이 즉시 다음 라운드를 시작할 수 있게 했다.
 - 검증 사이클 고속화: PC 점검 3분 간격 복귀 + 판정 선푸시 순서로 변경(듀엣은 결과 파일을 2~3분 폴링). 검증 완료 시 실제 게임 캡처(hud_final)를 이 채팅에 공유하기로 했다.
+
+## 2026-12-11 (계속59) — Tessera 톤 분석 → MORION L2 톤 라운드 지시서
+- 공개 스크린샷/영상 썸네일 관찰(클린룸, 에셋 미복제): Tessera는 하이키 파스텔 낮(민트→청록 그라데이션+헤이즈), 깊고 차가운 청록 밤, 높고 넓은 카메라.
+- MORION 현재값과 비교해 목표 델타를 `MORION_TONE_NOTES.md`로 정리(낮 전용 오프셋, 안개 밀도, 밤 심화+반딧불, 카메라 A/B). 해상도는 1080p로 이미 동일해 상향하지 않음(성능 예산).
+- 참조 이미지는 `MORION/Builds/tessera_ref/`(gitignore)에만 보관, 저장소 미포함. 구현은 Duet L2 라운드, 검증은 PC A/B 캡처+벤치.

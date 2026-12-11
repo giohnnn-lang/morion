@@ -71,3 +71,4 @@
 - HMOTION_FEET 플레이키 수정 (Duet fix): 서 있지 않을 때의 오탐 제거. 검증·체리픽 완료, OVERALL PASS 유지.
 - 손맛 2차 (Duet 협업): 보스 리코일(기울기+슬라이드), 시간대별 색감(노을 따뜻/밤 차갑), 피격·저체력 화면효과 PASS 후 체리픽. 주인공 피격(F5)은 BREATH 테스트 회귀로 보류 중.
 - 주인공 피격(F5) 수정 반영: BREATH 테스트 보정(Duet fix) 검증 PASS 후 체리픽 완료. 손맛 2차 전체 OVERALL PASS(addon 21종).
+- 톤 라운드 예고: Tessera 공개 화면 톤 분석에 기반한 낮 하이키/밤 청록 심화/카메라 A/B 조정안을 `MORION_TONE_NOTES.md`로 정리 (클린룸, 복제 없음).
