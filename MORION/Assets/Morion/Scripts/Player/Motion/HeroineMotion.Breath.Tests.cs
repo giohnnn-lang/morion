@@ -21,7 +21,12 @@ namespace Morion.Player
             bool advances = m.FramesApplied == f0 || !Mathf.Approximately(m.BreathPhase, p0);
 
             float wind0 = m.Wind;
+            // A directional hit react (HitReact) turns the generic flinch down after real hits; this test
+            // measures the generic flinch itself, so it kicks it at full strength.
+            float mul0 = m._hurtFlinchMul;
+            m._hurtFlinchMul = 1f;
             m.HurtBreath(5f, false);
+            m._hurtFlinchMul = mul0;
             float windAfter = m.Wind;
             float peak = 0f;
             float deadline = Time.realtimeSinceStartup + 2f;
