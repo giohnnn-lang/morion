@@ -85,6 +85,7 @@ namespace Morion
             _fill.fillOrigin = (int)Image.OriginHorizontal.Left;
             _fill.color = new Color(0.85f, 0.25f, 0.2f, 1f);
             _fill.fillAmount = 1f;
+            if (UiSkin.On) SkinWarm(bgGo.GetComponent<Image>(), nt);
             _panel.SetActive(false);
         }
 
@@ -95,8 +96,47 @@ namespace Morion
             float dist = Vector3.Distance(_player.transform.position, _boss.transform.position);
             bool show = alive && dist < 20f;
             if (_panel.activeSelf != show) _panel.SetActive(show);
-            if (show && _fill != null)
-                _fill.fillAmount = _body.MaxHP > 0f ? Mathf.Clamp01(_body.HP / _body.MaxHP) : 0f;
+            if (!show || _fill == null) return;
+            float frac = _body.MaxHP > 0f ? Mathf.Clamp01(_body.HP / _body.MaxHP) : 0f;
+            if (_trail == null) { _fill.fillAmount = frac; return; }
+            // skinned: rounded bar glides down and leaves a pale trail (same feel as the HUD card)
+            var L = UiSkin.Look;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (frac < _target - 0.001f) _trailWait = Mathf.Max(0.01f, L.HudTrailDelay);
+            _target = frac;
+            _shown = Mathf.Lerp(_shown, frac, 1f - Mathf.Exp(-Mathf.Max(1f, L.HudFillSharpness) * dt));
+            if (_trailShown < _shown) _trailShown = _shown;
+            else if ((_trailWait -= dt) <= 0f) _trailShown = Mathf.Max(_shown, _trailShown - Mathf.Max(0.05f, L.HudTrailSpeed) * dt);
+            _fill.rectTransform.anchorMax = new Vector2(_shown, 1f); _fill.enabled = _shown > 0.005f;
+            _trail.rectTransform.anchorMax = new Vector2(_trailShown, 1f); _trail.enabled = _trailShown > 0.005f;
+        }
+
+        Image _trail;
+        float _shown = 1f, _trailShown = 1f, _target = 1f, _trailWait;
+
+        // Warm rounded panel and bar instead of the dark box (UiSkin on).
+        void SkinWarm(Image back, Text title)
+        {
+            var L = UiSkin.Look;
+            UiSkin.Panel(_panel.GetComponent<Image>());
+            UiSkin.Text(title);
+            title.color = new Color(1f, 0.93f, 0.8f);
+            var hudFont = FindFirstObjectByType<HudController>();
+            if (hudFont != null && hudFont.StatsText != null && hudFont.StatsText.font != null) title.font = hudFont.StatsText.font;
+            back.sprite = UiSkin.Rounded(10f, 0f, true, 0f); back.type = Image.Type.Sliced; back.color = L.HudBarBack;
+            var tr = new GameObject("Trail", typeof(RectTransform), typeof(Image));
+            tr.transform.SetParent(back.transform, false);
+            tr.transform.SetSiblingIndex(0);
+            _trail = tr.GetComponent<Image>();
+            foreach (var img in new[] { _trail, _fill })
+            {
+                var rt = img.rectTransform;
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(0f, 0.5f);
+                rt.offsetMin = new Vector2(2f, 2f); rt.offsetMax = new Vector2(-2f, -2f);
+                img.type = Image.Type.Sliced; img.sprite = UiSkin.Rounded(8f, 0f, true, 0.25f); img.raycastTarget = false;
+            }
+            _trail.color = L.HudTrail;
+            _fill.color = L.HudHp;
         }
     }
 }
