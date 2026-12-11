@@ -43,7 +43,6 @@ namespace Morion.Player
         public const float SlashPlaybackRate = 2.6f, Attack2PlaybackRate = 2.9f; // trimmed slash_fast clip (PlayFeelFix)
         public const float StrikeDelay = 0.13f;
         public const float AttackCommit = 0.22f, CastCommit = 0.3f;
-        public const float FinisherKnockback = 11f, NormalKnockback = 7.5f;
         public bool IsDodging => _dodgeTimer > 0f;
         Morion.Data.HeroineMotionProfile _mp;
         Morion.Data.HeroineMotionProfile MP => _mp != null ? _mp : (_mp = (_motion != null && _motion.Profile != null) ? _motion.Profile : Morion.Data.HeroineMotionProfile.LoadOrDefault());
@@ -582,9 +581,17 @@ namespace Morion.Player
             yield return new WaitForSeconds(StrikeDelay);
             if (_body != null && _body.IsDead) yield break;
             CombatFx.Slash(transform, swing);
+            StrikeShape(MP, swing, out float reach, out float radius, out float knock);
+            HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
+        }
+
+        // Where a swing's blade bites: reach ahead of her, radius, knockback; the finisher (3rd swing) hits wider and harder.
+        public static void StrikeShape(Morion.Data.HeroineMotionProfile P, int swing, out float reach, out float radius, out float knockback)
+        {
             bool finisher = swing == 2;
-            HitSphere(transform.position + transform.forward * 1.4f, finisher ? 1.9f : 1.6f, raw, crit ? "CRIT " : "",
-                finisher ? FinisherKnockback : NormalKnockback);
+            reach = Mathf.Max(0f, P.StrikeReach);
+            radius = Mathf.Max(0.1f, finisher ? P.FinisherStrikeRadius : P.StrikeRadius);
+            knockback = Mathf.Max(0f, finisher ? P.FinisherKnockback : P.StrikeKnockback);
         }
 
         void DoSkill(Morion.Core.StatBlock stats)
