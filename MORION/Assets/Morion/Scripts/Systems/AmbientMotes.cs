@@ -223,6 +223,7 @@ namespace Morion.Systems
 
             // leaves from the trees near her (fewer at night)
             NearTrees = 0;
+            float leafWind = ApplyLeafWind(D);
             if (D.LeavesEnabled && _trees.Count > 0)
             {
                 Color ca = D.LeafColorA, cb = D.LeafColorB;
@@ -245,7 +246,7 @@ namespace Morion.Systems
                         _leaves.Emit(new ParticleSystem.EmitParams
                         {
                             position = at,
-                            velocity = new Vector3(D.LeafWind * Random.Range(0.6f, 1.3f), -fall, D.LeafWind * Random.Range(-0.3f, 0.4f)),
+                            velocity = new Vector3(leafWind * Random.Range(0.6f, 1.3f), -fall, leafWind * Random.Range(-0.3f, 0.4f)),
                             startLifetime = life,
                             startSize = Random.Range(D.LeafSize.x, D.LeafSize.y),
                             rotation = Random.Range(0f, 360f),
