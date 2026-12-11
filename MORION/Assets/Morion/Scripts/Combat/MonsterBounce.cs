@@ -57,6 +57,8 @@ namespace Morion.Combat
         partial void StepShakeOff(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.ShakeOff
         partial void DrowsyBreath(ref float rate, ref float amp);
         partial void StepDrowsy(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Drowsy
+        partial void WindedBreath(float speed, ref float rate, ref float amp);
+        partial void StepWinded(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Winded
 
         void Start()
         {
@@ -116,6 +118,7 @@ namespace Morion.Combat
             SimulateTravel(moved.magnitude);
             float breathRate = P.BreathRate, breathAmp = P.BreathAmp;
             DrowsyBreath(ref breathRate, ref breathAmp);   // MonsterBounce.Drowsy: slow, deep breaths at night
+            WindedBreath(speed, ref breathRate, ref breathAmp);   // MonsterBounce.Winded: panting after a long chase
             _breathePhase += dt * breathRate;
 
             float wave = Mathf.Abs(Mathf.Sin(_phase));
@@ -138,6 +141,7 @@ namespace Morion.Combat
             StepHurt(dt, ref pos, ref euler, ref scale);
             StepShakeOff(dt, ref pos, ref euler, ref scale);
             StepDrowsy(dt, ref pos, ref euler, ref scale);
+            StepWinded(dt, ref pos, ref euler, ref scale);
             StepRecoil(dt, ref pos, ref euler, ref scale);
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
