@@ -165,6 +165,20 @@ namespace Morion.Systems
                 float thud = Sin(Mathf.Lerp(105f, 62f, t / 0.1f), t) * Dec(t, 0.018f);
                 return thud * 0.9f + stepGrit(t) * Dec(t, 0.028f) * 1.6f;
             });
+            // Step on stone: a short hard click with a bright tick and only a little low body.
+            var stoneTick = AirNoise(t => 5200f, 1500f);
+            Make("step_stone", 0.08f, t =>
+            {
+                float click = Sin(Mathf.Lerp(230f, 150f, t / 0.08f), t) * Dec(t, 0.008f);
+                return click * 0.7f + stoneTick(t) * Dec(t, 0.01f) * 1.4f + Sin(90f, t) * Dec(t, 0.012f) * 0.4f;
+            });
+            // Step on wood: a hollow knock (two body tones) with a little low grit.
+            var woodGrit = AirNoise(t => 1800f, 500f);
+            Make("step_wood", 0.12f, t =>
+            {
+                float knock = Sin(Mathf.Lerp(260f, 230f, t / 0.12f), t) * 0.7f + Sin(520f, t) * 0.3f;
+                return knock * Dec(t, 0.025f) + woodGrit(t) * Dec(t, 0.015f) * 0.6f;
+            });
             var landTail = LowNoise(1200f);
             Make("land", 0.18f, t =>
             {
@@ -336,7 +350,10 @@ namespace Morion.Systems
         public static void PlayLand(float strength) => Play("land", Profile.Land * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(strength)));
 
         static float _lastStep = -1f;
-        public static void PlayStep(int side, float speed)
+        public static StepSurface LastStepSurface { get; private set; }
+        public static string StepClip(StepSurface surface) => surface == StepSurface.Stone ? "step_stone" : surface == StepSurface.Wood ? "step_wood" : "step";
+
+        public static void PlayStep(int side, float speed, StepSurface surface = StepSurface.Soil)
         {
             var P = Profile;
             float now = Time.unscaledTime;
@@ -344,7 +361,9 @@ namespace Morion.Systems
             _lastStep = now;
             bool run = speed >= P.StepRunSpeed;
             float pitch = (side == 0 ? 1f - P.StepPitchSplit * 0.5f : 1f + P.StepPitchSplit * 0.5f) * (run ? 1.05f : 1f);
-            Play("step", run ? P.StepRun : P.Step, pitch);
+            float level = surface == StepSurface.Stone ? P.StepStoneVolume : surface == StepSurface.Wood ? P.StepWoodVolume : 1f;
+            LastStepSurface = surface;
+            Play(StepClip(surface), (run ? P.StepRun : P.Step) * level, pitch);
         }
 
         static float _lastOrb = -1f, _orbPitch = 1f;
