@@ -4,7 +4,7 @@ using Morion.Systems;
 namespace Morion.Combat
 {
     // HP / damage / knockback / death for player and monsters.
-    public class Combatant : MonoBehaviour
+    public partial class Combatant : MonoBehaviour
     {
         public float MaxHP = 30f;
         public float DefenseStat;
@@ -153,9 +153,7 @@ namespace Morion.Combat
                     {
                         _dustT = Mathf.Max(0.02f, F.KnockDustInterval);
                         int n = Mathf.Max(1, Mathf.RoundToInt(F.KnockDustCount * Mathf.Clamp01(sp / Mathf.Max(F.KnockDustMinSpeed * 2f, 0.1f))));
-                        var hf = HitFeedback.Instance;
-                        if (hf != null) hf.Burst(transform.position + Vector3.up * 0.1f, n, F.KnockDustColor);
-                        KnockDustPuffs++;
+                        KnockPuff(n);
                     }
                 }
                 _knockVelocity = _knockVelocity.normalized * KnockSpeedAfter(F, sp, dt);
