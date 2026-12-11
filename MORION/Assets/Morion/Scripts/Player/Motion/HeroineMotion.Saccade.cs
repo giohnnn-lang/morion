@@ -1,5 +1,6 @@
 using UnityEngine;
 using Morion.Core;
+using Morion.Data;
 
 namespace Morion.Player
 {
