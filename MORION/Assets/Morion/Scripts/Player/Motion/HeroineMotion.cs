@@ -42,6 +42,10 @@ namespace Morion.Player
         Vector3 _prevPos, _vel, _prevVel;
         float _prevYaw, _speed, _accelFwd, _yawRate;
         bool _grounded = true;
+        float _airT;
+        public bool GroundedRaw { get; private set; } = true;
+        public bool Grounded => _grounded;
+        public int GroundFlickers { get; private set; }   // frames the raw flag dropped but she was held on the ground
         float _hurtFlinchMul = 1f;   // share of the generic (always-backward) hurt flinch; a directional react lowers it
 
         // feature hooks (implemented in HeroineMotion.<Feature>.cs)
@@ -227,8 +231,17 @@ namespace Morion.Player
             float yaw = _root.eulerAngles.y;
             _yawRate = Mathf.Lerp(_yawRate, Mathf.DeltaAngle(_prevYaw, yaw) / dt, 1f - Mathf.Exp(-dt * Profile.TurnRateSmoothing));
             _prevYaw = yaw;
+            float vy = (p.y - _prevPos.y) / dt;
             _prevPos = p;
-            _grounded = _cc == null || _cc.isGrounded;
+            GroundedRaw = _cc == null || _cc.isGrounded;
+            _airT = GroundedRaw ? 0f : _airT + dt;
+            _grounded = SteadyGrounded(GroundedRaw, _airT, vy, Profile.GroundFlickerSeconds, Profile.GroundFlickerMaxVy);
+            if (!GroundedRaw && _grounded) GroundFlickers++;
         }
+
+        // On the ground unless the controller says otherwise for longer than `flicker` s, or she is clearly rising
+        // or falling (|vy| > maxVy): CharacterController.isGrounded drops for single frames on flat ground.
+        public static bool SteadyGrounded(bool raw, float airT, float vy, float flicker, float maxVy)
+            => raw || (airT <= flicker && Mathf.Abs(vy) <= maxVy);
     }
 }
