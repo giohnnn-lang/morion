@@ -208,6 +208,7 @@ namespace Morion.Systems
                 float wRand = (float)rng.NextDouble();
                 var p = new Vector3(x, 0f, z);
                 if (PathDistance(p) < keep) continue;
+                if (WaterPonds.Covers(x, z, D.WaterGrassMargin)) continue;
                 if (!GroundAt(x, z, D, out Vector3 hit)) continue;
                 float h = Mathf.Lerp(D.GrassHeightMin, D.GrassHeightMax, hRand * hRand);
                 float w = 0.85f + 0.3f * wRand;
