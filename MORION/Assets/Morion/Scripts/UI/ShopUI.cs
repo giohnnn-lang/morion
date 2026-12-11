@@ -93,6 +93,43 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) BuySelected();
             _cursor = Mathf.Clamp(_cursor, 0, Mathf.Max(0, WareCount - 1));
             Redraw();
+            AnimateRows();
+        }
+
+        // ---- row juice: selected row slides out, refused buy shakes it, a buy flashes it ------------------------
+        float[] _rowOff, _rowVel;
+        RectTransform[][] _rowParts; Vector2[][] _rowHome;
+        float _shakeT = -1f, _flashT = -1f; int _fxRow = -1;
+        public float RowOffset(int i) => _rowOff != null && i >= 0 && i < _rowOff.Length ? _rowOff[i] : 0f;
+        public bool Shaking => _shakeT >= 0f;
+        public bool Flashing => _flashT >= 0f;
+
+        void AnimateRows()
+        {
+            if (_rowOff == null || !UiSkin.On) return;
+            var L = UiSkin.Look;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f), k = Mathf.Max(1f, L.UiSelectSpring);
+            if (_shakeT >= 0f && (_shakeT += dt) > Mathf.Max(0.01f, L.UiDenyShakeTime)) _shakeT = -1f;
+            if (_flashT >= 0f && (_flashT += dt) > Mathf.Max(0.01f, L.UiDoneFlashTime)) _flashT = -1f;
+            for (int i = 0; i < _rowOff.Length; i++)
+            {
+                float target = i == _cursor && i < WareCount ? L.UiRowSlide : 0f;
+                _rowVel[i] += ((target - _rowOff[i]) * k * k - 2f * k * 0.8f * _rowVel[i]) * dt;
+                _rowOff[i] += _rowVel[i] * dt;
+                float x = _rowOff[i];
+                if (i == _fxRow && _shakeT >= 0f)
+                {
+                    float u = _shakeT / Mathf.Max(0.01f, L.UiDenyShakeTime);
+                    x += Mathf.Sin(_shakeT * 70f) * L.UiDenyShake * (1f - u);
+                }
+                for (int j = 0; j < _rowParts[i].Length; j++)
+                    if (_rowParts[i][j] != null) _rowParts[i][j].anchoredPosition = _rowHome[i][j] + new Vector2(x, 0f);
+                if (i == _fxRow && _flashT >= 0f)
+                {
+                    float u = _flashT / Mathf.Max(0.01f, L.UiDoneFlashTime);
+                    _rowBacks[i].color = Color.Lerp(_rowBacks[i].color, L.UiDoneFlash, (1f - u) * (1f - u));
+                }
+            }
         }
 
         public void Select(int i) { _cursor = Mathf.Clamp(i, 0, Mathf.Max(0, WareCount - 1)); Redraw(); }
@@ -107,12 +144,14 @@ namespace Morion
             if (!State.Buy(bought, price, out var result, out var reason))
             {
                 _loop?.Log($"구매 불가: {ware.Data.DisplayName} — {reason}");
+                _fxRow = _cursor; _shakeT = 0f; _flashT = -1f;
                 Redraw();
                 return false;
             }
             string where = result == GameState.PickupResult.Equipped ? "빈 슬롯에 장착" : result == GameState.PickupResult.Better ? "가방 ▲ 더 좋은 장비 (I키로 장착)" : "가방";
             _loop?.Log($"구매: {ware.Data.DisplayName} Q{ware.Quality} -{price}G → {where}");
             _player?.ApplyEquipTint();
+            _fxRow = _cursor; _flashT = 0f; _shakeT = -1f;
             Redraw();
             return true;
         }
@@ -149,6 +188,14 @@ namespace Morion
             _bigIcon = IconSlot.Create("BigIcon", p, tl, new Vector2(580, -66), 128);
             _detail = T("Detail", new Vector2(580, -204), new Vector2(400, 330), 16, TextAnchor.UpperLeft);
             _footer = T("Footer", new Vector2(24, -556), new Vector2(950, 34), 15, TextAnchor.MiddleLeft);
+            _rowOff = new float[MaxRows]; _rowVel = new float[MaxRows];
+            _rowParts = new RectTransform[MaxRows][]; _rowHome = new Vector2[MaxRows][];
+            for (int i = 0; i < MaxRows; i++)
+            {
+                _rowParts[i] = new[] { _rowBacks[i].rectTransform, _icons[i].Root, (RectTransform)_names[i].transform.parent, (RectTransform)_prices[i].transform.parent };
+                _rowHome[i] = new Vector2[_rowParts[i].Length];
+                for (int j = 0; j < _rowParts[i].Length; j++) _rowHome[i][j] = _rowParts[i][j] != null ? _rowParts[i][j].anchoredPosition : Vector2.zero;
+            }
         }
 
         public void Redraw()

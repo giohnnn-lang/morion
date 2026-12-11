@@ -26,5 +26,12 @@ namespace Morion.Data
         [Tooltip("Selected slot: grown scale and spring speed.")]
         public float UiSelectScale = 1.1f;
         public float UiSelectSpring = 18f;
+        [Tooltip("List rows (shop): the selected row slides this far right (px); a refused action shakes the row this far " +
+                 "for UiDenyShakeTime s; a done action flashes the row toward UiDoneFlash for UiDoneFlashTime s.")]
+        public float UiRowSlide = 10f;
+        public float UiDenyShake = 7f;
+        public float UiDenyShakeTime = 0.3f;
+        public Color UiDoneFlash = new Color(1f, 0.95f, 0.75f, 0.95f);
+        public float UiDoneFlashTime = 0.35f;
     }
 }
