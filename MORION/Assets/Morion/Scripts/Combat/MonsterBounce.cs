@@ -55,6 +55,8 @@ namespace Morion.Combat
         // Shared (all species) hurt gait at low HP, MonsterBounce.Hurt.cs.
         partial void StepHurt(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
         partial void StepShakeOff(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.ShakeOff
+        partial void DrowsyBreath(ref float rate, ref float amp);
+        partial void StepDrowsy(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Drowsy
 
         void Start()
         {
@@ -112,11 +114,13 @@ namespace Morion.Combat
             Measure(moved / dt, dt);
             _energy = Mathf.Lerp(_energy, Mathf.Clamp01(speed / Mathf.Max(0.05f, P.EnergySpeed)), 1f - Mathf.Exp(-P.EnergySmoothing * dt));
             SimulateTravel(moved.magnitude);
-            _breathePhase += dt * P.BreathRate;
+            float breathRate = P.BreathRate, breathAmp = P.BreathAmp;
+            DrowsyBreath(ref breathRate, ref breathAmp);   // MonsterBounce.Drowsy: slow, deep breaths at night
+            _breathePhase += dt * breathRate;
 
             float wave = Mathf.Abs(Mathf.Sin(_phase));
             float hop = wave * _hopH * _energy;
-            float breathe = Mathf.Sin(_breathePhase) * P.BreathAmp * (1f - _energy);
+            float breathe = Mathf.Sin(_breathePhase) * breathAmp * (1f - _energy);
             float landing = (1f - wave) * (1f - wave) * _squashAmp * _energy;
             float y = 1f + breathe - landing + hop * P.HopStretchY;
             float xz = 1f - breathe * P.BreathThinXZ + landing * P.LandingSpreadXZ - hop * P.HopThinXZ;
@@ -133,6 +137,7 @@ namespace Morion.Combat
             StepShroom(dt, ref pos, ref euler, ref scale);
             StepHurt(dt, ref pos, ref euler, ref scale);
             StepShakeOff(dt, ref pos, ref euler, ref scale);
+            StepDrowsy(dt, ref pos, ref euler, ref scale);
             StepRecoil(dt, ref pos, ref euler, ref scale);
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
