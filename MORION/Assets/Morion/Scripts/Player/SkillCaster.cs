@@ -9,7 +9,7 @@ using Morion.Player;
 namespace Morion
 {
     // All-skills caster: 8 skills (hotkeys 1-8), level locks, MP cost, cooldowns, hotbar HUD.
-    public class SkillCaster : MonoBehaviour
+    public partial class SkillCaster : MonoBehaviour
     {
         public SkillData[] Skills;
         public Text HotbarText;
@@ -115,12 +115,13 @@ namespace Morion
         {
             var st = _player.State;
             var loop = GetComponent<GameLoop>();
-            if (!SkillData.IsUnlocked(s, st.Level)) { loop?.Log($"{s.DisplayName}: Lv.{s.RequiredLevel}에서 해금"); return false; }
+            int hb = SlotIndexOf(s);
+            if (!SkillData.IsUnlocked(s, st.Level)) { loop?.Log($"{s.DisplayName}: Lv.{s.RequiredLevel}에서 해금"); HotbarDeny(hb); return false; }
             var job = st.CurrentJob;
-            if (job != null && !job.AllowsSkill(s)) { loop?.Log($"{s.DisplayName}: {job.DisplayName} 스킬이 아님 (Tab으로 직업 전환)"); return false; }
-            if (CooldownRemaining(s) > 0f) { loop?.Log($"{s.DisplayName}: 쿨다운 {CooldownRemaining(s):F1}초"); return false; }
+            if (job != null && !job.AllowsSkill(s)) { loop?.Log($"{s.DisplayName}: {job.DisplayName} 스킬이 아님 (Tab으로 직업 전환)"); HotbarDeny(hb); return false; }
+            if (CooldownRemaining(s) > 0f) { loop?.Log($"{s.DisplayName}: 쿨다운 {CooldownRemaining(s):F1}초"); HotbarDeny(hb); return false; }
             float mpCost = job != null ? job.GetEffectiveMPCost(s) : s.MPCost;
-            if (st.CurrentMP < mpCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(mpCost)})"); return false; }
+            if (st.CurrentMP < mpCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(mpCost)})"); HotbarDeny(hb); return false; }
 
             // DashStrike validates its target now (refund if none); the actual effect lands
             // after the cast wind-up so visuals match the Cast animation release.
@@ -132,6 +133,7 @@ namespace Morion
             }
 
             st.CurrentMP -= mpCost;
+            HotbarPress(hb);
             (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
             Systems.Sfx.PlaySkill();
             _cdEnd[s.Id] = Time.time + (job != null ? job.GetEffectiveCooldown(s) : s.CooldownSeconds);
@@ -510,11 +512,13 @@ namespace Morion
                 else { frame = new Color(1f, 0.86f, 0.45f); tint = Color.white; }
                 slot.Set(IconLibrary.Skill(s), frame, tint);
                 slot.SetShade(cd > 0f && !jobLock && !lvLock ? cd / Mathf.Max(0.01f, s.CooldownSeconds) : 0f);
+                JuiceSlot(i, cd > 0f, !jobLock && !lvLock);
                 slot.TopLeft.text = s.Slot.ToString();
                 slot.TopRight.text = $"<size=11><color=#A8D0FF>{Mathf.RoundToInt(effMp)}</color></size>";
                 slot.Bottom.text = bottom;
                 _slotNames[i].text = jobLock || lvLock ? UiSkin.WarmText($"<color=#8A84A0>{s.DisplayName}</color>") : s.DisplayName;
             }
+            AnimateHotbar();
         }
     }
 }
