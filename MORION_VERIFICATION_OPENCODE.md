@@ -219,6 +219,13 @@
 - 판정: 전부 통과. 말풍선 포함 8커밋 체리픽 후 SHA를 ba50557로 갱신 예정.
 - 재검증(visual-upgrade): 빌드 성공, 본 라운드 테스트 전부 PASS이나 MMOTION_FOX hitPitch가 실행마다 변동(0.0/-3.3/-0.4/-1.8)해 2회 FAIL로 OVERALL FAIL. 체리픽 8커밋은 푸시하되 SHA는 4458a57 유지 — 여우 피격 피치 측정 안정화(피크 샘플링 구간) 필요.
 
+## Duet 지역·앰비언스·콤보·알림·회복·페이드 라운드 검증 (팁 2a2777b, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=66)이나 런타임 예외 스팸 확인:
+  `InvalidOperationException: Instancing is not supported.` — Birds.Draw에서 매 프레임 반복 (자기테스트 로그 18,979행). LOOK_BIRDS 자체는 PASS(drawn=True)이나 헤드리스/미지원 장치에서 예외 로그가 쌓인다.
+- 통과: LOOK_REGION/AMBIENCE/COMBO/PROMPT/ALERT/RESTORE/FADE 전부 PASS. MMOTION_FOX PASS(hitPitch=-4.2deg).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 새싹(Birds) 2커밋(dd9fd77·a89bb84)은 인스턴싱 가드 수정까지 보류, 나머지 7커밋 체리픽 진행. SHA는 보류로 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
