@@ -19,7 +19,7 @@ MonoBehaviour:
   RewardGold: 260
   RewardItemId: moonlit_blade
   RewardItemQuality: 85
-  NextQuestId: 
+  NextQuestId: slime_king_hunt
   TargetName: "\uBC84\uC12F \uB3C4\uB839"
   CountFromAccept: 1
   BeforeLines:
