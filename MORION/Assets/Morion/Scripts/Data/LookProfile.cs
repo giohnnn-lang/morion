@@ -19,16 +19,16 @@ namespace Morion.Data
         [Tooltip("White balance temperature offset at dawn/dusk (+ = warmer, golden hour).")]
         public float DuskTemperature = 14f;
         [Tooltip("White balance temperature offset at night (- = cooler, moonlight).")]
-        public float NightTemperature = -16f;
+        public float NightTemperature = -22f;
         public float DuskSaturation = 8f;
-        public float NightSaturation = -14f;
+        public float NightSaturation = -18f;
         [Tooltip("Post exposure offsets (EV). The sun light already dims at night, keep these small.")]
         public float DuskExposure = 0.05f;
-        public float NightExposure = -0.1f;
+        public float NightExposure = -0.25f;
         [Tooltip("Bloom intensity offsets: torches, lantern and fireflies glow more after dark.")]
         public float DuskBloom = 0.1f;
         public float NightBloom = 0.35f;
-        public float NightVignette = 0.08f;
+        public float NightVignette = 0.15f;
         [Tooltip("How fast the grade follows the clock (1/s). Higher = snappier.")]
         public float GradeSmoothing = 2f;
 
