@@ -3,6 +3,16 @@
 
 #include "MorionWindLitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "MorionClouds.hlsl"
+
+// Drifting cloud shade on trees and bushes too (CloudShadows.cs): the ground's noise texture and a share,
+// 0 until the texture is shared, so an unset texture never darkens the foliage.
+TEXTURE2D(_MorionCloudTex); SAMPLER(sampler_MorionCloudTex);
+float4 _MorionCloudFoliage;   // x = share of the cloud tint
+// the cloud shade needs the world position in the fragment on every variant
+#ifndef REQUIRES_WORLD_SPACE_POS_INTERPOLATOR
+    #define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR
+#endif
 
 #if defined(LOD_FADE_CROSSFADE)
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
@@ -253,6 +263,8 @@ void LitPassFragment(
 
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
+    half cloudN = SAMPLE_TEXTURE2D(_MorionCloudTex, sampler_MorionCloudTex, MorionCloudUV(input.positionWS.xz)).r;
+    surfaceData.albedo *= lerp(half3(1, 1, 1), MorionCloudTint(cloudN), saturate(_MorionCloudFoliage.x));
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
