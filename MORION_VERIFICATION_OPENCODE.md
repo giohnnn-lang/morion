@@ -519,6 +519,13 @@
 - 판정: blink(0664ce3)·saccade(c11674f) 전부 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). SHA 607337b 유지.
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 exe 기준, 참고용)
 
+## Duet 눈깜빡임·눈동자 홀드 수정 검증 (팁 dc8d304, 판정 선푸시)
+- 빌드 성공(errors=0, CS0246 수정 포함). 자기테스트 OVERALL PASS (addon found=134).
+  `[MORION-SELFTEST] HMOTION_BLINK shapes=0 (her face has no eyelid shapes, live not judged) names=True curve=True PASS`
+  `[MORION-SELFTEST] HMOTION_SACCADE darts=1 reachedIn=0.08s held=True yaw=6.0/6.0 reach=True wide=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 dc8d304로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
