@@ -330,3 +330,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속60) — F6 검증·체리픽 완료, SHA a902437 / 톤 관찰 추가
 - F6 발착지 먼지 검증 PASS(FOOTFALL walkPlants=6), 판정 선푸시 후 체리픽(929c210)·재검증 OVERALL PASS(found=22). SHA를 a902437로 갱신.
 - 사용자 제공 Tessera 캡처 6장 관찰을 톤 노트에 추가(가을 바이옴/꽃밭/크리스탈 전투/건축 브러시). 복제 아님, 팔레트·패턴 참고로만 기록.
+
+## 2026-12-11 (계속61) — L2/L3 톤 커밋 빌드 실패로 보류
+- Duet L2(하이키 파스텔 데이+헤이즈+딥 틸 나이트)·L3(라벤더 블롭 섀도) 검증: Unity 빌드 실패 CS0619 `LookDirector.Tone.cs(29,25)` SceneHandle→int 암시 변환 폐지. 체리픽하지 않고 SHA a902437 유지, 사유를 보고서에 선푸시.
+- 캡처는 실패한 빌드 탓에 이전 F6 exe로 찍혀 판정 제외. Duet fix 커밋 대기 중.

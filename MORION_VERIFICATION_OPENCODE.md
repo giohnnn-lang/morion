@@ -62,6 +62,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 통과. 체리픽(929c210)+재검증 OVERALL PASS 완료, SHA를 a902437로 갱신.
 
+## Duet L2/L3 검증 (팁 0782ff2) — 빌드 실패, 보류
+- L2 `0c048d6` + L3 `0782ff2`: Unity 빌드 실패(exit 1). CS0619 1곳 (로그 3회 보고):
+  `Assets\Morion\Scripts\Systems\LookDirector.Tone.cs(29,25): error CS0619: 'SceneHandle.implicit operator int(SceneHandle)' is obsolete: 'Implicit conversion from SceneHandle to int is deprecated. Use SceneHandle.GetRawData() instead'`
+  해당 줄: `int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;`
+- 판정: L2·L3 둘 다 보류 (컴파일 불가라 테스트·A/B 캡처 무효. 이 검증에서 찍힌 캡처는 이전 F6 빌드 exe 산출이라 판정에서 제외).
+- 수정 요청: handle 변환을 권장 방식(GetRawData 등)으로 교체한 fix 커밋을 같은 브랜치에 올려주세요. SHA는 a902437 유지 (팁 0782ff2 ≠ SHA).
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

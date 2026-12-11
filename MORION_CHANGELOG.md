@@ -73,3 +73,4 @@
 - 주인공 피격(F5) 수정 반영: BREATH 테스트 보정(Duet fix) 검증 PASS 후 체리픽 완료. 손맛 2차 전체 OVERALL PASS(addon 21종).
 - 톤 라운드 예고: Tessera 공개 화면 톤 분석에 기반한 낮 하이키/밤 청록 심화/카메라 A/B 조정안을 `MORION_TONE_NOTES.md`로 정리 (클린룸, 복제 없음).
 - 발착지 먼지 F6 (Duet 협업): 실제 발 위치에 먼지, 급정지·급선회 스키드 먼지. HMOTION_FOOTFALL PASS, addon 22종 OVERALL PASS.
+- 톤 L2/L3 (하이키 파스텔·헤이즈·틸 나이트·라벤더 블롭 섀도)는 빌드 오류로 보류, 수정 커밋 대기 중.
