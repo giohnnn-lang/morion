@@ -34,6 +34,11 @@ Shader "Morion/Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../Shaders/MorionDapple.hlsl"
             float4 _MorionSeason;
+            // rain wetness (LookDirector.Weather): x = wet 0..1, y = grass darken, z = dirt darken, w = puddle cover;
+            // _MorionWet2: grass smoothness, dirt smoothness, puddle smoothness, puddle size (m); _MorionPuddleTint: rgb, a = darken
+            float4 _MorionWet;
+            float4 _MorionWet2;
+            float4 _MorionPuddleTint;
 
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
             TEXTURE2D(_DirtTex); SAMPLER(sampler_DirtTex);
@@ -90,6 +95,19 @@ Shader "Morion/Ground"
                 // season tint on the grass (LookDirector.Season: rgb tint, a = amount; 0 when unset)
                 grass = lerp(grass, grass * _MorionSeason.rgb, saturate(_MorionSeason.a));
                 half3 albedo = lerp(grass, dirt, path);
+                // rain: darker, faintly glossy ground and puddles in the dirt path (all 0 when dry or unset)
+                half gloss = 0.02;
+                half pn = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, p / max(_MorionWet2.w, 0.5)).r;   // sampled outside the branch
+                half wet = saturate(_MorionWet.x);
+                if (wet > 0.001)
+                {
+                    albedo *= 1.0 - wet * lerp(_MorionWet.y, _MorionWet.z, path);
+                    gloss = lerp(gloss, lerp(_MorionWet2.x, _MorionWet2.y, path), wet);
+                    half fill = smoothstep(0.33, 1.0, wet) * saturate(_MorionWet.w);
+                    half puddle = smoothstep(1.0 - fill, 1.0 - fill + 0.06, pn) * path * step(0.001, fill);
+                    albedo = lerp(albedo, albedo * _MorionPuddleTint.rgb * (1.0 - _MorionPuddleTint.a), puddle);
+                    gloss = lerp(gloss, _MorionWet2.z, puddle);
+                }
                 half cloud = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, (p + _Time.y * float2(1.1, 0.5)) / 38.0).r;
                 albedo *= lerp(half3(0.78, 0.82, 0.9), half3(1.05, 1.03, 0.98), smoothstep(0.38, 0.58, cloud));
 
@@ -104,7 +122,7 @@ Shader "Morion/Ground"
 
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = albedo;
-                surface.smoothness = 0.02;
+                surface.smoothness = gloss;
                 surface.occlusion = 1;
                 surface.alpha = 1;
 
