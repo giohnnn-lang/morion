@@ -335,3 +335,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - Duet L2(하이키 파스텔 데이+헤이즈+딥 틸 나이트)·L3(라벤더 블롭 섀도) 검증: Unity 빌드 실패 CS0619 `LookDirector.Tone.cs(29,25)` SceneHandle→int 암시 변환 폐지. 체리픽하지 않고 SHA a902437 유지, 사유를 보고서에 선푸시.
 - 캡처는 실패한 빌드 탓에 이전 F6 exe로 찍혀 판정 제외. Duet fix 커밋 대기 중.
 - 사용자 결정: 캐릭터는 현행 유지. 톤 작업은 환경·조명에 한정한다 (주인공 모델 변경 없음).
+
+## 2026-12-11 (계속62) — L4 빌드 실패로 보류 (신규 CS 2건 + L2 CS0619 잔존)
+- Duet L4(GPU 잔디) 검증: 빌드 실패. 신규 `GrassField.cs(253,23)` CS0234(Morion.Camera.main)·`GrassField.cs(280,26)` CS0619(SceneHandle) + L2 CS0619 미수정. L2/L3/L4 전부 보류, SHA a902437 유지, 보고서 선푸시 완료.
