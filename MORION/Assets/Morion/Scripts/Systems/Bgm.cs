@@ -8,8 +8,8 @@ namespace Morion.Systems
     {
         public static AudioSource Source { get; private set; }
         public static AudioClip Clip { get; private set; }
-        const float LoopSeconds = 16f;
-        const int Rate = 22050;
+        public const float LoopSeconds = 16f;
+        public const int Rate = 22050;
 
         public static float SavedVolume
         {
@@ -26,10 +26,11 @@ namespace Morion.Systems
             Source.playOnAwake = false;
             Source.loop = true;
             Source.spatialBlend = 0f;
-            Source.volume = 0.32f;
+            Source.volume = Sfx.Profile.BgmCalmVolume;
             Clip = MakeLoop();
             Source.clip = Clip;
             Source.Play();
+            go.AddComponent<BgmLayers>();   // combat layer fades in over the same loop (BgmLayers.cs)
             return Source;
         }
 
