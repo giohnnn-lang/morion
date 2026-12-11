@@ -122,6 +122,12 @@
   `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.00(target 0.35, none, player=same) before=on far=off opened=off FAIL`
   L7 보류 지속. SHA a902437 유지.
 
+## Duet L7 fix3 검증 (팁 c1a45db, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=32).
+  `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.35(target 0.35, d=3.5m, player=same) before=on far=off opened=off PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: L7 통과. L7 원본+fix2+fix3 체리픽 후 SHA를 c1a45db로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
