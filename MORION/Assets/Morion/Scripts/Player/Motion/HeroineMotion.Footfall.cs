@@ -72,6 +72,7 @@ namespace Morion.Player
             // in pond water the step splashes instead (droplets, ripple, splash sound) and raises no dust
             if (Morion.Systems.Wading.TakeStep(footPos, _speed, _root.position.y)) return;
             Morion.Systems.Sfx.PlayStep(side, _speed);
+            Morion.Systems.Footprints.Leave(side, footPos, _root.forward, _speed, _root, _root.position.y);
             Puff(footPos, _speed >= P.FootfallRunSpeed ? P.FootfallRunPuffs : P.FootfallWalkPuffs);
         }
 
