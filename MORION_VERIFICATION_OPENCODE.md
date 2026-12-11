@@ -1,0 +1,44 @@
+# MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
+
+- 날짜: 2026-12-11
+- 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
+- 원칙: 소스/scene/공유 문서(MORION_PROGRESS·TASKS·CHANGELOG) 무수정. 듀엣 작업(`duet/motion-quest` 예정)과 겹치지 않게 검증만 수행.
+
+## 빌드
+- 방법: Unity 6000.6.12f1 batchmode `-executeMethod MorionEditor.WindowsBuilder.Build`
+- 결과: `[BUILD] result=Succeeded size=246319017 errors=0`, URP 변환 0건
+- 로그: `unity_build_verify_opencode.log`
+- 산출물 신선도: `MORION/Builds/MORION_Data/Managed/Assembly-CSharp.dll` 2026-12-11 01:54
+
+## 헤드리스 자기테스트
+- 실행: `MORION.exe -batchmode -nographics -morionSelfTest`
+- 결과: **OVERALL PASS** (로그 `morion_selftest_verify_opencode.log`)
+- 이전 r6 실패였던 2건이 이제 통과함을 확인:
+  - ANIM `atk2=y/n` → `atk2=y/y`, `swing=0.31s`
+  - MINIMAP `arrowEast=False markers=False` → `arrowEast=True markers=True`
+- 주요 수치: MOTION walkSpeed=3.50 runSpeed=1.40, WESTZONE monsters=4
+
+## 플레이테스트 캡처
+- 실행: `MORION.exe -batchmode -morionPlaytest MORION/Builds/verify_opencode_play`
+- 결과: 캡처 33장, 로그 `morion_playtest_verify_opencode.log`
+  - `walkSpeed=2.79 sprintSpeed=4.64`
+- 눈검수 (`hud_1080.png`, `hud_final.png`):
+  - 스킬 hotbar 8칸이 **하단 중앙**에 있음 (round6 하단 이동 적용 확인)
+  - 미니맵은 **우상단 1개**만 있음 (중복 없음, 화살표+마커 표시)
+  - 몬스터 추격 동작 확인 (hud_final)
+
+## 성능 재측정 (추가)
+- GPU 벤치 (`-morionBench`, GTX 1050 Ti, 1080p): village/west median 5.3ms, field 5.5ms, dungeon 5.0ms (로그 `morion_bench_verify_opencode.log`)
+- AuditPerf (`MorionEditor.FieldSetup.AuditPerf`): renderers=110, drawCallProxy=113 (예산 ≤150 충족), totalTris=1,348,049 (예산 ≤80만 초과, 공유 메쉬를 렌더러별로 합산하는 프록시 기준)
+  - 상위 홀더: WestZone 186,000 / DungeonZone 183,265 / TreeHD 149,580 / VillageHD 144,090 / ShopStall 100,000 / Player 88,000 tris (로그 `unity_auditperf_verify_opencode.log`)
+  - 참고: main(GOAL 12) 감사치 1,461,507 tris(`MORION_PROGRESS.md:166`)보다 감소.
+
+## Duet 협업 검증 (duet/motion-quest)
+- 모션 H0~H4·M0~M4 (12커밋): 빌드 성공. HMOTION_HOST/FEET/LOOK/BREATH, MMOTION_PROFILE/SLIME/FOX/BOSS PASS. 보류→fix 후 통과: H4 `d3c983c`+`e911e4e` (GAIT lean=True), M3 `02aca09`+`cf382c7` (SHROOM swings=4). 전 커밋 visual-upgrade 체리픽 완료.
+- 퀘스트 줄기 Q0~Q4+fix+farewell (8커밋): QUESTCHAIN_CORE/LINE/SAVE/FAREWELL PASS, 기존 QUEST PASS. `65c15b7` restore 테스트 수정, `4cf207d` 완료 대사 복원. 체리픽 후 재검증 OVERALL PASS(addon found=14).
+- 플레이키 주의: HMOTION_FEET `weight=0.00` 실패가 간헐적으로 발생(관측 2회, 대부분 PASS err 0.6~1.2cm). 재실행 PASS 확인. 테스트 안정화 권장.
+- 캡처 한계: 옆 카메라(side_walk)가 위아래 뒤집혀 발 접지는 수치로 판단. 퀘스트 진행 표시(“풀숲 여우 0/3”)는 저장 상태에 따라 자동 캡처에 안 보여 자기테스트 수치로 확인.
+
+## 비고
+- 좌상단 스탯 박스에서 "가방 3" 줄바꿈이 보이는 기존 현상은 범위 외로 수정하지 않음.
+- 이 보고서는 GitHub 이력에 남겨 듀엣이 직접 읽을 수 있게 한다(핸드오프 파일).

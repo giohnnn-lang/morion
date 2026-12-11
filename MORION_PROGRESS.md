@@ -299,3 +299,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속53) — Duet H4/M3 fix 검증·체리픽, 퀘스트 줄기 보류
 - fix 커밋 검증: `e911e4e`(H4 lean) HMOTION_GAIT lean=True PASS, `cf382c7`(M3 test) MMOTION_SHROOM swings=4 PASS. 원본+fix 4커밋 체리픽(14c3c92·4dd7674·224e714·1509f7d) 후 재검증 OVERALL PASS(addon found=10). HMOTION_FEET weight=0.00 1회 일시 실패 후 재실행 PASS(err=0.8cm) — 플레이키 의심, 추후 테스트 안정화 필요.
 - 퀘스트 줄기(듀엣 Q0~Q4, 팁 64a633a): 빌드 성공, QUESTCHAIN_LINE·SAVE PASS, QUEST 기존 PASS. 단 QUESTCHAIN_CORE `restore=False` FAIL이라 퀘스트 커밋은 visual-upgrade에 아직 얹지 않고 보류(fix 대기). 듀엣 팁 OVERALL FAIL은 CORE+H4/M3(당시) 때문.
+
+## 2026-12-11 (계속54) — 퀘스트 줄기 fix 검증·체리픽 완료 (슬라임→여우→버섯→슬라임킹)
+- 듀엣 fix `65c15b7`(CORE restore 테스트 기준 수정)·`4cf207d`(완료 대사 복원+FAREWELL 테스트) 검증: 빌드 성공, QUESTCHAIN_CORE/LINE/SAVE/FAREWELL 전부 PASS(addon found=14).
+- 퀘스트 8커밋 체리픽(23580a2..a3c38ac) 후 재검증 OVERALL PASS. HMOTION_FEET weight=0.00 간헐 실패 1회 포함 관측됨(재실행 PASS, 플레이키).
+- 플레이 캡처(33장) 회귀 없음(walk 2.79 sprint 4.64). 퀘스트 진행 표시는 저장 상태상 자동 캡처에 안 보여 수치로 대체 확인.

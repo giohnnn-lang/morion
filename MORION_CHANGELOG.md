@@ -66,3 +66,4 @@
 - 보행/질주 재수정 (GOAL 15 라운드5): walk 클립 stance 매칭 3.5x, 속도 2.6/2.5/2.8, 전이 0.12s.
 - 모션 디테일 H0~H3·M0~M2·M4 (Duet 협업, PC 검증 후 체리픽): 발 땅 붙이기 IK(err 0.7cm), 고개·목·눈 시선, 숨쉬기·피격 움찔, 슬라임 젤리/여우 기울기/보스 무거운 숨·슬램. HMOTION·MMOTION addon 테스트 PASS. H4 가속 기울임·M3 버섯은 테스트 FAIL로 보류.
 - 모션 fix 반영: H4 가속 기울임·M3 버섯 흔들림 테스트 수정분(Duet fix) PC 검증 PASS 후 체리픽, HMOTION_GAIT·MMOTION_SHROOM PASS. 퀘스트 줄기(슬라임→여우→버섯→슬라임킹)는 QUESTCHAIN_LINE/SAVE PASS이나 CORE restore=False FAIL로 보류.
+- 퀘스트 줄기 완료 (Duet 협업): 슬라임→여우 3마리(220G·수호자의 방패)→버섯 3마리(260G·달빛 검)→슬라임킹(500G·왕의 망토), 완료 대사 유지, 저장/불러오기 이어짐. QUESTCHAIN_CORE/LINE/SAVE/FAREWELL PASS, 자기테스트 OVERALL PASS(addon 14종).
