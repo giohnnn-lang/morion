@@ -58,6 +58,7 @@ namespace Morion.Player
         partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
         partial void StepGaitLean(float dt);
         partial void StepSwing(float dt);
+        partial void StepWeary(float dt);          // before the breath: low HP raises the wind floor
         partial void StepBreath(float dt);
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
@@ -152,6 +153,7 @@ namespace Morion.Player
                 StepGroundPelvis(dt);
                 StepGaitLean(dt);
                 StepSwing(dt);
+                StepWeary(dt);
                 StepBreath(dt);
                 StepHitReact(dt);
                 StepLook(dt);
