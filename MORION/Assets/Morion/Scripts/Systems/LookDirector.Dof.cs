@@ -39,7 +39,7 @@ namespace Morion.Systems
             if (!D.DofEnabled) { _dof.mode.Override(DepthOfFieldMode.Off); return; }
             _dof.mode.Override(DepthOfFieldMode.Gaussian);
 
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             if (cam == null) return;
             _dofTargetScan -= dt;
             if (_dofTarget == null && _dofTargetScan <= 0f)
