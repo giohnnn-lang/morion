@@ -367,6 +367,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속72) — L12 fix3 통과, SHA 갱신 예정
 - 팁 16b552f 재검증: 빌드 성공, LOOK_WATER PASS(지원 판정 기준을 실제 그려지는 셰이더와 비교), OVERALL PASS(found=34). L12 체인 체리픽 후 SHA 갱신한다.
 
+## 2026-12-11 (계속78) — 이동·아이템·UI·장비·입력 라운드: BUTTERFLY 재현으로 보류
+- 팁 e35ea8e 빌드 성공(GrassField 수정 확인). LOOK_BUTTERFLY outside=1→2로 2회 재현 FAIL, FEEL_CAMERA는 재실행 PASS(플레이키). 라운드 전체 보류, SHA 4458a57 유지.
+
 ## 2026-12-11 (계속74) — 이동·카메라 수정 라운드 빌드 실패로 보류
 - 팁 1fc09c2(6커밋) 검증: 빌드 실패 CS0128(GrassField.cs:424 budget 중복)·CS1503(435 double→float). 전부 보류, SHA 4458a57 유지, 판정 선푸시 완료.
 

@@ -177,6 +177,13 @@
 ## Duet L15 검증 (팁 2ffe83f, 판정 선푸시)
 - 빌드 여전히 실패(exit 1) — GrassField.cs(424,17) CS0128·(435,54) CS1503 동일 잔존. L15(장비 외형)도 컴파일 불가로 보류 (테스트 무효). SHA 4458a57 유지. GrassField 두 곳 수정이 선행돼야 전체 팁 판정 가능.
 
+## Duet 이동·아이템·UI·장비·입력 라운드 검증 (팁 e35ea8e, 판정 선푸시)
+- 빌드 성공(errors=0, GrassField 수정 포함). 자기테스트 OVERALL FAIL (addon found=43), FAIL은 LOOK_BUTTERFLY 1건 (2회 재현, outside 1→2):
+  `[MORION-SELFTEST] LOOK_BUTTERFLY day=8/8 outside=2 flap=-1.00..1.00 flee=0.6->1.6m night=0 FAIL`
+  FEEL_CAMERA는 1차 along=False FAIL 후 재실행 PASS (플레이키). MOVE_SMOOTH/MOVE_DODGE/INPUT_BUFFER/EQUIP_LOOK/LOOK_ICONS/LOOK_LOOT 전부 PASS.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 라운드 전체 보류 (BUTTERFLY outside가 이번 라운드에서 재현 — GrassField 성장 예산 변경(5e5b282)과의 상호작용 의심, 듀엣 확인 필요). SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
