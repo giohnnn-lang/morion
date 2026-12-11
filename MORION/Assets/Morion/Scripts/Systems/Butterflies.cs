@@ -170,8 +170,25 @@ namespace Morion.Systems
                 f.Phase += dt * D.ButterflyFlapHz * Mathf.PI * 2f;
                 f.Flap = Mathf.Sin(f.Phase);
                 Vector3 bob = Vector3.up * (Mathf.Max(0f, f.Flap) * 0.6f - 0.25f) * dt;
+                Vector3 prev = f.Pos;
                 f.Pos += f.Vel * dt + bob;
-                float lo = f.BaseY + D.ButterflyHeight.x * 0.6f, hi = f.BaseY + D.ButterflyHeight.y + 1.2f;
+                // BaseY is the ground under the target. On the way there the ground right below can be higher (a
+                // slope, a low rock): rise over it. Something taller than its band (a trunk, a wall): don't fly
+                // into it; turn back and pick another spot.
+                float floor = float.NegativeInfinity;
+                if (WaterPonds.GroundHeight(f.Pos.x, f.Pos.z, out float under))
+                {
+                    floor = under + Mathf.Max(0.15f, D.ButterflyHeight.x * 0.6f);
+                    if (floor > f.BaseY + D.ButterflyHeight.y + 1.2f)
+                    {
+                        f.Pos.x = prev.x; f.Pos.z = prev.z;
+                        f.Vel = -f.Vel * 0.5f;
+                        PickSpot(hp, D, out f.Target, out f.BaseY);
+                        floor = WaterPonds.GroundHeight(f.Pos.x, f.Pos.z, out float back) ? back + Mathf.Max(0.15f, D.ButterflyHeight.x * 0.6f) : float.NegativeInfinity;
+                    }
+                }
+                float lo = Mathf.Max(f.BaseY + D.ButterflyHeight.x * 0.6f, floor);
+                float hi = Mathf.Max(f.BaseY + D.ButterflyHeight.y + 1.2f, lo);
                 f.Pos.y = Mathf.Clamp(f.Pos.y, lo, hi);
             }
             Draw(D);
