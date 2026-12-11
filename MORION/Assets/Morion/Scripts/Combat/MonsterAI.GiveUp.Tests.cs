@@ -7,14 +7,15 @@ namespace Morion.Combat
 {
     public static class GiveUpTests
     {
-        // MMOTION_GIVEUP: due only on the frame a calm monster stops being aware of her; the pose starts and ends
+        // MMOTION_GIVEUP: due only on the frame a calm monster stops being aware of her, and a hit cuts it; the pose starts and ends
         // at rest, stretches up while peering and squashes for the huff; live: a monster far from her gives up
         // once: it peers, huffs and returns to rest.
         [AddonSelfTest]
         static IEnumerator GiveUpTest(List<string> results)
         {
             bool rule = MonsterAI.GiveUpDue(true, false, false) && !MonsterAI.GiveUpDue(false, false, false)
-                && !MonsterAI.GiveUpDue(true, true, false) && !MonsterAI.GiveUpDue(true, false, true);
+                && !MonsterAI.GiveUpDue(true, true, false) && !MonsterAI.GiveUpDue(true, false, true)
+                && MonsterAI.GiveUpHolds(true, false) && !MonsterAI.GiveUpHolds(true, true) && !MonsterAI.GiveUpHolds(false, false);
             var M = ScriptableObject.CreateInstance<Data.CreatureMotionProfile>();
             MonsterAI.GiveUpPose(M, 0f, out var o0, out var s0, out var t0);
             MonsterAI.GiveUpPose(M, 0.175f, out _, out var sp, out var tp);

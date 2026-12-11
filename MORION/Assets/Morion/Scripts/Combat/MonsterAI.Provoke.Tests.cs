@@ -58,6 +58,7 @@ namespace Morion.Combat
                     yield return null;
                     float Gap() { Vector3 g = ctl.transform.position - slime.transform.position; g.y = 0f; return g.magnitude; }
                     float g0 = Gap();
+                    Vector3 from = slime.transform.position;
                     int p0 = slime.Provokes;
                     var body = slime.GetComponent<Combatant>();
                     body.TakeDamage(1f, -dir, 0f);
@@ -67,10 +68,13 @@ namespace Morion.Combat
                         bool provoked = slime.Provoked && slime.Provokes == p0 + 1;
                         float t0 = Time.time, r0 = Time.realtimeSinceStartup;
                         while (Time.time - t0 < 1.2f && Time.realtimeSinceStartup - r0 < 4f) yield return null;
-                        float closed = g0 - Gap();
+                        // she may walk on meanwhile: also count how far the slime itself came along the line to her
+                        Vector3 moved = slime.transform.position - from; moved.y = 0f;
+                        float walked = Vector3.Dot(moved, -dir);
+                        float closed = Mathf.Max(g0 - Gap(), walked);
                         if (!provoked) why.Add("not provoked by the hit");
                         if (closed < 0.6f) why.Add($"closed only {closed:0.00}m");
-                        live = $"start {g0:0.0}m (sight {sight:0.0}) closed {closed:0.00}m in 1.2s provoked={provoked}";
+                        live = $"start {g0:0.0}m (sight {sight:0.0}) closed {closed:0.00}m (walked {walked:0.00}m) in 1.2s provoked={provoked} givingUp={slime.GivingUp}";
                     }
                     slime.EndProvokeForTest();
                     slime.Respawn();

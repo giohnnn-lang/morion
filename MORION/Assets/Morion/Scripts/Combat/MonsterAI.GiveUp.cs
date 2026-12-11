@@ -17,6 +17,9 @@ namespace Morion.Combat
 
         public static bool GiveUpDue(bool wasAware, bool aware, bool provoked) => wasAware && !aware && !provoked;
 
+        // A monster that is hit (provoked) mid give-up drops it at once and comes for her.
+        public static bool GiveUpHolds(bool givingUp, bool provoked) => givingUp && !provoked;
+
         // Pose at k = 0..1: peer (to 0.35), huff (to 0.6), settle with a fading jiggle; rest at both ends.
         public static void GiveUpPose(CreatureMotionProfile M, float k, out Vector3 offset, out Vector3 scale, out float tilt)
         {
@@ -44,7 +47,7 @@ namespace Morion.Combat
                 GiveUps++;
             }
             _wasAware = _aware;
-            if (!GivingUp) return false;
+            if (!GiveUpHolds(GivingUp, Provoked)) { if (GivingUp) _giveUpStart = -99f; return false; }   // a hit cuts it short
             float k = (Time.time - _giveUpStart) / Mathf.Max(0.1f, M.GiveUpSeconds);
             GiveUpPose(M, k, out var o, out var s, out var t);
             SetPose(4, o, s, t);
