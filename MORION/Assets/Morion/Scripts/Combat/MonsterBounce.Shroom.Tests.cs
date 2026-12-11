@@ -26,12 +26,19 @@ namespace Morion.Combat
             while (Time.realtimeSinceStartup - t0 < 0.3f) { yield return null; live = Mathf.Max(live, Mathf.Abs(m.CapRoll - before)); }
 
             var s = new Spring(); s.Kick(P.ShroomHitKick);
-            int crossings = 0; float prev = 0f, settleAt = -1f;
+            // A swing = the cap passing centre to the other side by more than 0.3 deg. Compared with the last
+            // frame that was clear of centre (the frame right before a crossing is always near 0, so the old
+            // check that needed it to be > 0.3 deg missed most swings: PC result swings=1).
+            int crossings = 0, side = 0; float settleAt = -1f;
             for (int i = 1; i <= 240; i++)
             {
                 float v = s.Step(0f, P.CapHz, P.CapDamping, 1f / 60f);
-                if (i > 1 && Mathf.Sign(v) != Mathf.Sign(prev) && Mathf.Abs(prev) > 0.3f) crossings++;
-                prev = v;
+                if (Mathf.Abs(v) > 0.3f)
+                {
+                    int now = v > 0f ? 1 : -1;
+                    if (side != 0 && now != side) crossings++;
+                    side = now;
+                }
                 if (settleAt < 0f && i > 20 && Mathf.Abs(v) < 0.3f && Mathf.Abs(s.Velocity) < 3f) settleAt = i / 60f;
             }
             bool ok = live > 2f && crossings >= 2 && settleAt > 0f && settleAt < 3f;
