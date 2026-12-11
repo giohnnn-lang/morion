@@ -51,6 +51,8 @@ namespace Morion.Data
         public float QuestTick = 0.22f;
         public float QuestTickRise = 0.25f;
         public float QuestChime = 0.45f;
+        [Tooltip("Putting on a piece of equipment: a cloth swish and a small clasp click.")]
+        public float Equip = 0.42f;
 
         public static SfxProfile LoadOrDefault()
         {
