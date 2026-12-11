@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `5ddb773`
+> 마지막 검증 듀엣 팁: `c1bfa19`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -301,7 +301,7 @@
   `[MORION-SELFTEST] COMBAT_KNOCK speedAfter0.5s=0.18 slid 0.86m stopped=True puffs=0 (not grounded: dust not judged) PASS`
   `[MORION-SELFTEST] HMOTION_BANK curve=-5.4deg snapPeak=3.4deg jitter=15deg/s live max bank 0.0deg PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 c1bfa19로 갱신 예정.
+- 판정: 전부 통과. 3커밋 체리픽(a94ba7b·872233f·b72523f) 완료, 재검증 OVERALL PASS(found=97). SHA를 c1bfa19로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
