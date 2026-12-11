@@ -20,7 +20,8 @@ namespace Morion.Systems
         readonly List<Tree> _trees = new List<Tree>();
         readonly List<(float d, Vector4 v)> _near = new List<(float, Vector4)>();
         readonly Vector4[] _packed = new Vector4[MaxCanopies];
-        int _sceneHandle = -1;
+        Scene _scene;
+        bool _sceneSeen;
         Light _sun;
         Transform _player;
         float _rescan;
@@ -106,10 +107,11 @@ namespace Morion.Systems
         void LateUpdate()
         {
             var D = Data;
-            int handle = SceneManager.GetActiveScene().handle;
-            if (handle != _sceneHandle)
+            var scene = SceneManager.GetActiveScene();   // compare the Scene itself (SceneHandle -> int is obsolete in 6.6)
+            if (!_sceneSeen || scene != _scene)
             {
-                _sceneHandle = handle;
+                _sceneSeen = true;
+                _scene = scene;
                 _player = null; _sun = null;
                 ScanNow();
             }
