@@ -5,7 +5,8 @@ using Morion.Systems;
 
 namespace Morion.Player
 {
-    // Head, neck and eyes turn toward the nearest monster (or a nearby quest giver / shopkeeper).
+    // Head, neck and eyes turn toward the nearest monster (or a drop lying near her, or a nearby quest giver /
+    // shopkeeper).
     // With nothing to look at: the head leads into turns while moving and glances around when idle.
     // The turn is shared over upper spine -> neck -> head; the eyes lead the head and settle back.
     // The head also cancels part of the whole-body lean so the gaze stays level.
@@ -123,6 +124,7 @@ namespace Morion.Player
                 float score = dist * (1f + Mathf.Abs(y) / 90f);   // prefer what is in front
                 if (score < bestScore) { bestScore = score; best = m.transform; bestOff = m.transform.InverseTransformPoint(p); }
             }
+            if (best == null) TryLoot(eye, ref best, ref bestOff, ref bestScore);
             if (best == null)
             {
                 foreach (var npc in Object.FindObjectsByType<QuestGiver>(FindObjectsSortMode.None)) TryNpc(npc.transform, eye, ref best, ref bestOff, ref bestScore);
