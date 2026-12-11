@@ -33,12 +33,14 @@ namespace Morion.Systems
             chestGo.transform.localScale = new Vector3(0.6f, 0.5f, 0.4f);
             var chest = chestGo.AddComponent<Interactable>();
             chest.RewardGold = 0;
-            Vector3 side = hero.right;
+            h.ScanNow();
+            Transform anchor = h.Player != null ? h.Player : hero;   // place from the transform the rim measures from
+            Vector3 side = anchor.right;
             float dist = 0f;
             void Place(float meters)
             {
                 dist = meters;
-                chestGo.transform.position = hero.position + side * (meters + 0.3f) + Vector3.up * 0.25f;
+                chestGo.transform.position = anchor.position + side * (meters + 0.3f) + Vector3.up * 0.25f;
                 Physics.SyncTransforms();   // ClosestPoint must see the moved collider without waiting for a physics step
             }
 
@@ -53,6 +55,8 @@ namespace Morion.Systems
             yield return Hold(0.8f, () => Place(dist));
             bool hint = h.Current == chest && Mathf.Abs(h.TargetAlpha - look.OutlineHintAlpha) < 0.01f;
             float aHint = h.Alpha;
+            string hintWhy = h.LastSkip.Length > 0 ? h.LastSkip : $"d={h.LastPickDistance:F1}m";
+            string who = h.Player == hero ? "same" : h.Player == null ? "none" : $"other {Vector3.Distance(h.Player.position, hero.position):F1}m";
 
             Place(30f);
             yield return Hold(0.8f, () => Place(dist));
@@ -70,7 +74,7 @@ namespace Morion.Systems
             Object.Destroy(chestGo);
 
             bool ok = nearOk && hint && farOk && before && openedOk;
-            results.Add($"LOOK_OUTLINE near={aNear:F2} hint={aHint:F2}(target {look.OutlineHintAlpha:F2}) far={(farOk ? "off" : "ON")} opened={(openedOk ? "off" : "ON")} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_OUTLINE near={aNear:F2} hint={aHint:F2}(target {look.OutlineHintAlpha:F2}, {hintWhy}, player={who}) before={(before ? "on" : "off")} far={(farOk ? "off" : "ON")} opened={(openedOk ? "off" : "ON")} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

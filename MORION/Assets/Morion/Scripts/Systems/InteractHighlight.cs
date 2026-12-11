@@ -29,6 +29,10 @@ namespace Morion.Systems
         public float TargetAlpha => _alphaTarget;
         // Self-test: consider only this one (so a villager standing near the spawn can't win the pick).
         public MonoBehaviour OnlyForTest { get; set; }
+        // Diagnostics for the self-test: who the rim measures from, and why the last frame picked nothing.
+        public Transform Player => _player;
+        public string LastSkip { get; private set; } = "";
+        public float LastPickDistance { get; private set; }
 
         static readonly int ColorId = Shader.PropertyToID("_Color");
         static readonly int WidthId = Shader.PropertyToID("_WidthPx");
@@ -93,22 +97,25 @@ namespace Morion.Systems
             if (_scan <= 0f) { _scan = 1f; Scan(); }
 
             MonoBehaviour pick = null; float pickD = float.MaxValue; int pickP = 9;
-            if (D.OutlineEnabled && _player != null && !MenuState.AnyOpen)
+            string skip = !D.OutlineEnabled ? "off" : _player == null ? "noPlayer" : MenuState.AnyOpen ? "menu" : "";
+            if (skip.Length == 0)
             {
                 Vector3 p = _player.position;
                 foreach (var m in _candidates)
                 {
                     if (OnlyForTest != null && m != OnlyForTest) continue;
-                    if (m == null || !m.isActiveAndEnabled) continue;
-                    if (m is Interactable it && it.Consumed) continue;
+                    if (m == null || !m.isActiveAndEnabled) { skip = "inactive"; continue; }
+                    if (m is Interactable it && it.Consumed) { skip = "opened"; continue; }
                     float d = ReachDistance(m, p);
-                    if (d > D.OutlineHintRadius) continue;
+                    if (d > D.OutlineHintRadius) { skip = $"far {d:F1}m"; continue; }
                     // anything in reach beats anything only hinted; inside reach, villagers/shops before chests
                     int pr = (d <= D.OutlineReach ? 0 : 10) + Priority(m);
                     if (pr < pickP || (pr == pickP && d < pickD)) { pick = m; pickD = d; pickP = pr; }
                 }
             }
 
+            LastSkip = pick != null ? "" : (skip.Length > 0 ? skip : "none");
+            LastPickDistance = pick != null ? pickD : -1f;
             float target = pick == null ? 0f : (pickD <= D.OutlineReach ? 1f : D.OutlineHintAlpha);
             float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * Mathf.Max(0.1f, D.OutlineFade));
             if (pick != _shown)
