@@ -70,6 +70,7 @@ namespace Morion.Player
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
+        partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
         partial void StepSaccade(float dt);        // after Look: eye darts on top of the gaze
         partial void DartBlink();                  // a wide eye dart asks for a blink
         partial void StepBlink(float dt);          // eyelid blend shapes, independent of the bones
