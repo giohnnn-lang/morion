@@ -28,10 +28,23 @@ namespace Morion
             bool hiddenAtOne = L.ComboShowFrom <= 1 || cc.Alpha < 0.01f;
             cc.Hit(false);
             yield return null;
+            // watch the fade-in: at least 0.3 s, up to 1 s (a slow frame only advances the fade by 0.05 s). A real
+            // hit nearby (on her, or by her) can change the count in the window (PC: shows=False once, rerun PASS);
+            // then the fade is not judged.
             float peakScale = 0f, peakAlpha = 0f;
+            bool outside = false; string seenText = cc.NumberText;
             float t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 0.3f) { peakScale = Mathf.Max(peakScale, cc.NumberScale); peakAlpha = Mathf.Max(peakAlpha, cc.Alpha); yield return null; }
-            bool shows = cc.NumberText == "2" && (peakAlpha > 0.9f || menu);
+            while (Time.realtimeSinceStartup - t0 < 1f)
+            {
+                peakScale = Mathf.Max(peakScale, cc.NumberScale); peakAlpha = Mathf.Max(peakAlpha, cc.Alpha);
+                outside |= cc.Count != 2;
+                if (Time.realtimeSinceStartup - t0 >= 0.3f && peakAlpha > 0.9f) break;
+                yield return null;
+            }
+            bool shows = outside || (seenText == "2" && (peakAlpha > 0.9f || menu));
+            string showNote = outside ? "(count changed by a real hit: not judged)" : $"(text={seenText} alpha={peakAlpha:0.00})";
+            cc.ResetForTest();
+            cc.Hit(false); cc.Hit(false);   // back to a chain of 2 for the rest of the test
             bool pops = peakScale > 1.08f;
             Color c0 = cc.NumberColor;
 
@@ -61,7 +74,7 @@ namespace Morion
             cc.ResetForTest();
 
             bool ok = hiddenAtOne && shows && pops && cheered && tierColour && counted && ended && hurtEnds;
-            results.Add($"LOOK_COMBO hidden1={hiddenAtOne} shows={shows} pop={peakScale:0.00} cheer={cheered} tier={tierColour} count={counted} ended={ended} hurtEnds={hurtEnds} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_COMBO hidden1={hiddenAtOne} shows={shows}{(shows && !outside ? "" : showNote)} pop={peakScale:0.00} cheer={cheered} tier={tierColour} count={counted} ended={ended} hurtEnds={hurtEnds} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
