@@ -166,6 +166,7 @@ namespace Morion
             {
                 case SkillKind.AoE:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 7f, s);
+                    GrassReact(s.Kind, transform.position);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
                     Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
                     Combat.CombatFx.ImpactLight(transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
@@ -173,6 +174,7 @@ namespace Morion
                     break;
                 case SkillKind.Nova:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 4f, s);
+                    GrassReact(s.Kind, transform.position);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
                     Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
                     Combat.CombatFx.ImpactLight(transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
@@ -180,6 +182,7 @@ namespace Morion
                     break;
                 case SkillKind.Single:
                     HitSphere(transform.position + transform.forward * 1.6f, s.Radius, dmg, pfx, 12f, s);
+                    GrassReact(s.Kind, transform.position + transform.forward * 1.6f);
                     Combat.CombatFx.Slash(transform, 2);
                     Combat.CombatFx.ImpactLight(transform.position + transform.forward * 1.6f + Vector3.up * 0.8f, s.EffectColor, 4f);
                     loop?.Log($"{s.DisplayName}!");
