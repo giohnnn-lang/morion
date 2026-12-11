@@ -51,6 +51,7 @@ namespace Morion.Player
             if (_ikWeight <= 1e-3f || _lFoot == null || _rFoot == null) { LastFootIKError = 0f; return; }
             var P = Profile;
             Vector3 hint = Fwd;
+            SettleForReach();   // HeroineMotion.Reach.cs: sink the pelvis if a straight leg falls short
             MotionMath.SolveTwoBone(_lThigh, _lCalf, _lFoot, _lTarget, hint, 1f);
             MotionMath.SolveTwoBone(_rThigh, _rCalf, _rFoot, _rTarget, hint, 1f);
             float plane = _root.position.y;   // lift is measured against the un-dropped sole plane
