@@ -52,6 +52,8 @@ namespace Morion.Combat
         // Shared (all species) hit reaction, MonsterBounce.Recoil.cs.
         partial void OnHitRecoil(float dmg, bool crit);
         partial void StepRecoil(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
+        // Shared (all species) hurt gait at low HP, MonsterBounce.Hurt.cs.
+        partial void StepHurt(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
 
         void Start()
         {
@@ -128,6 +130,7 @@ namespace Morion.Combat
             StepSlime(dt, ref pos, ref euler, ref scale);
             StepFox(dt, ref pos, ref euler, ref scale);
             StepShroom(dt, ref pos, ref euler, ref scale);
+            StepHurt(dt, ref pos, ref euler, ref scale);
             StepRecoil(dt, ref pos, ref euler, ref scale);
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
