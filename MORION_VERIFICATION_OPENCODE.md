@@ -271,6 +271,12 @@
 ## Duet 스킬북 라운드 체리픽 경과 (팁 3c7ef29)
 - 구름 폴리지(d597983·1a9af82)를 제외한 13커밋 체리픽 완료 (공유 윈드 셰이더 1건은 incoming 버전으로 해소). 재검증: LOOK_CLOUDS만 FAIL(보류 사유와 동일), GAIT/MOVE_SMOOTH는 재실행 PASS. found=89. SHA는 구름 폴리지 보류로 4458a57 유지.
 
+## Duet 구름수정·발판정·물하늘·림라이트 검증 (팁 136b1c6, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차: COMBAT_TIMING swingHit=False·HMOTION_GAIT lean=False·MMOTION_FOX hitPitch=-1.3 FAIL 후 재실행 전부 PASS (플레이키) → 최종 FAIL은 LOOK_CLOUDS 1건만 (2회 재현):
+  `[MORION-SELFTEST] LOOK_CLOUDS globals=True rainEdge=0.38->0.56 tint=True drift=(0.47,0.21) grass tex=False share=0.00 grounds=1 withTex=0 src=none FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 통과: LOOK_RIM PASS, LOOK_WATERSKY PASS, HMOTION_FEET PASS(신규 판정). 판정: 신규 4커밋 통과(체리픽 진행), 구름 폴리지(d597983·1a9af82) 보류 지속. SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
