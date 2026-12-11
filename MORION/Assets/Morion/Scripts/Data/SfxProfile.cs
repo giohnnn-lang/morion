@@ -5,7 +5,7 @@ namespace Morion.Data
     // Tunables for the procedural sound effects (Systems/Sfx). Asset: Resources/MorionFeel/Sfx.
     // Missing asset = these defaults. Every sound is synthesized in code, so there is nothing to license.
     [CreateAssetMenu(menuName = "Morion/Sfx Profile", fileName = "Sfx")]
-    public class SfxProfile : ScriptableObject
+    public partial class SfxProfile : ScriptableObject
     {
         [Header("Mix")]
         [Range(0f, 1f)] public float Master = 1f;
