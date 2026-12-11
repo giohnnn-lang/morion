@@ -4,7 +4,7 @@
 #include "MorionWindLitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "MorionClouds.hlsl"
-#include "MorionWind.hlsl"
+<#include "MorionWind.hlsl"
 
 // Drifting cloud shade on trees and bushes too (CloudShadows.cs): the ground's noise texture and a share,
 // 0 until the texture is shared, so an unset texture never darkens the foliage.

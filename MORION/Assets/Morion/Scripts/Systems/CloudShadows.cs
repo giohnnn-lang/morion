@@ -18,6 +18,7 @@ namespace Morion.Systems
         static readonly int ShadeId = Shader.PropertyToID("_MorionCloudShade");
         static readonly int SunId = Shader.PropertyToID("_MorionCloudSun");
         static readonly int TexId = Shader.PropertyToID("_MorionCloudTex");
+        static readonly int FoliageId = Shader.PropertyToID("_MorionCloudFoliage");
 
         Vector2 _offset;
         Texture _tex;
@@ -26,6 +27,10 @@ namespace Morion.Systems
         public Vector2 Offset => _offset;
         public Vector4 LastCloud { get; private set; }
         public bool HasTexture => _tex != null;
+        public float LastFoliageShare { get; private set; }
+
+        // Share of the cloud tint the foliage takes: none until the ground's texture is shared.
+        public static float FoliageShare(LookProfile L, bool hasTexture) => L.CloudShadeEnabled && hasTexture ? Mathf.Clamp01(L.CloudFoliageShare) : 0f;
 
         static LookProfile Look => Morion.UiSkin.Look;
 
@@ -121,6 +126,8 @@ namespace Morion.Systems
             Shader.SetGlobalColor(ShadeId, L.CloudShadeColor);
             Shader.SetGlobalColor(SunId, L.CloudSunColor);
             if (_tex != null) Shader.SetGlobalTexture(TexId, _tex);
+            LastFoliageShare = FoliageShare(L, _tex != null);
+            Shader.SetGlobalVector(FoliageId, new Vector4(LastFoliageShare, 0f, 0f, 0f));
         }
     }
 }
