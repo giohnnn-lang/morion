@@ -20,6 +20,12 @@ Shader "Morion/Grass"
         _GustAmp ("Gust extra sway (m)", Float) = 0.08
         _PushRadius ("Push-away radius (m)", Float) = 0.9
         _PushStrength ("Push-away bend (m)", Float) = 0.35
+        _FlowerMode ("Flower clumps (vertex colour marks petals)", Float) = 0
+        _PetalA ("Petal colour A", Color) = (1, 0.62, 0.78, 1)
+        _PetalB ("Petal colour B", Color) = (1, 0.97, 0.92, 1)
+        _PetalC ("Petal colour C", Color) = (1, 0.86, 0.35, 1)
+        _PetalWeights ("Petal mix weights A, B, C", Vector) = (0.5, 0.3, 0.2, 0)
+        _CenterColor ("Flower centre", Color) = (1, 0.82, 0.3, 1)
         _Wrap ("Light wrap (soft toon)", Range(0, 1)) = 0.6
         _ShadowStrength ("Sun shadow strength", Range(0, 1)) = 0.75
         _Ambient ("Ambient strength", Range(0, 2)) = 1
@@ -43,12 +49,14 @@ Shader "Morion/Grass"
             half _TipBlend, _BaseShade, _TipShade, _HueJitter;
             float _SwayAmp, _SwaySpeed, _GustAmp, _PushRadius, _PushStrength;
             half _Wrap, _ShadowStrength, _Ambient;
+            float _FlowerMode;
+            half4 _PetalA, _PetalB, _PetalC, _PetalWeights, _CenterColor;
         CBUFFER_END
 
         float4 _MorionPlayerPos;   // xyz heroine, w = 1 when present (global)
         float4 _MorionGrassFade;   // x = centre x, y = centre z, z = radius, w = fade width (global)
 
-        struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 vcolor : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Varyings
         {
             float4 positionCS : SV_POSITION;
@@ -94,6 +102,13 @@ Shader "Morion/Grass"
             half3 c = ground * lerp(_BaseShade, _TipShade, h);
             c = lerp(c, c * 0.5 + _TipColor.rgb * 0.6, _TipBlend * h);
             c *= 1.0 + (rnd - 0.5) * 2.0 * _HueJitter;
+            // flower clumps: vertex alpha >= 0.9 = petal, 0.6..0.9 = centre (stems stay grass-coloured)
+            if (_FlowerMode > 0.5 && v.vcolor.a > 0.6)
+            {
+                float pick = frac(rnd * 7.31 + 0.17) * max(_PetalWeights.x + _PetalWeights.y + _PetalWeights.z, 1e-3);
+                half3 petal = pick < _PetalWeights.x ? _PetalA.rgb : (pick < _PetalWeights.x + _PetalWeights.y ? _PetalB.rgb : _PetalC.rgb);
+                c = v.vcolor.a >= 0.9 ? petal * lerp(0.9, 1.08, rnd) : _CenterColor.rgb;
+            }
 
             o.positionWS = posWS;
             o.positionCS = TransformWorldToHClip(posWS);
