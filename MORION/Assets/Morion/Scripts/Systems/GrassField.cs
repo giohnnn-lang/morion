@@ -401,8 +401,9 @@ namespace Morion.Systems
 
         void PushMaterial(LookProfile D)
         {
-            _mat.SetColor("_GroundTint", D.GrassGroundTint);
-            _mat.SetColor("_TipColor", D.GrassTipColor);
+            float autumn = LookDirector.Instance != null ? LookDirector.Instance.AutumnWeight : 0f;
+            _mat.SetColor("_GroundTint", LookDirector.SeasonLerp(D.GrassGroundTint, D.AutumnGrassTint, autumn));
+            _mat.SetColor("_TipColor", LookDirector.SeasonLerp(D.GrassTipColor, D.AutumnGrassTip, autumn));
             _mat.SetFloat("_TipBlend", D.GrassTipBlend);
             _mat.SetFloat("_BaseShade", D.GrassBaseShade);
             _mat.SetFloat("_TipShade", D.GrassTipShade);
@@ -427,5 +428,6 @@ namespace Morion.Systems
         }
 
         public bool IsGroundCollider(Collider c) => c != null && c == _groundCol;
+        public Color MaterialTipColor => _mat != null ? _mat.GetColor("_TipColor") : Color.clear;
     }
 }

@@ -230,7 +230,7 @@ namespace Morion.Systems
                     float dx = tr.Center.x - p.x, dz = tr.Center.z - p.z;
                     if (dx * dx + dz * dz > D.LeafTreeRadius * D.LeafTreeRadius) continue;
                     NearTrees++;
-                    _leafAcc += D.LeavesPerTree * dt * (0.3f + 0.7f * dayW);
+                    _leafAcc += D.LeavesPerTree * SeasonLeafRateMul * dt * (0.3f + 0.7f * dayW);
                     while (_leafAcc >= 1f && _leaves.particleCount < D.LeafMax)
                     {
                         _leafAcc -= 1f;

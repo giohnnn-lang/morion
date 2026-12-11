@@ -36,6 +36,7 @@ namespace Morion.Systems
         partial void BindCombat(VolumeProfile p);
         partial void BindTone(VolumeProfile p);
         partial void BindDof(VolumeProfile p);
+        partial void ComposeSeason(ref float temperature, ref float saturation, ref float exposure);
         partial void StepDof(float unscaledDt);
         partial void ComposeTone(float noon, float night, ref float temperature, ref float saturation, ref float exposure, ref float vignette);
         partial void ComposeCombat(float unscaledDt, ref float exposure, ref float saturation, ref float vignette, ref Color vignetteColor);
@@ -130,6 +131,7 @@ namespace Morion.Systems
             float vig = _bVig + _night * D.NightVignette;
             Color vigColor = _bVigColor;
             ComposeTone(Mathf.Clamp01(1f - _dusk - _night), _night, ref temp, ref sat, ref exp, ref vig);
+            ComposeSeason(ref temp, ref sat, ref exp);
             ComposeCombat(Time.unscaledDeltaTime, ref exp, ref sat, ref vig, ref vigColor);
 
             _wb.temperature.Override(Mathf.Clamp(temp, -100f, 100f));
