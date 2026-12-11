@@ -380,6 +380,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속73) — L14 나비 검증 통과
 - 팁 4458a57 재검증: 빌드 성공, LOOK_BUTTERFLY PASS(day=8/8, flee 0.6->2.1m), OVERALL PASS(found=35). 체리픽 후 SHA 갱신한다.
 
+## 2026-12-11 (계속80) — 팁 9d3f081 빌드 실패 (DamageNumber CS0102)
+- 이동·아이템·UI·장비·입력·데미지넘버·사운드·핫바·킬오브 포함 팁 빌드 실패: `DamageNumber.cs(121,20)` StackLevel 중복 정의. 전부 보류, SHA 4458a57 유지.
+
 ## 2026-12-11 (계속70) — L13 통과·체리픽, L12 물은 unsupported로 보류 지속
 - 팁 d9f9f7d 재검증: 빌드 성공, LOOK_SHAFTS PASS. LOOK_WATER는 shader=BAD Morion/Water/unsupported로 여전히 FAIL(live=0). L13만 체리픽한다.
 

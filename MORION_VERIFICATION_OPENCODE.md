@@ -197,6 +197,11 @@
 - 판정: SKILLFX 회귀로 팁 전체 보류. 원인 후보 eff7a04(dash travel, SkillCaster 변경) — 해당 커밋 이전 3개(5e5b282·376a92e·09e8995)만 골라 체리픽해 귀속을 확인한다. SHA 4458a57 유지.
 - 귀속 결과: eff7a04 없이 3커밋+예산수정(8eb2647)만 얹어도 SKILLFX 동일 FAIL 재현 → 원인은 eff7a04가 아니며 5e5b282·376a92e·09e8995 중 하나 (카메라 워프 컷 09e8995의 테스트 카메라 전제 변경 등 유력). 선택 체리픽은 되돌렸고 visual-upgrade는 보고서 커밋(76de1d4) 상태 유지.
 
+## Duet 라운드 재검증 (팁 9d3f081, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건:
+  `Assets\Morion\Scripts\Combat\DamageNumber.cs(121,20): error CS0102: The type 'DamageNumber' already contains a definition for 'StackLevel'`
+- 판정: 팁 전체 보류 (컴파일 불가, 테스트·캡처는 이전 exe 기준이라 무효). DamageNumber.cs 121행 중복 정의 수정 커밋 대기. SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
