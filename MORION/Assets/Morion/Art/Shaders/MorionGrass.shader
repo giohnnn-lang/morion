@@ -31,6 +31,7 @@ Shader "Morion/Grass"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "MorionDapple.hlsl"
 
         TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
 
@@ -123,6 +124,8 @@ Shader "Morion/Grass"
                 half3 n = half3(0, 1, 0);
                 half ndl = saturate(dot(n, l.direction) * (1.0 - _Wrap) + _Wrap);
                 half shadow = lerp(1.0, l.shadowAttenuation, _ShadowStrength);
+                // sun flecks inside tree shade (CanopyDapple.cs)
+                shadow = lerp(shadow, 1.0, saturate(MorionDapple(i.positionWS)) * (1.0 - l.shadowAttenuation));
                 half3 lit = l.color * (ndl * shadow) + SampleSH(n) * _Ambient;
                 half3 col = i.color * lit;
                 col = MixFog(col, i.fog);
