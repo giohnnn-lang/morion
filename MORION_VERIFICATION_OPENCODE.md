@@ -168,6 +168,12 @@
 - 수정 요청: GrassField.cs 424행 중복 선언과 435행 double→float 변환을 고친 fix 커밋을 올려주세요.
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 빌드 기준, 참고용)
 
+## Duet 이동·아이템·UI 라운드 재검증 (팁 e911f2c, 판정 선푸시)
+- 빌드 여전히 실패(exit 1) — 동일 2건 잔존 (아이콘 `3afaecd`·루트 `41bf570`·UI 스킨 `e911f2c` 포함 팁 기준):
+  `Assets\Morion\Scripts\Systems\GrassField.cs(424,17): error CS0128: A local variable or function named 'budget' is already defined in this scope`
+  `Assets\Morion\Scripts\Systems\GrassField.cs(435,54): error CS1503: Argument 2: cannot convert from 'double' to 'float'`
+- 판정: 이동·카메라 수정 라운드 + 아이콘 컷아웃 + 아이템 루트 + UI 스킨 전부 보류 (컴파일 불가). SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

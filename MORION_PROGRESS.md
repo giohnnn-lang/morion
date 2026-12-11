@@ -370,6 +370,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속74) — 이동·카메라 수정 라운드 빌드 실패로 보류
 - 팁 1fc09c2(6커밋) 검증: 빌드 실패 CS0128(GrassField.cs:424 budget 중복)·CS1503(435 double→float). 전부 보류, SHA 4458a57 유지, 판정 선푸시 완료.
 
+## 2026-12-11 (계속76) — 팁 e911f2c 재검증도 동일 빌드 실패
+- 아이콘·루트·UI 스킨 포함 팁에서도 GrassField.cs(424,17) CS0128·(435,54) CS1503 잔존. 전부 보류 지속, SHA 4458a57 유지.
+
 ## 2026-12-11 (계속73) — L14 나비 검증 통과
 - 팁 4458a57 재검증: 빌드 성공, LOOK_BUTTERFLY PASS(day=8/8, flee 0.6->2.1m), OVERALL PASS(found=35). 체리픽 후 SHA 갱신한다.
 
