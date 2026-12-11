@@ -21,6 +21,9 @@ namespace Morion.Player
         // Self-test: blink on the next frame (no double).
         public void BlinkNowForTest() { _blinkNext = 0f; _blinkSecond = true; }
 
+        // A wide eye dart (HeroineMotion.Saccade) brings a blink unless one is already under way.
+        partial void DartBlink() { if (_blinkT < 0f) { _blinkNext = 0f; _blinkSecond = true; } }
+
         public static bool BlinkShapeMatches(string shape, string[] keys)
         {
             if (string.IsNullOrEmpty(shape) || keys == null) return false;

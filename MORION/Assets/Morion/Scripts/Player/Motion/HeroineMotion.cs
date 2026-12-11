@@ -63,6 +63,8 @@ namespace Morion.Player
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
+        partial void StepSaccade(float dt);        // after Look: eye darts on top of the gaze
+        partial void DartBlink();                  // a wide eye dart asks for a blink
         partial void StepBlink(float dt);          // eyelid blend shapes, independent of the bones
         partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
         partial void StepFootfall(float dt);       // after the pose is final: reads where the feet ended up
@@ -160,6 +162,7 @@ namespace Morion.Player
                 StepCatch(dt);
                 StepHitReact(dt);
                 StepLook(dt);
+                StepSaccade(dt);
                 StepBlink(dt);
                 StepLegIK(dt);
                 StepFootfall(dt);
