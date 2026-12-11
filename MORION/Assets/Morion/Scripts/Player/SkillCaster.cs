@@ -340,6 +340,7 @@ namespace Morion
             trail.colorGradient = grad;
             trail.material = TrailMat(s.EffectColor);
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<ProjectileEmbers>().Tint = s.EffectColor;   // embers along the flight + core flicker
             float speed = 18f;
             ProjectilesSpawned++;
             LastProjTrail = trail != null;
