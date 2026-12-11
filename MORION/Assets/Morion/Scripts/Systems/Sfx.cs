@@ -250,6 +250,33 @@ namespace Morion.Systems
                 float b2 = t2 >= 0f && t2 < 0.05f ? Sin(540f + 760f * t2 / 0.05f, t2) * Dec(t2, 0.018f) : 0f;
                 return splash + b1 * 0.35f + b2 * 0.22f;
             });
+            // Chest: a short wooden creak (low buzzy tone wobbling in pitch over a little grit), then a bright
+            // five-note rising chime with a soft shimmer on top.
+            var creakGrit = AirNoise(t => 1400f, 300f);
+            float[] chestSemis = { 0f, 4f, 7f, 12f, 16f };
+            Make("chest", 0.9f, t =>
+            {
+                float creak = 0f;
+                if (t < 0.24f)
+                {
+                    float hz = 140f + 60f * Mathf.Sin(t * 38f) + 90f * t;
+                    float buzz = Mathf.Sign(Sin(hz, t)) * 0.35f + Sin(hz * 2f, t) * 0.25f;
+                    creak = (buzz + creakGrit(t) * 0.8f) * Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.24f - t) / 0.06f) * 0.55f;
+                }
+                float chime = 0f, tc = t - 0.22f;
+                if (tc >= 0f)
+                {
+                    int note = Mathf.Min(4, Mathf.FloorToInt(tc / 0.07f));
+                    for (int k = 0; k <= note; k++)
+                    {
+                        float tk = tc - k * 0.07f;
+                        float f = 880f * Mathf.Pow(2f, chestSemis[k] / 12f);
+                        chime += (Sin(f, tk) * 0.5f + Sin(f * 2.01f, tk) * 0.12f) * Dec(tk, k == 4 ? 0.3f : 0.12f);
+                    }
+                    chime += Sin(2637f, tc) * 0.05f * Dec(tc, 0.35f) * (0.6f + 0.4f * Sin(9f, tc));
+                }
+                return creak + chime * 0.7f;
+            });
             // Boss intro: a deep drum hit (falling pitch + thump of noise), then a soft rising minor chord.
             Make("boss", 1.3f, t =>
             {
@@ -338,6 +365,7 @@ namespace Morion.Systems
         public static void PlayAlert() => Play("alert", Profile.Alert);
         public static void PlayPotion() => Play("potion", Profile.Potion);
         public static void PlayBossIntro() => Play("boss", Profile.BossIntro);
+        public static void PlayChest() => Play("chest", Profile.Chest);
         public static void PlayWade(float volumeScale = 1f, float pitch = 1f) => Play("wade", Profile.Wade * Mathf.Clamp01(volumeScale), pitch);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);

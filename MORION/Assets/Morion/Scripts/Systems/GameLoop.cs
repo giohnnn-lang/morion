@@ -255,12 +255,17 @@ namespace Morion
         public int RewardQuality = 88;
         public int RewardGold = 30;
         public bool Consumed { get; private set; }
+        // Raised as a chest opens (before the reward is granted). A listener that animates the lid itself sets
+        // LidAnimatedElsewhere, and the instant lid flip below is skipped.
+        public static event System.Action<Interactable> Opened;
+        public bool LidAnimatedElsewhere { get; set; }
         public void Trigger(GameLoop loop)
         {
             if (Consumed) return;
             Consumed = true;
+            try { Opened?.Invoke(this); } catch (System.Exception e) { Debug.LogException(e); }
             var lid = transform.Find("Lid");
-            if (lid != null) lid.localRotation = Quaternion.Euler(-100f, 0f, 0f);
+            if (lid != null && !LidAnimatedElsewhere) lid.localRotation = Quaternion.Euler(-100f, 0f, 0f);
             loop.GrantChestReward(this);
         }
     }
