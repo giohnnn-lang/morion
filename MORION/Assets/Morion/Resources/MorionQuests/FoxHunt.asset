@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0d9cc643475ab043956927bc52ca2e7, type: 3}
+  m_Name: FoxHunt
+  m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.QuestData
+  Id: fox_hunt
+  Title: "\uD480\uC232 \uC5EC\uC6B0 \uCAD3\uC544\uB0B4\uAE30"
+  TargetMonsterId: fox
+  RequiredKills: 3
+  RewardGold: 220
+  RewardItemId: guardian_shield
+  RewardItemQuality: 90
+  NextQuestId: 
+  TargetName: "\uD480\uC232 \uC5EC\uC6B0"
+  CountFromAccept: 1
+  BeforeLines:
+  - "\uC2AC\uB77C\uC784\uC774 \uC904\uC5B4\uB4DC\uB2C8 \uC774\uBC88\uC5D4 \uD480\uC232 \uC5EC\uC6B0\uB4E4\uC774 \uBC2D\uC744 \uD5E4\uC9D1\uACE0 \uB2E4\uB140\uC694."
+  - "\uC5EC\uC6B0 \uC138 \uB9C8\uB9AC\uB9CC \uCAD3\uC544\uB0B4 \uC8FC\uACA0\uC5B4\uC694? \uBAB8\uB180\uB9BC\uC774 \uBE60\uB974\uB2C8 \uC870\uC2EC\uD558\uC138\uC694."
+  DuringLines:
+  - "\uC5EC\uC6B0\uB294 \uC7AC\uBE68\uB77C\uC694. \uB364\uBCBC\uB4E4 \uB54C \uD53C\uD588\uB2E4\uAC00 \uBC14\uB85C \uBC18\uACA9\uD574 \uBCF4\uC138\uC694."
+  ReadyLines:
+  - "\uC5EC\uC6B0\uB4E4\uC774 \uC7A0\uC7A0\uD574\uC84C\uB124\uC694! \uC815\uB9D0 \uC218\uACE0\uD588\uC5B4\uC694."
+  - "\uC774 \uBC29\uD328\uB97C \uBC1B\uC544\uC694. \uB2E4\uC74C \uC77C\uC5D0\uB3C4 \uB4E0\uB4E0\uD560 \uAC70\uC608\uC694."
+  DoneLines:
+  - "\uC5EC\uC6B0\uB4E4\uC774 \uC870\uC6A9\uD574\uC9C0\uB2C8 \uBC2D\uC774 \uB2E4\uC2DC \uC0B4\uC544\uB0AC\uC5B4\uC694."
