@@ -240,6 +240,19 @@ namespace Morion.Systems
                 }
                 return (b1 + b2) * 0.6f + sparkle;
             });
+            // Boss intro: a deep drum hit (falling pitch + thump of noise), then a soft rising minor chord.
+            Make("boss", 1.3f, t =>
+            {
+                float drum = Mathf.Sin(2f * Mathf.PI * (70f * t - 60f * t * t)) * Dec(t, 0.22f) * 0.9f + Noise() * Dec(t, 0.02f) * 0.35f;
+                float ct = t - 0.12f;
+                float chord = 0f;
+                if (ct > 0f)
+                {
+                    float swell = Mathf.Min(1f, ct / 0.35f) * Dec(ct, 0.55f);
+                    chord = (Sin(220f, ct) + Sin(261.6f, ct) * 0.8f + Sin(329.6f, ct) * 0.6f + Sin(440f, ct) * 0.3f) * 0.18f * swell;
+                }
+                return drum + chord;
+            });
             return Clips.Count;
         }
 
@@ -314,6 +327,7 @@ namespace Morion.Systems
         public static void PlayEquip() => Play("equip", Profile.Equip);
         public static void PlayAlert() => Play("alert", Profile.Alert);
         public static void PlayPotion() => Play("potion", Profile.Potion);
+        public static void PlayBossIntro() => Play("boss", Profile.BossIntro);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
