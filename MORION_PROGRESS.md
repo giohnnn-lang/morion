@@ -460,6 +460,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속96) — 착지딥·발소리 재질 수정 검증 PASS
 - 팁 5345e1c: 빌드 성공, JUMP land/camDip·SFX_SURFACE PASS, OVERALL PASS(found=104). 3커밋 체리픽한다.
 
+## 2026-12-11 (계속98) — 발먼지 지면추종·헛스윙 반격창 검증 PASS
+- 팁 51598bf: 빌드 성공, KNOCK 1차 FAIL 후 재실행 OVERALL PASS(found=108). WHIFF PASS. 2커밋 체리픽한다.
+
 ## 2026-12-11 (계속97) — 회피무효·발소리명칭수정·찢는소리 검증 PASS
 - 팁 0d4ba0c: 빌드 성공, EVADE/HITFLAVOR/SURFACE PASS, OVERALL PASS(found=106). 3커밋 체리픽한다.
 
