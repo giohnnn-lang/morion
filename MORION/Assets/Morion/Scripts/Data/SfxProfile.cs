@@ -53,6 +53,8 @@ namespace Morion.Data
         public float QuestChime = 0.45f;
         [Tooltip("Putting on a piece of equipment: a cloth swish and a small clasp click.")]
         public float Equip = 0.42f;
+        [Tooltip("A monster noticing her: two quick rising pips.")]
+        public float Alert = 0.3f;
 
         [Header("Ambience: a quiet sound bed that follows the area she is in (see LookProfile.Regions)")]
         public bool AmbienceEnabled = true;
