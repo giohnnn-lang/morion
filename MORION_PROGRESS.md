@@ -534,3 +534,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속108) — 물방울·FEEL 카메라 테스트수정·루트 물튀김 검증 PASS
 - 팁 b869d71: 빌드 성공, WADEDRIP/LOOTWATER/FEEL_CAMERA PASS, OVERALL PASS(found=127). 3커밋 체리픽한다.
+
+## 2026-12-11 (계속110) — 눈깜빡임·눈동자 홀드 빌드 실패로 보류
+- 팁 c11674f 검증: 빌드 실패 CS0246(HeroineMotion.Saccade.cs:23 HeroineMotionProfile 미해석). 라운드 전체 보류, SHA 607337b 유지.

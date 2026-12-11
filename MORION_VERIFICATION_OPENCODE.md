@@ -513,6 +513,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(c88b346·5158e2e) 완료, 재검증 OVERALL PASS(found=132). SHA를 607337b로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 눈깜빡임·눈동자 홀드 검증 (팁 c11674f, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건:
+  `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Saccade.cs(23,76): error CS0246: The type or namespace name 'HeroineMotionProfile' could not be found (are you missing a using directive or an assembly reference?)`
+- 판정: blink(0664ce3)·saccade(c11674f) 전부 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). SHA 607337b 유지.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 exe 기준, 참고용)
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
