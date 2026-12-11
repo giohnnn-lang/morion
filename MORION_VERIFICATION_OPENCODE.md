@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `8a13558`
+> 마지막 검증 듀엣 팁: `29a314c`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -54,6 +54,7 @@
 - F5 `e14100d` 주인공 피격: HMOTION_HITREACT 자체는 PASS(side=7.4deg headYaw=-14.8deg)이나 HMOTION_BREATH 회귀(3회 재현 동일):
   `[MORION-SELFTEST] HMOTION_BREATH advances=True flinchPeak=1.1deg settled=False wind+=0.15 FAIL`
   (F5 적용 전 flinchPeak=3.6deg settled=True PASS. Breath.cs 변경은 e14100d에 포함.) → F5 보류. SHA는 규칙대로 8a13558 유지 (팁 07d7f1f ≠ SHA이므로 다음 라운드 시작 전에 F5/BREATH 수정 필요).
+  → 해결: fix `29a314c` (BREATH 테스트가 generic flinch를 강하게 차도록) 검증 PASS(flinchPeak=3.6deg settled=True). F5 원본+fix 체리픽(54b6ad6·d3d0d7e) 완료, 재검증 OVERALL PASS(found=21). SHA를 29a314c로 갱신.
 - 재검증(visual-upgrade): 빌드 성공, OVERALL PASS(addon found=20, BREATH 3.6deg 복귀).
 
 ## 비고

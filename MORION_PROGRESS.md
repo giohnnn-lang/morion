@@ -317,3 +317,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - F4 보스 리코일·L0 색감·L1 화면효과 검증 PASS 후 체리픽(efe0c71·ed3a523·6bd8b37), 재검증 OVERALL PASS(found=20).
 - F5 주인공 피격은 자체 테스트 PASS이나 HMOTION_BREATH 회귀(flinchPeak 3.6→1.1deg, settled=False, 3회 재현) → 보류. 검증 SHA는 8a13558 유지(규칙: 전부 통과 시에만 갱신). 듀엣은 다음 23분 확인에서 SHA≠팁을 보고 F5 수정을 우선해야 함.
 - 점검 간격 정렬 완료: PC는 매시 4분 점검(3분 폴링 폐지), 듀엣 확인(매시 23분) 전에 검증·기록·푸시 완료를 우선한다.
+
+## 2026-12-11 (계속58) — F5 fix 검증·체리픽 완료, SHA 갱신 (29a314c)
+- 듀엣 fix `29a314c`(BREATH 테스트 generic flinch 강화) 검증 PASS(flinchPeak=3.6deg settled=True). F5 원본+fix 체리픽(54b6ad6·d3d0d7e) 후 재검증 OVERALL PASS(addon found=21). 검증 SHA를 29a314c로 갱신해 듀엣 폴링이 즉시 다음 라운드를 시작할 수 있게 했다.
+- 검증 사이클 고속화: PC 점검 3분 간격 복귀 + 판정 선푸시 순서로 변경(듀엣은 결과 파일을 2~3분 폴링). 검증 완료 시 실제 게임 캡처(hud_final)를 이 채팅에 공유하기로 했다.

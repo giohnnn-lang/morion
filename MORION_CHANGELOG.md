@@ -70,3 +70,4 @@
 - 타격감 Feel F0~F3 (Duet 협업): 카메라 롤 셰이크+방향 킥, 몬스터 피격 리코일(전 종), 주인공 검 스윙 예비·후속 동작. FEEL_CAMERA·MMOTION_RECOIL·HMOTION_SWING PASS, addon 17종 OVERALL PASS.
 - HMOTION_FEET 플레이키 수정 (Duet fix): 서 있지 않을 때의 오탐 제거. 검증·체리픽 완료, OVERALL PASS 유지.
 - 손맛 2차 (Duet 협업): 보스 리코일(기울기+슬라이드), 시간대별 색감(노을 따뜻/밤 차갑), 피격·저체력 화면효과 PASS 후 체리픽. 주인공 피격(F5)은 BREATH 테스트 회귀로 보류 중.
+- 주인공 피격(F5) 수정 반영: BREATH 테스트 보정(Duet fix) 검증 PASS 후 체리픽 완료. 손맛 2차 전체 OVERALL PASS(addon 21종).
