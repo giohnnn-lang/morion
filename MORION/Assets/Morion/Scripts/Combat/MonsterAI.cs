@@ -58,7 +58,21 @@ namespace Morion.Combat
         public bool Attacking => _attackStart >= 0f;
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
-        public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _moveVel = Vector3.zero; }
+        public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _whiff = 0f; _moveVel = Vector3.zero; }
+        // Self-test: start a real bite at the current target (it can hurt, or whiff if she is evading).
+        public void ForceBiteForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = false; _whiff = 0f; _moveVel = Vector3.zero; }
+
+        // A dodged bite overreaches: the attack runs WhiffExtraSeconds longer with a forward pitch (WhiffPose).
+        float _whiff;
+        public int Whiffs { get; private set; }
+        public bool InWhiff => _attackStart >= 0f && _whiff > 0f && Time.time - _attackStart >= Windup + Pounce + Recover;
+        // Overreach pose at k = 0..1 through the extra time: eases in and out (sin), so it joins the settle with no pop.
+        public static void WhiffPose(CreatureMotionProfile M, float k, out Vector3 offset, out float tilt)
+        {
+            float a = Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI);
+            offset = new Vector3(0f, 0f, M.WhiffForward * a);
+            tilt = M.WhiffTiltDeg * a;
+        }
 
         void Awake()
         {
@@ -148,6 +162,11 @@ namespace Morion.Combat
                 AttackPose(M, t, out var po, out var ps, out var pt);
                 SetPose(1, po, ps, pt);
             }
+            else if (_whiff > 0f && t < Windup + Pounce + Recover + _whiff)
+            {
+                WhiffPose(M, (t - Windup - Pounce - Recover) / _whiff, out var wo, out var wt);
+                SetPose(1, wo, Vector3.one, wt);
+            }
             if (t >= Windup && t < Windup + Pounce)
             {
                 float k = (t - Windup) / Pounce;
@@ -158,12 +177,17 @@ namespace Morion.Combat
                     if (gap.magnitude <= Data.AttackRange + 0.35f)
                     {
                         var victim = _target.GetComponent<Combatant>();
-                        if (victim != null && !victim.TryEvade())   // a dodge in time makes the bite miss
+                        if (victim != null && victim.TryEvade())   // a dodge in time makes the bite miss, and it overreaches
+                        {
+                            _whiff = Mathf.Max(0f, M.WhiffExtraSeconds);
+                            if (_whiff > 0f) Whiffs++;
+                        }
+                        else if (victim != null)
                             victim.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
                     }
                 }
             }
-            else if (t >= Windup + Pounce + Recover) { _attackStart = -1f; ResetPose(); }
+            else if (t >= Windup + Pounce + Recover + _whiff) { _attackStart = -1f; _whiff = 0f; ResetPose(); }
         }
 
         private Quaternion _homeRot;
@@ -369,6 +393,7 @@ namespace Morion.Combat
                     _attackCd = Motion.AttackCooldown;
                     _attackStart = Time.time;
                     _attackLanded = false;
+                    _whiff = 0f;
                     _moveVel = Vector3.zero;
                 }
             }
