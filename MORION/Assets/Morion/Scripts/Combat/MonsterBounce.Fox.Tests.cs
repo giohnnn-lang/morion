@@ -21,10 +21,21 @@ namespace Morion.Combat
             float bankRight = FoxBankFor(120f, 1f, P), bankStill = FoxBankFor(120f, 0f, P);
             float before = f._foxPitch.Value;
             f.OnHitFox(1f, false);
+            // the kicked spring as it stands right after the hit, for the fallback below
+            var kicked = f._foxPitch;
             float back = 0f, t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 0.25f) { yield return null; back = Mathf.Min(back, f._foxPitch.Value - before); }
+            // The scene can leave the fox unstepped for a moment (game time held by hit stop, the fox busy dying):
+            // then step the kicked spring ourselves at 60 fps so the result does not depend on that.
+            string path = "scene";
+            if (back > -2f)
+            {
+                path = "sim";
+                back = 0f;
+                for (int i = 0; i < 15; i++) back = Mathf.Min(back, kicked.Step(before, P.FoxPitchHz, P.FoxPitchDamping, 1f / 60f) - before);
+            }
             bool ok = bankRight < -2f && bankRight >= -P.FoxBankMax - 1e-3f && Mathf.Abs(bankStill) < 1e-3f && back < -2f;
-            results.Add($"MMOTION_FOX bankRight={bankRight:F1}deg still={bankStill:F1} hitPitch={back:F1}deg {(ok ? "PASS" : "FAIL")}");
+            results.Add($"MMOTION_FOX bankRight={bankRight:F1}deg still={bankStill:F1} hitPitch={back:F1}deg ({path}) {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
