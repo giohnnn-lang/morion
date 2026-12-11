@@ -31,6 +31,7 @@ namespace Morion.Player
             m.GuardEngagedForTest = true;
             float r0 = Time.realtimeSinceStartup;
             while (m.GuardWeight < 0.95f && Time.realtimeSinceStartup - r0 < 1.5f) yield return null;
+            float reachedW = m.GuardWeight;
             m.GuardEngagedForTest = false;
             float r1 = Time.realtimeSinceStartup, peak = 0f, low = 0f, endSpeed = 0f;
             bool ended = false;
@@ -42,9 +43,9 @@ namespace Morion.Player
                 if (ended && m.Sighs > s0 && m.SighAmount == 0f && peak > 0.9f) break;
             }
             int got = m.Sighs - s0;
-            if (!ended || endSpeed > m.Profile.GuardStandSpeed)
+            if (!ended || endSpeed > m.Profile.GuardStandSpeed || reachedW < m.Profile.SighMinGuard)
             {
-                results.Add($"HMOTION_SIGH fight did not end while standing (live not judged) ended={ended} speed={endSpeed:0.00} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
+                results.Add($"HMOTION_SIGH fight did not end while standing (live not judged) ended={ended} speed={endSpeed:0.00} guard={reachedW:0.00} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
             bool live = got == 1 && peak > 0.9f && low < -0.4f && m.SighAmount == 0f;
