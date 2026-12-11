@@ -13,7 +13,7 @@ namespace Morion.Systems
     // paths the ground material paints (_Path0/_Path1). Grown one grid cell at a time around the heroine,
     // cached per scene, deterministic per cell. Look: Art/Shaders/MorionGrass + Resources/MorionFeel/Grass.
     // Tunables: LookProfile (Grass*). Boots itself; no scene edit.
-    public class GrassField : MonoBehaviour
+    public partial class GrassField : MonoBehaviour
     {
         public static GrassField Instance { get; private set; }
 
@@ -21,8 +21,14 @@ namespace Morion.Systems
         {
             public Vector2Int Key;
             public Matrix4x4[] Tufts;
+            public Matrix4x4[] Flowers = System.Array.Empty<Matrix4x4>();
             public Bounds Bounds;
         }
+
+        partial void GrowFlowers(Vector2Int key, LookProfile D, Cell cell);
+        partial void DrawFlowers(Cell cell, RenderParams rp);
+        partial void PushFlowerMaterial(LookProfile D);
+        partial void DestroyFlowers();
 
         readonly Dictionary<Vector2Int, Cell> _cells = new Dictionary<Vector2Int, Cell>();
         readonly List<Cell> _visible = new List<Cell>();
@@ -81,6 +87,7 @@ namespace Morion.Systems
             if (Instance == this) Instance = null;
             if (_mat != null) Destroy(_mat);
             if (_tuft != null) Destroy(_tuft);
+            DestroyFlowers();
         }
 
         // ---------- ground discovery ----------
@@ -214,6 +221,7 @@ namespace Morion.Systems
                 var center = new Vector3((key.x + 0.5f) * size, (minY + maxY) * 0.5f + D.GrassHeightMax * 0.5f, (key.y + 0.5f) * size);
                 cell.Bounds = new Bounds(center, new Vector3(size + pad * 2f, (maxY - minY) + D.GrassHeightMax + pad * 2f, size + pad * 2f));
             }
+            GrowFlowers(key, D, cell);
             return cell;
         }
 
@@ -307,6 +315,7 @@ namespace Morion.Systems
             if (gk != _genKey) { _genKey = gk; _cells.Clear(); }
             EnsureMesh(D);
             PushMaterial(D);
+            PushFlowerMaterial(D);
 
             Vector3 focus = FocusPoint();
             Focus = focus;
@@ -357,7 +366,7 @@ namespace Morion.Systems
             }
             foreach (var cell in _visible)
             {
-                if (cell.Tufts.Length == 0) continue;
+                if (cell.Tufts.Length == 0 && cell.Flowers.Length == 0) continue;
                 if (budget <= 0) break;
                 int n = Mathf.Min(cell.Tufts.Length, budget);
                 rp.worldBounds = cell.Bounds;
@@ -379,6 +388,7 @@ namespace Morion.Systems
                 budget -= n;
                 DrawnTufts += n;
                 DrawnCells++;
+                DrawFlowers(cell, rp);
             }
         }
 
