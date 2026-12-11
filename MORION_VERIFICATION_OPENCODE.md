@@ -472,6 +472,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(1a0c3bc) 완료, 재검증 OVERALL PASS(found=125). SHA를 ceac20b로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 물방울·FEEL 카메라 테스트수정·루트 물튀김 검증 (팁 b869d71, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=127).
+  `[MORION-SELFTEST] LOOK_WADEDRIP rate=True edge=True drops=6 left 2.50->1.90 PASS`
+  `[MORION-SELFTEST] LOOK_LOOTWATER overWater=True wetLand=True rings+=1 floatRings=2 dryOk=True PASS`
+  `[MORION-SELFTEST] FEEL_CAMERA noiseStep=0.066 range=-0.74..0.73 kickPeak=0.095m along=True rest=0.000m otherKicks=0 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 b869d71로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
