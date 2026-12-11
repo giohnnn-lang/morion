@@ -94,6 +94,7 @@
 - 스윙 조준·풀 역광·점프 보정 적용: 밀고 있는 쪽을 선호하는 부드러운 조준, 해를 향하면 풀끝이 빛남, 코요테 타임+버퍼 점프. AIM/BACKLIT/JUMP PASS, OVERALL PASS(addon 102종).
 - 풀 역광 쿼터뷰 가시화·이동 수치 프로파일화 적용: 쿼터뷰에서도 풀끝 역광 확인, 이동 수치 전부 프로파일 데이터로. BACKLIT/MOVE_SMOOTH PASS, OVERALL PASS(addon 103종).
 - 점프 이륙 스트레치 적용: 점프 순간 키가 살짝 늘어나는 스프링감. HMOTION_JUMP PASS, OVERALL PASS 유지.
+- 착지 딥·발소리 재질 적용: 떨어지면 카메라가 살짝 내려앉고, 땅 재질별로 발소리가 달라짐. JUMP/SFX_SURFACE PASS, OVERALL PASS(addon 104종).
 - 카메라 팔로우·점프 포즈·넉백 먼지 적용: 타격 시 카메라 펀치, 웅크림에서 스프링처럼 열리는 몬스터 점프, 몬스터도 미끄럼 먼지. POUNCE/CAM_FOLLOW/KNOCK PASS, OVERALL PASS(addon 99종).
 - 카메라 전투·낮밤 팔레트·동적 해상도 적용: 전투 시 카메라 구도+줌 완화, 낮밤 색감을 프로파일 데이터로, 바쁜 장면에서 해상도를 낮춰 프레임 유지. LOOK_HUD/DAYNIGHT/DYNRES PASS, OVERALL PASS(addon 95종).
 - 몸 기울기 완화·넉백 미끄럼 적용: 선회 속도 필터+스냅 캡으로 흔들림 감소, 피격 시 미끄러지며 멈추고 먼지. BANK/KNOCK PASS, OVERALL PASS(addon 97종).
