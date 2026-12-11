@@ -472,6 +472,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속104) — 풀조각 명중·착지파문 검증 PASS
 - 팁 481d5b5: 빌드 성공, CLIPS/WAVELAND PASS, OVERALL PASS(found=116). 2커밋 체리픽한다.
 
+## 2026-12-11 (계속105) — 보스 슬램 파문·스킬 풀버스트 검증 PASS
+- 팁 3e33bb6: 빌드 성공, SKILLGRASS/WAVELAND PASS, OVERALL PASS(found=117). 2커밋 체리픽한다.
+
 ## 2026-12-11 (계속102) — 밤 음악 부드럽게 검증 PASS
 - 팁 d9e7def: 빌드 성공, BGMCOMBAT PASS(night 컷오프 포함), OVERALL PASS(found=113). 1커밋 체리픽한다.
 
