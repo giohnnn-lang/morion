@@ -97,6 +97,14 @@
 - 판정: L3·L4·L5·L6 통과(체리픽 진행), L7 보류(아웃라인 강도 near/hint가 목표 0.35 미만). SHA는 L7 보류로 a902437 유지.
 - 체리픽 완료(11커밋, 3553446..2ca6842), 재검증 OVERALL PASS(found=27, 예외 0건). L7+fix(0e3381d)는 강도 수정 대기.
 
+## Duet L7~L9 검증 (팁 44d0a2d, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=30), FAIL 2건:
+  `[MORION-SELFTEST] LOOK_MOTES fireflies=46/46 outside=5 madeByDay=0 dust day=34/34 madeAtNight=0 leaves=6 nearTrees=7 FAIL`
+  `[MORION-SELFTEST] LOOK_OUTLINE near=1.00 hint=0.00(target 0.35) far=off opened=off FAIL` (이전 실행과 시그니처 다름: near 0.18/hint 0.15 → near 1.00/hint 0.00)
+- 통과: LOOK_AUTUMN PASS (temp 3.0->15.0, ground a 0.00->1.00, leafRate x2.5). 단 L9는 L8 AmbientMotes에 의존해 단독 체리픽 불가.
+- 판정: L7·L8·L9 보류 (L8 outside=5 수정, L7 아웃라인 판정 안정화 필요). L9는 L8 수정 후 함께 적용. SHA는 a902437 유지.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
