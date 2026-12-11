@@ -285,6 +285,10 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 카메라 전투 프레이밍(3d111e6) 보류 (LOOK_HUD trailMet 회귀 의심). 구름 폴리지 2커밋+수정 2커밋은 체리픽 진행. SHA는 4458a57 유지.
 
+## Duet 구름수정·발판정·물하늘·림라이트 체리픽 경과 (팁 136b1c6)
+- 신규 4커밋(28f4705·a2517db·eab02bb·136b1c6) 체리픽 완료, 재검증 OVERALL PASS(found=92, LOOK_CLOUDS PASS 복귀). 구름 폴리지 2커밋도 함께 적용됨 (같은 라운드에서 CLOUDS가 통과로 전환). 남은 보류: 카메라 전투 프레이밍(3d111e6, LOOK_HUD trailMet). SHA는 4458a57 유지.
+- 병합 과정에서 WindLit 셰이더에 남은 충돌 마커 잔여 문자 1자 수정 포함 (b19a093, 빌드 errors=0 확인).
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
