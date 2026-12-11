@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `29a314c`
+> 마지막 검증 듀엣 팁: `a902437`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -60,7 +60,7 @@
 ## Duet F6 검증 (팁 a902437, 판정 선푸시)
 - F6 `a902437` 발착지 먼지: 빌드 성공(errors=0). HMOTION_FOOTFALL PASS (walkPlants=6 standPlants=0 slopePlants=0 stepDust=feet), DUST PASS, 전체 OVERALL PASS(addon found=22).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 통과. 체리픽+재검증 후 SHA 갱신 예정 (이 시점 SHA는 29a314c 유지).
+- 판정: 통과. 체리픽(929c210)+재검증 OVERALL PASS 완료, SHA를 a902437로 갱신.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.

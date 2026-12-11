@@ -326,3 +326,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 공개 스크린샷/영상 썸네일 관찰(클린룸, 에셋 미복제): Tessera는 하이키 파스텔 낮(민트→청록 그라데이션+헤이즈), 깊고 차가운 청록 밤, 높고 넓은 카메라.
 - MORION 현재값과 비교해 목표 델타를 `MORION_TONE_NOTES.md`로 정리(낮 전용 오프셋, 안개 밀도, 밤 심화+반딧불, 카메라 A/B). 해상도는 1080p로 이미 동일해 상향하지 않음(성능 예산).
 - 참조 이미지는 `MORION/Builds/tessera_ref/`(gitignore)에만 보관, 저장소 미포함. 구현은 Duet L2 라운드, 검증은 PC A/B 캡처+벤치.
+
+## 2026-12-11 (계속60) — F6 검증·체리픽 완료, SHA a902437 / 톤 관찰 추가
+- F6 발착지 먼지 검증 PASS(FOOTFALL walkPlants=6), 판정 선푸시 후 체리픽(929c210)·재검증 OVERALL PASS(found=22). SHA를 a902437로 갱신.
+- 사용자 제공 Tessera 캡처 6장 관찰을 톤 노트에 추가(가을 바이옴/꽃밭/크리스탈 전투/건축 브러시). 복제 아님, 팔레트·패턴 참고로만 기록.
