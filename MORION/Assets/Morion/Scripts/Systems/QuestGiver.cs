@@ -116,6 +116,7 @@ namespace Morion.Systems
             if (lines == null || lines.Length == 0) return;
             if (_lineIndex >= lines.Length) _lineIndex = lines.Length - 1;
             _loop.Log($"【{NpcName}】 {lines[_lineIndex]}");
+            Morion.SpeechBubble.Say(transform, NpcName, lines[_lineIndex]);
             _lineIndex++;
             if (_lineIndex >= lines.Length)
             {
@@ -155,6 +156,7 @@ namespace Morion.Systems
             {
                 if (string.IsNullOrEmpty(line)) continue;
                 _loop.Log($"【{NpcName}】 {line}");
+                Morion.SpeechBubble.Say(transform, NpcName, line, queue: true);
                 LastFarewell = line;
             }
         }
