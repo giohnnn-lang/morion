@@ -576,3 +576,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속113) — 몬스터 추격 포기·SIGH 테스트수정 검증 PASS
 - 팁 ccf8f1a: 빌드 성공, GIVEUP PASS, OVERALL PASS(found=137). 2커밋 체리픽한다.
+
+## 2026-12-11 (계속117) — 추격포기 피격컷 수정 검증 PASS
+- 팁 320e893: 빌드 성공, GIVEUP PASS, OVERALL PASS(found=144). 1커밋 체리픽한다.
