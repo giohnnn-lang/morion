@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `a0a5917`
+> 마지막 검증 듀엣 팁: `8a13558`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -45,6 +45,7 @@
 ## Duet Feel 검증 (F0~F3, 팁 a0a5917)
 - 빌드 성공(errors=0). FEEL_CAMERA PASS(kickPeak=0.097m), HMOTION_SWING PASS(wind 5.2deg@67ms, follow 14.2deg@150ms), MMOTION_RECOIL PASS(side/back 11.9deg, hop 5.0cm). 자기테스트 OVERALL PASS(addon found=17).
 - 체리픽 완료(visual-upgrade 6c32c83·e892942·386d2eb·0afc4c6), 재검증 OVERALL PASS. 헤드리스에서 "Screen position out of view frustum" 경고가 반복 출력됐으나 테스트는 PASS(비차단).
+- FEET 플레이키 fix `8a13558` (서 있지 않을 때 FAIL하던 테스트를 "not judged"로 PASS 처리): 검증·체리픽(5aa3646) 완료, 재검증 OVERALL PASS. PC 자동 점검은 듀엣의 매시 23분 확인(09~22시) 전에 결과가 올라가도록 완료 시점을 맞춘다.
 
 ## 비고
 - 좌상단 스탯 박스에서 "가방 3" 줄바꿈이 보이는 기존 현상은 범위 외로 수정하지 않음.

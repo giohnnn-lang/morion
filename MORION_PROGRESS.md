@@ -308,3 +308,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속55) — Duet Feel F0~F3 검증·체리픽 + 자동 전달 채널 확정
 - Feel 4커밋(카메라 셰이크+방향 킥, 몬스터 리코일, 주인공 스윙 예비/후속동작) PC 검증: 빌드 성공, FEEL_CAMERA·HMOTION_SWING·MMOTION_RECOIL PASS, OVERALL PASS(addon found=17). 체리픽(6c32c83..0afc4c6) 후 재검증 PASS.
 - 자동 점검 하트비트(30분 간격) 생성: 듀엣 새 커밋 감지→빌드/자기테스트→통과분 체리픽→이 보고서(MORION_VERIFICATION_OPENCODE.md)에 결과 기록+visual-upgrade 푸시까지 자동 수행. 듀엣은 이 파일을 읽는 것으로 결과 수신.
+
+## 2026-12-11 (계속56) — FEET fix 검증 + 듀엣 점검 시각(매시 23분) 정렬
+- 듀엣 fix `8a13558`(HMOTION_FEET not-standing 케이스 테스트 수정) 검증·체리픽(5aa3646) 완료, 재검증 OVERALL PASS(addon 17종). 플레이키 원인 규명됨: 서 있지 않은 프레임에서 weight=0.00으로 FAIL하던 것.
+- 타이밍 정렬: PC 하트비트 3분 간격 유지하되, 검증·체리픽·푸시를 듀엣의 매시 23분(09~22시) 결과 확인 전에 끝내는 것을 우선한다. 듀엣 확인 후 다음 작업 개시까지의 대기는 듀엣 측 1시간 최소 간격이 하한.

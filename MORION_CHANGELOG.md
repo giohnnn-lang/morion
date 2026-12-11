@@ -68,3 +68,4 @@
 - 모션 fix 반영: H4 가속 기울임·M3 버섯 흔들림 테스트 수정분(Duet fix) PC 검증 PASS 후 체리픽, HMOTION_GAIT·MMOTION_SHROOM PASS. 퀘스트 줄기(슬라임→여우→버섯→슬라임킹)는 QUESTCHAIN_LINE/SAVE PASS이나 CORE restore=False FAIL로 보류.
 - 퀘스트 줄기 완료 (Duet 협업): 슬라임→여우 3마리(220G·수호자의 방패)→버섯 3마리(260G·달빛 검)→슬라임킹(500G·왕의 망토), 완료 대사 유지, 저장/불러오기 이어짐. QUESTCHAIN_CORE/LINE/SAVE/FAREWELL PASS, 자기테스트 OVERALL PASS(addon 14종).
 - 타격감 Feel F0~F3 (Duet 협업): 카메라 롤 셰이크+방향 킥, 몬스터 피격 리코일(전 종), 주인공 검 스윙 예비·후속 동작. FEEL_CAMERA·MMOTION_RECOIL·HMOTION_SWING PASS, addon 17종 OVERALL PASS.
+- HMOTION_FEET 플레이키 수정 (Duet fix): 서 있지 않을 때의 오탐 제거. 검증·체리픽 완료, OVERALL PASS 유지.
