@@ -311,6 +311,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 4커밋 체리픽(0df6678·c98c59e·2775679·acac23d) 완료, 재검증 OVERALL PASS(found=99, FEEL_CAMERA는 재실행 PASS). SHA를 8e3431b로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 스윙조준·풀역광 검증 (팁 1e08c68, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건:
+  `Assets\Morion\Scripts\Systems\GrassField.Backlit.Tests.cs(40,23): error CS0234: The type or namespace name 'main' does not exist in the namespace 'Morion.Camera' (are you missing a using directive or an assembly reference?)`
+- 판정: 라운드 전체 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). `UnityEngine.Camera.main` 참조로 고친 fix 커밋 대기. SHA 8e3431b 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

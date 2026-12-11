@@ -427,6 +427,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속88) — 카메라 전투·낮밤팔레트·동적해상도 검증 PASS
 - 팁 5ddb773: 빌드 성공, LOOK_COMBO 1차 FAIL 후 재실행 OVERALL PASS(found=95). 카메라 전투 포함 4커밋 체리픽한다.
 
+## 2026-12-11 (계속91) — 스윙조준·풀역광 라운드 빌드 실패로 보류
+- 팁 1e08c68 검증: 빌드 실패 CS0234(GrassField.Backlit.Tests.cs:40 Morion.Camera.main). 라운드 전체 보류, SHA 8e3431b 유지.
+
 ## 2026-12-11 (계속90) — 림마지막타·카메라팔로우·넉백먼지·점프포즈 검증 PASS
 - 팁 8e3431b: 빌드 성공, OVERALL PASS(found=99). POUNCE/CAM_FOLLOW/KNOCK PASS. 4커밋 체리픽한다.
 
