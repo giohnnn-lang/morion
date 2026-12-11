@@ -328,7 +328,7 @@ namespace Morion.Player
         // Landing impact feeds the squash spring in LeanBody (also called by tests).
         public void ApplyLandingSquash(float strength)
         {
-            _squashVel += 6f * Mathf.Clamp01(strength); // positive q squashes Y down in LeanBody
+            _squashVel += MP.SquashKick * Mathf.Clamp01(strength); // positive q squashes Y down in LeanBody
         }
 
         // Tip forward with speed and bank into turns, like a body with weight.
@@ -336,14 +336,16 @@ namespace Morion.Player
         void LeanBody(float moveSpeed)
         {
             if (_visual == null || Time.deltaTime <= 0f) return;
+            var P = MP;
             float yaw = transform.eulerAngles.y;
-            float turn = Mathf.DeltaAngle(_lastYaw, yaw) / Time.deltaTime;
+            float rawTurn = Mathf.DeltaAngle(_lastYaw, yaw) / Time.deltaTime;
             _lastYaw = yaw;
+            TurnRate = FilterTurnRate(P, TurnRate, rawTurn, Time.deltaTime);
             Vector3 flat = _moveVel; flat.y = 0f;
             float speed01 = Mathf.Clamp(flat.magnitude / Mathf.Max(0.1f, moveSpeed), 0f, 1.6f);
-            float smooth = 1f - Mathf.Exp(-10f * Time.deltaTime);
-            _lean = Mathf.Lerp(_lean, speed01 * 7f, smooth);
-            _roll = Mathf.Lerp(_roll, Mathf.Clamp(-turn * 0.03f, -10f, 10f) * speed01, smooth);
+            float smooth = 1f - Mathf.Exp(-Mathf.Max(0.1f, P.BodyLeanSmoothing) * Time.deltaTime);
+            _lean = Mathf.Lerp(_lean, speed01 * P.BodyLeanPerSpeed, smooth);
+            _roll = Mathf.Lerp(_roll, BankFor(P, TurnRate, speed01), smooth);
 
             float dodgePitch = 0f, hopY = 0f;
             if (_dodgeTimer > 0f)
@@ -355,17 +357,29 @@ namespace Morion.Player
             DodgePitchAmount = dodgePitch;
 
             // landing squash spring (stiff, lightly damped -> quick settle with a hint of overshoot)
-            _squashVel += (-110f * _squash - 14f * _squashVel) * Time.deltaTime;
+            _squashVel += (-P.SquashStiffness * _squash - P.SquashDamping * _squashVel) * Time.deltaTime;
             _squash = Mathf.Clamp(_squash + _squashVel * Time.deltaTime, -0.35f, 1f);
 
             _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch, 0f, _roll);
             _visual.localPosition = _visualRestPos + new Vector3(0f, hopY, 0f);
             float q = _squash;
             _visual.localScale = new Vector3(
-                _visualRestScale.x * (1f + 0.22f * q),
-                _visualRestScale.y * (1f - 0.30f * q),
-                _visualRestScale.z * (1f + 0.22f * q));
+                _visualRestScale.x * (1f + P.SquashWiden * q),
+                _visualRestScale.y * (1f - P.SquashFlatten * q),
+                _visualRestScale.z * (1f + P.SquashWiden * q));
         }
+
+        // Turn rate the bank reads: snaps (above the cap) are clipped, then smoothed (also used by the self-test).
+        public float TurnRate { get; private set; }
+        public float BankRoll => _roll;
+        public static float FilterTurnRate(Morion.Data.HeroineMotionProfile P, float current, float rawDegS, float dt)
+        {
+            float cap = Mathf.Max(1f, P.BankTurnRateCap);
+            float r = Mathf.Clamp(rawDegS, -cap, cap);
+            return Mathf.Lerp(current, r, 1f - Mathf.Exp(-Mathf.Max(0.1f, P.BankTurnRateSmoothing) * dt));
+        }
+        public static float BankFor(Morion.Data.HeroineMotionProfile P, float turnDegS, float speed01) =>
+            Mathf.Clamp(-turnDegS * P.BankPerDegS, -P.BankMaxDeg, P.BankMaxDeg) * speed01;
 
         // A potion was drunk: (who, red?, HP or MP restored). RestoreFx draws the sparkle, ring and number.
         public static event System.Action<PlayerController, bool, float> PotionUsed;
