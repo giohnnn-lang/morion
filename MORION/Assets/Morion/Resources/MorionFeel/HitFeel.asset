@@ -12,26 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cabdb817768c8004d937c048fa16faba, type: 3}
   m_Name: HitFeel
   m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.HitFeelData
-  HitStopTimeScale: 0.05
-  HitStopNormal: 0.04
-  HitStopCrit: 0.08
-  HitStopKill: 0.13
-  ShakeNormal: 0.06
-  ShakeCrit: 0.14
-  ShakeKill: 0.22
+  HitStopTimeScale: 0.03
+  HitStopNormal: 0.075
+  HitStopCrit: 0.12
+  HitStopKill: 0.2
+  ShakeNormal: 0.12
+  ShakeCrit: 0.22
+  ShakeKill: 0.32
   ShakePlayerHit: 0.18
-  ShakeDuration: 0.2
-  FlashDuration: 0.1
+  ShakeDuration: 0.22
+  FlashDuration: 0.12
   FlashMaterial: {fileID: 2100000, guid: 503171bff8f57404fb9730f99df7267c, type: 2}
   PlayerFlashMaterial: {fileID: 2100000, guid: a8c32e09fc9e9c14bbd8f37029e10099, type: 2}
-  PunchScale: 0.16
-  PunchDuration: 0.16
+  PunchScale: 0.26
+  PunchDuration: 0.2
   SparkMaterial: {fileID: 2100000, guid: 613f06ac9f2ea4344a1a1b4f53c169b5, type: 2}
-  SparksNormal: 10
-  SparksCrit: 18
-  SparksKill: 30
-  SparkSpeed: 5
-  SparkLifetime: 0.35
+  SparksNormal: 18
+  SparksCrit: 28
+  SparksKill: 42
+  SparkSpeed: 7
+  SparkLifetime: 0.4
   SparkSize: 0.2
   SparkColor: {r: 1, g: 0.95, b: 0.7, a: 1}
   CritColor: {r: 1, g: 0.7, b: 0.2, a: 1}

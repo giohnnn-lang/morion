@@ -399,7 +399,7 @@ namespace Morion
         {
             if (_slots != null || HotbarText == null || Skills == null) return;
             var canvas = HotbarText.canvas != null ? HotbarText.canvas.transform : HotbarText.transform.parent;
-            var row = IconSlot.Rect("SkillHotbarRow", canvas, new Vector2(0.5f, 0f), new Vector2(0, 128), new Vector2(SlotStep * Skills.Length, SlotSize + 22));
+            var row = IconSlot.Rect("SkillHotbarRow", canvas, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(SlotStep * Skills.Length, SlotSize + 22));
             _slots = new IconSlot[Skills.Length];
             _slotNames = new Text[Skills.Length];
             for (int i = 0; i < Skills.Length; i++)

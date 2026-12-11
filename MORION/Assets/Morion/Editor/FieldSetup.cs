@@ -683,8 +683,12 @@ namespace MorionEditor
 
             var canvas = GameObject.Find("HUDCanvas");
             if (canvas == null) throw new System.Exception("[FIELD] HUDCanvas not found");
-            var oldMap = canvas.transform.Find("Minimap");
-            if (oldMap != null) Object.DestroyImmediate(oldMap.gameObject);
+            // remove every previous frame (older runs looked for "Minimap" and left frames stacked)
+            for (int i = canvas.transform.childCount - 1; i >= 0; i--)
+            {
+                var ch = canvas.transform.GetChild(i);
+                if (ch.name == "Minimap" || ch.name == "MinimapFrame") Object.DestroyImmediate(ch.gameObject);
+            }
             var frame = new GameObject("MinimapFrame", typeof(RectTransform), typeof(Image));
             frame.transform.SetParent(canvas.transform, false);
             var fr = (RectTransform)frame.transform;

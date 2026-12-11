@@ -318,8 +318,15 @@ namespace Morion
                 && Param("Jump") == "y" && Param("Dodge") == "y" && Param("Hurt") == "y" && Param("IsDead") == "y"
                 && Param("Cast") == "y" && Param("Attack2") == "y" && Param("Victory") == "y"
                 && Clip("jump") == "y" && Clip("hurt") == "y" && Clip("dodge") == "y" && Clip("death") == "y"
-                && Clip("cast") == "y" && Clip("attack2") == "y" && Clip("victory") == "y";
-            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("attack2")} victory={Param("Victory")}/{Clip("victory")} {Verdict(ok)}");
+                && Clip("cast") == "y" && Clip("slash_fast") == "y" && Clip("victory") == "y";
+            // round 6 regressions: locomotion must loop (else pose freezes -> foot slide) and swings stay short
+            bool Loops(string n) => hasAnimator && System.Array.Exists(anim.runtimeAnimatorController.animationClips,
+                c => c != null && c.name == n && c.isLooping);
+            float ClipLen(string n) { if (!hasAnimator) return 99f; foreach (var c in anim.runtimeAnimatorController.animationClips) if (c != null && c.name == n) return c.length; return 99f; }
+            bool loops = Loops("idle") && Loops("walk") && Loops("run");
+            float swing = ClipLen("slash_fast") / Morion.Player.PlayerController.SlashPlaybackRate;
+            ok &= loops && swing < 0.4f;
+            results.Add($"ANIM animator={(hasAnimator ? "y" : "n")} jump={Param("Jump")}/{Clip("jump")} dodge={Param("Dodge")}/{Clip("dodge")} hurt={Param("Hurt")}/{Clip("hurt")} dead={Param("IsDead")}/{Clip("death")} cast={Param("Cast")}/{Clip("cast")} atk2={Param("Attack2")}/{Clip("slash_fast")} victory={Param("Victory")}/{Clip("victory")} loops={loops} swing={swing:F2}s {Verdict(ok)}");
         }
 
         // Esc pause: open freezes time + registers in MenuState; close restores.

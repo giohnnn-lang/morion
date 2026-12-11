@@ -35,6 +35,14 @@ namespace Morion.Player
         public const float WalkPlaybackRate = 3.5f;
         public const float RunPlaybackRate = 1.4f;
         public const float DodgeDuration = 0.28f;
+        // Combat pacing (round 6 feedback "attack gap too long"): swing interval = AttackInterval / AttackSpeed
+        // (sword ~0.37s), the blade lands with the trimmed slash clip peak, and movement may cancel an action
+        // state after its commit time instead of sliding in the attack pose.
+        public const float AttackInterval = 0.42f;
+        public const float SlashPlaybackRate = 2.6f, Attack2PlaybackRate = 2.9f; // trimmed slash_fast clip (PlayFeelFix)
+        public const float StrikeDelay = 0.13f;
+        public const float AttackCommit = 0.22f, CastCommit = 0.3f;
+        public const float FinisherKnockback = 11f, NormalKnockback = 7.5f;
         public bool IsDodging => _dodgeTimer > 0f;
         public float DodgePitchAmount { get; private set; }
         private float _squash, _squashVel;
@@ -188,7 +196,9 @@ namespace Morion.Player
             if (_animator != null)
             {
                 Vector3 flat = velocity; flat.y = 0f;
-                _animator.SetFloat("Speed", flat.magnitude / Mathf.Max(0.1f, stats.MoveSpeed));
+                float speed01 = flat.magnitude / Mathf.Max(0.1f, stats.MoveSpeed);
+                _animator.SetFloat("Speed", speed01);
+                CancelActionIntoLocomotion(speed01);
             }
 
             if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
@@ -221,6 +231,21 @@ namespace Morion.Player
                 WeaponSocket.localRotation = Quaternion.Euler(-110f * a, 0f, 30f * a * (_comboStep % 2 == 0 ? 1f : -1f));
             }
             LeanBody(stats.MoveSpeed);
+        }
+
+        // Moving after an action's commit window blends straight into walk/run, so the body never
+        // glides across the ground still holding a swing or cast pose.
+        public bool CancelActionIntoLocomotion(float speed01)
+        {
+            if (_animator == null || speed01 < 0.3f || _animator.IsInTransition(0)) return false;
+            var info = _animator.GetCurrentAnimatorStateInfo(0);
+            bool attack = info.IsName("Slash") || info.IsName("Attack2");
+            bool cast = info.IsName("Cast");
+            if (!attack && !cast) return false;
+            float elapsed = info.normalizedTime * info.length;
+            if (elapsed < (attack ? AttackCommit : CastCommit)) return false;
+            _animator.CrossFadeInFixedTime(speed01 >= 1.4f ? "Run" : "Walk", 0.1f, 0);
+            return true;
         }
 
         // Dodge start (input or tests): dash impulse + dust kick. Returns false while on cooldown.
@@ -338,8 +363,13 @@ namespace Morion.Player
         void DoAttack(Morion.Core.StatBlock stats)
         {
             int swing = _comboStep;
-            _animator?.SetTrigger(swing == 1 ? "Attack2" : "Attack");
-            _attackCd = 1f / Mathf.Max(0.5f, stats.AttackSpeed);
+            if (_animator != null)
+            {
+                // play the swing immediately (triggers queued behind the previous action and fired late)
+                _animator.ResetTrigger("Attack"); _animator.ResetTrigger("Attack2");
+                _animator.CrossFadeInFixedTime(swing == 1 ? "Attack2" : "Slash", 0.04f, 0, 0f);
+            }
+            _attackCd = AttackInterval / Mathf.Max(0.5f, stats.AttackSpeed);
             _comboStep = (_comboStep + 1) % 3;
             _comboWindow = 0.9f;
             _swingT = 0f;
@@ -373,10 +403,12 @@ namespace Morion.Player
         // The hit lands a beat after the click, when the blade is actually in front.
         System.Collections.IEnumerator Strike(int swing, float raw, bool crit)
         {
-            yield return new WaitForSeconds(0.09f);
+            yield return new WaitForSeconds(StrikeDelay);
             if (_body != null && _body.IsDead) yield break;
             CombatFx.Slash(transform, swing);
-            HitSphere(transform.position + transform.forward * 1.4f, 1.6f, raw, crit ? "CRIT " : "");
+            bool finisher = swing == 2;
+            HitSphere(transform.position + transform.forward * 1.4f, finisher ? 1.9f : 1.6f, raw, crit ? "CRIT " : "",
+                finisher ? FinisherKnockback : NormalKnockback);
         }
 
         void DoSkill(Morion.Core.StatBlock stats)
@@ -386,13 +418,13 @@ namespace Morion.Player
             GetComponent<GameLoop>()?.Log("스킬: 별빛 회오리!");
         }
 
-        void HitSphere(Vector3 center, float radius, float raw, string prefix)
+        void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
         {
             foreach (var hit in Physics.OverlapSphere(center, radius))
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
-                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, 7f, prefix.StartsWith("CRIT"));
+                float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knockback, prefix.StartsWith("CRIT"));
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
         }

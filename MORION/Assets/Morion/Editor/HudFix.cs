@@ -36,11 +36,11 @@ namespace MorionEditor
                 StyleRect(hud.StatsText, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -14), new Vector2(470, 156), TextAnchor.UpperLeft);
                 AddOutline(hud.StatsText);
                 AddStatsBackground(hud.StatsText);
-                StyleRect(hud.LogText, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 66), new Vector2(900, 34), TextAnchor.LowerCenter);
+                StyleRect(hud.LogText, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 132), new Vector2(900, 34), TextAnchor.LowerCenter);
                 AddOutline(hud.LogText);
-                StyleRect(hud.HelpText, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(-24, 48), TextAnchor.LowerCenter);
+                StyleRect(hud.HelpText, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(1040, 44), TextAnchor.UpperCenter); // round 6: top center, hotbar owns the bottom edge
                 AddOutline(hud.HelpText);
-                if (hud.HelpText != null) hud.HelpText.fontSize = 14;
+                if (hud.HelpText != null) hud.HelpText.fontSize = 13;
             }
 
             // Inventory detail: taller rect + smaller font so the enhance line/footer are not clipped.
