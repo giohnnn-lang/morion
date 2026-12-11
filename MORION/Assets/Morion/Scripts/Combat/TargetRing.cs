@@ -80,18 +80,20 @@ namespace Morion.Combat
             return m;
         }
 
-        // The creature a swing from `from` would turn toward: nearest living non-player Combatant within range
-        // (same rule as PlayerController.AimAtNearest).
-        public Combatant PickTarget(Vector3 from, float range)
+        // The creature a swing from `from` would turn toward: the living non-player Combatant within range with the
+        // lowest PlayerController.AimCost (nearest, preferring the facing direction; same rule as AimAtNearest).
+        public Combatant PickTarget(Vector3 from, float range, Vector3 facing = default, float facingWeight = 0f)
         {
             Combatant best = null;
-            float bestDist = range * range;
+            float bestDist = float.MaxValue;
             int n = Physics.OverlapSphereNonAlloc(from, range, _overlap, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
                 var c = _overlap[i].GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead || !c.isActiveAndEnabled) continue;
-                float d = (c.transform.position - from).sqrMagnitude;
+                Vector3 to = c.transform.position - from; to.y = 0f;
+                if (to.magnitude > range) continue;
+                float d = Morion.Player.PlayerController.AimCost(facing, to, facingWeight);
                 if (d < bestDist) { best = c; bestDist = d; }
             }
             return best;
@@ -135,7 +137,7 @@ namespace Morion.Combat
 
             bool show = L.TargetRingEnabled && _mat != null && _player != null && !Morion.MenuState.AnyOpen
                         && (_playerBody == null || !_playerBody.IsDead);
-            var pick = show ? PickTarget(_player.transform.position, L.TargetRingRange) : null;
+            var pick = show ? PickTarget(_player.transform.position, L.TargetRingRange, _player.AimFacing, _player.AimFacingWeight) : null;
 
             if (pick != null)
             {

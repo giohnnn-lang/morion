@@ -247,8 +247,18 @@ namespace Morion.Player
                 CancelActionIntoLocomotion(speed01);
             }
 
+            AimFacing = hasInput ? moveDir : transform.forward;
             if (_dodgeTimer > 0f && _dodgeDir.sqrMagnitude > 0.01f)
+            {
+                _aimTurn = 0f;
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(_dodgeDir), 1f - Mathf.Exp(-20f * Time.deltaTime));
+            }
+            else if (_aimTurn > 0f)
+            {
+                _aimTurn -= Time.deltaTime;
+                transform.rotation = Quaternion.Slerp(transform.rotation, _aimRot, 1f - Mathf.Exp(-Mathf.Max(0.1f, MP.AimTurnRate) * Time.deltaTime));
+                if (_aimTurn <= 0f && Quaternion.Angle(transform.rotation, _aimRot) < 4f) transform.rotation = _aimRot;
+            }
             else if (hasInput && _dodgeTimer <= 0f && _lungeTimer <= -0.12f)
             {
                 Quaternion q = Quaternion.LookRotation(moveDir);
@@ -431,7 +441,7 @@ namespace Morion.Player
             transform.SetPositionAndRotation(_spawnPos, _spawnRot);
             if (_cc != null) _cc.enabled = true;
             _vy = 0f; _dodgeTimer = 0f;
-            _moveVel = _moveAccel = Vector3.zero; _lungeTimer = 0f;
+            _moveVel = _moveAccel = Vector3.zero; _lungeTimer = 0f; _aimTurn = 0f;
             if (_follow == null) _follow = FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
             if (_follow != null) _follow.Snap();   // a real warp: cut the camera there instead of sweeping
             var stats = State.ComputeStats();
@@ -464,29 +474,55 @@ namespace Morion.Player
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
-            AimAtNearest(3.2f);
+            AimAtNearest(MP.AimRange);
             _lungeTimer = 0.14f;
             Swung?.Invoke(swing);
             StartCoroutine(Strike(swing, raw, crit));
         }
 
-        // Turn toward the closest living monster so swings connect the way the player means them to.
+        // Turn toward the living monster the swing is meant for, so swings connect the way the player means them
+        // to: the nearest, with the ones in the direction she pushes (or faces) preferred (AimCost). TargetRing
+        // shows the same pick. The turn is a quick steer (AimTurnRate), not a one-frame snap.
         void AimAtNearest(float range)
         {
+            var P = MP;
             Combatant best = null;
-            float bestDist = range * range;
+            float bestCost = float.MaxValue;
             foreach (var hit in Physics.OverlapSphere(transform.position, range))
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
-                float d = (c.transform.position - transform.position).sqrMagnitude;
-                if (d < bestDist) { best = c; bestDist = d; }
+                Vector3 d = c.transform.position - transform.position; d.y = 0f;
+                if (d.magnitude > range) continue;
+                float cost = AimCost(AimFacing, d, P.AimFacingWeight);
+                if (cost < bestCost) { best = c; bestCost = cost; }
             }
             if (best == null) return;
             Vector3 to = best.transform.position - transform.position; to.y = 0f;
             if (to.sqrMagnitude < 0.01f) return;
-            transform.rotation = Quaternion.LookRotation(to);
-            if (to.magnitude < 1.3f) _lungeTimer = 0f; // already in reach: no step into the target
+            AimTarget = best;
+            if (P.AimTurnRate <= 0f) transform.rotation = Quaternion.LookRotation(to);
+            else { _aimRot = Quaternion.LookRotation(to); _aimTurn = Mathf.Max(0.02f, P.AimTurnSeconds); }
+            if (to.magnitude < P.AimInReach) _lungeTimer = 0f; // already in reach: no step into the target
+        }
+
+        Quaternion _aimRot = Quaternion.identity;
+        float _aimTurn;
+        // Direction she is pushing (camera-relative input), or the way she faces when nothing is held.
+        public Vector3 AimFacing { get; private set; } = Vector3.forward;
+        public Combatant AimTarget { get; private set; }
+        public bool AimTurning => _aimTurn > 0f;
+        public float AimFacingWeight => MP.AimFacingWeight;
+
+        // How "far" a creature at offset `to` counts for aiming: its distance, stretched by how far it is from
+        // the facing direction (x1 straight ahead, x(1+weight) straight behind). Shared with TargetRing.
+        public static float AimCost(Vector3 facing, Vector3 to, float weight)
+        {
+            to.y = 0f; facing.y = 0f;
+            float dist = to.magnitude;
+            if (dist < 1e-4f || facing.sqrMagnitude < 1e-6f || weight <= 0f) return dist;
+            float cos = Vector3.Dot(facing.normalized, to / dist);
+            return dist * (1f + weight * (1f - cos) * 0.5f);
         }
 
         // The hit lands a beat after the click, when the blade is actually in front.
