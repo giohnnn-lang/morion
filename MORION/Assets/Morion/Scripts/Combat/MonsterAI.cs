@@ -156,7 +156,11 @@ namespace Morion.Combat
                     _attackLanded = true;
                     Vector3 gap = _target.position - transform.position; gap.y = 0f;
                     if (gap.magnitude <= Data.AttackRange + 0.35f)
-                        _target.GetComponent<Combatant>()?.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                    {
+                        var victim = _target.GetComponent<Combatant>();
+                        if (victim != null && !victim.TryEvade())   // a dodge in time makes the bite miss
+                            victim.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                    }
                 }
             }
             else if (t >= Windup + Pounce + Recover) { _attackStart = -1f; ResetPose(); }
