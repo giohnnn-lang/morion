@@ -116,6 +116,7 @@ namespace Morion
             p.pivot = new Vector2(0.5f, 0.5f); p.anchoredPosition = Vector2.zero;
             _panel = p.gameObject;
             _panel.AddComponent<Image>().color = new Color(0.10f, 0.09f, 0.16f, 0.94f);
+            UiSkin.Panel(_panel.GetComponent<Image>());
             var tl = new Vector2(0, 1);
             _title = MakeText("Title", p, tl, new Vector2(28, -18), new Vector2(584, 38), 24, TextAnchor.UpperLeft);
             _body = MakeText("Body", p, tl, new Vector2(28, -70), new Vector2(584, 320), 19, TextAnchor.UpperLeft);

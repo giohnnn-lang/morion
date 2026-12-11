@@ -124,6 +124,7 @@ namespace Morion
             p.pivot = new Vector2(0.5f, 0.5f); p.anchoredPosition = Vector2.zero;
             _panel = p.gameObject;
             _panel.AddComponent<Image>().color = new Color(0.13f, 0.09f, 0.07f, 0.94f);
+            UiSkin.Panel(_panel.GetComponent<Image>());
             var tl = new Vector2(0, 1);
             Text T(string n, Vector2 pos, Vector2 size, int fs, TextAnchor a)
             {
@@ -140,6 +141,7 @@ namespace Morion
                 float y = -66 - i * RowH;
                 var back = IconSlot.Rect($"Row{i}", p, tl, new Vector2(20, y), new Vector2(540, RowH - 4));
                 _rowBacks[i] = back.gameObject.AddComponent<Image>();
+                UiSkin.Highlight(_rowBacks[i], _rowBacks[i].color);
                 _icons[i] = IconSlot.Create($"Icon{i}", p, tl, new Vector2(26, y - 2), RowH - 8);
                 _names[i] = T($"Name{i}", new Vector2(86, y), new Vector2(330, RowH - 4), 17, TextAnchor.MiddleLeft);
                 _prices[i] = T($"Price{i}", new Vector2(420, y), new Vector2(130, RowH - 4), 19, TextAnchor.MiddleRight);
@@ -166,7 +168,9 @@ namespace Morion
                 int price = PriceOf(i);
                 bool afford = st != null && st.Gold >= price;
                 bool lowLv = st != null && st.Level < it.Data.RequiredLevel;
-                _rowBacks[i].color = sel ? new Color(0.55f, 0.42f, 0.18f, 0.85f) : new Color(0.22f, 0.16f, 0.12f, 0.75f);
+                _rowBacks[i].color = UiSkin.On
+                    ? (sel ? new Color(0.86f, 0.62f, 0.38f, 0.85f) : new Color(0.55f, 0.40f, 0.34f, 0.55f))
+                    : (sel ? new Color(0.55f, 0.42f, 0.18f, 0.85f) : new Color(0.22f, 0.16f, 0.12f, 0.75f));
                 _icons[i].Set(IconLibrary.Item(it.Data), IconLibrary.RarityColor(it.Data.Rarity) * 0.9f, lowLv ? new Color(0.6f, 0.55f, 0.55f) : Color.white);
                 _icons[i].SetShade(0f);
                 _icons[i].TopLeft.text = ""; _icons[i].Bottom.text = "";

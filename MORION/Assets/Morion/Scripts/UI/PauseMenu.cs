@@ -154,6 +154,7 @@ namespace Morion
             rt.anchoredPosition = Vector2.zero;
             var img = _panel.GetComponent<Image>();
             img.color = new Color(0.08f, 0.08f, 0.12f, 0.88f);
+            UiSkin.Panel(img);
 
             void Text(string name, string s, float size, Vector2 pos, Color col)
             {
@@ -161,6 +162,7 @@ namespace Morion
                 go.transform.SetParent(_panel.transform, false);
                 var t = go.GetComponent<Text>();
                 t.text = s; t.font = font; t.fontSize = Mathf.RoundToInt(size); t.color = col;
+                UiSkin.Text(t);
                 t.alignment = TextAnchor.MiddleCenter;
                 var r = (RectTransform)go.transform;
                 r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
@@ -169,7 +171,7 @@ namespace Morion
             }
 
             Text("Title", "일시정지", 34f, new Vector2(0f, 262f), Color.white);
-            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -280f), new Color(0.8f, 0.8f, 0.85f));
+            Text("Hint", "Esc 계속 · ↑↓ 선택 · Enter 확인", 16f, new Vector2(0f, -280f), UiSkin.On ? new Color(0.93f, 0.85f, 0.74f) : new Color(0.8f, 0.8f, 0.85f));
             Text("VolLabel", "볼륨", 20f, new Vector2(-168f, -232f), Color.white);
 
             _resIndex = Mathf.Clamp(PlayerPrefs.GetInt("morion_res", 2), 0, Resolutions.Length - 1);
@@ -187,6 +189,7 @@ namespace Morion
                 r.sizeDelta = new Vector2(280f, 52f);
                 r.anchoredPosition = new Vector2(0f, 192f - idx * 64f);
                 go.GetComponent<Image>().color = new Color(0.16f, 0.18f, 0.24f, 0.95f);
+                UiSkin.Button(go.GetComponent<Image>());
                 var btn = go.GetComponent<Button>();
                 btn.onClick.AddListener(() => { _cursor = idx; Activate(idx); });
                 _buttons[idx] = btn;
@@ -197,6 +200,7 @@ namespace Morion
                 hr.anchorMin = Vector2.zero; hr.anchorMax = Vector2.one;
                 hr.offsetMin = hr.offsetMax = Vector2.zero;
                 hl.GetComponent<Image>().color = new Color(1f, 0.85f, 0.3f, 0.35f);
+                UiSkin.Highlight(hl.GetComponent<Image>(), new Color(1f, 0.86f, 0.55f, 0.42f));
                 _highlights[idx] = hl;
 
                 var tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
