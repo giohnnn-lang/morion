@@ -1,0 +1,149 @@
+// Instanced grass clusters for GrassField.cs (drawn with Graphics.RenderMeshInstanced).
+// Colour comes from the ground's own grass texture at the blade's root (so blades melt into the painted
+// ground), darker at the base and brighter, warmer at the tip. Wind sway with slow gusts, blades lean away
+// from the heroine (_MorionPlayerPos), and shrink to nothing at the edge of the drawn radius (no popping).
+// Soft wrap lighting with the sun's shadows, fog. Mesh uv.y = height along the blade (0 root, 1 tip).
+Shader "Morion/Grass"
+{
+    Properties
+    {
+        _GrassTex ("Ground grass texture (set at runtime)", 2D) = "white" {}
+        _GrassMeters ("Grass tile size (m)", Float) = 5
+        _GroundTint ("Tint on the ground colour", Color) = (1, 1, 1, 1)
+        _TipColor ("Tip colour", Color) = (0.78, 0.92, 0.45, 1)
+        _TipBlend ("Tip colour blend", Range(0, 1)) = 0.35
+        _BaseShade ("Base darkening", Range(0, 1)) = 0.62
+        _TipShade ("Tip brightening", Range(0.5, 2)) = 1.25
+        _HueJitter ("Per-cluster colour jitter", Range(0, 0.5)) = 0.1
+        _SwayAmp ("Wind sway (m at the tip)", Float) = 0.1
+        _SwaySpeed ("Wind speed", Float) = 1.6
+        _GustAmp ("Gust extra sway (m)", Float) = 0.08
+        _PushRadius ("Push-away radius (m)", Float) = 0.9
+        _PushStrength ("Push-away bend (m)", Float) = 0.35
+        _Wrap ("Light wrap (soft toon)", Range(0, 1)) = 0.6
+        _ShadowStrength ("Sun shadow strength", Range(0, 1)) = 0.75
+        _Ambient ("Ambient strength", Range(0, 2)) = 1
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry+10" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _GrassTex_ST;
+            float _GrassMeters;
+            half4 _GroundTint;
+            half4 _TipColor;
+            half _TipBlend, _BaseShade, _TipShade, _HueJitter;
+            float _SwayAmp, _SwaySpeed, _GustAmp, _PushRadius, _PushStrength;
+            half _Wrap, _ShadowStrength, _Ambient;
+        CBUFFER_END
+
+        float4 _MorionPlayerPos;   // xyz heroine, w = 1 when present (global)
+        float4 _MorionGrassFade;   // x = centre x, y = centre z, z = radius, w = fade width (global)
+
+        struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct Varyings
+        {
+            float4 positionCS : SV_POSITION;
+            float3 positionWS : TEXCOORD0;
+            half3 color : TEXCOORD1;
+            float fog : TEXCOORD2;
+        };
+
+        float Hash(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+
+        Varyings vert(Attributes v)
+        {
+            UNITY_SETUP_INSTANCE_ID(v);
+            Varyings o;
+            float3 root = TransformObjectToWorld(float3(0, 0, 0));
+            float3 posWS = TransformObjectToWorld(v.positionOS.xyz);
+            float h = saturate(v.uv.y);
+            float bend = h * h;
+            float rnd = Hash(root.xz);
+
+            // shrink toward the edge of the drawn radius
+            float2 toC = root.xz - _MorionGrassFade.xy;
+            float edge = saturate((_MorionGrassFade.z - length(toC)) / max(_MorionGrassFade.w, 0.01));
+            posWS.y = root.y + (posWS.y - root.y) * edge;
+
+            // wind + slow gusts rolling across the field
+            float ph = dot(root.xz, float2(0.37, 0.29)) + rnd * 6.2831;
+            float gust = saturate(sin(dot(root.xz, float2(0.045, 0.03)) - _Time.y * 0.6) * 0.5 + 0.5);
+            float w = sin(_Time.y * _SwaySpeed + ph) + 0.4 * sin(_Time.y * _SwaySpeed * 2.3 + ph * 1.7);
+            float sway = (w * _SwayAmp + gust * gust * _GustAmp) * bend * edge;
+            posWS.x += sway;
+            posWS.z += sway * 0.55;
+
+            // lean away from the heroine
+            float2 d = root.xz - _MorionPlayerPos.xz;
+            float dist = length(d);
+            float k = saturate(1.0 - dist / max(_PushRadius, 0.01)) * _MorionPlayerPos.w;
+            float2 dir = d / max(dist, 0.001);
+            posWS.xz += dir * (k * _PushStrength * bend);
+            posWS.y -= k * _PushStrength * 0.6 * bend;
+
+            half3 ground = SAMPLE_TEXTURE2D_LOD(_GrassTex, sampler_GrassTex, root.xz / max(_GrassMeters, 0.01), 0).rgb * _GroundTint.rgb;
+            half3 c = ground * lerp(_BaseShade, _TipShade, h);
+            c = lerp(c, c * 0.5 + _TipColor.rgb * 0.6, _TipBlend * h);
+            c *= 1.0 + (rnd - 0.5) * 2.0 * _HueJitter;
+
+            o.positionWS = posWS;
+            o.positionCS = TransformWorldToHClip(posWS);
+            o.color = c;
+            o.fog = ComputeFogFactor(o.positionCS.z);
+            return o;
+        }
+
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                Light l = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                half3 n = half3(0, 1, 0);
+                half ndl = saturate(dot(n, l.direction) * (1.0 - _Wrap) + _Wrap);
+                half shadow = lerp(1.0, l.shadowAttenuation, _ShadowStrength);
+                half3 lit = l.color * (ndl * shadow) + SampleSH(n) * _Ambient;
+                half3 col = i.color * lit;
+                col = MixFog(col, i.fog);
+                return half4(col, 1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            Cull Off
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment depthFrag
+            #pragma multi_compile_instancing
+            half depthFrag(Varyings i) : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+}
