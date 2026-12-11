@@ -58,9 +58,11 @@ namespace Morion.Player
         partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
         partial void StepGaitLean(float dt);
         partial void StepGuard(float dt);          // after the feet are measured: ready stance sinks the pelvis
+        partial void GuardEnded(float peak);       // the fight is over: peak stance weight while it lasted
         partial void StepSwing(float dt);
         partial void StepWeary(float dt);          // before the breath: low HP raises the wind floor
         partial void StepBreath(float dt);
+        partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
@@ -161,6 +163,7 @@ namespace Morion.Player
                 StepSwing(dt);
                 StepWeary(dt);
                 StepBreath(dt);
+                StepSigh(dt);
                 StepCatch(dt);
                 StepHitReact(dt);
                 StepLook(dt);
