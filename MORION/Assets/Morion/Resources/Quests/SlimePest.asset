@@ -19,3 +19,5 @@ MonoBehaviour:
   RewardGold: 150
   RewardItemId: iron_longsword
   RewardItemQuality: 95
+  NextQuestId: fox_hunt
+  TargetName: "\uCD08\uB85D \uC2AC\uB77C\uC784"
