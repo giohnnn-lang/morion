@@ -59,6 +59,30 @@ namespace MorionEditor
 
         static AnimationClip LoadClip(string w) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/{w}.anim");
 
+        // GOAL 14 locomotion fix: MotionDiag measured foot-backward speed ~2.66 m/s for the run clip
+        // at rate 1, while move speeds are 5.4 m/s (walk) and 8.1 m/s (sprint). The old walk clip
+        // only reached 0.75 m/s, so feet slid badly. Point both Walk and Run states at the run clip
+        // with playback rates sampled from PlayerController (2.0x walk, 3.0x sprint).
+        public static void FixLocomotion()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null) throw new System.Exception("[HCLIPS] HeroineAnimator.controller missing");
+            var sm = controller.layers[0].stateMachine;
+            AnimatorState Find(string n) => sm.states.FirstOrDefault(s => s.state.name == n).state;
+            var runState = Find("Run");
+            var walkState = Find("Walk");
+            if (runState == null || walkState == null) throw new System.Exception("[HCLIPS] Walk/Run states missing");
+            var runClip = runState.motion as AnimationClip;
+            if (runClip == null) throw new System.Exception("[HCLIPS] Run state has no clip");
+            Debug.Log($"[HCLIPS] locomotion: run clip='{runClip.name}' walkSpeed {walkState.speed}->{Morion.Player.PlayerController.WalkPlaybackRate} runSpeed {runState.speed}->{Morion.Player.PlayerController.RunPlaybackRate}");
+            walkState.motion = runClip;
+            walkState.speed = Morion.Player.PlayerController.WalkPlaybackRate;
+            runState.speed = Morion.Player.PlayerController.RunPlaybackRate;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[HCLIPS] locomotion fixed");
+        }
+
         public static void ExtendController()
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);

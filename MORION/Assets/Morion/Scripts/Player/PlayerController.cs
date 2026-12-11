@@ -27,8 +27,18 @@ namespace Morion.Player
         private float _swingT = 1f;
         private Vector3 _moveVel, _moveAccel;
         private float _lungeTimer, _lastYaw, _lean, _roll;
+        // Locomotion playback rates matched to foot speed (MotionDiag measured the run clip's
+        // foot-backward speed at ~2.66 m/s at rate 1; normal move 5.4 m/s -> x2.0, sprint 8.1 -> x3.0).
+        // Applied to the Walk/Run animator states by HeroineClips.FixLocomotion (editor).
+        public const float WalkPlaybackRate = 2.0f;
+        public const float RunPlaybackRate = 3.0f;
+        public const float DodgeDuration = 0.28f;
+        public bool IsDodging => _dodgeTimer > 0f;
+        public float DodgePitchAmount { get; private set; }
+        private float _squash, _squashVel;
         private Transform _visual;
         private Quaternion _visualRest = Quaternion.identity;
+        private Vector3 _visualRestPos, _visualRestScale = Vector3.one;
         private Morion.Camera.QuarterViewCamera _follow;
         private bool _wasGrounded = true;
         private float _stepTimer;
@@ -46,7 +56,12 @@ namespace Morion.Player
             _spawnPos = transform.position;
             _spawnRot = transform.rotation;
             _visual = transform.Find("Visual");
-            if (_visual != null) _visualRest = _visual.localRotation;
+            if (_visual != null)
+            {
+                _visualRest = _visual.localRotation;
+                _visualRestPos = _visual.localPosition;
+                _visualRestScale = _visual.localScale;
+            }
             _lastYaw = transform.eulerAngles.y;
         }
 
@@ -107,11 +122,8 @@ namespace Morion.Player
             bool sprint = Input.GetKey(KeyCode.LeftShift);
 
             // Dodge
-            if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && _dodgeTimer <= 0f && hasInput)
-            {
-                _dodgeTimer = 0.28f; _dodgeDir = moveDir;
-                _animator?.SetTrigger("Dodge");
-            }
+            if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && hasInput)
+                TryStartDodge(moveDir);
             // Jump = Space tap without move input? Keep simple: Space double duty avoided:
             // Use LeftAlt for jump in prototype (documented in HUD), Space = dodge when moving.
             if (!menu && Input.GetKeyDown(KeyCode.LeftAlt) && _cc.isGrounded) { _vy = 5.2f; _animator?.SetTrigger("Jump"); }
@@ -127,7 +139,7 @@ namespace Morion.Player
             {
                 // ease into and out of a run; while swinging, feet stay mostly planted
                 Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? 1.5f : 1f) * (_lungeTimer > -0.12f ? 0.3f : 1f);
-                _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, hasInput ? 0.09f : 0.07f);
+                _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, hasInput ? 0.05f : 0.045f);
                 velocity = _moveVel;
                 if (_lungeTimer > 0f) velocity += transform.forward * 4.2f * (_lungeTimer / 0.14f);
             }
@@ -141,7 +153,7 @@ namespace Morion.Player
             _cc.Move(velocity * Time.deltaTime);
             // footstep + landing dust
             bool groundedNow = _cc.isGrounded;
-            if (groundedNow && !_wasGrounded && vyBefore < -2f) EmitDust(7);
+            if (groundedNow && !_wasGrounded && vyBefore < -2f) { EmitDust(7); ApplyLandingSquash(Mathf.Clamp01(-vyBefore / 8f)); }
             _wasGrounded = groundedNow;
             Vector3 flatNow = velocity; flatNow.y = 0f;
             if (groundedNow && flatNow.magnitude > 0.5f)
@@ -188,7 +200,24 @@ namespace Morion.Player
             LeanBody(stats.MoveSpeed);
         }
 
+        // Dodge start (input or tests): dash impulse + dust kick. Returns false while on cooldown.
+        public bool TryStartDodge(Vector3 dir)
+        {
+            if (_dodgeTimer > 0f || (_body != null && _body.IsDead)) return false;
+            _dodgeTimer = DodgeDuration; _dodgeDir = dir;
+            _animator?.SetTrigger("Dodge");
+            EmitDust(4);
+            return true;
+        }
+
+        // Landing impact feeds the squash spring in LeanBody (also called by tests).
+        public void ApplyLandingSquash(float strength)
+        {
+            _squashVel += 6f * Mathf.Clamp01(strength); // positive q squashes Y down in LeanBody
+        }
+
         // Tip forward with speed and bank into turns, like a body with weight.
+        // Also: dodge dive pitch+hop arc, and landing squash spring on the visual.
         void LeanBody(float moveSpeed)
         {
             if (_visual == null || Time.deltaTime <= 0f) return;
@@ -200,7 +229,28 @@ namespace Morion.Player
             float smooth = 1f - Mathf.Exp(-10f * Time.deltaTime);
             _lean = Mathf.Lerp(_lean, speed01 * 7f, smooth);
             _roll = Mathf.Lerp(_roll, Mathf.Clamp(-turn * 0.03f, -10f, 10f) * speed01, smooth);
-            _visual.localRotation = _visualRest * Quaternion.Euler(_lean, 0f, _roll);
+
+            float dodgePitch = 0f, hopY = 0f;
+            if (_dodgeTimer > 0f)
+            {
+                float p = 1f - _dodgeTimer / DodgeDuration;
+                float arc = Mathf.Sin(Mathf.Clamp01(p) * Mathf.PI);
+                dodgePitch = arc * 36f;
+                hopY = arc * 0.16f;
+            }
+            DodgePitchAmount = dodgePitch;
+
+            // landing squash spring (stiff, lightly damped -> quick settle with a hint of overshoot)
+            _squashVel += (-110f * _squash - 14f * _squashVel) * Time.deltaTime;
+            _squash = Mathf.Clamp(_squash + _squashVel * Time.deltaTime, -0.35f, 1f);
+
+            _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch, 0f, _roll);
+            _visual.localPosition = _visualRestPos + new Vector3(0f, hopY, 0f);
+            float q = _squash;
+            _visual.localScale = new Vector3(
+                _visualRestScale.x * (1f + 0.22f * q),
+                _visualRestScale.y * (1f - 0.30f * q),
+                _visualRestScale.z * (1f + 0.22f * q));
         }
 
         // Red potion (R): heal 40% MaxHP. Blue potion (F): restore 40% MaxMP. Refused at full / when empty.

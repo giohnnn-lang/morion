@@ -241,3 +241,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 궁수 직업(Lv.3), 장비 강화(+0~+10, 실패 파괴 없음, 세이브 v3), 몬스터 도감(C키, 종별 처치 기록) 구현·검증 완료.
 - 캡처 검수: Preview_inventory_enhance.png / Preview_codex.png (도감 패널 레이아웃 버그 1건 수정).
 - 최종 빌드 246MB, 자기테스트 38항목 OVERALL PASS. 문서 정합성 정리(TASKS/MASTER_PLAN 상태 갱신).
+
+## 2026-12-11 (계속42) — GOAL 14 착수: 주인공 보행 미끄러짐 수정 (COMPLETED, GOAL 14 진행 중)
+- 사용자 실기 피드백(걷기 스르륵 미끄러짐) 진단: MotionDiag 측정 결과 기존 walk 클립 발 후방속도 ~0.75m/s vs 이동속도 5.4m/s로 발이 앞으로 미끄러지고 있었음. run 클립은 ~2.66m/s.
+- 수정: Walk/Run 상태 모두 run 클립 사용 + 재생배율 2.0x/3.0x (HeroineClips.FixLocomotion, PlayerController 상수), 가속/감속 스무딩 0.09→0.05로 단축.
+- 착지 스쿼시 스프링 + 회피 다이브 피치(36도)+홉 아크 + 회피 먼지 추가.
+- 자기테스트 MOTION 추가(walkSpeed=2.00 runSpeed=3.00, 스쿼시 딥 0.919→복귀, 회피 피치 max36) PASS, 전체 OVERALL PASS.

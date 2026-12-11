@@ -113,6 +113,7 @@ namespace Morion
             yield return MinimapTest(results);
             yield return BossBarTest(results);
             DustTest(results);
+            yield return MotionTest(results);
             PotionTest(results);
             EnhanceTest(results);
             CodexTest(results);
@@ -317,6 +318,64 @@ namespace Morion
                 ok = ctl.DustPuffs == before + 5 && Combat.HitFeedback.Instance != null;
             }
             results.Add($"DUST counter={(ctl != null ? ctl.DustPuffs.ToString() : "missing")} {Verdict(ok)}");
+        }
+
+        // GOAL 14 motion: locomotion state speeds matched to move speed, landing squash spring, dodge pitch.
+        static System.Collections.IEnumerator MotionTest(System.Collections.Generic.List<string> results)
+        {
+            var ctl = FindAnyObjectByType<Player.PlayerController>();
+            if (ctl == null) { results.Add("MOTION no player FAIL"); yield break; }
+            var visual = ctl.transform.Find("Visual");
+            var anim = ctl.GetComponentInChildren<Animator>(true);
+            float restY = visual.localScale.y;
+            // Locomotion state speeds (drive Speed param directly with the controller disabled)
+            float walkSpeed = -1f, runSpeed = -1f;
+            if (anim != null)
+            {
+                ctl.enabled = false;
+                anim.SetFloat("Speed", 0.5f);
+                float deadline = Time.realtimeSinceStartup + 2f;
+                while (Time.realtimeSinceStartup < deadline && !anim.GetCurrentAnimatorStateInfo(0).IsName("Walk")) yield return null;
+                if (anim.GetCurrentAnimatorStateInfo(0).IsName("Walk")) walkSpeed = anim.GetCurrentAnimatorStateInfo(0).speed;
+                anim.SetFloat("Speed", 1.5f);
+                deadline = Time.realtimeSinceStartup + 2f;
+                while (Time.realtimeSinceStartup < deadline && !anim.GetCurrentAnimatorStateInfo(0).IsName("Run")) yield return null;
+                if (anim.GetCurrentAnimatorStateInfo(0).IsName("Run")) runSpeed = anim.GetCurrentAnimatorStateInfo(0).speed;
+                anim.SetFloat("Speed", 0f);
+                ctl.enabled = true;
+            }
+            bool locoOk = Mathf.Approximately(walkSpeed, Player.PlayerController.WalkPlaybackRate)
+                && Mathf.Approximately(runSpeed, Player.PlayerController.RunPlaybackRate);
+            // Landing squash: dips, then springs back to rest (poll: batchmode frames run fast).
+            ctl.ApplyLandingSquash(1f);
+            float minY = restY;
+            float deadline2 = Time.realtimeSinceStartup + 2f;
+            while (Time.realtimeSinceStartup < deadline2)
+            {
+                minY = Mathf.Min(minY, visual.localScale.y);
+                if (minY < restY * 0.97f && Mathf.Abs(visual.localScale.y - restY) <= restY * 0.02f) break;
+                yield return null;
+            }
+            minY = Mathf.Min(minY, visual.localScale.y);
+            bool squashDip = minY < restY * 0.97f;
+            bool squashSettled = Mathf.Abs(visual.localScale.y - restY) <= restY * 0.02f;
+            // Dodge: starts once, pitches the visual, refuses a second start during the timer.
+            bool started = ctl.TryStartDodge(Vector3.forward);
+            bool again = ctl.TryStartDodge(Vector3.forward);
+            float maxPitch = 0f;
+            float deadlineP = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < deadlineP && ctl.IsDodging)
+            {
+                maxPitch = Mathf.Max(maxPitch, ctl.DodgePitchAmount);
+                yield return null;
+            }
+            maxPitch = Mathf.Max(maxPitch, ctl.DodgePitchAmount);
+            bool pitchOk = started && !again && maxPitch > 5f;
+            float deadline3 = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < deadline3 && ctl.IsDodging) yield return null;
+            bool dodgeDone = !ctl.IsDodging;
+            bool ok = locoOk && squashDip && squashSettled && pitchOk && dodgeDone;
+            results.Add($"MOTION walkSpeed={walkSpeed:F2} runSpeed={runSpeed:F2} loco={locoOk} squashDip={squashDip}({minY:F3}/{restY:F3}) settled={squashSettled} dodge={started}/{again} pitch={pitchOk}(max{maxPitch:F1}) done={dodgeDone} {Verdict(ok)}");
         }
 
         // Potions: heal/refuse-at-full + counts survive a save round-trip.
