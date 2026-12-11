@@ -19,5 +19,7 @@ namespace Morion.Data
         [Tooltip("A landing on grass sends a small ring too: tip bend (m) for the hardest landing, and the landing strength (0..1) below which there is none.")]
         public float GrassWaveLandBend = 0.3f;
         [Range(0f, 1f)] public float GrassWaveLandMin = 0.35f;
+        [Tooltip("Tip bend (m) of the ring when the slime king slams down on grass.")]
+        public float GrassWaveBossBend = 0.8f;
     }
 }

@@ -27,16 +27,7 @@ namespace Morion.Systems
             bool farNo = !GrassField.OverGrass(far, null, out _) && GrassField.Clip(far, 2, null) == 0 && GrassField.ClipBursts == before;
 
             var heroine = FindHeroine();
-            Vector3 spot = g.Focus, ground = spot;
-            bool here = GrassField.OverGrass(spot, heroine, out ground);
-            // she may stand on a path or plaza; look for grass around her (rings of 16 directions)
-            for (float r = 2f; !here && r < L.GrassRadius - 1f; r += 2f)
-                for (int k = 0; k < 16 && !here; k++)
-                {
-                    float a = k * Mathf.PI / 8f;
-                    spot = g.Focus + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                    here = GrassField.OverGrass(spot, heroine, out ground);
-                }
+            bool here = GrassField.FindGrassNear(g.Focus, L.GrassRadius - 1f, heroine, out var spot, out var ground);
             string where = here ? $"spot {Vector3.Distance(spot, g.Focus):F1}m from her, ground y={ground.y:F2}" : "no grass found near her (not judged)";
             bool thrown = true; int got = -1;
             if (here)

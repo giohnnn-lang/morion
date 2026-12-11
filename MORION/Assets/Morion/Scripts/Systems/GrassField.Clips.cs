@@ -39,6 +39,23 @@ namespace Morion.Systems
             return onGrass;
         }
 
+        // A spot on the drawn grass near `centre`: `centre` itself, else rings 2 m apart in 16 directions out to
+        // `maxR` (the heroine may stand on a path or plaza). Used by the self-tests.
+        public static bool FindGrassNear(Vector3 centre, float maxR, Transform self, out Vector3 spot, out Vector3 ground)
+        {
+            spot = centre;
+            if (OverGrass(spot, self, out ground)) return true;
+            for (float r = 2f; r < maxR; r += 2f)
+                for (int k = 0; k < 16; k++)
+                {
+                    float a = k * Mathf.PI / 8f;
+                    spot = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
+                    if (OverGrass(spot, self, out ground)) return true;
+                }
+            spot = centre;
+            return false;
+        }
+
         // How many bits a swing throws: swing 2 is the finisher, -1 the spin skill.
         public static int ClipsFor(Morion.Data.LookProfile D, int swing)
         {
