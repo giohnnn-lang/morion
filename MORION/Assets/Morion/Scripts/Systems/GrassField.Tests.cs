@@ -24,9 +24,12 @@ namespace Morion.Systems
             var g = GrassField.Instance;
             if (g == null) { results.Add("LOOK_GRASS no GrassField FAIL"); yield break; }
 
-            for (int i = 0; i < 90 && g.DrawnTufts == 0; i++) yield return null;
+            { float w0 = Time.realtimeSinceStartup; while (g.DrawnTufts == 0 && Time.realtimeSinceStartup - w0 < 4f) yield return null; }
             if (!g.HasGround) { results.Add($"LOOK_GRASS no Morion/Ground in scene (skipped) tris/tuft={tris} {(meshOk ? "PASS" : "FAIL")}"); yield break; }
-            for (int i = 0; i < 30; i++) yield return null;   // let the nearest ring of cells finish growing
+            {   // growth is time-budgeted per frame now: give the nearest ring real time to finish
+                float t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 2f) yield return null;
+            }
 
             int onPath = 0, total = 0, checkedN = 0, floating = 0;
             float keep = g.PathKeepOut - 0.01f;
