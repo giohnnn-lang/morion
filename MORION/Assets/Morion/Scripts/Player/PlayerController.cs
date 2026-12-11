@@ -465,6 +465,10 @@ namespace Morion.Player
             if (torso?.Data != null && CapeRenderer != null) CapeRenderer.material.color = torso.Data.Tint;
             GetComponent<EquipPartTint>()?.Apply(State);
             ApplyJobVisual();
+            // worn gear shows on her: circlet, hip charm, tinted sword/shield, equip sparkle (EquipLook.cs)
+            var look = GetComponent<EquipLook>();
+            if (look == null) look = gameObject.AddComponent<EquipLook>();
+            look.Apply(State);
         }
 
         // Equipment-driven props: HD sword shows for a swordfighter holding a weapon, HD shield only when a shield is equipped.
