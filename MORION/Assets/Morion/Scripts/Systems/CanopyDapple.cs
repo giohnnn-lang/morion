@@ -128,7 +128,7 @@ namespace Morion.Systems
             if (!D.DappleEnabled || _sun == null || _trees.Count == 0) { Shader.SetGlobalFloat(CountId, 0f); return; }
 
             Vector3 L = _sun.transform.forward;
-            Vector3 focus = _player != null ? _player.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
+            Vector3 focus = _player != null ? _player.position : (UnityEngine.Camera.main != null ? UnityEngine.Camera.main.transform.position : Vector3.zero);
             float stretch = 1f / Mathf.Sqrt(Mathf.Max(0.35f, -L.y));
             _near.Clear();
             foreach (var tr in _trees)
