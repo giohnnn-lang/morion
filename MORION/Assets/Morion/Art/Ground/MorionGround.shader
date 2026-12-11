@@ -32,6 +32,7 @@ Shader "Morion/Ground"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../Shaders/MorionDapple.hlsl"
 
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
             TEXTURE2D(_DirtTex); SAMPLER(sampler_DirtTex);
@@ -105,6 +106,14 @@ Shader "Morion/Ground"
                 surface.alpha = 1;
 
                 half4 color = UniversalFragmentPBR(input, surface);
+                // sun flecks inside tree shade (CanopyDapple.cs)
+                half fleck = MorionDapple(i.positionWS);
+                if (fleck > 0)
+                {
+                    Light sun = GetMainLight();
+                    half sh = MainLightRealtimeShadow(input.shadowCoord);
+                    color.rgb += albedo * sun.color * saturate(dot(input.normalWS, sun.direction)) * fleck * (1.0 - sh);
+                }
                 color.rgb = MixFog(color.rgb, i.fog);
                 return color;
             }
