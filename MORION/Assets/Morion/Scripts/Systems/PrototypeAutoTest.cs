@@ -114,6 +114,7 @@ namespace Morion
             yield return BossBarTest(results);
             DustTest(results);
             PotionTest(results);
+            EnhanceTest(results);
             DayNightTest(results);
             WeatherTest(results);
             WestZoneTest(results);
@@ -336,6 +337,62 @@ namespace Morion
             bool saved = st2.RedPotions == 1 && st2.BluePotions == 1;
             bool ok = used && healed && refused && saved;
             results.Add($"POTION used={used} healed={healed} refusedFull={refused} saveRoundtrip={saved} {Verdict(ok)}");
+        }
+
+        // Enhancement (GOAL 13): guaranteed early levels, bonus scaling, fail-safe, refuses, save v3 + v2 migration.
+        static void EnhanceTest(System.Collections.Generic.List<string> results)
+        {
+            var catalog = Systems.ItemCatalog.Load();
+            var st = new Systems.GameState();
+            st.EnsureDefaultJob(Morion.Data.JobDefinitions.CreateAll());
+            st.Gold = 100000;
+            var sword = catalog.Create("novice_sword", 80); // Lv.1 weapon: Pickup equips into the empty slot
+            var plain = catalog.Create("novice_sword", 80);
+            st.Pickup(sword); // empty weapon slot -> equipped
+            float atk0 = st.ComputeStats().Attack;
+            var rng = new System.Random(7);
+            int gold0 = st.Gold;
+            var o1 = st.TryEnhance(sword, rng, out _);
+            var o2 = st.TryEnhance(sword, rng, out _);
+            var o3 = st.TryEnhance(sword, rng, out _);
+            bool earlyOk = o1 == Systems.GameState.EnhanceOutcome.Success && o2 == Systems.GameState.EnhanceOutcome.Success
+                && o3 == Systems.GameState.EnhanceOutcome.Success && sword.Enhance == 3 && st.Gold < gold0;
+            bool scaleOk = sword.Bonus.Attack > plain.Bonus.Attack * 1.3f && st.ComputeStats().Attack > atk0;
+            // Fail-safe sampling at +9 (18%): failures must occur sometimes and never destroy the item.
+            sword.Enhance = 9;
+            int fails = 0;
+            for (int s = 0; s < 50; s++)
+                if (st.TryEnhance(sword, new System.Random(s), out _) == Systems.GameState.EnhanceOutcome.Failed) fails++;
+            bool failSafe = fails >= 1 && st.GetEquipped(Morion.Data.ItemSlot.Weapon) == sword && sword.Enhance >= 9;
+            // Refusals: max level, and not enough gold.
+            sword.Enhance = 10;
+            int gold1 = st.Gold;
+            var oMax = st.TryEnhance(sword, rng, out var maxReason);
+            bool maxGoldOk = st.Gold == gold1; // captured before Gold is lowered for the poor check below
+            var charm = catalog.Create("fox_charm", 70); charm.Enhance = 4;
+            st.Inventory.Add(charm);
+            st.Gold = 1;
+            var oPoor = st.TryEnhance(charm, rng, out var poorReason);
+            bool refuseOk = oMax == Systems.GameState.EnhanceOutcome.Refused && maxGoldOk && sword.Enhance == 10
+                && oPoor == Systems.GameState.EnhanceOutcome.Refused && poorReason != null && poorReason.Contains("골드");
+            // Save v3 roundtrip (enhance arrays) in memory.
+            st.Gold = 500;
+            var back = new Systems.GameState();
+            back.EnsureDefaultJob(Morion.Data.JobDefinitions.CreateAll());
+            back.ApplyItems(st.ToSave(Vector3.zero), catalog);
+            var backSword = back.GetEquipped(Morion.Data.ItemSlot.Weapon);
+            var backCharm = back.Inventory.Find(i => i.Data.Id == "fox_charm");
+            bool saveOk = backSword != null && backSword.Enhance == 10 && backCharm != null && backCharm.Enhance == 4;
+            // v2 save without enhance arrays migrates to +0.
+            string v2 = "{\"Version\":2,\"Level\":2,\"XP\":0,\"Gold\":77,\"EquippedIds\":[\"novice_sword\"],\"EquippedQualities\":[88]," +
+                        "\"InventoryItemIds\":[\"fox_charm\"],\"InventoryItemQualities\":[70]}";
+            var mig = new Systems.GameState();
+            mig.EnsureDefaultJob(Morion.Data.JobDefinitions.CreateAll());
+            mig.ApplyItems(Morion.Core.SaveSystem.Parse(v2), catalog);
+            bool migOk = mig.GetEquipped(Morion.Data.ItemSlot.Weapon)?.Enhance == 0
+                && mig.Inventory.Count == 1 && mig.Inventory[0].Enhance == 0 && mig.Inventory[0].Quality == 70;
+            bool ok = earlyOk && scaleOk && failSafe && refuseOk && saveOk && migOk;
+            results.Add($"ENHANCE e={sword.Enhance} early={earlyOk} scale={scaleOk} atk{atk0:0}->{st.ComputeStats().Attack:0} fails50={fails} failSafe={failSafe} maxRefused={oMax}({maxReason}) poorRefused={oPoor} saveV3={saveOk} migV2={migOk} {Verdict(ok)}");
         }
 
         // West zone: >=3 monsters west of x=-18, fence run + signpost under WestZone.

@@ -23,6 +23,17 @@ namespace Morion.Core
             MoveSpeed = a.MoveSpeed + b.MoveSpeed,
             AttackSpeed = a.AttackSpeed + b.AttackSpeed
         };
+
+        public static StatBlock operator *(StatBlock s, float f) => new StatBlock
+        {
+            MaxHP = s.MaxHP * f,
+            MaxMP = s.MaxMP * f,
+            Attack = s.Attack * f,
+            Defense = s.Defense * f,
+            CritChance = s.CritChance * f,
+            MoveSpeed = s.MoveSpeed * f,
+            AttackSpeed = s.AttackSpeed * f
+        };
     }
 
     public static class LevelCurve

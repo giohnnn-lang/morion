@@ -101,6 +101,50 @@ namespace Morion.Systems
             return true;
         }
 
+        // Enhancement (GOAL 13): +0..+10, gold cost, success chance falls with level.
+        // Failure never destroys or downgrades the item (gold is lost) — friendly-economy rule.
+        public const int MaxEnhance = 10;
+
+        public enum EnhanceOutcome { Success, Failed, Refused }
+
+        public static int EnhanceCost(ItemInstance item)
+        {
+            if (item?.Data == null) return 0;
+            return UnityEngine.Mathf.RoundToInt((30f + item.Enhance * 35f) * (1f + 0.4f * (int)item.Data.Rarity));
+        }
+
+        public static float EnhanceChance(int currentEnhance) => currentEnhance switch
+        {
+            <= 2 => 1f,
+            3 => 0.85f,
+            4 => 0.70f,
+            5 => 0.55f,
+            6 => 0.45f,
+            7 => 0.35f,
+            8 => 0.25f,
+            9 => 0.18f,
+            _ => 0f
+        };
+
+        public EnhanceOutcome TryEnhance(ItemInstance item, out string reason)
+            => TryEnhance(item, new System.Random(), out reason);
+
+        public EnhanceOutcome TryEnhance(ItemInstance item, System.Random rng, out string reason)
+        {
+            reason = null;
+            if (item?.Data == null) { reason = "아이템 없음"; return EnhanceOutcome.Refused; }
+            if (item.Enhance >= MaxEnhance) { reason = $"강화 최대 (+{MaxEnhance})"; return EnhanceOutcome.Refused; }
+            int cost = EnhanceCost(item);
+            if (Gold < cost) { reason = $"골드 부족 ({Gold}/{cost}G)"; return EnhanceOutcome.Refused; }
+            Gold -= cost;
+            if (rng.NextDouble() < EnhanceChance(item.Enhance))
+            {
+                item.Enhance++;
+                return EnhanceOutcome.Success;
+            }
+            return EnhanceOutcome.Failed;
+        }
+
         void ClampVitals()
         {
             var s = ComputeStats();
@@ -180,21 +224,23 @@ namespace Morion.Systems
         {
             var ids = new string[Inventory.Count];
             var qs = new int[Inventory.Count];
-            for (int i = 0; i < Inventory.Count; i++) { ids[i] = Inventory[i].Data.Id; qs[i] = Inventory[i].Quality; }
+            var es = new int[Inventory.Count];
+            for (int i = 0; i < Inventory.Count; i++) { ids[i] = Inventory[i].Data.Id; qs[i] = Inventory[i].Quality; es[i] = Inventory[i].Enhance; }
             var eqIds = new System.Collections.Generic.List<string>();
             var eqQs = new System.Collections.Generic.List<int>();
+            var eqEs = new System.Collections.Generic.List<int>();
             foreach (var slot in EquipSlots)
             {
                 var e = GetEquipped(slot);
                 if (e?.Data == null) continue;
-                eqIds.Add(e.Data.Id); eqQs.Add(e.Quality);
+                eqIds.Add(e.Data.Id); eqQs.Add(e.Quality); eqEs.Add(e.Enhance);
             }
             return new SaveData
             {
                 Level = Level, XP = XP, Gold = Gold, RedPotions = RedPotions, BluePotions = BluePotions, HP = CurrentHP, CurrentMP = CurrentMP,
                 JobId = CurrentJob?.Id ?? "",
-                EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(),
-                InventoryItemIds = ids, InventoryItemQualities = qs,
+                EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(), EquippedEnhances = eqEs.ToArray(),
+                InventoryItemIds = ids, InventoryItemQualities = qs, InventoryEnhances = es,
                 PlayerPosition = playerPos
             };
         }
@@ -212,7 +258,7 @@ namespace Morion.Systems
                 {
                     int q = save.InventoryItemQualities != null && i < save.InventoryItemQualities.Length ? save.InventoryItemQualities[i] : 50;
                     var it = catalog.Create(save.InventoryItemIds[i], q);
-                    if (it != null) Inventory.Add(it); else skipped++;
+                    if (it != null) { it.Enhance = EnhanceAt(save.InventoryEnhances, i); Inventory.Add(it); } else skipped++;
                 }
 
             if (save.Version >= 2)
@@ -221,7 +267,7 @@ namespace Morion.Systems
                 {
                     int q = save.EquippedQualities != null && i < save.EquippedQualities.Length ? save.EquippedQualities[i] : 50;
                     var it = catalog.Create(save.EquippedIds[i], q);
-                    if (it != null) Equipped[it.Data.Slot] = it; else skipped++;
+                    if (it != null) { it.Enhance = EnhanceAt(save.EquippedEnhances, i); Equipped[it.Data.Slot] = it; } else skipped++;
                 }
             }
             else if (!string.IsNullOrEmpty(save.EquippedWeaponId))
@@ -234,6 +280,9 @@ namespace Morion.Systems
             while (Inventory.Count > InventoryCapacity) Inventory.RemoveAt(Inventory.Count - 1);
             return skipped;
         }
+
+        static int EnhanceAt(int[] enhances, int i)
+            => enhances != null && i < enhances.Length ? UnityEngine.Mathf.Clamp(enhances[i], 0, MaxEnhance) : 0;
     }
 
     [Serializable]
@@ -241,8 +290,11 @@ namespace Morion.Systems
     {
         public ItemData Data;
         public int Quality; // 0..100
-        public ItemInstance(ItemData data, int quality) { Data = data; Quality = quality; }
-        public StatBlock Bonus => Data.BonusAtQuality(Quality);
-        public int SellValue => UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(Data.SellPrice * (0.5f + Quality / 100f)));
+        public int Enhance; // 0..GameState.MaxEnhance
+        public ItemInstance(ItemData data, int quality, int enhance = 0) { Data = data; Quality = quality; Enhance = enhance; }
+        // Enhancement scales every bonus by +12% per level (crit is re-clamped in ComputeStats).
+        public static float BonusScale(int enhance) => 1f + 0.12f * UnityEngine.Mathf.Clamp(enhance, 0, GameState.MaxEnhance);
+        public StatBlock Bonus => Data.BonusAtQuality(Quality) * BonusScale(Enhance);
+        public int SellValue => UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(Data.SellPrice * (0.5f + Quality / 100f) * (1f + 0.15f * Enhance)));
     }
 }

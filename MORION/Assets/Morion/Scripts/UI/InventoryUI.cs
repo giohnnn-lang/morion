@@ -8,7 +8,7 @@ using Morion.Systems;
 
 namespace Morion
 {
-    // I: open/close · arrows or WASD: move in the bag grid · Enter: equip · X: sell.
+    // I: open/close · arrows or WASD: move in the bag grid · Enter: equip · X: sell · U: enhance.
     // Shows equipped slots (icon rows), the bag as a 6x4 icon grid, and the selected item's
     // stat change versus what is worn in that slot.
     public class InventoryUI : MonoBehaviour
@@ -93,6 +93,7 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) _cursor += Cols;
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) EquipSelected();
             if (Input.GetKeyDown(KeyCode.X)) SellSelected();
+            if (Input.GetKeyDown(KeyCode.U)) EnhanceSelected();
             _cursor = bag.Count == 0 ? 0 : Mathf.Clamp(_cursor, 0, bag.Count - 1);
             Redraw();
         }
@@ -126,6 +127,28 @@ namespace Morion
             if (State.Sell(item)) _loop?.Log($"판매: {item.Data.DisplayName} +{value}G");
         }
 
+        // U: enhance the selected bag item. Failure loses gold only — the item is never destroyed.
+        public void EnhanceSelected()
+        {
+            var item = Selected;
+            if (item == null || State == null) return;
+            int cost = GameState.EnhanceCost(item);
+            switch (State.TryEnhance(item, out var reason))
+            {
+                case GameState.EnhanceOutcome.Success:
+                    Sfx.PlayLevelUp();
+                    _loop?.Log($"강화 성공! {Colored(item)} -{cost}G (보너스 +{Mathf.RoundToInt((ItemInstance.BonusScale(item.Enhance) - 1f) * 100f)}%)");
+                    break;
+                case GameState.EnhanceOutcome.Failed:
+                    _loop?.Log($"강화 실패… {item.Data.DisplayName} +{item.Enhance} 유지 -{cost}G (아이템은 안전합니다)");
+                    break;
+                default:
+                    _loop?.Log($"강화 불가: {item.Data.DisplayName} ({reason})");
+                    break;
+            }
+            Redraw();
+        }
+
         public void SelectIndex(int i) { _cursor = i; Redraw(); }
 
         static string Hex(Rarity r) => r switch
@@ -135,7 +158,7 @@ namespace Morion
         };
 
         public static string Colored(ItemInstance it) =>
-            $"<color={Hex(it.Data.Rarity)}>{it.Data.DisplayName}</color> Q{it.Quality}";
+            $"<color={Hex(it.Data.Rarity)}>{it.Data.DisplayName}</color> Q{it.Quality}" + (it.Enhance > 0 ? $" <color=#FFD966>+{it.Enhance}</color>" : "");
 
         public void Redraw()
         {
@@ -151,7 +174,7 @@ namespace Morion
                 var es = _equipSlots[i];
                 es.Set(IconLibrary.Item(e?.Data), e != null ? IconLibrary.RarityColor(e.Data.Rarity) * 0.9f : new Color(0.3f, 0.3f, 0.36f), Color.white);
                 es.SetShade(0f);
-                es.TopLeft.text = ""; es.TopRight.text = ""; es.Bottom.text = e != null ? $"Q{e.Quality}" : "";
+                es.TopLeft.text = ""; es.TopRight.text = ""; es.Bottom.text = e != null ? $"Q{e.Quality}{(e.Enhance > 0 ? $" +{e.Enhance}" : "")}" : "";
                 _equipLabels[i].text = $"<color=#AFA8C8>{ItemData.SlotName(slot)}</color>\n" +
                     (e != null ? Colored(e) : "<color=#777777>(비어 있음)</color>");
             }
@@ -177,7 +200,7 @@ namespace Morion
                 c.Set(IconLibrary.Item(it.Data), frame, lowLv ? new Color(0.55f, 0.5f, 0.5f) : Color.white);
                 c.TopRight.text = st.IsUpgrade(it) ? "<color=#7CFF7C>▲</color>" : "";
                 c.TopLeft.text = lowLv ? $"<color=#FF7070>Lv{it.Data.RequiredLevel}</color>" : "";
-                c.Bottom.text = $"Q{it.Quality}";
+                c.Bottom.text = $"Q{it.Quality}{(it.Enhance > 0 ? $" +{it.Enhance}" : "")}";
                 c.SetShade(0f);
                 c.Root.localScale = sel ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
                 if (sel) c.Root.SetAsLastSibling();
@@ -195,7 +218,7 @@ namespace Morion
 
         public static string Detail(GameState st, ItemInstance it, string footer = null)
         {
-            if (it == null) return "방향키/WASD 선택 · Enter 장착 · X 판매 · I/Esc 닫기";
+            if (it == null) return "방향키/WASD 선택 · Enter 장착 · X 판매 · U 강화 · I/Esc 닫기";
             var cur = st.GetEquipped(it.Data.Slot);
             StatBlock a = it.Bonus, b = cur?.Bonus ?? default;
             var sb = new StringBuilder();
@@ -211,7 +234,15 @@ namespace Morion
             Line(stats, "이동", a.MoveSpeed, b.MoveSpeed, 1f, "");
             Line(stats, "공속", a.AttackSpeed, b.AttackSpeed, 100f, "%");
             sb.Append(stats).Append('\n');
-            sb.Append(footer ?? $"<color=#FFD966>판매가 {it.SellValue}G</color>   ·   Enter 장착 · X 판매");
+            if (it.Enhance >= GameState.MaxEnhance)
+                sb.Append($"<color=#FFD966>강화 +{it.Enhance} (최대) · 보너스 +{Mathf.RoundToInt((ItemInstance.BonusScale(it.Enhance) - 1f) * 100f)}%</color>\n");
+            else
+            {
+                int cost = GameState.EnhanceCost(it);
+                string costColor = st.Gold >= cost ? "#FFD966" : "#FF7070";
+                sb.Append($"강화 +{it.Enhance}→+{it.Enhance + 1} · <color={costColor}>{cost}G</color> · 성공률 {Mathf.RoundToInt(GameState.EnhanceChance(it.Enhance) * 100f)}% · U 강화 (실패해도 파괴 없음)\n");
+            }
+            sb.Append(footer ?? $"<color=#FFD966>판매가 {it.SellValue}G</color>   ·   Enter 장착 · X 판매 · U 강화");
             return sb.ToString();
         }
 

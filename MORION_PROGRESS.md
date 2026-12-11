@@ -225,3 +225,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속38) — GOAL 13 착수: 궁수 직업 (COMPLETED, GOAL 13 진행 중)
 - 궁수(archer, Lv.3 해금) JobData 추가: HP110/MP70/공격11/치명10%/공속1.30, 허용 스킬 멀티 애로우·파이어볼·그림자 급습·아이스 노바·가드 배리어, 기본공격×1.30·마법×1.35·쿨다운×0.85. GameState.UnlockedJobIds에 추가해 Lv 게이트와 함께 전환 가능.
 - JobSetup 재실행으로 archer.asset 생성·씬 Jobs=3 배선. 자기테스트 JOBS 확장(assets=3, Lv.1 잠금 거부, Lv.3 전환·세이브 JobId·공속 우위) PASS, 전체 OVERALL PASS, 빌드 246MB.
+
+## 2026-12-11 (계속39) — 장비 강화 시스템 (COMPLETED, GOAL 13 진행 중)
+- 장비 강화 +0~+10: 강화 1당 보너스 +12% (ItemInstance.BonusScale), 비용 (30+35×강수)×등급배율 골드, 성공률 +3까지 100% 이후 하락(+9→18%). 실패해도 아이템 파괴·하락 없음(골드만 소모) — 친화 경제 원칙.
+- 인벤토리 U키 강화, 상세에 비용·성공률·골드부족 빨강 표시, 이름/칸에 +N 표기, 강화분 판매가 반영.
+- 세이브 v3: EquippedEnhances/InventoryEnhances 병렬 배열, v2 이하 세이브는 0으로 마이그레이션.
+- 자기테스트 ENHANCE 추가(초기 3회 보장, 스케일, +9 실패 50회 중 14회·파괴 없음, 최대/골드 거부, v3 왕복, v2 마이그레이션) PASS, 전체 OVERALL PASS, 빌드 246MB.

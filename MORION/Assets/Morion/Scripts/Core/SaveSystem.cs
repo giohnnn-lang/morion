@@ -7,7 +7,7 @@ namespace Morion.Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public int Version = CurrentVersion;
         public int Level = 1;
         public int XP;
@@ -25,6 +25,9 @@ namespace Morion.Core
         public int[] EquippedQualities = Array.Empty<int>();
         public string[] InventoryItemIds = Array.Empty<string>();
         public int[] InventoryItemQualities = Array.Empty<int>();
+        // v3: enhancement level per item, parallel to the id arrays above (absent in v1/v2 saves -> 0).
+        public int[] EquippedEnhances = Array.Empty<int>();
+        public int[] InventoryEnhances = Array.Empty<int>();
         public Vector3 PlayerPosition;
     }
 

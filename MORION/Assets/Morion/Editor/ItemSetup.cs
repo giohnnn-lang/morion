@@ -111,7 +111,7 @@ namespace MorionEditor
                 return t;
             }
             var title = MakeText("Title", new Vector2(24, -14), new Vector2(900, 36), 26);
-            title.text = "<b>인벤토리</b>  <size=16><color=#BBBBBB>I/Esc 닫기 · 방향키/WASD 선택 · Enter 장착 · X 판매</color></size>";
+            title.text = "<b>인벤토리</b>  <size=16><color=#BBBBBB>I/Esc 닫기 · 방향키/WASD 선택 · Enter 장착 · X 판매 · U 강화</color></size>";
             ui.EquipText = MakeText("Equipped", new Vector2(24, -58), new Vector2(330, 30), 18);
             ui.BagText = MakeText("Bag", new Vector2(370, -58), new Vector2(610, 30), 18);
             ui.DetailText = MakeText("Detail", new Vector2(166, -440), new Vector2(810, 150), 17);
