@@ -23,6 +23,21 @@ namespace Morion.Systems
         public int Baseline => _baseline;
         public int QuestsCompleted { get; private set; }
 
+        // Quest moments the HUD reacts to (accept banner, tracker pop on a kill, "goal reached", turn-in banner).
+        // Completed fires before the line moves on, so giver.Quest is still the quest just turned in.
+        public enum QuestNote { Accepted, Progress, Ready, Completed }
+        public static event System.Action<QuestGiver, QuestNote> Noted;
+        public int NotedProgress => _notedProgress;
+        private int _notedProgress = -1;   // -1: not counting yet (not accepted, or just restored)
+
+        void Note(QuestNote n)
+        {
+            try { Noted?.Invoke(this, n); }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
+        internal void NoteForTest(QuestNote n) => Note(n);
+
         private enum QState { NotAccepted, Active, Ready, Done }
         private QState _state = QState.NotAccepted;
         private int _lineIndex, _baseline;
@@ -74,10 +89,17 @@ namespace Morion.Systems
         {
             if (Quest == null) return;
             // auto-transition to Ready when kills reached
+            if (_state == QState.Active && _loop != null)
+            {
+                int p = Mathf.Min(Progress, Quest.RequiredKills);
+                if (_notedProgress < 0) _notedProgress = p;
+                else if (p > _notedProgress) { _notedProgress = p; if (p < Quest.RequiredKills) Note(QuestNote.Progress); }
+            }
             if (_state == QState.Active && _loop != null && Progress >= Quest.RequiredKills)
             {
                 _state = QState.Ready; _lineIndex = 0;
                 _loop.Log($"퀘스트 목표 달성! {NpcName}에게 보고하세요 (E)");
+                Note(QuestNote.Ready);
             }
             if (QuestText == null) return;
             string t = _state switch
@@ -127,12 +149,15 @@ namespace Morion.Systems
                     var st = PlayerState();
                     _baseline = st != null ? st.GetKills(Quest.TargetMonsterId) : 0;
                     _loop.Log($"퀘스트 수락: {Quest.Title} ({TargetLabel}{Mathf.Min(Progress, Quest.RequiredKills)}/{Quest.RequiredKills})");
+                    _notedProgress = Mathf.Min(Progress, Quest.RequiredKills);
+                    Note(QuestNote.Accepted);
                 }
                 else if (_state == QState.Ready)
                 {
                     _state = QState.Done;
                     QuestsCompleted++;
                     _loop.GrantQuestReward(Quest);
+                    Note(QuestNote.Completed);
                     SayFarewell();
                     AdvanceLine();
                 }
@@ -170,6 +195,7 @@ namespace Morion.Systems
             _state = QState.NotAccepted;
             _lineIndex = 0;
             _baseline = 0;
+            _notedProgress = -1;
             _loop.Log($"{NpcName}에게 새 부탁이 생겼어요: {next.Title} (E로 대화)");
         }
 
@@ -178,7 +204,7 @@ namespace Morion.Systems
         {
             var q = QuestCatalog.Find(questId);
             if (q == null || !System.Enum.TryParse(state, out QState s)) return false;
-            Quest = q; _state = s; _baseline = baseline; _lineIndex = 0;
+            Quest = q; _state = s; _baseline = baseline; _lineIndex = 0; _notedProgress = -1;
             // a saved later quest means earlier ones were turned in (keeps the "[새 퀘스트]" hint after loading)
             if (QuestsCompleted == 0 && q != _first) QuestsCompleted = 1;
             RefreshQuestText();

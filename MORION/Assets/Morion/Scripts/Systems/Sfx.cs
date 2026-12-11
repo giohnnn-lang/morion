@@ -194,6 +194,21 @@ namespace Morion.Systems
             });
             // Orb: a small glassy chime (two partials, fast decay).
             Make("orb", 0.12f, t => (Sin(1760f, t) * 0.6f + Sin(2640f, t) * 0.3f + Sin(3520f, t) * 0.1f) * Dec(t, 0.035f));
+            // Quest: a soft wooden pluck for each counted kill; a three-note lift for "goal reached";
+            // a four-note arpeggio with a bright shimmer on top for "quest complete".
+            Make("quest_tick", 0.13f, t => (Sin(988f, t) * 0.55f + Sin(1976f, t) * 0.2f + Sin(494f, t) * 0.25f) * Dec(t, 0.03f));
+            Make("quest_ready", 0.5f, t =>
+            {
+                float Note(float hz, float at) => t < at ? 0f : (Sin(hz, t) * 0.55f + Sin(hz * 2f, t) * 0.15f) * Dec(t - at, 0.12f);
+                return Note(784f, 0f) + Note(988f, 0.09f) + Note(1175f, 0.18f) * 1.1f;
+            });
+            Make("quest_done", 0.8f, t =>
+            {
+                float Note(float hz, float at) => t < at ? 0f : (Sin(hz, t) * 0.5f + Sin(hz * 2f, t) * 0.14f + Sin(hz * 3f, t) * 0.05f) * Dec(t - at, 0.16f);
+                float arp = Note(523f, 0f) + Note(659f, 0.08f) + Note(784f, 0.16f) + Note(1046f, 0.24f) * 1.15f;
+                float shimmer = t < 0.24f ? 0f : (Sin(2093f, t) * 0.12f + Sin(3136f, t) * 0.07f) * Dec(t - 0.24f, 0.22f) * (0.75f + 0.25f * Sin(11f, t));
+                return arp + shimmer;
+            });
             return Clips.Count;
         }
 
@@ -262,6 +277,9 @@ namespace Morion.Systems
             Play("orb", P.Orb, _orbPitch);
         }
 
+        // frac: how far toward the goal this kill brought the quest (0..1); the tick rises with it.
+        public static void PlayQuestTick(float frac) => Play("quest_tick", Profile.QuestTick, 1f + Mathf.Clamp01(frac) * Mathf.Max(0f, Profile.QuestTickRise));
+        public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
         public static void PlayUiClick() => Play("ui_click", Profile.UiClick);
         public static void PlayUiOpen() => Play("ui_open", Profile.UiOpen);
         public static void PlayUiDeny() => Play("ui_deny", Profile.UiDeny);
