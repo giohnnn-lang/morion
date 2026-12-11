@@ -463,6 +463,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속98) — 발먼지 지면추종·헛스윙 반격창 검증 PASS
 - 팁 51598bf: 빌드 성공, KNOCK 1차 FAIL 후 재실행 OVERALL PASS(found=108). WHIFF PASS. 2커밋 체리픽한다.
 
+## 2026-12-11 (계속102) — 올클리어 스팅 검증 PASS
+- 팁 8f0bdea: 빌드 성공, BGMCOMBAT PASS, OVERALL PASS(found=113). 1커밋 체리픽한다.
+
 ## 2026-12-11 (계속99) — 몬스터 발소리·AIM 테스트 수정 검증 PASS
 - 팁 fd99aea: 빌드 성공, MOVE_DODGE/SMOOTH 1차 FAIL 후 재실행 OVERALL PASS(found=109). AIM/SURFACE PASS. 2커밋 체리픽한다.
 
