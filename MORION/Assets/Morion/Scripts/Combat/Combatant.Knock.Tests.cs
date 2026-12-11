@@ -32,7 +32,7 @@ namespace Morion.Combat
                 Vector3 home = slime.transform.position;
                 float hp = body.HP;
                 int puffs0 = body.KnockDustPuffs;
-                bool grounded = cc != null && cc.isGrounded;
+                bool grounded = cc != null && body.OnGround();
                 body.TakeDamage(1f, Vector3.right, 11f);
                 if (body.IsDead) { live = "slime died from 1 damage (not judged)"; }
                 else
