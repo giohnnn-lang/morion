@@ -77,6 +77,7 @@ namespace Morion.Player
         public int Jumps { get; private set; }
         public int JumpsCut { get; private set; }
         public float VerticalSpeed => _vy;
+        public float SquashAmount => _squash;   // landing squash spring: + = squashed, - = stretched tall (tests)
         public bool JumpRising => _jump.Rising;
         // Remember a jump press (key or tests); it goes now if she may jump, or on touch-down within the buffer.
         public void QueueJump() { _jump.Press(MP.JumpBufferSeconds); }
@@ -156,6 +157,7 @@ namespace Morion.Player
             _vy = MP.JumpSpeed;
             _jumpFromKey = fromKey;
             Jumps++;
+            _squashVel -= Mathf.Max(0f, MP.JumpTakeoffStretch);   // spring the body tall on take-off (negative = stretch)
             _animator?.SetTrigger("Jump");
         }
 

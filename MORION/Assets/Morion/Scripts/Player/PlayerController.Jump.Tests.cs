@@ -47,7 +47,7 @@ namespace Morion.Player
         // a press a little before landing is remembered and jumps on touch-down (not an early one); neither
         // allows a second jump in the air; the same at 30, 60 and 144 fps. Falling uses the heavier gravity.
         // Live (when she is standing still on the ground): the playtest jump reaches about JumpSpeed^2/2g,
-        // a second jump in mid-air is refused, and she lands again. Her place is put back after.
+        // a second jump in mid-air is refused, she springs tall on take-off (squash spring < -0.03), and lands again. Her place is put back after.
         [AddonSelfTest]
         static IEnumerator JumpTest(List<string> results)
         {
@@ -90,11 +90,13 @@ namespace Morion.Player
                     float y0 = ctl.transform.position.y, top = y0;
                     bool went = ctl.DebugJump();
                     bool again = false, knocked = false, landed = false;
+                    float tallest = 0f;
                     float t0 = Time.realtimeSinceStartup;
                     yield return null;
                     while (Time.realtimeSinceStartup - t0 < 2.5f)
                     {
                         top = Mathf.Max(top, ctl.transform.position.y);
+                        if (Time.realtimeSinceStartup - t0 < 0.3f) tallest = Mathf.Min(tallest, ctl.SquashAmount);
                         if (me != null && me.KnockVelocity.sqrMagnitude > 0.25f) knocked = true;
                         if (!again && ctl.VerticalSpeed > 1f) again = ctl.DebugJump();   // mid-air, still rising
                         if (Time.realtimeSinceStartup - t0 > 0.2f && cc.isGrounded) { landed = true; break; }
@@ -106,9 +108,10 @@ namespace Morion.Player
                     if (knocked) live = $"knocked during jump (not judged) rise={rise:0.00}";
                     else
                     {
-                        bool liveOk = went && ctl.Jumps == jumps0 + 1 && !again && landed && rise > want * 0.75f && rise < want * 1.2f;
+                        bool stretched = P.JumpTakeoffStretch < 0.5f || tallest < -0.03f;
+                        bool liveOk = went && ctl.Jumps == jumps0 + 1 && !again && landed && rise > want * 0.75f && rise < want * 1.2f && stretched;
                         if (!liveOk) { ok = false; why.Add("live"); }
-                        live = $"went={went} again={again} landed={landed} rise={rise:0.00} want={want:0.00}";
+                        live = $"went={went} again={again} landed={landed} rise={rise:0.00} want={want:0.00} takeoffStretch={tallest:0.00}";
                     }
                     if (cc != null) cc.enabled = false;
                     ctl.transform.position = home;
