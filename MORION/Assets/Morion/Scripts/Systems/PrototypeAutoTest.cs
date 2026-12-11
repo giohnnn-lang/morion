@@ -115,6 +115,7 @@ namespace Morion
             DustTest(results);
             yield return MotionTest(results);
             yield return MonsterMotionTest(results);
+            yield return SkillFxTest(results);
             PotionTest(results);
             EnhanceTest(results);
             CodexTest(results);
@@ -429,6 +430,90 @@ namespace Morion
             }
             bool ok = fox != null && shroom != null && foxPhase && foxRock && shroomRock;
             results.Add($"MMOTION fox={(fox != null)} phase={foxPhase} pitchMax={foxPitchMax:F1} foxRock={foxRock} shroomRollMax={shroomRollMax:F1} shroomRock={shroomRock} {Verdict(ok)}");
+        }
+
+        // GOAL 14 skill FX: cast wind-up delay, HDR glow material, flash spawn+fade lifecycle.
+        static System.Collections.IEnumerator SkillFxTest(System.Collections.Generic.List<string> results)
+        {
+            var caster = FindAnyObjectByType<SkillCaster>();
+            var ctl = FindAnyObjectByType<Player.PlayerController>();
+            if (caster == null || ctl == null || caster.Skills == null) { results.Add("SKILLFX missing FAIL"); yield break; }
+            int ProjCount()
+            {
+                int n = 0;
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
+                    if (t.name.StartsWith("SkillProj_")) n++;
+                return n;
+            }
+            int FxCount()
+            {
+                int n = 0;
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
+                    if (t.name == "SkillFx") n++;
+                return n;
+            }
+            Morion.Data.SkillData FindSkill(string id)
+            {
+                foreach (var s in caster.Skills) if (s.Id == id) return s;
+                return null;
+            }
+            Morion.Data.JobData FindJob(string id)
+            {
+                foreach (var j in Resources.LoadAll<Morion.Data.JobData>("MorionJobs")) if (j.Id == id) return j;
+                return null;
+            }
+            var st = ctl.State;
+            var fireball = FindSkill("fireball");
+            var whirlwind = FindSkill("whirlwind");
+            var mage = FindJob("mage");
+            var sword = FindJob("swordfighter");
+            // Fireball as mage: cast starts anim/cooldown now, projectile only after wind-up.
+            st.Level = 5; st.CurrentJob = mage; st.CurrentMP = st.ComputeStats().MaxMP;
+            int proj0 = ProjCount();
+            bool cast = fireball != null && caster.TryCast(fireball);
+            bool delayed = cast && ProjCount() == proj0 && caster.PendingCount == 1;
+            bool seenProj = false; string projShader = ""; float projLum = 0f; bool hasTrail = false;
+            float deadline = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < deadline && !seenProj)
+            {
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
+                    if (t.name.StartsWith("SkillProj_"))
+                    {
+                        seenProj = true;
+                        hasTrail = t.GetComponent<TrailRenderer>() != null;
+                        var r = t.GetComponentInChildren<Renderer>();
+                        if (r != null)
+                        {
+                            projShader = r.sharedMaterial.shader != null ? r.sharedMaterial.shader.name : "";
+                            if (r.sharedMaterial.HasProperty("_BaseColor"))
+                            {
+                                var c = r.sharedMaterial.GetColor("_BaseColor");
+                                projLum = Mathf.Max(c.r, c.g, c.b);
+                            }
+                        }
+                        break;
+                    }
+                yield return null;
+            }
+            bool glowOk = projShader.Contains("Unlit") && projLum > 1.2f && hasTrail;
+            // Whirlwind flash: appears after wind-up, then fades away (count returns to baseline).
+            st.CurrentJob = sword; st.CurrentMP = st.ComputeStats().MaxMP;
+            int fx0 = FxCount();
+            bool cast2 = whirlwind != null && caster.TryCast(whirlwind);
+            bool delayed2 = cast2 && FxCount() == fx0;
+            bool seenFx = false;
+            deadline = Time.realtimeSinceStartup + 1.2f;
+            while (Time.realtimeSinceStartup < deadline && !seenFx)
+            {
+                if (FxCount() > fx0) seenFx = true;
+                yield return null;
+            }
+            deadline = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < deadline && FxCount() > fx0) yield return null;
+            bool faded = FxCount() == fx0;
+            st.CurrentJob = sword; // leave the player as a swordfighter for later tests
+            bool ok = cast && delayed && seenProj && glowOk && cast2 && delayed2 && seenFx && faded;
+            results.Add($"SKILLFX cast={cast} delayed={delayed} proj={seenProj} glow={projShader} lum={projLum:F2} trail={hasTrail} whirl={cast2} delayed2={delayed2} fxSeen={seenFx} faded={faded} {Verdict(ok)}");
         }
 
         // Potions: heal/refuse-at-full + counts survive a save round-trip.

@@ -95,5 +95,42 @@ namespace MorionEditor
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single); // discard sampled poses
             Debug.Log("[MDIAG] done");
         }
+
+        // GOAL 14 skill FX still: spawn a fireball projectile + whirlwind flash via reflection
+        // (edit-mode scene does not run SkillCaster.Update), then render close-ups. Scene not saved.
+        public static void CaptureSkillFx()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var player = GameObject.Find("Player");
+            var caster = player != null ? player.GetComponent<Morion.SkillCaster>() : null;
+            var cam = GameObject.Find("Main Camera")?.GetComponent<Camera>();
+            if (player == null || caster == null || cam == null) { Debug.LogError("[MDIAG] capture setup missing"); return; }
+            Morion.Data.SkillData fireball = null, whirlwind = null;
+            foreach (var s in caster.Skills) { if (s.Id == "fireball") fireball = s; if (s.Id == "whirlwind") whirlwind = s; }
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var spawnProj = typeof(Morion.SkillCaster).GetMethod("SpawnProjectile", flags);
+            var spawnFlash = typeof(Morion.SkillCaster).GetMethod("SpawnFlash", flags);
+            if (fireball == null || spawnProj == null) { Debug.LogError("[MDIAG] fireball/method missing"); return; }
+
+            // Face the camera-ish direction (-Z toward default cam at spawn) and spawn in front.
+            player.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            spawnProj.Invoke(caster, new object[] { Vector3.forward, 10f, false, fireball });
+            if (whirlwind != null && spawnFlash != null)
+                spawnFlash.Invoke(caster, new object[] { player.transform.position + Vector3.up * 0.8f, whirlwind.Radius, whirlwind.EffectColor });
+
+            var basePos = player.transform.position;
+            cam.transform.position = basePos + new Vector3(-3.4f, 2.1f, -3.6f); // front-side view, open plaza side
+            cam.transform.LookAt(basePos + Vector3.up * 1.15f + Vector3.forward * 0.9f);
+            var rt = new RenderTexture(1280, 720, 24);
+            cam.targetTexture = rt;
+            for (int w = 0; w < 5; w++) cam.Render(); // warm up shaders/bloom
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null;
+            string png = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Preview_skillfx.png"));
+            System.IO.File.WriteAllBytes(png, tex.EncodeToPNG());
+            Debug.Log($"[MDIAG] skillfx capture {png}");
+        }
     }
 }

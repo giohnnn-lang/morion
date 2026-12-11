@@ -21,31 +21,49 @@ namespace Morion
         private readonly Dictionary<string, float> _cdEnd = new();
 
         class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public Color Col; public bool Crit; }
-        class Fx { public Transform T; public float End; public Vector3 From; public Vector3 To; }
+        class Fx { public Transform T; public float End; public float Life; public Vector3 From; public Vector3 To; public Material Mat; public Color Base; public bool Pulse; }
+        class Pending { public float At; public System.Action Act; }
         private readonly List<Proj> _projs = new();
         private readonly List<Fx> _fxs = new();
-        private static readonly Dictionary<Color, Material> MatCache = new();
+        private readonly List<Pending> _pending = new();
+        public int PendingCount => _pending.Count;
+        private static readonly Dictionary<string, Material> MatCache = new();
 
-        static Material Mat(Color c, bool transparent = false)
+        // HDR additive glow (URP Unlit): color values >1 so the bloom volume picks skills up.
+        // (The old Standard material set _EmissionColor without the _EMISSION keyword, so nothing glowed.)
+        static Material GlowMat(Color c, float intensity = 2.2f, float alpha = 1f)
         {
-            var key = transparent ? new Color(c.r, c.g, c.b, 0.35f) : c;
+            string key = $"{c.r:F2},{c.g:F2},{c.b:F2}|{intensity:F1}|{alpha:F2}";
             if (MatCache.TryGetValue(key, out var m)) return m;
-            m = new Material(Shader.Find("Standard"));
-            m.color = key;
-            m.SetColor("_EmissionColor", c * 0.55f);
-            if (transparent)
-            {
-                m.SetFloat("_Mode", 3f);
-                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                m.SetInt("_ZWrite", 0);
-                m.DisableKeyword("_ALPHATEST_ON");
-                m.EnableKeyword("_ALPHABLEND_ON");
-                m.renderQueue = 3000;
-            }
+            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m.SetFloat("_Surface", 1f); // transparent
+            m.SetFloat("_Blend", 2f);   // additive
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            m.SetInt("_ZWrite", 0);
+            m.SetColor("_BaseColor", new Color(c.r * intensity, c.g * intensity, c.b * intensity, alpha));
+            m.renderQueue = 3000;
             MatCache[key] = m;
             return m;
         }
+
+        static Material TrailMat(Color c)
+        {
+            string key = $"trail|{c.r:F2},{c.g:F2},{c.b:F2}";
+            if (MatCache.TryGetValue(key, out var m)) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            m.SetFloat("_Surface", 1f);
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            m.SetInt("_ZWrite", 0);
+            m.SetColor("_BaseColor", new Color(c.r * 1.6f, c.g * 1.6f, c.b * 1.6f, 0.85f));
+            m.renderQueue = 3000;
+            MatCache[key] = m;
+            return m;
+        }
+
+        static Material Mat(Color c, bool transparent = false)
+            => transparent ? GlowMat(c, 1.2f, 0.35f) : GlowMat(c);
 
         void Awake()
         {
@@ -76,6 +94,9 @@ namespace Morion
             for (int i = 1; i <= 8; i++)
                 if (!Morion.MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Alpha1 + (i - 1))) TryCastBySlot(i);
 
+            for (int i = _pending.Count - 1; i >= 0; i--)
+                if (Time.time >= _pending[i].At) { var act = _pending[i].Act; _pending.RemoveAt(i); act(); }
+
             UpdateProjectiles();
             UpdateFx();
             UpdateHotbar();
@@ -101,6 +122,15 @@ namespace Morion
             float mpCost = job != null ? job.GetEffectiveMPCost(s) : s.MPCost;
             if (st.CurrentMP < mpCost) { loop?.Log($"{s.DisplayName}: 마나 부족 ({Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(mpCost)})"); return false; }
 
+            // DashStrike validates its target now (refund if none); the actual effect lands
+            // after the cast wind-up so visuals match the Cast animation release.
+            Combatant dashTarget = null;
+            if (s.Kind == SkillKind.DashStrike)
+            {
+                dashTarget = FindDashTarget(s);
+                if (dashTarget == null) { SpendRefund(s, mpCost); return false; }
+            }
+
             st.CurrentMP -= mpCost;
             (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
             Systems.Sfx.PlaySkill();
@@ -109,21 +139,47 @@ namespace Morion
             bool crit = Random.value < stats.CritChance;
             float dmg = SkillData.ComputeDamage(s, stats, crit) * (job != null ? job.GetDamageMultiplier(s) : 1f);
             string pfx = crit ? "CRIT " : "";
+            var target = dashTarget;
+            _pending.Add(new Pending { At = Time.time + CastDelay(s.Kind), Act = () => ExecuteSkill(s, dmg, crit, pfx, target) });
+            return true;
+        }
 
+        static float CastDelay(SkillKind k) => k switch
+        {
+            SkillKind.Projectile or SkillKind.MultiProjectile => 0.28f,
+            SkillKind.Heal => 0.30f,
+            SkillKind.Shield => 0.20f,
+            SkillKind.AoE or SkillKind.Nova => 0.18f,
+            SkillKind.DashStrike => 0.06f,
+            _ => 0.14f
+        };
+
+        void ExecuteSkill(SkillData s, float dmg, bool crit, string pfx, Combatant dashTarget)
+        {
+            var st = _player.State;
+            var loop = GetComponent<GameLoop>();
+            var stats = st.ComputeStats();
+            var job = st.CurrentJob;
             switch (s.Kind)
             {
                 case SkillKind.AoE:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 7f, s);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
+                    Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
+                    Combat.CombatFx.ImpactLight(transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.Nova:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 4f, s);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
+                    Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
+                    Combat.CombatFx.ImpactLight(transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
                     loop?.Log($"{s.DisplayName}! (슬로우)");
                     break;
                 case SkillKind.Single:
                     HitSphere(transform.position + transform.forward * 1.6f, s.Radius, dmg, pfx, 12f, s);
+                    Combat.CombatFx.Slash(transform, 2);
+                    Combat.CombatFx.ImpactLight(transform.position + transform.forward * 1.6f + Vector3.up * 0.8f, s.EffectColor, 4f);
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.Projectile:
@@ -136,7 +192,7 @@ namespace Morion
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.DashStrike:
-                    if (!DashStrike(s, dmg, pfx)) { SpendRefund(s, mpCost); return false; }
+                    if (dashTarget != null && !dashTarget.IsDead) DashStrike(s, dmg, pfx, dashTarget);
                     loop?.Log($"{s.DisplayName}!");
                     break;
                 case SkillKind.Heal:
@@ -145,6 +201,8 @@ namespace Morion
                     float before = _body.HP;
                     _body.Heal(amount);
                     SpawnFlash(transform.position + Vector3.up * 1.2f, 1.2f, s.EffectColor);
+                    if (Combat.HitFeedback.Instance != null)
+                        Combat.HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.9f, 14, s.EffectColor);
                     loop?.Log($"{s.DisplayName} +{Mathf.RoundToInt(_body.HP - before)} HP");
                     break;
                 }
@@ -157,7 +215,6 @@ namespace Morion
                     break;
                 }
             }
-            return true;
         }
 
         void SpendRefund(SkillData s, float mpCost)
@@ -167,7 +224,7 @@ namespace Morion
             GetComponent<GameLoop>()?.Log($"{s.DisplayName}: 사정거리 내 적 없음");
         }
 
-        bool DashStrike(SkillData s, float dmg, string pfx)
+        Combatant FindDashTarget(SkillData s)
         {
             Combatant best = null; float bestD = s.Range;
             foreach (var c in FindObjectsByType<Combatant>(FindObjectsInactive.Exclude))
@@ -176,6 +233,11 @@ namespace Morion
                 float d = Vector3.Distance(transform.position, c.transform.position);
                 if (d < bestD) { bestD = d; best = c; }
             }
+            return best;
+        }
+
+        bool DashStrike(SkillData s, float dmg, string pfx, Combatant best)
+        {
             if (best == null) return false;
             Vector3 dir = (transform.position - best.transform.position); dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) dir = -best.transform.forward;
@@ -186,6 +248,8 @@ namespace Morion
             if (_cc != null) _cc.enabled = true;
             transform.rotation = Quaternion.LookRotation((best.transform.position - transform.position).normalized);
             SpawnFlash(transform.position + Vector3.up, 1.4f, s.EffectColor);
+            Combat.CombatFx.Ring(transform.position, s.EffectColor, 1.6f);
+            Combat.CombatFx.ImpactLight(best.transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
             float dealt = best.TakeDamage(dmg, best.transform.position - (dest + Vector3.up), 9f, pfx.Contains("CRIT"));
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
             return true;
@@ -210,12 +274,27 @@ namespace Morion
 
         void SpawnProjectile(Vector3 dir, float dmg, bool crit, SkillData s)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = "SkillProj_" + s.Id;
-            go.transform.position = transform.position + Vector3.up * 1.2f + dir.normalized * 0.8f;
-            go.transform.localScale = Vector3.one * 0.35f;
-            go.GetComponent<Renderer>().sharedMaterial = Mat(s.EffectColor);
-            var col = go.GetComponent<Collider>(); if (col != null) Destroy(col);
+            // Glowing comet: stretched HDR core + halo + fading trail, aligned to velocity.
+            var go = new GameObject("SkillProj_" + s.Id);
+            Vector3 spawn = transform.position + Vector3.up * 1.2f + dir.normalized * 0.8f;
+            go.transform.position = spawn;
+            go.transform.LookAt(spawn + dir.normalized);
+            var core = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            core.name = "Core";
+            core.transform.SetParent(go.transform, false);
+            core.transform.localScale = new Vector3(0.24f, 0.24f, 0.70f);
+            core.GetComponent<Renderer>().sharedMaterial = GlowMat(s.EffectColor, 1.7f);
+            var halo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            halo.name = "Halo";
+            halo.transform.SetParent(go.transform, false);
+            halo.transform.localScale = Vector3.one * 0.40f;
+            halo.GetComponent<Renderer>().sharedMaterial = GlowMat(s.EffectColor, 0.55f, 0.35f);
+            foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.time = 0.28f;
+            trail.startWidth = 0.34f; trail.endWidth = 0f;
+            trail.material = TrailMat(s.EffectColor);
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             float speed = 18f;
             _projs.Add(new Proj { T = go.transform, Vel = dir.normalized * speed, Dmg = dmg, LifeEnd = Time.time + s.Range / speed, Col = s.EffectColor, Crit = crit });
         }
@@ -249,9 +328,16 @@ namespace Morion
             go.name = "SkillFx";
             go.transform.position = pos;
             go.transform.localScale = Vector3.one * 0.2f;
-            go.GetComponent<Renderer>().sharedMaterial = Mat(col);
+            // Per-flash cloned material so the glow can fade out instead of popping off.
+            var mat = new Material(GlowMat(col, 2.0f));
+            go.GetComponent<Renderer>().sharedMaterial = mat;
             var col2 = go.GetComponent<Collider>(); if (col2 != null) Destroy(col2);
-            _fxs.Add(new Fx { T = go.transform, End = Time.time + 0.3f, From = Vector3.one * 0.2f, To = new Vector3(radius * 2f, radius * 0.5f, radius * 2f) });
+            _fxs.Add(new Fx
+            {
+                T = go.transform, Life = 0.32f, End = Time.time + 0.32f, Mat = mat,
+                Base = new Color(col.r * 2f, col.g * 2f, col.b * 2f, 1f),
+                From = Vector3.one * 0.2f, To = new Vector3(radius * 2f, radius * 0.5f, radius * 2f)
+            });
         }
 
         void SpawnShield(SkillData s)
@@ -261,9 +347,13 @@ namespace Morion
             go.transform.SetParent(transform);
             go.transform.localPosition = Vector3.up * 1.0f;
             go.transform.localScale = Vector3.one * 2.3f;
-            go.GetComponent<Renderer>().sharedMaterial = Mat(new Color(s.EffectColor.r, s.EffectColor.g, s.EffectColor.b, 0.35f), transparent: true);
+            go.GetComponent<Renderer>().sharedMaterial = GlowMat(s.EffectColor, 1.3f, 0.32f);
             var col = go.GetComponent<Collider>(); if (col != null) Destroy(col);
-            Destroy(go, s.Duration);
+            _fxs.Add(new Fx
+            {
+                T = go.transform, Life = s.Duration, End = Time.time + s.Duration, Pulse = true,
+                From = Vector3.one * 2.3f, To = Vector3.one * 2.3f
+            });
         }
 
         void UpdateFx()
@@ -271,10 +361,25 @@ namespace Morion
             for (int i = _fxs.Count - 1; i >= 0; i--)
             {
                 var f = _fxs[i];
-                if (f.T == null || Time.time > f.End) { if (f.T != null) Destroy(f.T.gameObject); _fxs.RemoveAt(i); continue; }
-                float spawnT = f.End - 0.3f;
-                float t = Mathf.Clamp01((Time.time - spawnT) / 0.3f);
-                f.T.localScale = Vector3.Lerp(f.From, f.To, t);
+                if (f.T == null || Time.time > f.End)
+                {
+                    if (f.T != null) Destroy(f.T.gameObject);
+                    if (f.Mat != null) Destroy(f.Mat);
+                    _fxs.RemoveAt(i);
+                    continue;
+                }
+                float t = Mathf.Clamp01(1f - (f.End - Time.time) / Mathf.Max(0.01f, f.Life));
+                if (f.Pulse)
+                {
+                    float pulse = 1f + 0.06f * Mathf.Sin(Time.time * 6f);
+                    f.T.localScale = f.From * pulse;
+                }
+                else
+                {
+                    float ease = 1f - (1f - t) * (1f - t);
+                    f.T.localScale = Vector3.Lerp(f.From, f.To, ease);
+                    if (f.Mat != null) f.Mat.SetColor("_BaseColor", f.Base * (1f - t));
+                }
             }
         }
 

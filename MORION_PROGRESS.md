@@ -251,3 +251,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속43) — 몬스터 이동 모션 수정 (COMPLETED, GOAL 14 진행 중)
 - MonsterBounce 재작성: 홉 위상을 시간→이동거리 기반으로 전환(종별 스트라이드 길이 fox 1.15m/shroom 0.75m/slime 0.85m/킹 1.5m), 여우 갤럽 피치·버섯 워들 롤·슬라임 스쿼시 홉, 접지 시 먼지 버스트 카운터.
 - 자기테스트 MMOTION 추가(위상 전진·터치다운·여우 피치 max 8.2°·버섯 롤 max 9.7°) PASS, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속44) — 스킬 임펙트·연출 수정 (COMPLETED, GOAL 14 진행 중)
+- 원인: 스킬 재질이 Standard 셰이더에 _EmissionColor만 넣고 _EMISSION 키워드를 켜지 않아 발광이 전혀 없었고, 효과는 캐스트 시작 즉시 발생해 모션과 어긋났음.
+- 수정: HDR 가산 Unlit 글로우 재질(블룸 연동), 캐스트 딜레이(종류별 0.06~0.30초) 큐로 모션 릴리스와 동기화, 투사체를 코어+헤일로+트레일 혜성으로 교체, 플래시는 페이드되는 복제 재질, AoE/노바 링+임팩트 라이트, 힐 스파크 버스트, 실드 펄스.
+- 자기테스트 SKILLFX 추가(딜레이·HDR lum 1.6·트레일·플래시 페이드) PASS, Preview_skillfx.png 검수, 전체 OVERALL PASS.
