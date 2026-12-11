@@ -48,11 +48,13 @@ namespace Morion.Player
         partial void AwakeLook();
         partial void AwakeBreath();
         partial void AwakeGait();
+        partial void AwakeSwing();
         partial void HurtBreath(float dmg, bool crit);
         partial void FilterLocomotion(ref float speed01, float dt);
         partial void CrossFadeGait(string state, float duration, ref bool handled);
         partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
         partial void StepGaitLean(float dt);
+        partial void StepSwing(float dt);
         partial void StepBreath(float dt);
         partial void StepLook(float dt);
         partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
@@ -71,7 +73,7 @@ namespace Morion.Player
             ResolveBones();
             _prevPos = _root.position;
             _prevYaw = _root.eulerAngles.y;
-            AwakeFootIK(); AwakeLook(); AwakeBreath(); AwakeGait();
+            AwakeFootIK(); AwakeLook(); AwakeBreath(); AwakeGait(); AwakeSwing();
         }
 
         void OnEnable()
@@ -143,6 +145,7 @@ namespace Morion.Player
             {
                 StepGroundPelvis(dt);
                 StepGaitLean(dt);
+                StepSwing(dt);
                 StepBreath(dt);
                 StepLook(dt);
                 StepLegIK(dt);
