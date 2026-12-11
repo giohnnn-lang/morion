@@ -19,6 +19,12 @@ namespace Morion.Data
         [Range(0f, 1f)] public float BgmCalmInCombat = 0.7f;
         [Tooltip("When a fight in which she felled at least one creature winds down (the combat layer starts to fade), a soft two-chord 'all clear' plays.")]
         public bool BgmClearEnabled = true;
+        [Tooltip("While the boss bar is up, a boss layer (low ostinato, string swell, timpani) joins over the same loop.")]
+        public bool BgmBossEnabled = true;
+        [Range(0f, 1f)] public float BgmBossVolume = 0.22f;
+        public float BgmBossFadeIn = 1.2f;
+        [Tooltip("The calm loop's level while the boss layer is up, as a share (on top of BgmCalmInCombat).")]
+        [Range(0f, 1f)] public float BgmCalmInBoss = 0.6f;
         [Range(0f, 1f)] public float BgmClear = 0.3f;
     }
 }
