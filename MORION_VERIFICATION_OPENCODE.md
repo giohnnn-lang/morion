@@ -260,6 +260,14 @@
   `Assets\Morion\Scripts\Combat\TargetRing.Tests.cs(13,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
 - 판정: 라운드 9커밋 전부 보류 (컴파일 불가). 두 테스트 파일에 `using Morion.Systems;` 추가 fix 대기. SHA d87c9bc 유지.
 
+## Duet 스킬북·연기·풀밀기·젖은풀·발도달·타겟링·포인터·바람·잎사귀 검증 (팁 3c7ef29, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL FAIL (addon found=90), FAIL은 LOOK_CLOUDS 1건 (2회 재현):
+  `[MORION-SELFTEST] LOOK_CLOUDS globals=True rainEdge=0.38->0.56 tint=True drift=(0.54,0.25) grass tex=False share=0.00 FAIL`
+  HMOTION_FEET는 1차 weight=0.91 FAIL 후 재실행 PASS(not judged) — 플레이키.
+- 통과: SKILLBOOK/SMOKE/PUSHERS/WETGRASS/REACH/TARGETRING/QUESTPOINTER/WIND/LEAFWIND 전부 PASS.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 구름그림자 폴리지(d597983·1a9af82)만 보류, 나머지 13커밋 체리픽 진행. SHA는 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

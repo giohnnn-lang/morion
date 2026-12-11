@@ -426,3 +426,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속83) — 지역·앰비언스·콤보·알림·회복·페이드 검증 (새싹만 보류)
 - 팁 2a2777b: 빌드 성공, OVERALL PASS(found=66). 단 Birds.Draw가 미지원 장치에서 Instancing 예외를 매 프레임 던짐(로그 18,979행) → 새싹 2커밋 보류, 나머지 7커밋 체리픽한다.
+
+## 2026-12-11 (계속87) — 스킬북·연기·바람 라운드: 구름 폴리지만 보류
+- 팁 3c7ef29: 빌드 성공, LOOK_CLOUDS(grass tex=False/share=0)만 2회 재현 FAIL. FEET는 재실행 PASS. 구름 폴리지 2커밋을 제외하고 13커밋 체리픽한다.
