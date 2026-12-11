@@ -486,6 +486,7 @@
 - 통과: HMOTION_LOOKLOOT PASS (몬스터가 시선을 끌면 판정 보류).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 점프착지(9a6c620) 보류, 드롭 흘끗(55db124)만 체리픽 진행. SHA는 b869d71 유지.
+- 체리픽 완료(7c48854), 재검증 OVERALL PASS(found=128).
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.

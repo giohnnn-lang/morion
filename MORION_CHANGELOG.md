@@ -109,6 +109,7 @@
 - 먼지 지면색·넉백 먼지 적용: 회피·착지 먼지와 넉백 미끄럼 먼지가 땅 색을 따르고 물에서는 튀김. FEET/KNOCKDUST PASS, OVERALL PASS(addon 124종).
 - 처치 착지 지면반응 적용: 쓰러진 몬스터의 착지가 땅·물에 따라 다르게 반응. DEATHGROUND PASS, OVERALL PASS(addon 125종).
 - 물방울·루트 물튀김 적용: 연못에서 나오면 한동안 물방울이 떨어지고, 연못에 떨어진 루트는 튀며 뜸. WADEDRIP/LOOTWATER PASS, OVERALL PASS(addon 127종).
+- 드롭 흘끗 적용: 근처에 떨어진 아이템을 주인공이 흘끗 봄. LOOKLOOT PASS. 몬스터 점프 착지 먼지는 테스트 실패로 보류.
 - 피격 도발 적용: 한 대 맞으면 시야 밖에서라도 주인공을 쫓아옴. PROVOKE PASS, OVERALL PASS(addon 111종).
 - 스트라이크 수치 프로파일화·이동 테스트 강화 적용: 베기 범위/넉백을 데이터로, 열려 있는 땅에서 측정하는 이동 테스트. STRIKE/MOVE PASS, OVERALL PASS(addon 110종).
 - 회피 무효·찢는 소리 적용: 타이밍 좋으면 몬스터 공격이 빗나가 HP 유지, 말랑한 몬스터는 찌그러지는 타격음. EVADE/HITFLAVOR PASS, OVERALL PASS(addon 106종).
