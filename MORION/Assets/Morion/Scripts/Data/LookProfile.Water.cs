@@ -18,7 +18,12 @@ namespace Morion.Data
     {
         [Header("Pond water (WaterPonds). Ponds are listed here, so no scene edit; empty = no water")]
         public bool WaterEnabled = true;
-        public List<PondSpec> Ponds = new List<PondSpec>();
+        // One small pond in the open ground west of the village path: north of the west fence row, east of the
+        // house at (-14, 4), clear of the rocks at (-5, 7) and (-12, 9) (scene layout read, scene not edited).
+        public List<PondSpec> Ponds = new List<PondSpec>
+        {
+            new PondSpec { Center = new Vector2(-8.4f, 4.6f), Radius = 2.3f, Wobble = 0.2f, Seed = 3 },
+        };
         [Tooltip("Shore, mid and deep colours of the painted gradient; sky tint for the fresnel.")]
         public Color WaterShallow = new Color(0.62f, 0.90f, 0.84f);
         public Color WaterMid = new Color(0.20f, 0.64f, 0.68f);
