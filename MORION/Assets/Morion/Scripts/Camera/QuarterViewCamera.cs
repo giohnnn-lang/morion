@@ -120,8 +120,8 @@ namespace Morion.Camera
                 _lead = Vector3.SmoothDamp(_lead, wanted, ref _leadVel, 0.35f);
                 _focus = Vector3.SmoothDamp(_focus, Target.position, ref _focusVel, 0.12f);
             }
-            Vector3 look = _focus + _lead + Vector3.up * 1.0f;
-            transform.position = look + rot * Vector3.back * Distance;
+            Vector3 look = _focus + _lead + StepCombatFrame() + Vector3.up * 1.0f;   // .Combat.cs: frame the fight
+            transform.position = look + rot * Vector3.back * StepZoom();             // .Combat.cs: eased wheel zoom
             transform.rotation = rot;
             HideOccluders();
             ApplyFeel();
@@ -133,6 +133,7 @@ namespace Morion.Camera
             Quaternion rot = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
             _focus = _lastTarget = Target.position;
             _lead = _focusVel = _leadVel = Vector3.zero;
+            SnapCombatFrame();
             transform.position = _focus + Vector3.up * 1.0f + rot * Vector3.back * Distance;
             transform.rotation = rot;
             if (Application.isPlaying) HideOccluders();
