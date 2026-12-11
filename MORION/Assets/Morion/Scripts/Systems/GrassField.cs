@@ -252,7 +252,7 @@ namespace Morion.Systems
 
         Vector3 FindFocus()
         {
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             if (cam == null) return Vector3.zero;
             // camera with no heroine: the ground point it looks at
             var r = new Ray(cam.transform.position, cam.transform.forward);
