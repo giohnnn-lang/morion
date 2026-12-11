@@ -79,7 +79,7 @@ namespace Morion
             if (Input.GetKeyDown(KeyCode.C))
             {
                 if (IsOpen) Close();
-                else if (!ShopUI.IsOpen && !InventoryUI.IsOpen && !PauseMenu.IsOpen) Open();
+                else if (!ShopUI.IsOpen && !InventoryUI.IsOpen && !PauseMenu.IsOpen && !SkillBookUI.IsOpen) Open();
             }
             if (!IsOpen) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }

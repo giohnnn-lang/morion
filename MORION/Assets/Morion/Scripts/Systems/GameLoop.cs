@@ -27,6 +27,7 @@ namespace Morion
             Bgm.Ensure();
             BossBarUI.Ensure();
             CodexUI.Ensure();
+            SkillBookUI.Ensure();
             WindMaterials.Apply();
             WeatherSystem.Ensure();
             Catalog = ItemCatalog.Load();
@@ -216,8 +217,8 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen && !CodexUI.IsOpen
-                && Time.frameCount != CodexUI.LastCloseFrame) PauseMenu.Ensure().TogglePause();
+            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen && !CodexUI.IsOpen && !SkillBookUI.IsOpen
+                && Time.frameCount != CodexUI.LastCloseFrame && Time.frameCount != SkillBookUI.LastCloseFrame) PauseMenu.Ensure().TogglePause();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();

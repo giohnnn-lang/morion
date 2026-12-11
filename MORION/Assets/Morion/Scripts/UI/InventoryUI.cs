@@ -111,7 +111,7 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.I) && !ShopUI.IsOpen && !CodexUI.IsOpen) SetOpen(!IsOpen);
+            if (Input.GetKeyDown(KeyCode.I) && !ShopUI.IsOpen && !CodexUI.IsOpen && !SkillBookUI.IsOpen) SetOpen(!IsOpen);
             if (!IsOpen || State == null) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
 
