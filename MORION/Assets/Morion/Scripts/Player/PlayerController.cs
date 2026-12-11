@@ -7,7 +7,7 @@ namespace Morion.Player
 {
     // Quarter-view character controller: move / jump / dodge / combo attack / skill.
     // Input abstraction: swap implementation later for Input System without touching gameplay code.
-    public class PlayerController : MonoBehaviour
+    public partial class PlayerController : MonoBehaviour
     {
         public GameState State;
         public Transform WeaponSocket;      // procedural swing pivot (replaced by hero rig later)
@@ -477,11 +477,11 @@ namespace Morion.Player
             return true;
         }
 
+        // Dodge kicks, landings and step puffs at her feet; the ground decides what flies (PlayerController.Dust.cs).
         public void EmitDust(int count)
         {
             DustPuffs += count;
-            var hf = HitFeedback.Instance;
-            if (hf != null) hf.Burst(transform.position + Vector3.up * 0.12f, count, new Color(0.78f, 0.70f, 0.55f, 1f));
+            KickGround(count);
         }
 
         // Death flow: fall-down anim (IsDead) -> respawn at spawn point, full HP/MP, 10% gold lost.
