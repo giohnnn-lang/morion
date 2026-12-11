@@ -30,26 +30,32 @@ namespace Morion.Player
                 results.Add($"HMOTION_LOOKFLY no butterflies shown (live not judged) looks={m.FlyLooks} rule={rule} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
+            // The probe is moved after the butterflies each frame, so when the test looks (after Update) it should sit
+            // exactly where that butterfly was last frame. Comparing with its position now would count a fast,
+            // fleeing butterfly's one-frame step as lag.
             float worst = 0f, travel = 0f, g0 = Time.time, r0 = Time.realtimeSinceStartup;
             Vector3 start = m.FlyProbePos;
-            int f0 = m.FramesApplied;
+            int f0 = m.FramesApplied, judged = 0;
             yield return null;
+            var fly = m.WatchedFly;
+            Vector3 prev = m.WatchedFlyPos;
             while (Time.time - g0 < 0.6f && Time.realtimeSinceStartup - r0 < 3f)
             {
                 yield return null;
-                if (m.WatchedFlyPos == Vector3.zero) break;   // the butterfly went away
-                worst = Mathf.Max(worst, Vector3.Distance(m.FlyProbePos, m.WatchedFlyPos));
+                if (m.WatchedFly == null) break;   // the butterfly went away or she looked away
+                if (m.WatchedFly == fly) { worst = Mathf.Max(worst, Vector3.Distance(m.FlyProbePos, prev)); judged++; }
+                fly = m.WatchedFly; prev = m.WatchedFlyPos;
                 travel = Mathf.Max(travel, Vector3.Distance(start, m.FlyProbePos));
             }
             int frames = m.FramesApplied - f0;
-            if (frames < 5 || m.WatchedFlyPos == Vector3.zero)
+            if (frames < 5 || judged < 5 || m.WatchedFly == null)
             {
-                results.Add($"HMOTION_LOOKFLY butterfly gone or no frames (live not judged) frames={frames} rule={rule} {(rule ? "PASS" : "FAIL")}");
+                results.Add($"HMOTION_LOOKFLY butterfly gone or no frames (live not judged) frames={frames} judged={judged} rule={rule} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
-            bool live = worst < 0.15f && travel > 0.02f;
+            bool live = worst < 0.02f && travel > 0.02f;
             bool ok = rule && live;
-            results.Add($"HMOTION_LOOKFLY probeLag={worst:0.000}m probeTravel={travel:0.00}m looks={m.FlyLooks} rule={rule} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"HMOTION_LOOKFLY probeLag={worst:0.000}m probeTravel={travel:0.00}m judged={judged} looks={m.FlyLooks} rule={rule} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

@@ -82,6 +82,7 @@ namespace Morion.Player
             return true;
         }
         public Vector3 WatchedFlyPos => _flyWatched != null ? _flyWatched.Pos : Vector3.zero;
+        public Butterflies.Fly WatchedFly => _flyWatched;
 
         void OnDestroy() { if (_flyProbe != null) Destroy(_flyProbe.gameObject); }
     }
