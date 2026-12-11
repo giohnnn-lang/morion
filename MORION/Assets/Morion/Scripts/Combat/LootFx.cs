@@ -10,7 +10,7 @@ namespace Morion.Combat
     // bobbing and swaying over a soft rarity-coloured glow with a contact shadow (rare+ also gets a short beam).
     // When she comes near (LootMagnetRadius) or after LootMaxWait it flies into her and vanishes.
     // Tunables: LookProfile.Loot*.
-    public class LootFx : MonoBehaviour
+    public partial class LootFx : MonoBehaviour
     {
         public enum Phase { Waiting, Arc, Rest, Fly }
         public static readonly List<LootFx> Active = new();
@@ -131,6 +131,9 @@ namespace Morion.Combat
             return t;
         }
 
+        partial void Landed();
+        partial void StepFloat(float dt);
+
         void Update() => Step(Time.deltaTime);
 
         // Public so tests can advance the effect deterministically.
@@ -140,10 +143,11 @@ namespace Morion.Combat
             _t += dt;
             if (_t < 0f) { State = Phase.Waiting; return; }
             if (State == Phase.Waiting) State = Phase.Arc;
-            if (State == Phase.Arc && _t >= L.LootArcTime) { State = Phase.Rest; _restT = 0f; }
+            if (State == Phase.Arc && _t >= L.LootArcTime) { State = Phase.Rest; _restT = 0f; Landed(); }
             if (State == Phase.Rest)
             {
                 _restT += dt;
+                StepFloat(dt);
                 bool near = false;
                 if (_target != null)
                 {
@@ -211,7 +215,7 @@ namespace Morion.Combat
             float h = Mathf.Max(0f, pos.y - _land.y);
             float s = _size * Mathf.Lerp(0.9f, 0.5f, Mathf.Clamp01(h / 2f));
             _shadow.position = _land + Vector3.up * 0.02f; _shadow.localScale = new Vector3(s, s * 0.8f, 1f);
-            _shadowInst.SetColor("_BaseColor", new Color(0.15f, 0.1f, 0.08f, 0.45f * shadowA * Mathf.Lerp(1f, 0.4f, Mathf.Clamp01(h / 2f))));
+            _shadowInst.SetColor("_BaseColor", new Color(0.15f, 0.1f, 0.08f, 0.45f * shadowA * WaterShadow() * Mathf.Lerp(1f, 0.4f, Mathf.Clamp01(h / 2f))));
             if (_hasBeam)
             {
                 _beam.localScale = new Vector3(0.55f, L.LootBeamHeight, 1f);
