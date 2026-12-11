@@ -113,6 +113,7 @@ namespace Morion
                 Vector3 d = _player.position - w.M.transform.position; d.y = 0f;
                 bool was = w.Aware;
                 w.Aware = Evaluate(was, d.magnitude, w.M.Data.SightRange, Time.deltaTime, ref w.AwayFor, L);
+                if (w.M.Provoked) { w.Aware = true; w.AwayFor = 0f; }   // struck from afar: it's coming for her
                 if (!was && w.Aware && Time.time - w.LastAlert >= L.AlertCooldown) { w.LastAlert = Time.time; Show(w.M, true, w.Head); }
                 else if (was && !w.Aware) Show(w.M, false, w.Head);
             }
