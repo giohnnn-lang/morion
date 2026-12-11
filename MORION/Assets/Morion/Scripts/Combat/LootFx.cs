@@ -133,6 +133,7 @@ namespace Morion.Combat
 
         partial void Landed();
         partial void StepFloat(float dt);
+        partial void NoteArrived();
 
         void Update() => Step(Time.deltaTime);
 
@@ -159,7 +160,7 @@ namespace Morion.Combat
             if (State == Phase.Fly)
             {
                 _flyT += dt;
-                if (_flyT >= L.LootFlyTime) { Finish(); return; }
+                if (_flyT >= L.LootFlyTime) { NoteArrived(); Finish(); return; }
             }
             Place();
         }
