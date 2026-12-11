@@ -22,32 +22,8 @@ namespace Morion.Camera
             _shakeSeed = Random.Range(0f, 100f);   // each shake takes a different path through the noise
         }
 
-        // Trees and houses standing between the camera and the player are drawn as shadow only.
-        private Renderer[] _occluders;
-
-        void HideOccluders()
-        {
-            if (_occluders == null)
-            {
-                var found = new System.Collections.Generic.List<Renderer>();
-                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
-                    for (var t = r.transform; t != null; t = t.parent)
-                        if (t.name.StartsWith("TreeHD_") || t.name.StartsWith("HouseHD") || t.name.StartsWith("RockHD_") || t.name == "CaveHD") { found.Add(r); break; }
-                _occluders = found.ToArray();
-            }
-            Vector3 head = Target.position + Vector3.up * 0.9f;
-            Vector3 toPlayer = head - transform.position;
-            float reach = toPlayer.magnitude - 0.5f;
-            var ray = new Ray(transform.position, toPlayer.normalized);
-            foreach (var r in _occluders)
-            {
-                if (r == null) continue;
-                var b = r.bounds;
-                b.Expand(-0.15f * Mathf.Min(b.size.x, b.size.z));
-                bool blocks = b.Contains(transform.position) || (b.IntersectRay(ray, out float hit) && hit < reach);
-                r.shadowCastingMode = blocks ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
-            }
-        }
+        // Trees and houses standing between the camera and the player are drawn as shadow only
+        // (QuarterViewCamera.Occlusion.cs: grouped per object, tighter test, hide/show delays).
 
         private Vector3 _focus, _focusVel, _lead, _leadVel, _lastTarget;
         private float _baseFov, _fovKick, _speedFov;
