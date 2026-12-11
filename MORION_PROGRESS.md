@@ -517,6 +517,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속107) — 처치 착지 지면반응 검증 PASS
 - 팁 ceac20b: 빌드 성공, FEEL_CAMERA 1차 FAIL 후 재실행 OVERALL PASS(found=125). DEATHGROUND PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속107) — 회복호흡 빌드 실패로 보류 (CS0246 Relief.Tests)
+- 팁 c3f30c9: 빌드 실패 CS0246(HeroineMotion.Relief.Tests.cs:11). 점프착지 포함 라운드 전체 보류, SHA b869d71 유지.
+
 ## 2026-12-11 (계속106) — 먼지 지면색·FEET 블렌드백 수정·넉백 먼지 검증 PASS
 - 팁 855072e: 빌드 성공, FEET PASS(스킵 프레임 포함 판정), OVERALL PASS(found=124). 3커밋 체리픽한다.
 

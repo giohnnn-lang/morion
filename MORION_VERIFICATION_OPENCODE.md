@@ -488,6 +488,11 @@
 - 판정: 점프착지(9a6c620) 보류, 드롭 흘끗(55db124)만 체리픽 진행. SHA는 b869d71 유지.
 - 체리픽 완료(7c48854), 재검증 OVERALL PASS(found=128).
 
+## Duet POUNCELAND 테스트수정·회복호흡 검증 (팁 c3f30c9, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건:
+  `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Relief.Tests.cs(11,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
+- 판정: 점프착지(9a6c620)+테스트수정(fd843bf)+회복호흡(c3f30c9) 전부 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). Relief.Tests에 `using Morion.Systems;` fix 대기. SHA b869d71 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
