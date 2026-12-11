@@ -18,6 +18,7 @@ namespace Morion.Player
         public float GuardDrop { get; private set; }
         public bool GuardEngaged => Time.time - _guardSeenT <= Profile.GuardLinger;
         [System.NonSerialized] public bool GuardEngagedForTest;
+        [System.NonSerialized] public bool GuardIgnoreSceneForTest;   // self-test: real monsters do not count
 
         // Stance weight wanted now.
         public static float GuardTarget(bool engaged, bool grounded, bool dodging, bool attacking, float speed, HeroineMotionProfile P)
@@ -47,7 +48,7 @@ namespace Morion.Player
             GuardDrop = 0f;
             if (!P.GuardEnabled) { _guardW = 0f; return; }
             _guardScanT -= dt;
-            if (_guardScanT <= 0f) { _guardScanT = 0.3f; ScanGuard(); }
+            if (_guardScanT <= 0f) { _guardScanT = 0.3f; if (!GuardIgnoreSceneForTest) ScanGuard(); }
             if (GuardEngagedForTest) _guardSeenT = Time.time;
             bool dodging = _ctl != null && _ctl.IsDodging;
             bool attacking = StateIs("Slash", "Attack2", "Cast", "Slash_fast", "Attack2_fast", "Cast_fast");
