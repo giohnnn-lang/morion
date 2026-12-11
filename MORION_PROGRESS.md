@@ -339,6 +339,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속63) — L2~L6 검증: L2·L5 통과, L3·L4·L6 보류
 - 팁 e74f241 빌드 성공(CS 수정 커밋 포함)이나 자기테스트 FAIL 3건: LOOK_BLOB·LOOK_GRASS·FEEL_CAMERA. GrassField.LateUpdate에서 "Instancing is not supported" 매 프레임 예외.
 - L2(톤)·L5(댑플)만 선택 체리픽 시도, L3/L4/L6 보류. SHA a902437 유지, 판정 선푸시 완료.
+- L5는 L4 Grass 셰이더 의존으로 체리픽 충돌 → 보류 전환. L2만 체리픽해 재검증 PASS(found=23). L3 블롭·L4 잔디(인스턴싱 예외)·L5·L6(FEEL_CAMERA 회귀 의심) 수정 대기.
 
 ## 2026-12-11 (계속62) — L4 빌드 실패로 보류 (신규 CS 2건 + L2 CS0619 잔존)
 - Duet L4(GPU 잔디) 검증: 빌드 실패. 신규 `GrassField.cs(253,23)` CS0234(Morion.Camera.main)·`GrassField.cs(280,26)` CS0619(SceneHandle) + L2 CS0619 미수정. L2/L3/L4 전부 보류, SHA a902437 유지, 보고서 선푸시 완료.

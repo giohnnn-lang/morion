@@ -86,7 +86,8 @@
   `[MORION-SELFTEST] LOOK_GRASS drawn=0 cells=0/42 cached=8783 onPath=0 offGround=0/40 tris/tuft=25 FAIL`
   `[MORION-SELFTEST] FEEL_CAMERA noiseStep=0.066 range=-0.74..0.73 kickPeak=0.097m along=True rest=0.039m FAIL`
 - L4 런타임 예외: `InvalidOperationException: Instancing is not supported.` 가 GrassField.LateUpdate에서 매 프레임 반복 (로그 49k행 스택). 잔디가 그려지지 않음(drawn=0)과 일치.
-- 판정: L2·L5 통과(체리픽 시도), L3·L4·L6 보류. SHA는 보류가 있어 a902437 유지.
+- 판정: L2·L5 통과(팁 기준), L3·L4·L6 보류. SHA는 보류가 있어 a902437 유지.
+- 체리픽 경과: L5는 MorionGrass.shader(L4 파일) 수정 포함으로 L4 없이 체리픽 충돌(modify/delete) → L5도 L4 수정 전까지 보류. L2+fix만 체리픽(7bdb21a·6f767ce), 재검증 OVERALL PASS(found=23, FEEL_CAMERA rest=0.000 복귀).
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
