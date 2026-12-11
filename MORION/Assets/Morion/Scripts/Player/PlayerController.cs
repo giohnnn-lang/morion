@@ -584,6 +584,7 @@ namespace Morion.Player
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
             HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
+            GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
         }
 
         // Where a swing's blade bites: reach ahead of her, radius, knockback; the finisher (3rd swing) hits wider and harder.
@@ -600,6 +601,7 @@ namespace Morion.Player
             State.CurrentMP -= 10f; _skillCd = 6f; _swingT = 0f;
             HitSphere(transform.position, 3.5f, stats.Attack * 2.2f * (State.CurrentJob?.MeleeDamageMultiplier ?? 1f), "SKILL ");
             GrassField.Wave(transform.position, Morion.UiSkin.Look.GrassWaveSkillBend);
+            GrassField.Clip(transform.position, -1, transform);
             GetComponent<GameLoop>()?.Log("스킬: 별빛 회오리!");
         }
 
