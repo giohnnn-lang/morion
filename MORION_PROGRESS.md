@@ -393,6 +393,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 공개 GDC·공식 자료 스캔: Naughty Dog(애니 프로토타이핑·모션매칭), Insomniac(절차적 월드 3단계), Epic Horde/BuildGraph·EA Frostbite(툴체인 고정·예산 게이트), Capcom RE 엔진(모듈러·하위호환·제작/제품 에셋 분리·자율 플레이 AI QA), Nintendo(Upward Spiral·4인 셀 테스트), 하이브리드 공정 비율.
 - 결과를 `MORION_GOAT_2027_BIBLE.md`로 정리(2027 분기별 로드맵, 툴 판정, AI 활용 규칙). 비공개 내부자료·타사 에셋 복제는 범위 외로 명시.
 
+## 2026-12-11 (계속79) — 이동·UI 라운드: SKILLFX 회귀로 보류, 귀속 확인 중
+- 팁 91cb58d 빌드 성공, BUTTERFLY 통과 복귀. SKILLFX proj=False/lum=0.00 2회 재현으로 전체 보류. eff7a04 이전 3커밋만 체리픽해 귀속을 확인한다.
+
 ## 2026-12-11 (계속77) — L15도 빌드 실패로 보류 (GrassField 선행 수정 필요)
 - 팁 2ffe83f(L15 장비 외형) 빌드 확인: 동일 CS0128/CS1503 잔존(exit 1). 전부 보류 지속, SHA 4458a57 유지.
 

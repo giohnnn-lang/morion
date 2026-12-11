@@ -189,6 +189,13 @@
   `Assets\Morion\Scripts\UI\MonsterBars.Tests.cs(14,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
 - 판정: 팁 전체 보류 (컴파일 불가). 참고로 이전 exe 기준 LOOK_BUTTERFLY outside가 1→2→4로 실행마다 변동 (경계성 플레이키 의심, fix 228960e 포함 팁에서 판정 필요). SHA 4458a57 유지.
 
+## Duet 이동·아이템·UI·장비·입력·효과 라운드 검증 (팁 91cb58d, 판정 선푸시)
+- 빌드 성공(errors=0, GrassField 수정 포함). 자기테스트 OVERALL FAIL (addon found=47), FAIL은 SKILLFX 1건 (2회 재현):
+  `[MORION-SELFTEST] SKILLFX cast=True delayed=True proj=False glow= lum=0.00 trail=False whirl=True delayed2=True fxSeen=True faded=True FAIL`
+- 통과: LOOK_BUTTERFLY PASS(outside=0, fix 반영), MOVE_SMOOTH/MOVE_DODGE/INPUT_BUFFER/EQUIP_LOOK/LOOK_ICONS/LOOK_LOOT/LOOK_LEVELUP/LOOK_MONSTERBAR 전부 PASS. FEEL_CAMERA는 재실행 PASS(플레이키).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: SKILLFX 회귀로 팁 전체 보류. 원인 후보 eff7a04(dash travel, SkillCaster 변경) — 해당 커밋 이전 3개(5e5b282·376a92e·09e8995)만 골라 체리픽해 귀속을 확인한다. SHA 4458a57 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
