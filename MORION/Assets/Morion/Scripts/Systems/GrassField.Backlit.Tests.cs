@@ -37,7 +37,7 @@ namespace Morion.Systems
 
             // what the live view gets right now (printed only: depends on time of day and camera)
             float live = -1f;
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             var lt = RenderSettings.sun;
             if (cam != null && lt != null)
                 live = GrassField.BacklitGlow(-cam.transform.forward, -lt.transform.forward, 1f, L.GrassBacklitStrength, L.GrassBacklitPower);
