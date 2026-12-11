@@ -47,7 +47,8 @@ namespace Morion.Systems
             for (int i = 0; i < _torches.Count; i++)
             {
                 float t = Time.time;
-                float flick = 1f + 0.16f * Mathf.Sin(t * 13f + i * 2.1f) + 0.11f * Mathf.Sin(t * 29f + i * 4.7f);
+                var Lf = Morion.UiSkin.Look;
+                float flick = 1f + Lf.TorchFlickerA * Mathf.Sin(t * 13f + i * 2.1f) + Lf.TorchFlickerB * Mathf.Sin(t * 29f + i * 4.7f);
                 _torches[i].intensity = _torchBase[i] * _torchBoost * flick;
             }
         }
@@ -67,45 +68,69 @@ namespace Morion.Systems
                         _torches.Add(l);
                         _torchBase.Add(l.intensity);
                     }
-            float ang = Time01 * Mathf.PI * 2f;
-            float elev = Mathf.Sin(ang); // -1..1 (0 sunrise, 1 noon-ish peak at .25 handled below via sin curve)
-            float dayFactor = Mathf.Clamp01(elev * 1.7f + 0.12f);
-            float duskBand = 1f - Mathf.Clamp01(Mathf.Abs(elev) * 3.2f); // strongest near horizon
-            var sunCol = new Color(1f, 0.95f, 0.82f);
+            var L = Morion.UiSkin.Look;
+            float elev = Mathf.Sin(Time01 * Mathf.PI * 2f);   // -1..1
+            LookDirector.Bands(Time01, out float dayFactor, out float duskBand);   // same band math as the grade
+            var sunCol = L.SunNoonColor;
             if (_sun != null)
             {
-                float elevDeg = elev * 62f;
-                _sun.transform.rotation = Quaternion.Euler(elevDeg, -30f, 0f);
-                _sun.intensity = 0.10f + dayFactor * 1.08f;
-                var dusk = new Color(1f, 0.58f, 0.30f);
-                var noon = new Color(1f, 0.95f, 0.82f);
-                sunCol = Color.Lerp(noon, dusk, duskBand * 0.75f);
-                if (dayFactor < 0.25f) sunCol = Color.Lerp(new Color(0.45f, 0.55f, 0.85f), sunCol, dayFactor / 0.25f);
+                float elevDeg = elev * L.SunElevationMax;
+                _sun.transform.rotation = Quaternion.Euler(elevDeg, L.SunYaw, 0f);
+                _sun.intensity = L.SunIntensityNight + dayFactor * L.SunIntensityDayAdd;
+                sunCol = Color.Lerp(L.SunNoonColor, L.SunDuskColor, duskBand * L.SunDuskShare);
+                if (dayFactor < 0.25f) sunCol = Color.Lerp(L.SunNightColor, sunCol, dayFactor / 0.25f);
                 _sun.color = sunCol;
             }
-            RenderSettings.fogColor = Color.Lerp(new Color(0.06f, 0.09f, 0.16f), new Color(0.74f, 0.85f, 0.93f), dayFactor);
-            _torchBoost = 0.55f + (1f - dayFactor) * 1.15f;
+            RenderSettings.fogColor = Color.Lerp(L.FogNightColor, L.FogDayColor, dayFactor);
+            _torchBoost = L.TorchBoostDay + (1f - dayFactor) * L.TorchBoostNightAdd;
             for (int i = 0; i < _torches.Count; i++) _torches[i].intensity = _torchBase[i] * _torchBoost;
-            RenderSettings.ambientIntensity = 0.35f + dayFactor * 0.65f;
+            RenderSettings.ambientIntensity = L.AmbientNight + dayFactor * L.AmbientDayAdd;
 
             // Gradient sky (GOAL 14): colors follow the same sun math; stars fade in at night.
-            var sky = RenderSettings.skybox;
+            var sky = RuntimeSky();
             if (sky != null && sky.shader != null && sky.shader.name == "Morion/GradientSky")
             {
-                var zen = Color.Lerp(new Color(0.015f, 0.03f, 0.09f), new Color(0.22f, 0.48f, 0.88f), dayFactor);
-                zen = Color.Lerp(zen, new Color(0.35f, 0.30f, 0.55f), duskBand * 0.35f * dayFactor);
-                var hor = Color.Lerp(new Color(0.05f, 0.08f, 0.16f), new Color(0.74f, 0.85f, 0.95f), dayFactor);
-                hor = Color.Lerp(hor, new Color(1f, 0.55f, 0.25f), duskBand * 0.75f);
-                var gnd = Color.Lerp(new Color(0.05f, 0.07f, 0.10f), new Color(0.45f, 0.55f, 0.40f), dayFactor);
+                var zen = Color.Lerp(L.SkyZenithNight, L.SkyZenithDay, dayFactor);
+                zen = Color.Lerp(zen, L.SkyZenithDusk, duskBand * L.SkyZenithDuskShare * dayFactor);
+                var hor = Color.Lerp(L.SkyHorizonNight, L.SkyHorizonDay, dayFactor);
+                hor = Color.Lerp(hor, L.SkyHorizonDusk, duskBand * L.SkyHorizonDuskShare);
+                var gnd = Color.Lerp(L.SkyGroundNight, L.SkyGroundDay, dayFactor);
                 sky.SetColor("_ZenithColor", zen);
                 sky.SetColor("_HorizonColor", hor);
                 sky.SetColor("_GroundColor", gnd);
-                sky.SetColor("_SunColor", sunCol * (0.25f + dayFactor * 0.95f));
+                sky.SetColor("_SunColor", sunCol * (L.SkySunDiscNight + dayFactor * L.SkySunDiscDayAdd));
                 sky.SetVector("_SunDirection", _sun != null ? -_sun.transform.forward : Vector3.up);
-                sky.SetFloat("_StarFade", Mathf.Clamp01((0.35f - dayFactor) / 0.35f));
+                sky.SetFloat("_StarFade", Mathf.Clamp01((L.SkyStarsBelowDay - dayFactor) / Mathf.Max(0.01f, L.SkyStarsBelowDay)));
             }
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        // The scene's skybox is a material asset; writing the cycle's colours into it in play mode would change
+        // the asset file itself (editor) every frame. Work on a runtime copy instead (made once per skybox).
+        Material _skyAsset, _skyCopy;
+        public Material SkyCopy => _skyCopy;
+        Material RuntimeSky()
+        {
+            var cur = RenderSettings.skybox;
+            if (cur == null) return null;
+            if (cur == _skyCopy) return _skyCopy;
+            if (cur != _skyAsset || _skyCopy == null)
+            {
+                if (_skyCopy != null) Destroy(_skyCopy);
+                _skyAsset = cur;
+                _skyCopy = new Material(cur) { name = cur.name + " (runtime)" };
+            }
+            RenderSettings.skybox = _skyCopy;
+            return _skyCopy;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (_skyCopy != null)
+            {
+                if (RenderSettings.skybox == _skyCopy && _skyAsset != null) RenderSettings.skybox = _skyAsset;
+                Destroy(_skyCopy);
+            }
+        }
     }
 }

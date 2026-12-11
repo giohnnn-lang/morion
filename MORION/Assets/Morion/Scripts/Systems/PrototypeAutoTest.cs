@@ -756,6 +756,7 @@ namespace Morion
             if (assigned)
             {
                 cycle.Apply(0.25f);
+                sky = RenderSettings.skybox;   // the cycle swaps in a runtime copy of the sky material
                 var noonZen = sky.GetColor("_ZenithColor");
                 float noonStars = sky.GetFloat("_StarFade");
                 cycle.Apply(0.75f);
