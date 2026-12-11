@@ -29,7 +29,7 @@ namespace Morion.Player
         {
             var P = Profile;
             if (!P.FlinchEnabled) return;
-            _flinch.Kick(P.FlinchKick * (crit ? P.FlinchCritMultiplier : 1f));
+            _flinch.Kick(P.FlinchKick * (crit ? P.FlinchCritMultiplier : 1f) * _hurtFlinchMul);
             _wind = Mathf.Clamp01(_wind + P.FlinchWind);
         }
 
