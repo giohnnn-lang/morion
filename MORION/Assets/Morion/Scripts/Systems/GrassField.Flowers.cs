@@ -49,6 +49,7 @@ namespace Morion.Systems
                 float yaw = (float)rng.NextDouble() * 360f, hr = (float)rng.NextDouble();
                 if (!InMeadow(x, z, D)) continue;
                 if (PathDistance(new Vector3(x, 0f, z)) < keep) continue;
+                if (WaterPonds.Covers(x, z, D.WaterGrassMargin)) continue;
                 if (!GroundAt(x, z, D, out Vector3 hit)) continue;
                 float h = Mathf.Lerp(D.FlowerHeightMin, D.FlowerHeightMax, hr);
                 list.Add(Matrix4x4.TRS(hit, Quaternion.Euler(0f, yaw, 0f), new Vector3(1f, h, 1f)));
