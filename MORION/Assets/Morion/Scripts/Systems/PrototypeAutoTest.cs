@@ -208,6 +208,11 @@ namespace Morion
             yield return null;
             ShotUI(dir, "codex", 1280, 720);
             codex.Close();
+            var book = SkillBookUI.Ensure();
+            book.Open();
+            yield return null; yield return null;
+            ShotUI(dir, "skillbook", 1280, 720);
+            book.Close();
             var pause = PauseMenu.Ensure();
             pause.TogglePause();
             yield return null;
