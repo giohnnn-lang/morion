@@ -85,6 +85,7 @@
 - 연못 물 L12 적용 완료: 스타일라이즈드 물 셰이더+프로파일(씬 배치 없음). LOOK_WATER PASS 후 체리픽, OVERALL PASS(addon 34종). 듀엣 팁 전 커밋 반영 완료.
 - 나비 L14 적용: 낮 꽃밭 위를 펄럭이며 주인공이 다가가면 도망감. LOOK_BUTTERFLY PASS, 체리픽 완료 (addon 35종).
 - 지역 연출 라운드 적용: 지역명 타이틀, 지역별 앰비언스, 타격 콤보 카운터, 몬스터 경계 표시, 회복 연출, 워프 페이드. REGION/AMBIENCE/COMBO/ALERT/RESTORE/FADE PASS, OVERALL PASS. 새들은 인스턴싱 예외 문제로 보류.
+- 구름·발판정·물하늘·림라이트 적용: 구름 그늘 텍스처 독립화, 서 있을 때만 발판정 측정, 연못 하늘 반영, 몬스터 실루엣 림라이트. RIM/WATERSKY PASS. 구름 폴리지(풀 텍스처 공유)는 테스트 실패로 보류.
 - 보스 인트로·NPC 생활·연못·첨벙 적용: 보스 등장 바/타이틀 카드, 주민 시선·호흡·인사, 마을 서쪽 연못, 물웅덩이 첨벙 연출. BOSSINTRO/WADE PASS, OVERALL PASS.
 - 스킬북·연기·풀밀기·젖은풀·타겟링·퀘스트 포인터·공유 바람·잎사귀 적용: SKILLBOOK/SMOKE/PUSHERS/WETGRASS/TARGETRING/QUESTPOINTER/WIND/LEAFWIND PASS. 구름 폴리지(grass 텍스처 공유)는 테스트 실패로 보류.
 - 잔상·발자국·몬스터 처치·피격 방향·젖은 땅 적용: 회피 잔상, 발자국, 마지막 일격 넉백+먼지 링, 피격 시 밀려남 수정, 비에 젖은 땅 웅덩이. GHOST/WETGROUND/DEATH/HITDIR PASS, OVERALL PASS(addon 78종).

@@ -233,6 +233,7 @@
   `[MORION-SELFTEST] LOOK_WADE ponds=1 in=True shoreDry=True splash=True drops=13 sound=True dry=True ring 0.12->0.67 faded=True capped=True PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 단 Birds 인스턴싱 예외 스팸은 여전히 존재 (이전 보류 지속). 본 라운드 4커밋 체리픽 진행, SHA는 새싹 보류로 4458a57 유지.
+- (갱신) 신규 4커밋 체리픽 완료(a4aa681·83fc977·1bbd05a·deff584). 재검증: LOOK_CLOUDS만 FAIL(보류 사유와 동일), FEEL_CAMERA는 재실행 PASS. found=91.
 - (갱신) 새싹 수정(50841dc) 포함 6커밋 체리픽 완료(0d38122·e27e4cc·bf88b3b·d7e0c60·7f1f85a·3244fb3), 재검증 OVERALL PASS(found=72, 예외 0건). SHA를 b9c1331로 갱신.
 - 체리픽 완료(80cf5b3·ce41de4·861e2dc·225457b), 재검증 OVERALL PASS(found=68).
 
