@@ -156,6 +156,7 @@ namespace Morion.Combat
         {
             Slams++;
             _jelly.Kick(-Profile.BossSlamJellyKick);
+            Morion.Systems.GrassField.Stomp(_pivot != null ? _pivot.position : transform.position, Morion.UiSkin.Look.GrassWaveBossBend, transform);
             var hf = HitFeedback.Instance;
             if (hf == null) return;
             Vector3 c = _pivot != null ? _pivot.position : transform.position;

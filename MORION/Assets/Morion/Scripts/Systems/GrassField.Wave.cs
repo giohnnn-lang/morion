@@ -29,6 +29,14 @@ namespace Morion.Systems
             return true;
         }
 
+        // A ring from something landing at `at` (the heroine's jump, the boss's slam), only where there is grass
+        // under it; the ring starts on the ground point. `self` = the lander, whose colliders are looked through.
+        public static bool Stomp(Vector3 at, float bend, Transform self)
+        {
+            if (bend <= 0f || !OverGrass(at, self, out var ground)) return false;
+            return Wave(ground, bend);
+        }
+
         // Tip bend of the ring from a landing of strength 0..1 (0 below GrassWaveLandMin).
         public static float LandWaveBend(LookProfile D, float land)
         {

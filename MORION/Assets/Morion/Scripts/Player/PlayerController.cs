@@ -271,7 +271,7 @@ namespace Morion.Player
                 EmitDust(MP.LandDustPuffs); ApplyLandingSquash(land); Sfx.PlayLand(land);
                 LastLandStrength = land;
                 float landRing = GrassField.LandWaveBend(Morion.UiSkin.Look, land);
-                if (landRing > 0f && GrassField.OverGrass(transform.position, transform, out var landAt)) GrassField.Wave(landAt, landRing);
+                if (landRing > 0f) GrassField.Stomp(transform.position, landRing, transform);
                 // a real drop nudges the camera down a touch, springing back (QuarterViewCamera.Kick, real time)
                 if (land >= MP.LandCamDipMinStrength && MP.LandCamDip > 0f && _follow != null) { _follow.Kick(Vector3.down, MP.LandCamDip * land); LandCamDips++; }
             }

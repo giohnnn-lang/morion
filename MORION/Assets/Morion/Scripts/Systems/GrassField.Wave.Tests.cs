@@ -55,7 +55,8 @@ namespace Morion.Systems
         }
 
         // LOOK_GRASSWAVELAND: a landing below GrassWaveLandMin sends no ring, a full one sends GrassWaveLandBend;
-        // a weaker ring started while a stronger one is passing is ignored, a stronger one replaces it.
+        // a weaker ring started while a stronger one is passing is ignored, a stronger one replaces it; Stomp()
+        // (landing, boss slam) makes a ring only over grass.
         [AddonSelfTest]
         static IEnumerator LandTest(List<string> results)
         {
@@ -81,8 +82,20 @@ namespace Morion.Systems
             int added = GrassField.Waves - before;
             float t0 = Time.realtimeSinceStartup;
             while (GrassField.WaveBendNow > 0f && Time.realtimeSinceStartup - t0 < L.GrassWaveLife + 3f) yield return null;
-            bool ok = soft && hard && first && weakIgnored && strongerTaken && added == 2;
-            results.Add($"LOOK_GRASSWAVELAND soft={soft} full={full:F2} first={first} weakIgnored={weakIgnored} strongerTaken={strongerTaken} added={added} {(ok ? "PASS" : "FAIL")}");
+
+            // Stomp (landing, boss slam): no ring off the grass, a ring on it
+            int b2 = GrassField.Waves;
+            bool farNo = !GrassField.Stomp(g.Focus + new Vector3(L.GrassRadius + 30f, 0f, 0f), 0.5f, null) && GrassField.Waves == b2;
+            string stomp = "no grass near her (not judged)"; bool stompOk = true;
+            if (GrassField.FindGrassNear(g.Focus, L.GrassRadius - 1f, null, out var spot, out _))
+            {
+                stompOk = GrassField.Stomp(spot, Mathf.Max(0.05f, L.GrassWaveBossBend), null) && GrassField.Waves == b2 + 1;
+                stomp = $"stomp={stompOk}";
+                float t1 = Time.realtimeSinceStartup;
+                while (GrassField.WaveBendNow > 0f && Time.realtimeSinceStartup - t1 < L.GrassWaveLife + 3f) yield return null;
+            }
+            bool ok = soft && hard && first && weakIgnored && strongerTaken && added == 2 && farNo && stompOk;
+            results.Add($"LOOK_GRASSWAVELAND soft={soft} full={full:F2} first={first} weakIgnored={weakIgnored} strongerTaken={strongerTaken} added={added} farNo={farNo} {stomp} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
