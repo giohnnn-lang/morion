@@ -541,5 +541,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속111) — 눈깜빡임·눈동자 홀드 수정 검증 PASS
 - 팁 dc8d304: 빌드 성공, BLINK/SACCADE PASS, OVERALL PASS(found=134). 3커밋 체리픽한다.
 
+## 2026-12-11 (계속111) — GUARD 테스트수정·한숨 검증 PASS
+- 팁 8f319e6: 빌드 성공, GUARD/SIGH PASS, OVERALL PASS(found=136). 3커밋 체리픽한다.
+
 ## 2026-12-11 (계속110) — 눈깜빡임·눈동자 홀드 빌드 실패로 보류
 - 팁 c11674f 검증: 빌드 실패 CS0246(HeroineMotion.Saccade.cs:23 HeroineMotionProfile 미해석). 라운드 전체 보류, SHA 607337b 유지.

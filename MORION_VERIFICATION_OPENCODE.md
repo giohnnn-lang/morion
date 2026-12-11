@@ -532,6 +532,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(46d60de) 완료, 재검증 OVERALL PASS(found=135). SHA를 bef3e3b로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet GUARD 테스트수정·한숨 검증 (팁 8f319e6, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=136).
+  `[MORION-SELFTEST] HMOTION_GUARD standing=280/1813 full=11 drop=4.5cm footErr=0.0cm easedOut=True rule=True PASS`
+  `[MORION-SELFTEST] HMOTION_SIGH fight did not end while standing (live not judged) ended=False speed=0.00 guard=0.15 due=True curve=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 8f319e6으로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
