@@ -102,6 +102,15 @@ namespace Morion.Player
                         if (Time.realtimeSinceStartup - t0 > 0.2f && cc.isGrounded) { landed = true; break; }
                         yield return null;
                     }
+                    // the landing camera dip: right after touch-down the camera kick offset dips below its rest
+                    var cam = Object.FindAnyObjectByType<Morion.Camera.QuarterViewCamera>();
+                    float dipLow = 0f;
+                    if (landed && cam != null)
+                    {
+                        float td = Time.realtimeSinceStartup;
+                        while (Time.realtimeSinceStartup - td < 0.25f) { dipLow = Mathf.Min(dipLow, cam.KickOffset.y); yield return null; }
+                    }
+                    bool dipExpected = landed && cam != null && P.LandCamDip > 0.01f && ctl.LastLandStrength >= P.LandCamDipMinStrength;
                     float grav = -Physics.gravity.y;
                     float want = P.JumpSpeed * P.JumpSpeed / (2f * Mathf.Max(0.1f, grav));
                     float rise = top - y0;
@@ -109,9 +118,10 @@ namespace Morion.Player
                     else
                     {
                         bool stretched = P.JumpTakeoffStretch < 0.5f || tallest < -0.03f;
-                        bool liveOk = went && ctl.Jumps == jumps0 + 1 && !again && landed && rise > want * 0.75f && rise < want * 1.2f && stretched;
+                        bool dipped = !dipExpected || dipLow < -0.005f;
+                        bool liveOk = went && ctl.Jumps == jumps0 + 1 && !again && landed && rise > want * 0.75f && rise < want * 1.2f && stretched && dipped;
                         if (!liveOk) { ok = false; why.Add("live"); }
-                        live = $"went={went} again={again} landed={landed} rise={rise:0.00} want={want:0.00} takeoffStretch={tallest:0.00}";
+                        live = $"went={went} again={again} landed={landed} rise={rise:0.00} want={want:0.00} takeoffStretch={tallest:0.00} land={ctl.LastLandStrength:0.00} camDip={dipLow:0.000}";
                     }
                     if (cc != null) cc.enabled = false;
                     ctl.transform.position = home;

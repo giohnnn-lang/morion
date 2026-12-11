@@ -28,5 +28,9 @@ namespace Morion.Data
         public float LandDustMinFallSpeed = 2f;
         public float LandFullFallSpeed = 8f;
         public int LandDustPuffs = 7;
+        [Tooltip("Landing camera dip (m at full strength) and the landing strength (0..1 of LandFullFallSpeed) it starts at. " +
+                 "0 dip = off (old rule).")]
+        public float LandCamDip = 0.07f;
+        [Range(0f, 1f)] public float LandCamDipMinStrength = 0.35f;
     }
 }
