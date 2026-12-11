@@ -14,7 +14,7 @@ namespace Morion.Systems
         Vector4 _bShadows = new Vector4(1f, 1f, 1f, 0f);
         float _bFogStart, _bFogEnd;
         bool _fogCaptured;
-        int _fogScene = -1;
+        UnityEngine.SceneManagement.Scene _fogScene;
 
         public Vector4 ShadowsValue => _smh != null ? _smh.shadows.value : Vector4.zero;
         public float FogStart => RenderSettings.fogStartDistance;
@@ -26,7 +26,7 @@ namespace Morion.Systems
         {
             _smh = Get<ShadowsMidtonesHighlights>(p);
             _bShadows = _smh.shadows.overrideState ? _smh.shadows.value : new Vector4(1f, 1f, 1f, 0f);
-            int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();   // Scene compares by identity; no handle->int (obsolete in Unity 6.6)
             if (!_fogCaptured || scene != _fogScene)   // capture the scene's own fog once per scene
             {
                 _fogScene = scene;
