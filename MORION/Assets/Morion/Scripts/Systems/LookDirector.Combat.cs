@@ -18,6 +18,14 @@ namespace Morion.Systems
         public float ChromaticIntensity => _chroma != null ? _chroma.intensity.value : 0f;
         public float HurtPulse => _hurt;
         public float LowHpAmount => _low;
+        public int HeartBeats { get; private set; }   // heartbeat sounds played (tests)
+
+        // Did a phase going prev -> now (each 0..1, wrapping) pass `at`?
+        public static bool PhaseCrossed(float prev, float now, float at)
+        {
+            if (now >= prev) return prev < at && now >= at;
+            return prev < at || now >= at;   // wrapped past 1
+        }
         [System.NonSerialized] public float? LowHpFractionOverride;   // self-tests: pretend the heroine is at this HP fraction
 
         partial void BindCombat(VolumeProfile p)
@@ -69,7 +77,14 @@ namespace Morion.Systems
             float frac = PlayerHpFraction();
             float lowTarget = D.LowHpEnabled && frac < D.LowHpThreshold ? 1f - frac / D.LowHpThreshold : 0f;
             _low = Mathf.MoveTowards(_low, Mathf.Clamp01(lowTarget), dt * 1.5f);
+            float prevPhase = _beatPhase;
             _beatPhase = Mathf.Repeat(_beatPhase + dt * D.LowHpBeatHz, 1f);
+            var S = Sfx.Profile;
+            if (S != null && S.HeartbeatEnabled && _low > S.HeartbeatMinLow && dt > 0f && PhaseCrossed(prevPhase, _beatPhase, S.HeartbeatPhase))
+            {
+                Sfx.PlayHeart(_low);
+                HeartBeats++;
+            }
 
             // Heartbeat: a quick double thump (lub-dub), then rest.
             float b1 = Mathf.Exp(-Mathf.Pow((_beatPhase - 0.08f) / 0.05f, 2f));

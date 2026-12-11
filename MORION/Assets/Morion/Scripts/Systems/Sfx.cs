@@ -200,6 +200,14 @@ namespace Morion.Systems
                 float plop = Sin(Mathf.Lerp(150f, 260f, t / 0.1f), t) * Dec(t, 0.024f);
                 return plop * 0.8f + blobBody(t) * Dec(t, 0.03f) * 0.9f;
             });
+            // heartbeat: two soft low thumps (lub-dub) 0.15 s apart, like the low-HP vignette's pulse
+            Make("heart", 0.42f, t =>
+            {
+                float lub = Sin(Mathf.Lerp(70f, 48f, Mathf.Clamp01(t / 0.12f)), t) * Dec(t, 0.035f);
+                float t2 = t - 0.15f;
+                float dub = t2 > 0f ? Sin(Mathf.Lerp(64f, 44f, Mathf.Clamp01(t2 / 0.12f)), t2) * Dec(t2, 0.04f) * 0.6f : 0f;
+                return (lub + dub) * 0.9f;
+            });
             var landTail = LowNoise(1200f);
             Make("land", 0.18f, t =>
             {
@@ -472,6 +480,7 @@ namespace Morion.Systems
         // frac: how far toward the goal this kill brought the quest (0..1); the tick rises with it.
         public static void PlayQuestTick(float frac) => Play("quest_tick", Profile.QuestTick, 1f + Mathf.Clamp01(frac) * Mathf.Max(0f, Profile.QuestTickRise));
         public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
+        public static void PlayHeart(float level) { if (Profile.HeartbeatEnabled) Play("heart", Profile.Heartbeat * Mathf.Clamp01(level)); }
         public static void PlayClear() { if (Profile.BgmClearEnabled) Play("clear", Profile.BgmClear); }
         public static void PlayEquip() => Play("equip", Profile.Equip);
         public static void PlayAlert() => Play("alert", Profile.Alert);
