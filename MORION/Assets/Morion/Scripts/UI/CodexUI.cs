@@ -111,35 +111,24 @@ namespace Morion
         void Build()
         {
             if (_panel != null) return;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null) { try { font = Font.CreateDynamicFontFromOSFont("Arial", 20); } catch { } }
-
-            _panel = new GameObject("CodexPanel", typeof(RectTransform), typeof(Image));
-            _panel.transform.SetParent(transform, false);
-            var rt = (RectTransform)_panel.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(640f, 460f);
-            rt.anchoredPosition = Vector2.zero;
-            _panel.GetComponent<Image>().color = new Color(0.10f, 0.09f, 0.16f, 0.94f);
-
-            _title = MakeText("Title", _panel.transform, font, new Vector2(28, -18), new Vector2(584, 38), 24, TextAnchor.UpperLeft);
-            _body = MakeText("Body", _panel.transform, font, new Vector2(28, -70), new Vector2(584, 320), 19, TextAnchor.UpperLeft);
-            _footer = MakeText("Footer", _panel.transform, font, new Vector2(28, -420), new Vector2(584, 28), 15, TextAnchor.LowerLeft);
+            // Same construction as ShopUI (IconSlot.Rect sets pivot=anchor, which top-left layout needs).
+            var p = IconSlot.Rect("Panel", transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640, 460));
+            p.pivot = new Vector2(0.5f, 0.5f); p.anchoredPosition = Vector2.zero;
+            _panel = p.gameObject;
+            _panel.AddComponent<Image>().color = new Color(0.10f, 0.09f, 0.16f, 0.94f);
+            var tl = new Vector2(0, 1);
+            _title = MakeText("Title", p, tl, new Vector2(28, -18), new Vector2(584, 38), 24, TextAnchor.UpperLeft);
+            _body = MakeText("Body", p, tl, new Vector2(28, -70), new Vector2(584, 320), 19, TextAnchor.UpperLeft);
+            _footer = MakeText("Footer", p, tl, new Vector2(28, -420), new Vector2(584, 28), 15, TextAnchor.LowerLeft);
             _panel.SetActive(false);
         }
 
-        static Text MakeText(string name, Transform parent, Font font, Vector2 pos, Vector2 size, int fontSize, TextAnchor anchor)
+        static Text MakeText(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, TextAnchor align)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var t = go.GetComponent<Text>();
-            t.text = ""; t.font = font; t.fontSize = fontSize; t.color = Color.white;
-            t.supportRichText = true; t.alignment = anchor;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate;
-            var r = (RectTransform)go.transform;
-            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
-            r.sizeDelta = size;
-            r.anchoredPosition = pos;
+            var r = IconSlot.Rect(name, parent, anchor, pos, size);
+            var t = IconSlot.Label("Text", r, fontSize, align, Vector2.zero, Vector2.one);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
             return t;
         }
     }

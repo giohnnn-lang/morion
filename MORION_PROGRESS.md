@@ -236,3 +236,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - GameState.KillCounts(종별 처치 수) + RecordKill/GetKills/TotalKills, GameLoop 처치 시 기록, 세이브 v3(KillMonsterIds/KillCounts) 왕복·구세이브 마이그레이션.
 - CodexUI(C키): 씬 MonsterAI 데이터에서 종 4종 자동 수집(XP 순), 발견 종은 이름·처치수·XP·골드, 미발견은 ???. 열려 있으면 MenuState가 게임 입력을 차단, Esc 닫기 시 Pause 동시 토글 방지(LastCloseFrame).
 - 자기테스트 CODEX 추가(기록·패널 내용·입력차단·세이브·닫기) PASS, ENHANCE 포함 전체 OVERALL PASS, 빌드 246MB.
+
+## 2026-12-11 (계속41) — GOAL 13 완료: 궁수·강화·도감 (COMPLETED)
+- 궁수 직업(Lv.3), 장비 강화(+0~+10, 실패 파괴 없음, 세이브 v3), 몬스터 도감(C키, 종별 처치 기록) 구현·검증 완료.
+- 캡처 검수: Preview_inventory_enhance.png / Preview_codex.png (도감 패널 레이아웃 버그 1건 수정).
+- 최종 빌드 246MB, 자기테스트 35항목 OVERALL PASS. 문서 정합성 정리(TASKS/MASTER_PLAN 상태 갱신).
