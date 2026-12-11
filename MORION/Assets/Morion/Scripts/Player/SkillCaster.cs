@@ -20,7 +20,7 @@ namespace Morion
         private Animator _animator;
         private readonly Dictionary<string, float> _cdEnd = new();
 
-        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public Color Col; public bool Crit; }
+        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public float Born; public Color Col; public bool Crit; }
         class Fx { public Transform T; public float End; public float Life; public Vector3 From; public Vector3 To; public Material Mat; public Color Base; public bool Pulse; }
         class Pending { public float At; public System.Action Act; }
         private readonly List<Proj> _projs = new();
@@ -302,6 +302,14 @@ namespace Morion
             }
         }
 
+        // What the last projectile looked like when it was made: a point-blank shot can hit and vanish in the
+        // frame it spawns, so checks read these instead of hoping to catch the object in the scene.
+        public int ProjectilesSpawned { get; private set; }
+        public int PointBlankHits { get; private set; }
+        public string LastProjShader { get; private set; } = "";
+        public float LastProjLum { get; private set; }
+        public bool LastProjTrail { get; private set; }
+
         void SpawnProjectile(Vector3 dir, float dmg, bool crit, SkillData s)
         {
             // Glowing comet: stretched HDR core + halo + fading trail, aligned to velocity.
@@ -331,7 +339,18 @@ namespace Morion
             trail.material = TrailMat(s.EffectColor);
             trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             float speed = 18f;
-            _projs.Add(new Proj { T = go.transform, Vel = dir.normalized * speed, Dmg = dmg, LifeEnd = Time.time + s.Range / speed, Col = s.EffectColor, Crit = crit });
+            ProjectilesSpawned++;
+            LastProjTrail = trail != null;
+            LastProjShader = ""; LastProjLum = 0f;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var m = r.sharedMaterial;
+                if (m == null || m.shader == null || !m.HasProperty("_BaseColor")) continue;
+                var c = m.GetColor("_BaseColor");
+                float lum = Mathf.Max(c.r, c.g, c.b);
+                if (lum > LastProjLum) { LastProjLum = lum; LastProjShader = m.shader.name; }
+            }
+            _projs.Add(new Proj { T = go.transform, Vel = dir.normalized * speed, Dmg = dmg, LifeEnd = Time.time + s.Range / speed, Born = Time.time, Col = s.EffectColor, Crit = crit });
         }
 
         void UpdateProjectiles()
@@ -353,7 +372,11 @@ namespace Morion
                         dead = true; break;
                     }
                 }
-                if (dead) { Destroy(p.T.gameObject); _projs.RemoveAt(i); }
+                if (dead)
+                {
+                    if (Time.time - p.Born < 0.02f) PointBlankHits++;
+                    Destroy(p.T.gameObject); _projs.RemoveAt(i);
+                }
             }
         }
 

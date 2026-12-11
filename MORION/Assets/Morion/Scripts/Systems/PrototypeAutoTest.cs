@@ -656,6 +656,7 @@ namespace Morion
             // Fireball as mage: cast starts anim/cooldown now, projectile only after wind-up.
             st.Level = 5; st.CurrentJob = mage; st.CurrentMP = st.ComputeStats().MaxMP;
             int proj0 = ProjCount();
+            int spawned0 = caster.ProjectilesSpawned, blank0 = caster.PointBlankHits;
             bool cast = fireball != null && caster.TryCast(fireball);
             bool delayed = cast && ProjCount() == proj0 && caster.PendingCount == 1;
             bool seenProj = false; string projShader = ""; float projLum = 0f; bool hasTrail = false;
@@ -680,8 +681,14 @@ namespace Morion
                         }
                         break;
                     }
+                // a point-blank shot hits and is gone in its spawn frame: judge it by what it looked like when made
+                if (!seenProj && caster.ProjectilesSpawned > spawned0)
+                {
+                    seenProj = true; projShader = caster.LastProjShader; projLum = caster.LastProjLum; hasTrail = caster.LastProjTrail;
+                }
                 yield return null;
             }
+            int pending = caster.PendingCount; bool pointBlank = caster.PointBlankHits > blank0;
             bool glowOk = projShader.Contains("Unlit") && projLum > 1.2f && hasTrail;
             // Whirlwind flash: appears after wind-up, then fades away (count returns to baseline).
             st.CurrentJob = sword; st.CurrentMP = st.ComputeStats().MaxMP;
@@ -700,7 +707,7 @@ namespace Morion
             bool faded = FxCount() == fx0;
             st.CurrentJob = sword; // leave the player as a swordfighter for later tests
             bool ok = cast && delayed && seenProj && glowOk && cast2 && delayed2 && seenFx && faded;
-            results.Add($"SKILLFX cast={cast} delayed={delayed} proj={seenProj} glow={projShader} lum={projLum:F2} trail={hasTrail} whirl={cast2} delayed2={delayed2} fxSeen={seenFx} faded={faded} {Verdict(ok)}");
+            results.Add($"SKILLFX cast={cast} delayed={delayed} pending={pending} ts={Time.timeScale:F2} pointBlank={pointBlank} proj={seenProj} glow={projShader} lum={projLum:F2} trail={hasTrail} whirl={cast2} delayed2={delayed2} fxSeen={seenFx} faded={faded} {Verdict(ok)}");
         }
 
         // GOAL 14 wind: grass/bush/tree materials use Morion/WindLit with sway params + textures intact.
