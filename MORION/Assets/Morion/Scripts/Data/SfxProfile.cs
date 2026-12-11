@@ -47,6 +47,10 @@ namespace Morion.Data
         public float OrbPitchStep = 0.035f;
         public float OrbPitchMax = 1.4f;
         public float OrbMinGap = 0.04f;
+        [Tooltip("Quest: soft tick on each counted kill (pitch climbs toward the goal by up to QuestTickRise), and the chime for goal reached / quest complete.")]
+        public float QuestTick = 0.22f;
+        public float QuestTickRise = 0.25f;
+        public float QuestChime = 0.45f;
 
         public static SfxProfile LoadOrDefault()
         {
