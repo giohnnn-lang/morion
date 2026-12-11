@@ -43,7 +43,8 @@ namespace Morion.Systems
             yield return null;
 
             bool ok = shaderOk && up && built && onGround && inside && outside;
-            results.Add($"LOOK_WATER shader={(shaderOk ? "ok" : "missing")} up={up} built={built} lift={gap:F2} covers in={inside} out={!outside} live={w.PondCount} {(ok ? "PASS" : "FAIL")}");
+            string sh = w.Material == null ? "noMaterial" : w.Material.shader == null ? "noShader" : $"{w.Material.shader.name}/{(w.Material.shader.isSupported ? "supported" : "unsupported")}";
+            results.Add($"LOOK_WATER shader={(shaderOk ? "ok" : "BAD " + sh)} up={up} built={built} lift={gap:F2} covers in={inside} out={!outside} live={w.PondCount} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

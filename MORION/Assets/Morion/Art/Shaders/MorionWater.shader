@@ -96,24 +96,26 @@ Shader "Morion/Water"
                 float3 n = normalize(float3(-(hx - h0) / e * _RippleStrength, 1.0, -(hz - h0) / e * _RippleStrength));
 
                 // painted depth gradient: deep centre -> mid -> pale shore
-                half3 col = r < _MidAt ? lerp(_Deep.rgb, _Mid.rgb, smoothstep(0.0, _MidAt, r))
-                                       : lerp(_Mid.rgb, _Shallow.rgb, smoothstep(_MidAt, 1.0, r));
+                float midAt = clamp(_MidAt, 0.01, 0.99);
+                half3 inner = lerp(_Deep.rgb, _Mid.rgb, smoothstep(0.0, midAt, r));
+                half3 outer = lerp(_Mid.rgb, _Shallow.rgb, smoothstep(midAt, 1.0, r));
+                half3 col = lerp(inner, outer, step(midAt, r));
                 col *= 0.94 + 0.12 * h0;                  // a little life in the colour
 
-                float3 V = normalize(GetWorldSpaceViewDir(i.positionWS));
+                float3 V = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half fres = pow(1.0 - saturate(dot(n, V)), 3.0) * _Fresnel;
                 col = lerp(col, _Sky.rgb, fres);
 
-                Light L = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half sh = lerp(1.0, L.shadowAttenuation, _ShadowStrength);
-                col *= lerp(0.55, 1.0, saturate(L.color.r * 0.6 + L.color.g * 0.4)) * sh;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                half sh = lerp(1.0, sun.shadowAttenuation, _ShadowStrength);
+                col *= lerp(0.55, 1.0, saturate(sun.color.r * 0.6 + sun.color.g * 0.4)) * sh;
 
                 // sun glint + twinkling sparkles where the ripples catch the light
-                float3 H = normalize(L.direction + V);
+                float3 H = normalize(sun.direction + V);
                 half spec = pow(saturate(dot(n, H)), _GlintPower) * _Glint;
                 float tw = vnoise(i.positionWS.xz * 6.0 + _Time.y * 1.7);
                 half sparkle = smoothstep(1.0 - _Sparkle * 0.25, 1.0, tw) * pow(saturate(dot(n, H)), 24.0) * _Glint;
-                col += (spec + sparkle) * L.color * sh;
+                col += (spec + sparkle) * sun.color * sh;
 
                 // slow foam ring a little inside the shore
                 float ring = abs(r - (1.0 - _FoamWidth * (1.2 + 0.5 * sin(_Time.y * _FoamSpeed + h0 * 4.0))));
