@@ -24,7 +24,10 @@ namespace Morion.Player
             Vector3 home = ctl.transform.position; Quaternion homeRot = ctl.transform.rotation;
             var grass = GrassField.Instance; grass?.ResetGrowStats();
 
-            float maxV = 0f, maxCamV = 0f, worstCamStep = 0f; int frames = 0, jumps = 0;
+            float maxV = 0f, maxCamV = 0f, worstCamStep = 0f; int frames = 0, jumps = 0, knocked = 0;
+            // a monster's bite slides her back (knockback) faster than she walks: those frames are not "teleports"
+            // (PC: maxV=5.4 jumps=19 once, rerun PASS), so they are counted apart
+            var body = ctl.GetComponent<Morion.Combat.Combatant>();
             Vector3 last = ctl.transform.position, lastCam = cam.transform.position;
             ctl.VirtualMoveDir = new Vector3(0f, 0f, 1f); ctl.VirtualSprint = false; ctl.VirtualMoveActive = true;
             float t0 = Time.realtimeSinceStartup;
@@ -36,7 +39,9 @@ namespace Morion.Player
                 Vector3 d = p - last; d.y = 0f;
                 float v = d.magnitude / dt, cv = (c - lastCam).magnitude;
                 maxV = Mathf.Max(maxV, v); maxCamV = Mathf.Max(maxCamV, cv / dt); worstCamStep = Mathf.Max(worstCamStep, cv);
-                if (v > speed * 1.5f * 1.15f + 0.5f) jumps++;
+                bool sliding = body != null && body.KnockVelocity.sqrMagnitude > 0.25f;
+                if (sliding) knocked++;
+                else if (v > speed * 1.5f * 1.15f + 0.5f) jumps++;
                 last = p; lastCam = c; frames++;
             }
             ctl.VirtualMoveActive = false; ctl.VirtualMoveDir = Vector3.zero;
@@ -54,7 +59,7 @@ namespace Morion.Player
 
             bool camOk = worstCamStep < 0.6f;
             bool ok = jumps == 0 && camOk && growMax <= growCap && walked > 0.3f;
-            results.Add($"MOVE_SMOOTH frames={frames} walked={walked:0.0}m maxV={maxV:0.0}/{speed * 1.5f:0.0} jumps={jumps} camStepMax={worstCamStep:0.00}m grassMsMax={growMax:0.0}/{growCap:0.0} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"MOVE_SMOOTH frames={frames} walked={walked:0.0}m maxV={maxV:0.0}/{speed * 1.5f:0.0} jumps={jumps}{(knocked > 0 ? $" (knocked back {knocked} frames, not counted)" : "")} camStepMax={worstCamStep:0.00}m grassMsMax={growMax:0.0}/{growCap:0.0} {(ok ? "PASS" : "FAIL")}");
         }
 
         // MOVE_DODGE: Space dodge starts fast and eases down to run speed with no frame where the speed collapses

@@ -102,6 +102,14 @@ namespace Morion.Combat
             }
         }
 
+        // Monsters move without gravity, so their controller never reports isGrounded (PC: COMBAT_KNOCK "not
+        // grounded"); a short ray down from inside the body finds the ground (a ray ignores the collider it starts in).
+        public bool OnGround()
+        {
+            if (_cc != null && _cc.isGrounded) return true;
+            return Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 1.0f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
         // Speed left after dt of slide (also used by the self-test).
         public static float KnockSpeedAfter(Morion.Data.HitFeelData F, float speed, float dt) =>
             speed * Mathf.Exp(-Mathf.Max(0.1f, F.KnockDecay) * Mathf.Max(0f, dt));
@@ -115,7 +123,7 @@ namespace Morion.Combat
                 float dt = Time.deltaTime;
                 if (_cc != null) _cc.Move(_knockVelocity * dt);
                 float sp = _knockVelocity.magnitude;
-                if (F.KnockDustEnabled && sp > F.KnockDustMinSpeed && !IsDead && _cc != null && _cc.enabled && _cc.isGrounded)
+                if (F.KnockDustEnabled && sp > F.KnockDustMinSpeed && !IsDead && _cc != null && _cc.enabled && OnGround())
                 {
                     _dustT -= dt;
                     if (_dustT <= 0f)
