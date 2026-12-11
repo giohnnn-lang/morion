@@ -60,6 +60,7 @@ namespace Morion.Player
         partial void StepSwing(float dt);
         partial void StepWeary(float dt);          // before the breath: low HP raises the wind floor
         partial void StepBreath(float dt);
+        partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
         partial void StepLegIK(float dt);          // last: plants feet after everything moved the hip
@@ -155,6 +156,7 @@ namespace Morion.Player
                 StepSwing(dt);
                 StepWeary(dt);
                 StepBreath(dt);
+                StepCatch(dt);
                 StepHitReact(dt);
                 StepLook(dt);
                 StepLegIK(dt);
