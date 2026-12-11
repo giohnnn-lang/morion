@@ -186,6 +186,20 @@ namespace Morion.Systems
                 float bloop = Sin(Mathf.Lerp(320f, 140f, t / 0.14f), t) * Dec(t, 0.03f);
                 return bloop * 0.6f + squishBody(t) * Dec(t, 0.04f) * 1.2f * (1f + 0.3f * Sin(38f, t));
             });
+            // Creature paw pad: a muffled low thump with a short brush of dull noise (softer and rounder than her boot).
+            var pawBrush = AirNoise(t => 1300f, 380f);
+            Make("paw", 0.09f, t =>
+            {
+                float pad = Sin(Mathf.Lerp(88f, 52f, t / 0.09f), t) * Dec(t, 0.022f);
+                return pad + pawBrush(t) * Dec(t, 0.018f) * 0.9f;
+            });
+            // Blob (squishy creatures landing): a short rising plop over a little wet noise.
+            var blobBody = LowNoise(700f);
+            Make("blob", 0.1f, t =>
+            {
+                float plop = Sin(Mathf.Lerp(150f, 260f, t / 0.1f), t) * Dec(t, 0.024f);
+                return plop * 0.8f + blobBody(t) * Dec(t, 0.03f) * 0.9f;
+            });
             var landTail = LowNoise(1200f);
             Make("land", 0.18f, t =>
             {
@@ -396,6 +410,43 @@ namespace Morion.Systems
             LastStepSurface = surface;
             Play(StepClip(surface), (run ? P.StepRun : P.Step) * level, pitch);
         }
+
+        // Creature footfalls (MonsterBounce touchdowns). A soft paw pad, or a wet blob for squishy species, with
+        // its own gap so they never hold back her steps; quieter the farther the creature is from her.
+        static float _lastCreatureStep = -1f;
+        public static int CreatureSteps { get; private set; }
+        public static string LastCreatureStepClip { get; private set; } = "";
+        public static float LastCreatureStepVolume { get; private set; }
+
+        // 1 within `near` metres, 0 from `far` on, smooth in between.
+        public static float CreatureStepFalloff(float distance, float near, float far)
+        {
+            if (far <= near) return distance <= near ? 1f : 0f;
+            float k = Mathf.Clamp01((distance - near) / (far - near));
+            return 1f - k * k * (3f - 2f * k);
+        }
+
+        // `distance` = metres from the heroine (negative = unknown: full level). Returns whether a sound started.
+        public static bool PlayCreatureStep(StepSurface surface, bool squishy, float distance, float pitch = 1f, float level = 1f)
+        {
+            var P = Profile;
+            if (!P.CreatureStepsEnabled) return false;
+            float now = Time.unscaledTime;
+            if (now - _lastCreatureStep < P.CreatureStepMinGap) return false;
+            float fall = distance < 0f ? 1f : CreatureStepFalloff(distance, P.CreatureStepNear, P.CreatureStepFar);
+            float v = P.CreatureStep * fall * Mathf.Clamp01(level)
+                    * (squishy ? P.CreatureStepBlobMix : surface == StepSurface.Stone ? P.StepStoneVolume : surface == StepSurface.Wood ? P.StepWoodVolume : 1f);
+            if (v <= 0.001f) return false;
+            _lastCreatureStep = now;
+            float sp = squishy ? 1f : surface == StepSurface.Stone ? P.CreatureStepStonePitch : surface == StepSurface.Wood ? P.CreatureStepWoodPitch : 1f;
+            LastCreatureStepClip = squishy ? "blob" : "paw";
+            LastCreatureStepVolume = v;
+            CreatureSteps++;
+            Play(LastCreatureStepClip, v, pitch * sp);
+            return true;
+        }
+
+        public static void ResetCreatureStepGapForTest() => _lastCreatureStep = -1f;
 
         static float _lastOrb = -1f, _orbPitch = 1f;
         public static void PlayOrb()
