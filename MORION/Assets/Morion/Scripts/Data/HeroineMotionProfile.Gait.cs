@@ -28,6 +28,12 @@ namespace Morion.Data
         public float AccelLeanMaxBack = 5f;
         public float AccelLeanHz = 2.2f;
         [Range(0f, 1f)] public float AccelLeanDamping = 0.5f;
+        [Tooltip("Acceleration for the lean is measured from position samples this far apart (s), so tiny collider jitter at high frame rates does not read as big accelerations.")]
+        public float AccelLeanSampleInterval = 1f / 30f;
+        [Tooltip("Accelerations below this (m/s^2) count as none, so standing still or cruising does not wobble the spine.")]
+        public float AccelLeanDeadZone = 0.6f;
+        [Tooltip("Smoothing of the measured acceleration before it drives the lean (1/s).")]
+        public float AccelLeanSmoothing = 12f;
         [Tooltip("Upper body twists into a turn: deg per deg/s of turn rate, and its limit.")]
         public float TurnTwistPerDegS = 0.035f;
         public float TurnTwistMax = 10f;

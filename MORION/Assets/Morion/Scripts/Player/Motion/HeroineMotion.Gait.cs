@@ -16,9 +16,14 @@ namespace Morion.Player
         bool _gaitMoving, _gaitRun;
         Spring _accelLean;
         float _twist;
+        // Lean's own acceleration estimate: fixed-interval position samples + dead zone (frame-rate independent).
+        Vector3 _leanPrevPos, _leanVel;
+        float _leanSampleT, _leanAccelRaw, _leanAccel;
+        bool _leanHasSample;
 
         public bool GaitRunMode => _gaitRun;
         public float AccelLeanDeg => _accelLean.Value;
+        public float LeanAccel => _leanAccel;
         public int PhaseMatchedSwitches { get; private set; }
 
         partial void AwakeGait() { }
@@ -62,11 +67,35 @@ namespace Morion.Player
             handled = true;
         }
 
+        // Forward acceleration from root positions sampled every AccelLeanSampleInterval. The host's per-frame
+        // estimate divides each frame's position change by a tiny dt, so at high frame rates sub-millimetre
+        // collider jitter can read as several m/s^2 and push the lean around (likely behind HMOTION_GAIT lean=False).
+        float LeanAccelSample(float dt, HeroineMotionProfile P)
+        {
+            Vector3 p = _root.position;
+            if (!_leanHasSample) { _leanPrevPos = p; _leanVel = Vector3.zero; _leanSampleT = 0f; _leanHasSample = true; }
+            _leanSampleT += dt;
+            float interval = Mathf.Max(0.005f, P.AccelLeanSampleInterval);
+            if (_leanSampleT >= interval)
+            {
+                Vector3 v = (p - _leanPrevPos) / _leanSampleT;
+                v.y = 0f;
+                float a;
+                if (v.magnitude > 30f) { v = Vector3.zero; a = 0f; }                  // respawn teleport
+                else a = Vector3.Dot(v - _leanVel, Fwd) / _leanSampleT;
+                _leanAccelRaw = Mathf.Abs(a) < P.AccelLeanDeadZone ? 0f : a;
+                _leanVel = v; _leanPrevPos = p; _leanSampleT = 0f;
+            }
+            _leanAccel = Mathf.Lerp(_leanAccel, _leanAccelRaw, 1f - Mathf.Exp(-dt * Mathf.Max(0.1f, P.AccelLeanSmoothing)));
+            return _leanAccel;
+        }
+
         partial void StepGaitLean(float dt)
         {
             var P = Profile;
             if (!P.GaitLeanEnabled || _spine1 == null) return;
-            float target = _grounded ? Mathf.Clamp(_accelFwd * P.AccelLeanDegPerMS2, -P.AccelLeanMaxBack, P.AccelLeanMaxForward) : 0f;
+            float accel = LeanAccelSample(dt, P);
+            float target = _grounded ? Mathf.Clamp(accel * P.AccelLeanDegPerMS2, -P.AccelLeanMaxBack, P.AccelLeanMaxForward) : 0f;
             if (_ctl != null && _ctl.IsDodging) target = 0f;
             float lean = _accelLean.Step(target, P.AccelLeanHz, P.AccelLeanDamping, dt);
             float twistTarget = Mathf.Clamp(_yawRate * P.TurnTwistPerDegS, -P.TurnTwistMax, P.TurnTwistMax);
