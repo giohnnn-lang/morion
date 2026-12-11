@@ -1,0 +1,57 @@
+using UnityEngine;
+using Morion.Data;
+
+namespace Morion.Systems
+{
+    // A ring of wind through the grass from a big swing. Wave() marks where and how hard; every frame the ring's
+    // radius and strength go to the shader as _MorionGrassWave (xyz centre, w = ring radius) and
+    // _MorionGrassWaveK (x = bend at the tip in m, y = band width in m; 0 = no ring). The ring spreads at
+    // GrassWaveSpeed and fades out over GrassWaveLife. It runs on scaled time, so a hit-stop holds it too.
+    public partial class GrassField
+    {
+        static readonly int WaveId = Shader.PropertyToID("_MorionGrassWave");
+        static readonly int WaveKId = Shader.PropertyToID("_MorionGrassWaveK");
+        static Vector3 _waveAt;
+        static float _waveAge = -1f, _waveBend;
+
+        public static int Waves { get; private set; }
+        public static float WaveRadius { get; private set; }
+        public static float WaveBendNow { get; private set; }
+
+        // Start a ring at `at`; `bend` is the tip bend in m (the profile's GrassWaveBend or GrassWaveSkillBend).
+        public static void Wave(Vector3 at, float bend)
+        {
+            if (bend <= 0f) return;
+            _waveAt = at; _waveAge = 0f; _waveBend = bend;
+            Waves++;
+        }
+
+        // Ring radius and strength (0..1) at `age` seconds; false once it is over.
+        public static bool WaveRing(float age, float life, float speed, float start, out float radius, out float fade)
+        {
+            radius = 0f; fade = 0f;
+            if (age < 0f || life <= 0f || age >= life) return false;
+            float t = age / life;
+            radius = Mathf.Max(0f, start) + Mathf.Max(0f, speed) * age;
+            fade = (1f - t) * (1f - t);
+            return true;
+        }
+
+        partial void PushWave(LookProfile D)
+        {
+            WaveRadius = 0f; WaveBendNow = 0f;
+            if (_waveAge >= 0f)
+            {
+                if (D.GrassWaveEnabled && WaveRing(_waveAge, D.GrassWaveLife, D.GrassWaveSpeed, D.GrassWaveStartRadius, out float r, out float fade))
+                {
+                    WaveRadius = r;
+                    WaveBendNow = _waveBend * fade;
+                    _waveAge += Time.deltaTime;
+                }
+                else _waveAge = -1f;
+            }
+            Shader.SetGlobalVector(WaveId, new Vector4(_waveAt.x, _waveAt.y, _waveAt.z, WaveRadius));
+            Shader.SetGlobalVector(WaveKId, new Vector4(WaveBendNow, Mathf.Max(0.05f, D.GrassWaveWidth), 0f, 0f));
+        }
+    }
+}
