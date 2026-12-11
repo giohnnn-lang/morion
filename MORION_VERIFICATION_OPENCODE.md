@@ -342,6 +342,13 @@
 - 판정: 착지딥(e36011a)·발소리 재질(678dd28) 전부 보류 (컴파일 불가, 테스트·캡처는 이전 exe 기준이라 무효). SHA 41fb0b5 유지.
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 exe 기준, 참고용)
 
+## Duet 착지딥·발소리 재질 수정 검증 (팁 5345e1c, 판정 선푸시)
+- 빌드 성공(errors=0, CS0619 수정 포함). 자기테스트 OVERALL PASS (addon found=104).
+  `[MORION-SELFTEST] HMOTION_JUMP coyote/buffer 30-144fps ok live went=True again=False landed=True rise=1.33 want=1.38 takeoffStretch=-0.13 land=0.70 camDip=-0.047 profile speed=5.2 coyote=0.10 buffer=0.12 cut=0.60 fall=1.20 PASS`
+  `[MORION-SELFTEST] SFX_SURFACE clips+names+raycast ok under heroine=Soil (TestBlock/) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 5345e1c로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

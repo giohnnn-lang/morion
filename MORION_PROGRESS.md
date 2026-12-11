@@ -457,5 +457,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속92) — 스윙조준·풀역광·점프게이트 검증 PASS
 - 팁 fa8c3a2: 빌드 성공, BACKLIT/AIM/JUMP PASS, OVERALL PASS(found=102). 4커밋 체리픽한다.
 
+## 2026-12-11 (계속96) — 착지딥·발소리 재질 수정 검증 PASS
+- 팁 5345e1c: 빌드 성공, JUMP land/camDip·SFX_SURFACE PASS, OVERALL PASS(found=104). 3커밋 체리픽한다.
+
 ## 2026-12-11 (계속95) — 착지딥·발소리 재질 빌드 실패로 보류
 - 팁 678dd28 검증: 빌드 실패 CS0619(StepSurfaces.cs:35 GetInstanceID 폐지). 라운드 전체 보류, SHA 41fb0b5 유지.
