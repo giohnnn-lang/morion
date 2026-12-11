@@ -244,6 +244,16 @@ namespace Morion.Systems
                 float shimmer = t < 0.24f ? 0f : (Sin(2093f, t) * 0.12f + Sin(3136f, t) * 0.07f) * Dec(t - 0.24f, 0.22f) * (0.75f + 0.25f * Sin(11f, t));
                 return arp + shimmer;
             });
+            // All clear: two soft chords, the dominant resolving home (G -> C), with a small bell on the second.
+            Make("clear", 0.9f, t =>
+            {
+                float e1 = t < 0.38f ? Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t / 0.25f) * Mathf.Clamp01((0.38f - t) / 0.03f) : 0f;
+                float u = t - 0.34f;
+                float e2 = u >= 0f ? Mathf.Clamp01(u / 0.03f) * Mathf.Exp(-u / 0.3f) : 0f;
+                float c1 = (Sin(196f, t) + Sin(246.94f, t) + Sin(293.66f, t)) * 0.3f;
+                float c2 = (Sin(261.63f, t) + Sin(329.63f, t) + Sin(392f, t) + Sin(523.25f, t) * 0.6f) * 0.3f;
+                return c1 * e1 + c2 * e2 + Sin(1046.5f, t) * 0.18f * e2;
+            });
             // Equip: a short swish of cloth, then a small metal clasp click.
             var equipAir = AirNoise(t => Mathf.Lerp(700f, 2600f, Swell(t, 0.16f, 0.4f)), 300f);
             Make("equip", 0.26f, t =>
@@ -462,6 +472,7 @@ namespace Morion.Systems
         // frac: how far toward the goal this kill brought the quest (0..1); the tick rises with it.
         public static void PlayQuestTick(float frac) => Play("quest_tick", Profile.QuestTick, 1f + Mathf.Clamp01(frac) * Mathf.Max(0f, Profile.QuestTickRise));
         public static void PlayQuestChime(bool complete) => Play(complete ? "quest_done" : "quest_ready", Profile.QuestChime);
+        public static void PlayClear() { if (Profile.BgmClearEnabled) Play("clear", Profile.BgmClear); }
         public static void PlayEquip() => Play("equip", Profile.Equip);
         public static void PlayAlert() => Play("alert", Profile.Alert);
         public static void PlayPotion() => Play("potion", Profile.Potion);
