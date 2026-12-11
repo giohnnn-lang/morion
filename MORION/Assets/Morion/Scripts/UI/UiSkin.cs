@@ -163,6 +163,7 @@ namespace Morion
             // batch runs (self-test, playtest captures) photograph a panel the frame after opening it: no pop there
             if (!UiSkin.On || Application.isBatchMode) { _t = 1f; transform.localScale = Vector3.one; if (_group != null) _group.alpha = 1f; return; }
             _t = 0f;
+            if (Time.timeSinceLevelLoad > 1f) Morion.Systems.Sfx.PlayUiOpen();   // not for panels built at load
             if (_group == null) _group = GetComponent<CanvasGroup>();
             if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
             Apply();
