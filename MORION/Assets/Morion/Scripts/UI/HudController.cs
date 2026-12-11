@@ -31,6 +31,8 @@ namespace Morion
             _logTimer -= Time.deltaTime;
             if (_logTimer <= 0f && LogText != null && LogText.text != "") LogText.text = "";
             if (StatsText == null) return;
+            // plain fallback box: one stat group per line, never soft-wrapped mid-group ("가방 3" used to drop to its own line)
+            if (StatsText.horizontalOverflow != HorizontalWrapMode.Overflow) StatsText.horizontalOverflow = HorizontalWrapMode.Overflow;
             var st = player.State;
             var s = st.ComputeStats();
             var body = player.GetComponent<Combat.Combatant>();
@@ -41,7 +43,8 @@ namespace Morion
                 $"Lv.{st.Level}  XP {st.XP}/{Morion.Core.LevelCurve.XPToNext(st.Level)}  직업 {st.CurrentJob?.DisplayName ?? "-"}\n" +
                 $"HP {Mathf.RoundToInt(hp)}/{Mathf.RoundToInt(s.MaxHP)}  MP {Mathf.RoundToInt(st.CurrentMP)}/{Mathf.RoundToInt(s.MaxMP)}\n" +
                 $"공격 {Mathf.RoundToInt(s.Attack)}  방어 {Mathf.RoundToInt(s.Defense)}  치명 {Mathf.RoundToInt(s.CritChance * 100)}%\n" +
-                $"골드 {st.Gold}G   무기: {eq}   장비 {worn}/{Morion.Systems.GameState.EquipSlots.Length} · 가방 {st.Inventory.Count}\n" +
+                $"골드 {st.Gold}G   무기: {eq}\n" +
+                $"장비 {worn}/{Morion.Systems.GameState.EquipSlots.Length} · 가방 {st.Inventory.Count}\n" +
                 $"포션 빨강 {st.RedPotions} (R) · 파랑 {st.BluePotions} (F)";
             // warm status card in place of the text box (the text above stays current, just hidden)
             if (UiSkin.On && UiSkin.Look.HudSkinEnabled)
