@@ -95,6 +95,7 @@
 - 통과: LOOK_BLOB PASS (fix 57e3311 반영), LOOK_GRASS PASS (인스턴싱 불가 환경 폴백 drawn=5907, 예외 0건 — fix 8b597a7), LOOK_DAPPLE PASS, LOOK_DOF PASS, FEEL_CAMERA PASS 복귀(rest=0.000).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: L3·L4·L5·L6 통과(체리픽 진행), L7 보류(아웃라인 강도 near/hint가 목표 0.35 미만). SHA는 L7 보류로 a902437 유지.
+- 체리픽 완료(11커밋, 3553446..2ca6842), 재검증 OVERALL PASS(found=27, 예외 0건). L7+fix(0e3381d)는 강도 수정 대기.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
