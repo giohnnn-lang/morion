@@ -10,7 +10,8 @@ namespace Morion.Systems
     {
         // QUESTCHAIN_CORE: on a throw-away NPC with two runtime quests: accepting starts counting from zero
         // (earlier kills of that monster do not count), kills move it to Ready, turning in pays the reward and
-        // the NPC offers the next quest of the line; Restore puts it back on a saved quest/state.
+        // the NPC offers the next quest of the line; Restore puts it back on a saved quest/state (and a saved
+        // Active quest whose kills already meet the goal comes back Ready; an unknown id changes nothing).
         // The player's gold and kill counts are put back afterwards.
         [AddonSelfTest]
         static IEnumerator QuestChainCoreTest(List<string> results)
@@ -51,7 +52,15 @@ namespace Morion.Systems
             giver.Talk();
             bool paid = st.Gold == gold0 + 7;
             bool next = giver.CurrentQuestId == "selftest_qb" && giver.QuestState == "NotAccepted";
-            bool restore = giver.Restore("selftest_qa", "Active", 1) && giver.QuestState == "Active" && giver.Baseline == 1;
+            // Restore with a baseline equal to the current fox kills stays Active at 0/2. (The old check passed
+            // baseline 1, but 3 fox kills were already recorded above, so 3-1 >= 2 correctly turned it Ready.)
+            int foxNow = st.GetKills("fox");
+            bool restoreActive = giver.Restore("selftest_qa", "Active", foxNow) && giver.QuestState == "Active"
+                                 && giver.Baseline == foxNow && giver.Progress == 0;
+            // A save whose kills already meet the goal comes back Ready.
+            bool restoreReady = giver.Restore("selftest_qa", "Active", foxNow - 2) && giver.QuestState == "Ready";
+            bool restoreBad = !giver.Restore("no_such_quest", "Active", 0) && giver.CurrentQuestId == "selftest_qa";
+            bool restore = restoreActive && restoreReady && restoreBad;
 
             Object.Destroy(go);
             QuestCatalog.Unregister(qa.Id); QuestCatalog.Unregister(qb.Id);
@@ -60,7 +69,7 @@ namespace Morion.Systems
             foreach (var kv in kills0) st.KillCounts[kv.Key] = kv.Value;
 
             bool ok = accepted && ready && paid && next && restore;
-            results.Add($"QUESTCHAIN_CORE accepted={accepted} ready={ready} paid={paid} next={next} restore={restore} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"QUESTCHAIN_CORE accepted={accepted} ready={ready} paid={paid} next={next} restore={restore} (active={restoreActive} ready={restoreReady} unknownKept={restoreBad}) {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
