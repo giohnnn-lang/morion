@@ -110,6 +110,9 @@ namespace Morion.Player
 
         void ScanLookTarget(Vector3 eye)
         {
+            bool hold = false;
+            HoldKillTarget(ref hold);   // HeroineMotion.LookKill: stay on a monster that just fell
+            if (hold) return;
             var P = Profile;
             _monsters = Object.FindObjectsByType<MonsterAI>(FindObjectsSortMode.None);
             Transform best = null; Vector3 bestOff = Vector3.zero; float bestScore = float.MaxValue;
