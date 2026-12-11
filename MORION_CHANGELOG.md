@@ -135,3 +135,4 @@
 - 비 웅크림 테스트 실측 판정: 전투 자세가 풀린 뒤 비 내림을 알려 실제 웅크림을 측정함. RAINHUNCH PASS, OVERALL PASS(addon 145종).
 - 몬스터 득의양양 점프 적용: 때린 몬스터가 기분 좋게 폴짝 뜀. GLOAT PASS, OVERALL PASS(addon 146종).
 - 몬스터 물털기 적용: 연못에서 나온 몬스터가 몸을 털어 물기를 털어냄. SHAKEOFF PASS, OVERALL PASS(addon 147종).
+- 주인공 놀람 반응 적용: 근처 몬스터가 주인공을 발견하면 살짝 흠칫함. STARTLE PASS, OVERALL PASS(addon 148종).
