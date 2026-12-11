@@ -174,6 +174,9 @@
   `Assets\Morion\Scripts\Systems\GrassField.cs(435,54): error CS1503: Argument 2: cannot convert from 'double' to 'float'`
 - 판정: 이동·카메라 수정 라운드 + 아이콘 컷아웃 + 아이템 루트 + UI 스킨 전부 보류 (컴파일 불가). SHA 4458a57 유지.
 
+## Duet L15 검증 (팁 2ffe83f, 판정 선푸시)
+- 빌드 여전히 실패(exit 1) — GrassField.cs(424,17) CS0128·(435,54) CS1503 동일 잔존. L15(장비 외형)도 컴파일 불가로 보류 (테스트 무효). SHA 4458a57 유지. GrassField 두 곳 수정이 선행돼야 전체 팁 판정 가능.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
