@@ -132,3 +132,4 @@
 - 몸 기울기 완화·넉백 미끄럼 적용: 선회 속도 필터+스냅 캡으로 흔들림 감소, 피격 시 미끄러지며 멈추고 먼지. BANK/KNOCK PASS, OVERALL PASS(addon 97종).
 - 2027 GOAT 제작 지침서 제정: 미·일 대형사 공개 제작법(공정·툴·AI QA) 전수조사 결과를 MORION 실정 로드맵으로 정리 (`MORION_GOAT_2027_BIBLE.md`).
 - 비 웅크림 적용: 비가 오면 몸을 살짝 숙임. RAINHUNCH PASS, OVERALL PASS(addon 145종).
+- 비 웅크림 테스트 실측 판정: 전투 자세가 풀린 뒤 비 내림을 알려 실제 웅크림을 측정함. RAINHUNCH PASS, OVERALL PASS(addon 145종).
