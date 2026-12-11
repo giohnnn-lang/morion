@@ -514,6 +514,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속95) — 착지딥·발소리 재질 빌드 실패로 보류
 - 팁 678dd28 검증: 빌드 실패 CS0619(StepSurfaces.cs:35 GetInstanceID 폐지). 라운드 전체 보류, SHA 41fb0b5 유지.
 
+## 2026-12-11 (계속108) — 팁 80a0733도 동일 빌드 실패로 보류 지속
+- 몬스터 놀람 시작 포함 팁 빌드 확인: Relief.Tests CS0246 잔존(exit 1). 전부 보류, SHA b869d71 유지.
+
 ## 2026-12-11 (계속107) — 처치 착지 지면반응 검증 PASS
 - 팁 ceac20b: 빌드 성공, FEEL_CAMERA 1차 FAIL 후 재실행 OVERALL PASS(found=125). DEATHGROUND PASS. 1커밋 체리픽한다.
 

@@ -493,6 +493,11 @@
   `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Relief.Tests.cs(11,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
 - 판정: 점프착지(9a6c620)+테스트수정(fd843bf)+회복호흡(c3f30c9) 전부 보류 (컴파일 불가, 테스트는 이전 exe 기준이라 무효). Relief.Tests에 `using Morion.Systems;` fix 대기. SHA b869d71 유지.
 
+## Duet 몬스터 놀람 시작 검증 (팁 80a0733, 판정 선푸시)
+- 빌드 여전히 실패(exit 1) — Relief.Tests CS0246 미수정 상태로 팁 빌드 불가:
+  `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Relief.Tests.cs(11,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
+- 판정: 놀람 시작(80a0733) 포함 전부 보류 지속. SHA b869d71 유지. Relief.Tests using 수정이 선행돼야 판정 가능.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
