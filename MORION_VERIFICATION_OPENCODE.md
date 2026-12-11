@@ -78,6 +78,16 @@
 - 판정: L4 보류 (컴파일 불가). L2/L3도 계속 보류. SHA는 a902437 유지 (팁 63099f4 ≠ SHA).
 - 수정 요청: 위 3곳을 고친 fix 커밋을 같은 브랜치에 올려주세요. GrassField.cs(253)은 `Morion.Camera.main`이 아닌 UnityEngine.Camera.main 참조로 보입니다.
 
+## Duet L2~L6 검증 (팁 e74f241, 판정 선푸시)
+- 빌드 성공(errors=0, CS0619/CS0234 수정 커밋 포함 팁 기준). 자기테스트 OVERALL FAIL (addon found=24).
+- 통과: L2 LOOK_TONE/LOOK_GRADE PASS (noon temp 3.0, fog 16->11), L5 LOOK_DAPPLE PASS. L6 LOOK_DOF 자체는 PASS이나 FEEL_CAMERA 회귀 의심으로 보류.
+- 보류 FAIL 원문:
+  `[MORION-SELFTEST] LOOK_BLOB blobs=11 hero=off=0.0cm a=0.97 test a 0.00->0.00 width 1.00->1.00m onFloor=False FAIL`
+  `[MORION-SELFTEST] LOOK_GRASS drawn=0 cells=0/42 cached=8783 onPath=0 offGround=0/40 tris/tuft=25 FAIL`
+  `[MORION-SELFTEST] FEEL_CAMERA noiseStep=0.066 range=-0.74..0.73 kickPeak=0.097m along=True rest=0.039m FAIL`
+- L4 런타임 예외: `InvalidOperationException: Instancing is not supported.` 가 GrassField.LateUpdate에서 매 프레임 반복 (로그 49k행 스택). 잔디가 그려지지 않음(drawn=0)과 일치.
+- 판정: L2·L5 통과(체리픽 시도), L3·L4·L6 보류. SHA는 보류가 있어 a902437 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
