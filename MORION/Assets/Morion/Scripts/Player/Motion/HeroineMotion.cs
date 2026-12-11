@@ -68,6 +68,7 @@ namespace Morion.Player
         partial void StepBreath(float dt);
         partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
+        partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepHitReact(float dt);
         partial void StepLook(float dt);
         partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
@@ -170,6 +171,7 @@ namespace Morion.Player
                 StepBreath(dt);
                 StepSigh(dt);
                 StepCatch(dt);
+                StepWade(dt);
                 StepHitReact(dt);
                 StepLook(dt);
                 StepSaccade(dt);
