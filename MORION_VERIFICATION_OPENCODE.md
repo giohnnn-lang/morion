@@ -336,6 +336,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(d71ef44) 완료, 재검증 OVERALL PASS(found=103). SHA를 41fb0b5로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 착지딥·발소리 재질 검증 (팁 678dd28, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 1건:
+  `Assets\Morion\Scripts\Systems\StepSurfaces.cs(35,22): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+- 판정: 착지딥(e36011a)·발소리 재질(678dd28) 전부 보류 (컴파일 불가, 테스트·캡처는 이전 exe 기준이라 무효). SHA 41fb0b5 유지.
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True` (이전 exe 기준, 참고용)
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
