@@ -108,6 +108,7 @@
 - 풀조각 명중·착지 파문 적용: 몬스터를 때려도 잘린 풀이 튀고, 착지하면 풀밭에 작은 파문이 번짐. CLIPS/WAVELAND PASS, OVERALL PASS(addon 116종).
 - 풀 파문·풀조각 적용: 마무리·회전 스킬이 풀밭에 파문을 보내고, 휘두르면 잘린 풀이 튐. GRASSWAVE/GRASSCLIPS PASS, OVERALL PASS(addon 115종).
 - 몬스터 착지감 적용: 땅 재질별로 발바닥/말랑/먼지색이 달라지는 몬스터 착지감. SURFACE/AIM PASS, OVERALL PASS(addon 109종).
+- 몬스터 추격 포기 적용: 오래 쫓으면 헉하고 포기하며 돌아섬. GIVEUP PASS, OVERALL PASS(addon 137종).
 - 눈깜빡임·눈동자 홀드 적용: 얼굴 블렌드셰이프가 없어 라이브 판정은 보류하되 곡선·이름 판정은 통과, 눈동자가 빠르게 튀어 멈춤. BLINK/SACCADE PASS, OVERALL PASS(addon 134종).
 - 물속 타격·풀조각 제외 적용: 연못에서는 풀조각이 아닌 물보라가 튀고 파문이 번짐. WADESTRIKE PASS, OVERALL PASS(addon 122종).
 - 먼지 지면색·넉백 먼지 적용: 회피·착지 먼지와 넉백 미끄럼 먼지가 땅 색을 따르고 물에서는 튀김. FEET/KNOCKDUST PASS, OVERALL PASS(addon 124종).
