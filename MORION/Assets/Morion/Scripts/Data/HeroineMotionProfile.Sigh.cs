@@ -16,5 +16,7 @@ namespace Morion.Data
         public float SighChestDeg = 3f;
         [Tooltip("Small nod as she lets go (deg).")]
         public float SighNodDeg = 3f;
+        [Tooltip("Seconds off the ground that cut the sigh short (shorter blips are the controller's grounded flicker).")]
+        public float SighAirCut = 0.2f;
     }
 }

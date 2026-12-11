@@ -46,7 +46,7 @@ namespace Morion.Player
             int got = m.Sighs - s0, frames = m.FramesApplied - f0, cuts = m.SighCuts - c0;
             if (frames < 10 || cuts > 0 || (body != null && body.IsDead))
             {
-                results.Add($"HMOTION_SIGH sigh was cut (off the ground, rolling, down or paused: live not judged) frames={frames} cuts={cuts} timeScale={Time.timeScale:0.00} " +
+                results.Add($"HMOTION_SIGH sigh was cut (off the ground, rolling, down or paused: live not judged) frames={frames} cuts={cuts}({m.LastSighCut}) timeScale={Time.timeScale:0.00} " +
                             $"in={peak:0.00} out={low:0.00} due={due} curve={curve} {(rule ? "PASS" : "FAIL")}");
                 yield break;
             }
