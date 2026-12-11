@@ -129,6 +129,7 @@ namespace Morion
             WeatherTest(results);
             WestZoneTest(results);
             VolumeTest(results);
+            yield return Systems.AddonSelfTests.RunAll(results); // feature-local tests ([AddonSelfTest])
             foreach (var r in results) Debug.Log($"[MORION-SELFTEST] {r}");
             bool allPass = results.TrueForAll(r => r.EndsWith("PASS"));
             Debug.Log($"[MORION-SELFTEST] OVERALL {(allPass ? "PASS" : "FAIL")}");
