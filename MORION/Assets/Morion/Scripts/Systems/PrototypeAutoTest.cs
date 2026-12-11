@@ -1014,10 +1014,19 @@ namespace Morion
             bool bit = me.HP < hp0;
             Debug.Log($"[MORION-COMBAT] crouchAfter={crouchAt - t0:F2}s hitAfterCrouch={delay:F2}s");
 
+            // the bite's knockback may have pushed her out of reach (PC: swingHit=False once, rerun PASS):
+            // stand her back in front of the slime, facing it, before the swing; give the strike up to 0.8 s
+            cc.enabled = false;
+            Vector3 toSlime = slime.transform.position - player.transform.position; toSlime.y = 0f;
+            Vector3 face = toSlime.sqrMagnitude > 1e-4f ? toSlime.normalized : Vector3.forward;
+            player.transform.SetPositionAndRotation(slime.transform.position - face * 1.2f, Quaternion.LookRotation(face));
+            cc.enabled = true;
+            yield return null;
             float foe0 = foe.HP;
             typeof(Player.PlayerController).GetMethod("DoAttack", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .Invoke(player, new object[] { player.State.ComputeStats() });
-            yield return new WaitForSeconds(0.3f);
+            float ts = Time.realtimeSinceStartup;
+            while (foe.HP >= foe0 && !foe.IsDead && Time.realtimeSinceStartup - ts < 0.8f) yield return null;
             bool landed = foe.HP < foe0 || foe.IsDead;
 
             cc.enabled = false;

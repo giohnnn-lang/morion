@@ -49,12 +49,17 @@ namespace Morion.Player
                 float t1 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t1 < 0.3f) { idleAcc = Mathf.Max(idleAcc, Mathf.Abs(m.LeanAccel)); yield return null; }
 
+                // kick only once the lean is near rest: a lean already swinging back (after a stop) or held at its
+                // limit can swallow the kick (PC: lean=False once, rerun PASS). Not judged if it never settles.
+                float tr = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - tr < 1.5f && (Mathf.Abs(m.AccelLeanDeg) > 0.6f || Mathf.Abs(m.LeanAccel) > 0.5f)) yield return null;
+                bool atRest = Mathf.Abs(m.AccelLeanDeg) <= 0.6f && Mathf.Abs(m.LeanAccel) <= 0.5f;
                 base0 = m.AccelLeanDeg; int f0 = m.FramesApplied;
                 m._accelLean.Kick(40f);
                 float t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 0.4f) { yield return null; dev = Mathf.Max(dev, m.AccelLeanDeg - base0); }
                 frames = m.FramesApplied - f0;
-                live = frames < 2 || dev > 0.3f;
+                live = frames < 2 || !atRest || dev > 0.3f;
             }
             bool lean = tune && live;
             bool ok = hyst && lean;
