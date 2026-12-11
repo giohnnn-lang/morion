@@ -57,6 +57,7 @@ namespace Morion.Player
         partial void CrossFadeGait(string state, float duration, ref bool handled);
         partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
         partial void StepGaitLean(float dt);
+        partial void StepGuard(float dt);          // after the feet are measured: ready stance sinks the pelvis
         partial void StepSwing(float dt);
         partial void StepWeary(float dt);          // before the breath: low HP raises the wind floor
         partial void StepBreath(float dt);
@@ -156,6 +157,7 @@ namespace Morion.Player
             {
                 StepGroundPelvis(dt);
                 StepGaitLean(dt);
+                StepGuard(dt);
                 StepSwing(dt);
                 StepWeary(dt);
                 StepBreath(dt);
