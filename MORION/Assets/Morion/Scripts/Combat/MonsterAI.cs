@@ -92,11 +92,29 @@ namespace Morion.Combat
         void HandleHurt(Combatant c, float dmg, bool crit)
         {
             if (dmg <= 0f) return;
+            Provoke();
             bool heavy = Data != null && Data.XPReward >= 100; // the boss shrugs hits off
             if (heavy) return;
             _staggerUntil = Time.time + (crit ? Motion.StaggerCritSeconds : Motion.StaggerSeconds);
             _attackStart = -1f;
         }
+
+        // Provoked: after a hit it chases her past its sight range for a while (CreatureMotionProfile.Provoke).
+        float _provokedUntil = -1f;
+        public bool Provoked => Time.time < _provokedUntil;
+        public int Provokes { get; private set; }
+        public void Provoke()
+        {
+            float s = Motion != null ? Motion.ProvokeSeconds : 0f;
+            if (s <= 0f) return;
+            _provokedUntil = Mathf.Max(_provokedUntil, Time.time + s);
+            Provokes++;
+        }
+        public void EndProvokeForTest() { _provokedUntil = -1f; }
+
+        // How far it will chase: its sight, stretched while provoked.
+        public static float ChaseRange(float sight, bool provoked, float provokeMul)
+            => provoked ? sight * Mathf.Max(1f, provokeMul) : sight;
 
         void ResetPose() { SetPose(0, Vector3.zero, Vector3.one, 0f); }
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
@@ -297,6 +315,7 @@ namespace Morion.Combat
             if (Data != null) _body.Init(Data.MaxHP, Data.Defense);
             SetVisible(true);
             Vanished = false;
+            _provokedUntil = -1f;
             Respawns++;
             StartCoroutine(PopIn());
         }
@@ -380,7 +399,7 @@ namespace Morion.Combat
 
             Vector3 move = Vector3.zero;
             float speedMul = (SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f;
-            if (dist <= Data.SightRange && dist > Data.AttackRange)
+            if (dist <= ChaseRange(Data.SightRange, Provoked, Motion.ProvokeRangeMul) && dist > Data.AttackRange)
             {
                 move = toTarget.normalized * Data.MoveSpeed * speedMul;
                 Face(toTarget);
