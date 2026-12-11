@@ -270,3 +270,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - Morion/GradientSky 스카이박스: 시간대별 지니스/지평선/태양 글로우/밤 별을 DayNightCycle이 매 프레임 구동. 정오·황혼·밤 캡처 검수.
 - SSAO는 헤드리스 벤치가 Null GPU라 비용 검증 불가로 보류.
 - 자기테스트 SKY PASS, 전체 OVERALL PASS.
+
+## 2026-12-11 (계속48) — GOAL 14 완료: 모션·그래픽 진화 (COMPLETED)
+- 주인공 보행 미끄러짐(스트라이드 불일치)·몬스터 게이트·스킬 임펙트(발광/딜레이/트레일) 수정 + 승리 모션 추가.
+- 그래픽: 바람 셰이더(풀/덤불/나무)·그라데이션 하늘(황혼/밤 별). SSAO는 Null GPU 벤치로 검증 불가해 보류.
+- 최종 자기테스트 43항목 OVERALL PASS, 빌드 246MB.

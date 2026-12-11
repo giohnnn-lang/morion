@@ -298,7 +298,7 @@
 
 - 제목: 모션·그래픽 진화 (실기 피드백 반영)
 - 목표 문장: 사용자 실기 지적(걷기 미끄러짐, 몬스터 이동 위화감, 임펙트/스킬 연출 이상)을 수정하고, 바람·하늘 등 그래픽을 진화시킨다.
-- 상태: IN_PROGRESS
+- 상태: COMPLETED
 - 시작: 2026-12-11
 - 완료 기준:
   - [x] 주인공 보행: 스트라이드 속도 일치(런 클립 2.0x/3.0x), 착지 스쿼시, 회피 다이브 (MOTION 테스트 PASS)
@@ -306,7 +306,7 @@
   - [x] 스킬 임펙트: HDR 발광 재질, 캐스트 딜레이 동기, 투사체 트레일·궤적, 플래시 페이드 (SKILLFX 테스트 PASS)
   - [x] 그래픽 바람: 풀/덤불/나무 흔들림 (WIND PASS)
   - [x] 그래픽 하늘: 그라데이션 하늘+밤 별 (SKY PASS); SSAO는 Null GPU 벤치로 검증 불가해 보류
-  - [ ] 캡처 검수 + Windows 빌드/자기테스트 OVERALL PASS + 단계별 로컬 커밋
+  - [x] 캡처 검수 + Windows 빌드/자기테스트 OVERALL PASS + 단계별 로컬 커밋
 
 ## 증거 (GOAL 14, 진행 중)
 - 진단: MotionDiag — walk 발 후방속도 ~0.75m/s vs 이동 5.4m/s (미끄러짐 원인), run ~2.66m/s.
@@ -315,3 +315,4 @@
 - 스킬 임펙트: SKILLFX cast=True delayed=True proj=True lum=1.60 trail=True whirl=True delayed2=True fxSeen=True faded=True PASS (morion_selftest_skillfx2.log), Preview_skillfx.png 검수
 - 바람: WIND grass=ok bush=ok tree=ok PASS, A/B 픽셀차 5.2% (morion_selftest_wind6.log)
 - 하늘: SKY assigned=True zenithDiffers=True starsNight=True PASS (morion_selftest_sky.log), Preview_sky_noon/dusk/night.png 검수
+- 최종: 자기테스트 43항목 OVERALL PASS (morion_selftest_goal14final.log). 커밋:uge8ae4dba(주인공 보행), 807f5b3(몬스터), 85bf51a(스킬FX), ea5a8ab(승리), 003dbae(바람), 7e46f63(하늘)
