@@ -126,7 +126,8 @@ namespace Morion
             if (o != null) { o.effectColor = Look.UiTextShadow; o.effectDistance = new Vector2(1.2f, -1.4f); }
             else
             {
-                var s = t.GetComponent<Shadow>() ?? t.gameObject.AddComponent<Shadow>();
+                var s = t.GetComponent<Shadow>();
+                if (s == null) s = t.gameObject.AddComponent<Shadow>();
                 s.effectColor = Look.UiTextShadow; s.effectDistance = new Vector2(1.2f, -1.4f);
             }
         }
@@ -162,7 +163,8 @@ namespace Morion
             // batch runs (self-test, playtest captures) photograph a panel the frame after opening it: no pop there
             if (!UiSkin.On || Application.isBatchMode) { _t = 1f; transform.localScale = Vector3.one; if (_group != null) _group.alpha = 1f; return; }
             _t = 0f;
-            if (_group == null) _group = GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>();
+            if (_group == null) _group = GetComponent<CanvasGroup>();
+            if (_group == null) _group = gameObject.AddComponent<CanvasGroup>();
             Apply();
         }
 
