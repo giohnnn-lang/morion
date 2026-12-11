@@ -19,11 +19,21 @@ namespace Morion.Systems
         public static float WaveBendNow { get; private set; }
 
         // Start a ring at `at`; `bend` is the tip bend in m (the profile's GrassWaveBend or GrassWaveSkillBend).
-        public static void Wave(Vector3 at, float bend)
+        // A weaker ring does not cut off a stronger one still passing. Returns whether it started.
+        public static bool Wave(Vector3 at, float bend)
         {
-            if (bend <= 0f) return;
+            if (bend <= 0f) return false;
+            if (_waveAge >= 0f && WaveBendNow > bend) return false;
             _waveAt = at; _waveAge = 0f; _waveBend = bend;
             Waves++;
+            return true;
+        }
+
+        // Tip bend of the ring from a landing of strength 0..1 (0 below GrassWaveLandMin).
+        public static float LandWaveBend(LookProfile D, float land)
+        {
+            if (D == null || !D.GrassWaveEnabled || land < D.GrassWaveLandMin) return 0f;
+            return Mathf.Max(0f, D.GrassWaveLandBend) * Mathf.Clamp01(land);
         }
 
         // Ring radius and strength (0..1) at `age` seconds; false once it is over.

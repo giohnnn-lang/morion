@@ -53,5 +53,36 @@ namespace Morion.Systems
             bool ok = math && started && grows && ends;
             results.Add($"LOOK_GRASSWAVE math={math} r={rad1:F2}->{rad2:F2} bend={bend1:F2}->{bend2:F2}->{bendEnd:F2} glob={glob1:F2}/{globEnd:F2} {(ok ? "PASS" : "FAIL")}");
         }
+
+        // LOOK_GRASSWAVELAND: a landing below GrassWaveLandMin sends no ring, a full one sends GrassWaveLandBend;
+        // a weaker ring started while a stronger one is passing is ignored, a stronger one replaces it.
+        [AddonSelfTest]
+        static IEnumerator LandTest(List<string> results)
+        {
+            var L = Morion.UiSkin.Look;
+            bool soft = GrassField.LandWaveBend(L, Mathf.Max(0f, L.GrassWaveLandMin - 0.05f)) == 0f;
+            float full = GrassField.LandWaveBend(L, 1f);
+            bool hard = !L.GrassWaveEnabled ? full == 0f : Mathf.Abs(full - Mathf.Max(0f, L.GrassWaveLandBend)) < 1e-4f;
+            var g = GrassField.Instance;
+            if (!L.GrassEnabled || !L.GrassWaveEnabled || g == null || !g.HasGround)
+            {
+                bool ok0 = soft && hard;
+                results.Add($"LOOK_GRASSWAVELAND no ring to drive (skipped) soft={soft} hard={hard} {(ok0 ? "PASS" : "FAIL")}");
+                yield break;
+            }
+            float w0 = Time.realtimeSinceStartup;
+            while (GrassField.WaveBendNow > 0f && Time.realtimeSinceStartup - w0 < L.GrassWaveLife + 3f) yield return null;   // let any ring in flight pass
+            float strong = Mathf.Max(0.2f, L.GrassWaveBend);
+            int before = GrassField.Waves;
+            bool first = GrassField.Wave(g.Focus, strong);
+            yield return null; yield return null;
+            bool weakIgnored = !GrassField.Wave(g.Focus, strong * 0.1f);
+            bool strongerTaken = GrassField.Wave(g.Focus, strong * 3f);
+            int added = GrassField.Waves - before;
+            float t0 = Time.realtimeSinceStartup;
+            while (GrassField.WaveBendNow > 0f && Time.realtimeSinceStartup - t0 < L.GrassWaveLife + 3f) yield return null;
+            bool ok = soft && hard && first && weakIgnored && strongerTaken && added == 2;
+            results.Add($"LOOK_GRASSWAVELAND soft={soft} full={full:F2} first={first} weakIgnored={weakIgnored} strongerTaken={strongerTaken} added={added} {(ok ? "PASS" : "FAIL")}");
+        }
     }
 }
