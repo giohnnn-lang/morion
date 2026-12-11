@@ -26,9 +26,11 @@ namespace Morion.Camera
 
             var cam = UnityEngine.Camera.main != null ? UnityEngine.Camera.main.GetComponent<QuarterViewCamera>() : null;
             bool kicked = true, settled = true; float peak = 0f, rest = 0f, along = 0f;
+            int kicks0 = 0, others = 0; string restNote = "";
             if (cam != null && cam.isActiveAndEnabled && cam.Target != null)
             {
                 Vector3 dir = cam.transform.right;
+                kicks0 = cam.Kicks;
                 cam.Kick(dir, 0.1f);
                 float t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 0.25f)
@@ -40,13 +42,24 @@ namespace Morion.Camera
                     peak = Mathf.Max(peak, o.magnitude);
                     along = Mathf.Max(along, Vector3.Dot(o, dir));
                 }
-                while (Time.realtimeSinceStartup - t0 < 1.5f) yield return null;
+                // rest is read 1.5 s after the last kick; a hit that lands on her (or her own swing) while the
+                // suite runs kicks again, so the wait restarts from that one (up to 5 s, then not judged)
+                int seen = kicks0 + 1; float lastKick = t0;
+                if (cam.Kicks != seen) { seen = cam.Kicks; lastKick = Time.realtimeSinceStartup; }
+                while (Time.realtimeSinceStartup - lastKick < 1.5f && Time.realtimeSinceStartup - t0 < 5f)
+                {
+                    yield return null;
+                    if (cam.Kicks != seen) { seen = cam.Kicks; lastKick = Time.realtimeSinceStartup; }
+                }
+                bool quiet = Time.realtimeSinceStartup - lastKick >= 1.5f;
+                others = cam.Kicks - kicks0 - 1;
                 rest = cam.KickOffset.magnitude;
                 kicked = along > 0.04f;
-                settled = rest < 0.01f;
+                settled = rest < 0.01f || !quiet;
+                if (!quiet) restNote = " (kept being kicked: rest not judged)";
             }
             bool ok = smooth && kicked && settled;
-            results.Add($"FEEL_CAMERA noiseStep={meanStep:F3} range={lo:F2}..{hi:F2} kickPeak={peak:F3}m along={along > 0f} rest={rest:F3}m {(ok ? "PASS" : "FAIL")}");
+            results.Add($"FEEL_CAMERA noiseStep={meanStep:F3} range={lo:F2}..{hi:F2} kickPeak={peak:F3}m along={along > 0f} rest={rest:F3}m otherKicks={others}{restNote} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

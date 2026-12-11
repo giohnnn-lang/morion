@@ -60,11 +60,13 @@ namespace Morion.Camera
             }
         }
         public Vector3 KickOffset => new Vector3(_kx.Value, _ky.Value, _kz.Value);
+        public int Kicks { get; private set; }   // read-out: kicks so far (the self-test waits out other kicks)
 
         // Jolt the camera along a world direction (e.g. the hit direction); springs back on real time.
         public void Kick(Vector3 worldDir, float meters)
         {
             if (meters <= 0f || worldDir.sqrMagnitude < 1e-6f) return;
+            Kicks++;
             float w = 2f * Mathf.PI * Mathf.Max(0.1f, Feel.KickHz);
             Vector3 v = worldDir.normalized * meters * w * 2f;   // peak offset ~ meters at damping 0.6
             _kx.Kick(v.x); _ky.Kick(v.y); _kz.Kick(v.z);
