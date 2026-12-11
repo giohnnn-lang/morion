@@ -289,6 +289,13 @@
 - 신규 4커밋(28f4705·a2517db·eab02bb·136b1c6) 체리픽 완료, 재검증 OVERALL PASS(found=92, LOOK_CLOUDS PASS 복귀). 구름 폴리지 2커밋도 함께 적용됨 (같은 라운드에서 CLOUDS가 통과로 전환). 남은 보류: 카메라 전투 프레이밍(3d111e6, LOOK_HUD trailMet). SHA는 4458a57 유지.
 - 병합 과정에서 WindLit 셰이더에 남은 충돌 마커 잔여 문자 1자 수정 포함 (b19a093, 빌드 errors=0 확인).
 
+## Duet 카메라전투·낮밤팔레트·HUD수정·동적해상도 검증 (팁 5ddb773, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 LOOK_COMBO shows=False FAIL 후 재실행 OVERALL PASS (addon found=95).
+  `[MORION-SELFTEST] LOOK_HUD textHidden=True placed=True hpMatch=0.000 glided=True trailHeld=True trailMet=True goldCounts=True/True PASS`
+  `[MORION-SELFTEST] LOOK_DYNRES active=True scale=1.00 avg=2.2ms changes=0 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 카메라 전투 포함 4커밋 체리픽 후 SHA를 5ddb773로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
