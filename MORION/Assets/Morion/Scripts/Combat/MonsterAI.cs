@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Morion.Data;
 
@@ -93,6 +94,7 @@ namespace Morion.Combat
         {
             if (dmg <= 0f) return;
             Provoke();
+            CallPack();
             bool heavy = Data != null && Data.XPReward >= 100; // the boss shrugs hits off
             if (heavy) return;
             _staggerUntil = Time.time + (crit ? Motion.StaggerCritSeconds : Motion.StaggerSeconds);
@@ -110,7 +112,45 @@ namespace Morion.Combat
             _provokedUntil = Mathf.Max(_provokedUntil, Time.time + s);
             Provokes++;
         }
-        public void EndProvokeForTest() { _provokedUntil = -1f; }
+        public void EndProvokeForTest() { _provokedUntil = -1f; _packCallAt = -1f; }
+
+        // Pack call: a creature that is hit rouses packmates of its own species nearby; each joins a moment later
+        // (the farther, the later), so they don't all turn at once. Packmates never pass the call on.
+        static readonly List<MonsterAI> Live = new List<MonsterAI>();
+        float _packCallAt = -1f;
+        public int CalledByPack { get; private set; }
+        public bool PackCallPending => _packCallAt >= 0f;
+        void OnEnable() { if (!Live.Contains(this)) Live.Add(this); }
+        void OnDisable() { Live.Remove(this); }
+
+        void CallPack()
+        {
+            var M = Motion;
+            if (M == null || Data == null || M.ProvokeSeconds <= 0f || M.ProvokeAllyRadius <= 0f) return;
+            float r = M.ProvokeAllyRadius;
+            foreach (var m in Live)
+            {
+                if (m == null || m == this || m.Data == null || m.Data.Id != Data.Id || m.Vanished) continue;
+                if (m._body == null || m._body.IsDead) continue;
+                Vector3 d = m.transform.position - transform.position; d.y = 0f;
+                float dist = d.magnitude;
+                if (dist > r) continue;
+                float at = Time.time + PackDelay(dist, r, M.ProvokeAllyDelay);
+                m._packCallAt = m._packCallAt < 0f ? at : Mathf.Min(m._packCallAt, at);
+            }
+        }
+
+        // Packmates right next to it join at once; one at the edge of the radius after `maxDelay`.
+        public static float PackDelay(float dist, float radius, float maxDelay)
+            => radius <= 0f ? 0f : Mathf.Clamp01(dist / radius) * Mathf.Max(0f, maxDelay);
+
+        void TickPackCall()
+        {
+            if (_packCallAt < 0f || Time.time < _packCallAt) return;
+            _packCallAt = -1f;
+            Provoke();
+            CalledByPack++;
+        }
 
         // How far it will chase: its sight, stretched while provoked.
         public static float ChaseRange(float sight, bool provoked, float provokeMul)
@@ -315,7 +355,7 @@ namespace Morion.Combat
             if (Data != null) _body.Init(Data.MaxHP, Data.Defense);
             SetVisible(true);
             Vanished = false;
-            _provokedUntil = -1f;
+            _provokedUntil = -1f; _packCallAt = -1f;
             Respawns++;
             StartCoroutine(PopIn());
         }
@@ -382,6 +422,7 @@ namespace Morion.Combat
         void Update()
         {
             if (_body == null || _body.IsDead || _target == null || Data == null) return;
+            TickPackCall();
             if (Time.time < _staggerUntil)
             {
                 // reel backwards, then recover
