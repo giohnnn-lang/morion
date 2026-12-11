@@ -1,0 +1,62 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Morion.Combat;
+
+namespace Morion.Systems
+{
+    public static class InteractHighlightTests
+    {
+        // LOOK_OUTLINE: a throw-away unopened chest 1.5 m from the heroine gets the full white rim (fades in
+        // above 0.8); moved 3.5 m away it drops to the faint hint; moved 30 m away or opened, the rim fades out.
+        [AddonSelfTest]
+        static IEnumerator OutlineTest(List<string> results)
+        {
+            var look = LookDirector.Instance != null ? LookDirector.Instance.Data : Data.LookProfile.LoadOrDefault();
+            var h = InteractHighlight.Instance;
+            if (!look.OutlineEnabled) { results.Add("LOOK_OUTLINE off in profile PASS"); yield break; }
+            if (h == null) { results.Add("LOOK_OUTLINE no InteractHighlight FAIL"); yield break; }
+            Transform hero = null;
+            foreach (var c in Object.FindObjectsByType<Combatant>(FindObjectsSortMode.None)) if (c.IsPlayer) { hero = c.transform; break; }
+            if (hero == null) { results.Add("LOOK_OUTLINE no heroine (skipped) PASS"); yield break; }
+
+            var chestGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            chestGo.name = "OutlineSelfTestChest";
+            chestGo.transform.localScale = new Vector3(0.6f, 0.5f, 0.4f);
+            var chest = chestGo.AddComponent<Interactable>();
+            chest.RewardGold = 0;
+            Vector3 side = hero.right;
+            void Place(float meters) => chestGo.transform.position = hero.position + side * (meters + 0.3f) + Vector3.up * 0.25f;
+
+            Place(1.2f);
+            h.ScanNow();
+            h.OnlyForTest = chest;
+            for (int i = 0; i < 40; i++) yield return null;
+            bool nearOk = h.Current == chest && h.Alpha > 0.8f;
+            float aNear = h.Alpha;
+
+            Place(3.5f);
+            for (int i = 0; i < 40; i++) yield return null;
+            bool hint = h.Current == chest && Mathf.Abs(h.TargetAlpha - look.OutlineHintAlpha) < 0.01f;
+            float aHint = h.Alpha;
+
+            Place(30f);
+            for (int i = 0; i < 60; i++) yield return null;
+            bool farOk = h.Current != chest;
+
+            Place(1.2f);
+            for (int i = 0; i < 40; i++) yield return null;
+            // mark it opened without granting a reward (Consumed has a private setter)
+            bool before = h.Current == chest;
+            var prop = typeof(Interactable).GetProperty("Consumed");
+            prop.GetSetMethod(true)?.Invoke(chest, new object[] { true });
+            for (int i = 0; i < 60; i++) yield return null;
+            bool openedOk = h.Current != chest;
+            h.OnlyForTest = null;
+            Object.Destroy(chestGo);
+
+            bool ok = nearOk && hint && farOk && before && openedOk;
+            results.Add($"LOOK_OUTLINE near={aNear:F2} hint={aHint:F2}(target {look.OutlineHintAlpha:F2}) far={(farOk ? "off" : "ON")} opened={(openedOk ? "off" : "ON")} {(ok ? "PASS" : "FAIL")}");
+        }
+    }
+}
