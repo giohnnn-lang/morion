@@ -304,3 +304,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 듀엣 fix `65c15b7`(CORE restore 테스트 기준 수정)·`4cf207d`(완료 대사 복원+FAREWELL 테스트) 검증: 빌드 성공, QUESTCHAIN_CORE/LINE/SAVE/FAREWELL 전부 PASS(addon found=14).
 - 퀘스트 8커밋 체리픽(23580a2..a3c38ac) 후 재검증 OVERALL PASS. HMOTION_FEET weight=0.00 간헐 실패 1회 포함 관측됨(재실행 PASS, 플레이키).
 - 플레이 캡처(33장) 회귀 없음(walk 2.79 sprint 4.64). 퀘스트 진행 표시는 저장 상태상 자동 캡처에 안 보여 수치로 대체 확인.
+
+## 2026-12-11 (계속55) — Duet Feel F0~F3 검증·체리픽 + 자동 전달 채널 확정
+- Feel 4커밋(카메라 셰이크+방향 킥, 몬스터 리코일, 주인공 스윙 예비/후속동작) PC 검증: 빌드 성공, FEEL_CAMERA·HMOTION_SWING·MMOTION_RECOIL PASS, OVERALL PASS(addon found=17). 체리픽(6c32c83..0afc4c6) 후 재검증 PASS.
+- 자동 점검 하트비트(30분 간격) 생성: 듀엣 새 커밋 감지→빌드/자기테스트→통과분 체리픽→이 보고서(MORION_VERIFICATION_OPENCODE.md)에 결과 기록+visual-upgrade 푸시까지 자동 수행. 듀엣은 이 파일을 읽는 것으로 결과 수신.

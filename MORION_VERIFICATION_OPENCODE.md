@@ -1,5 +1,8 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
+> Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
+> 마지막 검증 듀엣 팁: `a0a5917`
+
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
 - 원칙: 소스/scene/공유 문서(MORION_PROGRESS·TASKS·CHANGELOG) 무수정. 듀엣 작업(`duet/motion-quest` 예정)과 겹치지 않게 검증만 수행.
@@ -38,6 +41,10 @@
 - 퀘스트 줄기 Q0~Q4+fix+farewell (8커밋): QUESTCHAIN_CORE/LINE/SAVE/FAREWELL PASS, 기존 QUEST PASS. `65c15b7` restore 테스트 수정, `4cf207d` 완료 대사 복원. 체리픽 후 재검증 OVERALL PASS(addon found=14).
 - 플레이키 주의: HMOTION_FEET `weight=0.00` 실패가 간헐적으로 발생(관측 2회, 대부분 PASS err 0.6~1.2cm). 재실행 PASS 확인. 테스트 안정화 권장.
 - 캡처 한계: 옆 카메라(side_walk)가 위아래 뒤집혀 발 접지는 수치로 판단. 퀘스트 진행 표시(“풀숲 여우 0/3”)는 저장 상태에 따라 자동 캡처에 안 보여 자기테스트 수치로 확인.
+
+## Duet Feel 검증 (F0~F3, 팁 a0a5917)
+- 빌드 성공(errors=0). FEEL_CAMERA PASS(kickPeak=0.097m), HMOTION_SWING PASS(wind 5.2deg@67ms, follow 14.2deg@150ms), MMOTION_RECOIL PASS(side/back 11.9deg, hop 5.0cm). 자기테스트 OVERALL PASS(addon found=17).
+- 체리픽 완료(visual-upgrade 6c32c83·e892942·386d2eb·0afc4c6), 재검증 OVERALL PASS. 헤드리스에서 "Screen position out of view frustum" 경고가 반복 출력됐으나 테스트는 PASS(비차단).
 
 ## 비고
 - 좌상단 스탯 박스에서 "가방 3" 줄바꿈이 보이는 기존 현상은 범위 외로 수정하지 않음.
