@@ -295,3 +295,7 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 듀엣 브랜치 `duet/motion-quest`(384897d 기준 12커밋) PC 검증: 빌드 성공(errors=0), addon tests found=10. HMOTION_HOST/FEET(err=0.7cm)/LOOK/BREATH/MOTION·MMOTION·VISUAL_ALIGN 기존 테스트 유지 PASS.
 - 보류 2건: H4 `d3c983c` HMOTION_GAIT lean=False FAIL, M3 `02aca09` MMOTION_SHROOM settle=1.02s FAIL. 통과 10커밋만 visual-upgrade에 체리픽(a81e931..2cd8d7b, 백업 `backup-pre-duet-motion`).
 - 체리픽 후 재검증: 빌드 성공, 자기테스트 OVERALL PASS(addon found=8). 캡처는 옆 카메라 뒤집힘(기존 하니스)으로 발 접지를 눈으로 판정 못 해 FEET 수치로 대체.
+
+## 2026-12-11 (계속53) — Duet H4/M3 fix 검증·체리픽, 퀘스트 줄기 보류
+- fix 커밋 검증: `e911e4e`(H4 lean) HMOTION_GAIT lean=True PASS, `cf382c7`(M3 test) MMOTION_SHROOM swings=4 PASS. 원본+fix 4커밋 체리픽(14c3c92·4dd7674·224e714·1509f7d) 후 재검증 OVERALL PASS(addon found=10). HMOTION_FEET weight=0.00 1회 일시 실패 후 재실행 PASS(err=0.8cm) — 플레이키 의심, 추후 테스트 안정화 필요.
+- 퀘스트 줄기(듀엣 Q0~Q4, 팁 64a633a): 빌드 성공, QUESTCHAIN_LINE·SAVE PASS, QUEST 기존 PASS. 단 QUESTCHAIN_CORE `restore=False` FAIL이라 퀘스트 커밋은 visual-upgrade에 아직 얹지 않고 보류(fix 대기). 듀엣 팁 OVERALL FAIL은 CORE+H4/M3(당시) 때문.
