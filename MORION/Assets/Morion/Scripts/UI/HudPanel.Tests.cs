@@ -40,9 +40,18 @@ namespace Morion
             while (Time.realtimeSinceStartup - t0 < Mathf.Min(0.3f, L.HudTrailDelay * 0.75f)) yield return null;
             bool glided = Mathf.Abs(card.HpShown - tf) < 0.08f;
             bool trailHeld = card.HpTrailShown > tf + (startFrac - tf) * 0.7f;
+            // the trail should meet the bar once it has waited and slid. A monster nearby can bite her in the window
+            // (PC: trailMet=False with the bar fine), which re-holds the trail: give it up to 2 s more, and only
+            // judge it when her HP stayed where the test put it.
             float settle = L.HudTrailDelay + (startFrac - tf) / Mathf.Max(0.05f, L.HudTrailSpeed) + 0.4f;
-            while (Time.realtimeSinceStartup - t0 < settle) yield return null;
-            bool trailMet = Mathf.Abs(card.HpTrailShown - card.HpShown) < 0.02f;
+            bool hpMoved = false;
+            while (Time.realtimeSinceStartup - t0 < settle) { hpMoved |= Mathf.Abs(body.HP - target) > 0.01f; yield return null; }
+            float extra = Time.realtimeSinceStartup;
+            while (Mathf.Abs(card.HpTrailShown - card.HpShown) >= 0.02f && Time.realtimeSinceStartup - extra < 2f)
+            { hpMoved |= Mathf.Abs(body.HP - target) > 0.01f; yield return null; }
+            float gap = Mathf.Abs(card.HpTrailShown - card.HpShown);
+            bool trailMet = gap < 0.02f || hpMoved;
+            string trailNote = gap < 0.02f ? "" : hpMoved ? $" (trail gap {gap:0.00}, HP moved by something else: not judged)" : $" (trail={card.HpTrailShown:0.00} bar={card.HpShown:0.00})";
 
             // gold counts up
             int gold0 = ctl.State.Gold;
@@ -58,7 +67,7 @@ namespace Morion
             yield return null;
 
             bool ok = textHidden && placed && match0 < 0.03f && glided && trailHeld && trailMet && counting && counted;
-            results.Add($"LOOK_HUD textHidden={textHidden} placed={placed} hpMatch={match0:0.000} glided={glided} trailHeld={trailHeld} trailMet={trailMet} goldCounts={counting}/{counted} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_HUD textHidden={textHidden} placed={placed} hpMatch={match0:0.000} glided={glided} trailHeld={trailHeld} trailMet={trailMet}{trailNote} goldCounts={counting}/{counted} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
