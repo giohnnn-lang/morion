@@ -35,11 +35,14 @@ namespace Morion.Camera
                 {
                     yield return null;
                     var o = cam.KickOffset;
-                    if (o.magnitude > peak) { peak = o.magnitude; along = Vector3.Dot(o, dir); }
+                    // judged along the kick only: a stray hit from another direction (a monster swinging at
+                    // her while the suite runs) must not make the test read our kick as sideways
+                    peak = Mathf.Max(peak, o.magnitude);
+                    along = Mathf.Max(along, Vector3.Dot(o, dir));
                 }
                 while (Time.realtimeSinceStartup - t0 < 1.5f) yield return null;
                 rest = cam.KickOffset.magnitude;
-                kicked = peak > 0.04f && along > 0f;
+                kicked = along > 0.04f;
                 settled = rest < 0.01f;
             }
             bool ok = smooth && kicked && settled;
