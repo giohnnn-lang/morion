@@ -60,17 +60,21 @@ Shader "Morion/Water"
                 float fog : TEXCOORD2;
             };
 
-            float hash21(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
-            float vnoise(float2 p)
+            float waterHash(float2 q) { q = frac(q * float2(123.34, 456.21)); q += dot(q, q + 45.32); return frac(q.x * q.y); }
+            float waterNoise(float2 q)
             {
-                float2 i = floor(p), f = frac(p);
+                float2 c = floor(q);
+                float2 f = frac(q);
                 float2 u = f * f * (3.0 - 2.0 * f);
-                float a = hash21(i), b = hash21(i + float2(1, 0)), c = hash21(i + float2(0, 1)), d = hash21(i + float2(1, 1));
-                return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+                float n00 = waterHash(c);
+                float n10 = waterHash(c + float2(1.0, 0.0));
+                float n01 = waterHash(c + float2(0.0, 1.0));
+                float n11 = waterHash(c + float2(1.0, 1.0));
+                return lerp(lerp(n00, n10, u.x), lerp(n01, n11, u.x), u.y);
             }
-            float ripples(float2 p, float t)
+            float waterRipples(float2 q, float tm)
             {
-                return vnoise(p + float2(t, t * 0.6)) * 0.6 + vnoise(p * 2.3 - float2(t * 0.8, -t * 0.5)) * 0.4;
+                return waterNoise(q + float2(tm, tm * 0.6)) * 0.6 + waterNoise(q * 2.3 - float2(tm * 0.8, -tm * 0.5)) * 0.4;
             }
 
             Varyings vert(Attributes v)
@@ -92,14 +96,16 @@ Shader "Morion/Water"
 
                 // soft ripple normal from the noise slope
                 float e = 0.15;
-                float h0 = ripples(p, t), hx = ripples(p + float2(e, 0), t), hz = ripples(p + float2(0, e), t);
+                float h0 = waterRipples(p, t);
+                float hx = waterRipples(p + float2(e, 0.0), t);
+                float hz = waterRipples(p + float2(0.0, e), t);
                 float3 n = normalize(float3(-(hx - h0) / e * _RippleStrength, 1.0, -(hz - h0) / e * _RippleStrength));
 
                 // painted depth gradient: deep centre -> mid -> pale shore
                 float midAt = clamp(_MidAt, 0.01, 0.99);
-                half3 inner = lerp(_Deep.rgb, _Mid.rgb, smoothstep(0.0, midAt, r));
-                half3 outer = lerp(_Mid.rgb, _Shallow.rgb, smoothstep(midAt, 1.0, r));
-                half3 col = lerp(inner, outer, step(midAt, r));
+                half3 colIn = lerp(_Deep.rgb, _Mid.rgb, smoothstep(0.0, midAt, r));
+                half3 colOut = lerp(_Mid.rgb, _Shallow.rgb, smoothstep(midAt, 1.0, r));
+                half3 col = lerp(colIn, colOut, step(midAt, r));
                 col *= 0.94 + 0.12 * h0;                  // a little life in the colour
 
                 float3 V = GetWorldSpaceNormalizeViewDir(i.positionWS);
@@ -107,15 +113,15 @@ Shader "Morion/Water"
                 col = lerp(col, _Sky.rgb, fres);
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half sh = lerp(1.0, sun.shadowAttenuation, _ShadowStrength);
-                col *= lerp(0.55, 1.0, saturate(sun.color.r * 0.6 + sun.color.g * 0.4)) * sh;
+                half shade = lerp(1.0, sun.shadowAttenuation, _ShadowStrength);
+                col *= lerp(0.55, 1.0, saturate(sun.color.r * 0.6 + sun.color.g * 0.4)) * shade;
 
                 // sun glint + twinkling sparkles where the ripples catch the light
                 float3 H = normalize(sun.direction + V);
                 half spec = pow(saturate(dot(n, H)), _GlintPower) * _Glint;
-                float tw = vnoise(i.positionWS.xz * 6.0 + _Time.y * 1.7);
+                float tw = waterNoise(i.positionWS.xz * 6.0 + _Time.y * 1.7);
                 half sparkle = smoothstep(1.0 - _Sparkle * 0.25, 1.0, tw) * pow(saturate(dot(n, H)), 24.0) * _Glint;
-                col += (spec + sparkle) * sun.color * sh;
+                col += (spec + sparkle) * sun.color * shade;
 
                 // slow foam ring a little inside the shore
                 float ring = abs(r - (1.0 - _FoamWidth * (1.2 + 0.5 * sin(_Time.y * _FoamSpeed + h0 * 4.0))));
