@@ -78,6 +78,7 @@
 - 톤 L3~L6 적용 완료: 라벤더 블롭 섀도, 흔들리는 잔디(폴백 포함), 나뭇잎 댑플, 틸트시프트 블러. LOOK_BLOB/GRASS/DAPPLE/DOF PASS, OVERALL PASS. 상호작용 아웃라인(L7)은 강도 테스트 실패로 보류.
 - 꽃밭 L10 (Duet 협업): 초원 패치에 야생화 클럼프. LOOK_FLOWERS PASS, 체리픽 완료. 반딧불(L8)·가을(L9)·아웃라인(L7)은 테스트 실패로 보류 중.
 - 반딧불·가을·프레이밍 L8/L9/L11 적용 완료: 밤 반딧불/낮 먼지/낙엽, 가을 블렌드, 넓은 쿼터뷰 A/B 데이터. MOTES/AUTUMN/FRAMING PASS, OVERALL PASS. 아웃라인(L7)만 보류.
+- 퀘스트 배너·상호작용 프롬프트·말풍선·베기 궤적·타격 임팩트·인벤토리 감각·투사체 잔불 적용: SPEECH/SLASH/EMBERS PASS. 여우 피격 피치 측정 변동으로 SHA는 이전 값 유지.
 - 상호작용 아웃라인 L7 적용 완료: 힌트 림 우선순위 수정 후 LOOK_OUTLINE PASS. 톤 라운드(L0~L11) 전체 적용 완료, OVERALL PASS(addon 32종).
 - 이동·UI·효과 라운드 적용: 회피 이징·워프 카메라 컷·대시 이동, 아이템 컷아웃 아이콘+바닥 루트, 스토리북 UI 스킨+HUD 카드+몬스터/보스 바, 장비 외형 표시, 입력 버퍼, 데미지 넘버 v2·사운드·킬 오브·텔레그래프. SKILLFX/BUTTERFLY 포함 OVERALL PASS(addon 52종). 말풍선만 보류.
 - 햇살 샤프트 L13 적용: 가까운 나뭇잎 사이 부드러운 빛줄기. LOOK_SHAFTS PASS, 체리픽 완료. 연못 물(L12)은 셰이더 unsupported로 보류 중.

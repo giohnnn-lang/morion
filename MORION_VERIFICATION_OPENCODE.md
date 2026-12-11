@@ -217,6 +217,7 @@
   `[MORION-SELFTEST] LOOK_EMBERS emitted=27 (want ~28 over 0.50s) flicker=0.94..1.05 PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 말풍선 포함 8커밋 체리픽 후 SHA를 ba50557로 갱신 예정.
+- 재검증(visual-upgrade): 빌드 성공, 본 라운드 테스트 전부 PASS이나 MMOTION_FOX hitPitch가 실행마다 변동(0.0/-3.3/-0.4/-1.8)해 2회 FAIL로 OVERALL FAIL. 체리픽 8커밋은 푸시하되 SHA는 4458a57 유지 — 여우 피격 피치 측정 안정화(피크 샘플링 구간) 필요.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
