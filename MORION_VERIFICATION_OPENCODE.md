@@ -254,6 +254,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 6커밋 체리픽(3331cd3·0cf304f·8fe9035·9cfc49c·7fafbb3·56ab03f) 완료, 재검증 OVERALL PASS(found=78). SHA를 d87c9bc로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 스킬북·연기·풀밀기·젖은풀·발도달·타겟링·퀘스트포인터·구름그림자 검증 (팁 2622cf7, 판정 선푸시)
+- 빌드 실패(exit 1) — 신규 오류 2건 (이전 exe 기준 테스트는 무효):
+  `Assets\Morion\Scripts\Player\Motion\HeroineMotion.Reach.Tests.cs(13,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
+  `Assets\Morion\Scripts\Combat\TargetRing.Tests.cs(13,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
+- 판정: 라운드 9커밋 전부 보류 (컴파일 불가). 두 테스트 파일에 `using Morion.Systems;` 추가 fix 대기. SHA d87c9bc 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
