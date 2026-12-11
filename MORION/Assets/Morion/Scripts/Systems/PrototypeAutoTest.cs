@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 
 namespace Morion
@@ -10,12 +11,15 @@ namespace Morion
         {
             bool selfTest = false;
             string shotsDir = null;
+            string playDir = null;
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-morionSelfTest") selfTest = true;
                 if (args[i] == "-morionShots" && i + 1 < args.Length) shotsDir = args[i + 1];
+                if (args[i] == "-morionPlaytest" && i + 1 < args.Length) playDir = args[i + 1];
             }
+            if (playDir != null) { yield return null; yield return Playtest(playDir); Application.Quit(0); yield break; }
             if (System.Array.IndexOf(args, "-morionBench") >= 0) { yield return null; yield return RuntimeShots.Benchmark(); Application.Quit(0); yield break; }
             if (shotsDir != null) { yield return null; yield return RuntimeShots.DeathSequence(shotsDir); Application.Quit(0); yield break; }
             if (!selfTest) yield break;
@@ -132,6 +136,131 @@ namespace Morion
         }
 
         static string Verdict(bool ok) => ok ? "PASS" : "FAIL";
+
+        // Automated playtest (-morionPlaytest <dir>): drives the real controller with virtual input,
+        // captures world + HUD frames for feel/layout review. Run: player -batchmode (no window).
+        static System.Collections.IEnumerator Playtest(string dir)
+        {
+            var ctl = FindAnyObjectByType<Player.PlayerController>();
+            var caster = FindAnyObjectByType<SkillCaster>();
+            if (ctl == null) { Debug.LogError("[PLAY] no player"); yield break; }
+            Directory.CreateDirectory(dir);
+            ShotUI(dir, "hud_1080", 1920, 1080);
+            ShotUI(dir, "hud_720", 1280, 720);
+
+            // Walk forward 2s (measured speed), then sprint 1s.
+            ctl.VirtualMoveActive = true;
+            ctl.VirtualMoveDir = Vector3.forward;
+            Vector3 p0 = ctl.transform.position;
+            float t0 = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(1f);
+            RuntimeShots.Shot(dir, "walk_a");
+            for (int i = 0; i < 6; i++)
+            {
+                yield return new WaitForSeconds(0.18f);
+                RuntimeShots.Shot(dir, $"walk_f{i}");
+            }
+            RuntimeShots.Shot(dir, "walk_b");
+            Vector3 p1 = ctl.transform.position;
+            float walkElapsed = Time.realtimeSinceStartup - t0;
+            float walkSpeed = new Vector2(p1.x - p0.x, p1.z - p0.z).magnitude / Mathf.Max(0.01f, walkElapsed);
+            ctl.VirtualSprint = true;
+            Vector3 p2 = ctl.transform.position; float t2 = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(1f);
+            RuntimeShots.Shot(dir, "sprint_a");
+            Vector3 p3 = ctl.transform.position;
+            float sprintSpeed = new Vector2(p3.x - p2.x, p3.z - p2.z).magnitude / Mathf.Max(0.01f, Time.realtimeSinceStartup - t2);
+            ctl.VirtualSprint = false;
+            ctl.VirtualMoveDir = Vector3.zero;
+            ctl.VirtualMoveActive = false;
+            yield return new WaitForSeconds(0.6f);
+
+            ctl.TryStartDodge(ctl.transform.forward);
+            yield return null;
+            RuntimeShots.Shot(dir, "dodge");
+            yield return new WaitForSeconds(0.5f);
+            ctl.DebugJump();
+            yield return new WaitForSeconds(0.3f);
+            RuntimeShots.Shot(dir, "jump");
+            yield return new WaitForSeconds(0.7f);
+            ctl.DebugAttack();
+            yield return new WaitForSeconds(0.16f);
+            RuntimeShots.Shot(dir, "attack");
+
+            // Fireball as mage.
+            var st = ctl.State;
+            foreach (var j in Resources.LoadAll<Morion.Data.JobData>("MorionJobs"))
+                if (j.Id == "mage") st.CurrentJob = j;
+            st.Level = 5; st.CurrentMP = st.ComputeStats().MaxMP;
+            if (caster != null) caster.TryCastBySlot(3);
+            yield return new WaitForSeconds(0.5f);
+            RuntimeShots.Shot(dir, "fireball");
+            yield return new WaitForSeconds(0.8f);
+            foreach (var j in Resources.LoadAll<Morion.Data.JobData>("MorionJobs"))
+                if (j.Id == "swordfighter") st.CurrentJob = j;
+
+            // UI panels.
+            var inv = FindAnyObjectByType<InventoryUI>(FindObjectsInactive.Include);
+            if (inv != null) { inv.SetOpen(true); yield return null; ShotUI(dir, "inventory", 1280, 720); inv.SetOpen(false); }
+            var codex = CodexUI.Ensure();
+            codex.Open();
+            yield return null;
+            ShotUI(dir, "codex", 1280, 720);
+            codex.Close();
+            var pause = PauseMenu.Ensure();
+            pause.TogglePause();
+            yield return null;
+            ShotUI(dir, "pause", 1280, 720);
+            pause.TogglePause();
+
+            // Monster chase: stand in front of a fox and let it come.
+            Combat.MonsterAI fox = null;
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                if (ai.Data != null && ai.Data.Id == "fox") { fox = ai; break; }
+            if (fox != null)
+            {
+                var cc = ctl.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                ctl.transform.position = fox.transform.position + new Vector3(3.5f, 0f, 3.5f);
+                if (cc != null) cc.enabled = true;
+                Vector3 toFox = fox.transform.position - ctl.transform.position; toFox.y = 0f;
+                if (toFox.sqrMagnitude > 0.01f) ctl.transform.rotation = Quaternion.LookRotation(toFox);
+                yield return new WaitForSeconds(1.2f);
+                RuntimeShots.Shot(dir, "monster_a");
+                yield return new WaitForSeconds(1.3f);
+                RuntimeShots.Shot(dir, "monster_b");
+            }
+            ShotUI(dir, "hud_final", 1920, 1080);
+            Debug.Log($"[PLAY] walkSpeed={walkSpeed:F2} sprintSpeed={sprintSpeed:F2} pos0={p0} pos1={p1} pos3={p3} done");
+        }
+
+        static void ShotUI(string dir, string name, int w, int h)
+        {
+            var cam = UnityEngine.Camera.main;
+            var canvasGo = GameObject.Find("HUDCanvas");
+            var canvas = canvasGo != null ? canvasGo.GetComponent<Canvas>() : null;
+            if (cam == null || canvas == null) { RuntimeShots.Shot(dir, name); return; }
+            var prevMode = canvas.renderMode;
+            var prevCam = canvas.worldCamera;
+            var prevPlane = canvas.planeDistance;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = 1f;
+            var rt = new RenderTexture(w, h, 24);
+            var prevTex = cam.targetTexture;
+            cam.targetTexture = rt;
+            Canvas.ForceUpdateCanvases();
+            for (int i = 0; i < 3; i++) cam.Render();
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+            RenderTexture.active = active; cam.targetTexture = prevTex;
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
+            canvas.renderMode = prevMode; canvas.worldCamera = prevCam; canvas.planeDistance = prevPlane;
+            Debug.Log($"[PLAY] shot {name}");
+        }
 
         // Heroine animator: Jump/Dodge/Hurt triggers + IsDead bool wired, clips present in controller.
         static void AnimTest(System.Collections.Generic.List<string> results)
@@ -487,14 +616,15 @@ namespace Morion
                     {
                         seenProj = true;
                         hasTrail = t.GetComponent<TrailRenderer>() != null;
-                        var r = t.GetComponentInChildren<Renderer>();
-                        if (r != null)
+                        // brightest child renderer = glowing core (trail/halo are dimmer by design)
+                        foreach (var r in t.GetComponentsInChildren<Renderer>())
                         {
-                            projShader = r.sharedMaterial.shader != null ? r.sharedMaterial.shader.name : "";
+                            if (r.sharedMaterial == null || r.sharedMaterial.shader == null) continue;
                             if (r.sharedMaterial.HasProperty("_BaseColor"))
                             {
                                 var c = r.sharedMaterial.GetColor("_BaseColor");
-                                projLum = Mathf.Max(c.r, c.g, c.b);
+                                float lum = Mathf.Max(c.r, c.g, c.b);
+                                if (lum > projLum) { projLum = lum; projShader = r.sharedMaterial.shader.name; }
                             }
                         }
                         break;

@@ -316,3 +316,17 @@
 - 바람: WIND grass=ok bush=ok tree=ok PASS, A/B 픽셀차 5.2% (morion_selftest_wind6.log)
 - 하늘: SKY assigned=True zenithDiffers=True starsNight=True PASS (morion_selftest_sky.log), Preview_sky_noon/dusk/night.png 검수
 - 최종: 자기테스트 43항목 OVERALL PASS (morion_selftest_goal14final.log). 커밋:uge8ae4dba(주인공 보행), 807f5b3(몬스터), 85bf51a(스킬FX), ea5a8ab(승리), 003dbae(바람), 7e46f63(하늘)
+
+---
+
+# GOAL 15
+
+- 제목: 움직임 완성 루프 (실제 플레이→수정→재플레이 반복)
+- 목표 문장: 자동 플레이테스트로 캐릭터·몬스터 움직임을 눈으로 검증하고 이상을 반복 수정해 완성도에 다다르게 한다.
+- 상태: IN_PROGRESS
+- 시작: 2026-12-11
+- 완료 기준:
+  - [x] 라운드1: 과속(5.4m/s)·HUD 잘림·트레일 빔 발견→수정 (속도 3.4/3.3/3.6, 배율 1.3/1.9, HUD 재배치, 트레일 단축)
+  - [x] 라운드2~3 재플레이 검증 (보행 시트·HUD 720p·파이어볼 캡처)
+  - [ ] 사용자 실기 재확인
+- 증거: morion_playtest3.log walkSpeed=3.64 sprintSpeed=5.91, Preview_play_walk_sheet.png / Preview_play_hud720.png, 자기테스트 43항목 PASS
