@@ -29,7 +29,7 @@ namespace Morion.Systems
             var heroine = FindHeroine();
             bool here = GrassField.FindGrassNear(g.Focus, L.GrassRadius - 1f, heroine, out var spot, out var ground);
             string where = here ? $"spot {Vector3.Distance(spot, g.Focus):F1}m from her, ground y={ground.y:F2}" : "no grass found near her (not judged)";
-            bool thrown = true; int got = -1;
+            bool thrown = true; int got = -1, aliveAdded = -1;
             if (here)
             {
                 // a creature standing on the spot (as when the swing lands on one) must not hide the grass
@@ -39,12 +39,15 @@ namespace Morion.Systems
                 cap.radius = 0.4f; cap.height = 1f; cap.center = Vector3.up * 0.5f;
                 probe.AddComponent<Morion.Combat.Combatant>();
                 Physics.SyncTransforms();
+                int alive0 = g.ClipParticlesAlive;
                 got = GrassField.Clip(spot, 2, heroine);
+                yield return null;
+                aliveAdded = g.ClipParticlesAlive - alive0;
                 Object.Destroy(probe);
-                thrown = got == L.GrassClipsFinisher && GrassField.ClipBursts == before + 1 && GrassField.LastClipCount == got;
+                thrown = got == L.GrassClipsFinisher && GrassField.ClipBursts == before + 1 && GrassField.LastClipCount == got && aliveAdded > 0;
             }
             bool ok = counts && farNo && thrown;
-            results.Add($"LOOK_GRASSCLIPS counts={counts} farNo={farNo} {where} thrown={got} {(ok ? "PASS" : "FAIL")}");
+            results.Add($"LOOK_GRASSCLIPS counts={counts} farNo={farNo} {where} thrown={got} bits+={aliveAdded} {(ok ? "PASS" : "FAIL")}");
         }
 
         static Transform FindHeroine()
