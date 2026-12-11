@@ -129,10 +129,11 @@ namespace Morion.Camera
             Distance = Mathf.Clamp(Distance - Input.GetAxis("Mouse ScrollWheel") * 2f, 5f, 15f);
 
             Quaternion rot = Quaternion.Euler(PitchDegrees, YawDegrees, 0f);
-            // look slightly ahead of where the player is going; teleports snap instead of sweeping
+            // look slightly ahead of where the player is going; only a real warp (12 m+ in one frame, e.g. respawn) cuts;
+            // dashes and dodges sweep smoothly even through a slow frame
             Vector3 moved = Target.position - _lastTarget;
             _lastTarget = Target.position;
-            if (moved.sqrMagnitude > 9f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; _speedFov = 0f; }
+            if (moved.sqrMagnitude > 144f) { _focus = Target.position; _lead = _focusVel = _leadVel = Vector3.zero; _speedFov = 0f; }
             else if (Time.deltaTime > 0.0001f)
             {
                 moved.y = 0f;
