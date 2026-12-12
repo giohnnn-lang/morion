@@ -77,6 +77,7 @@ namespace Morion.Systems
         {
             var L = Look;
             if (!Lay(left, foot, facing, groundY, out var print)) { Refused++; return false; }
+            WetFeet(ref print);   // just out of a pond: darker, longer (Footprints.WetFeet)
             while (_prints.Count >= Mathf.Max(1, L.PrintMax)) _prints.RemoveAt(0);
             _prints.Add(print);
             Made++;
@@ -136,6 +137,7 @@ namespace Morion.Systems
         {
             var L = Look;
             float now = Time.time;
+            StepWetFeet(Time.deltaTime);
             for (int i = _prints.Count - 1; i >= 0; i--)
                 if (Strength(_prints[i], now) <= 0.002f && now - _prints[i].Born > _prints[i].Stay) _prints.RemoveAt(i);
             ExpirePaws(now);
@@ -180,6 +182,8 @@ namespace Morion.Systems
         }
 
         partial void ExpirePaws(float now);
+        partial void StepWetFeet(float dt);
+        partial void WetFeet(ref Print p);
         partial void DrawPaws(float now);
         partial void ClearPaws();
         partial void AgePaws(float seconds);
