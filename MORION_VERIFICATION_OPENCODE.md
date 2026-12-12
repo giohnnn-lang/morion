@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `a92f9e9`
+> 마지막 검증 듀엣 팁: `83f83eb`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -779,7 +779,7 @@
   `[MORION-SELFTEST] LOOK_PAWPRINTS rule=True pair=True gap=0.090/0.090 a=0.21/0.21 slime=True stone=True water=True drawn=True fox touchdown paws=2 PASS`
   `[MORION-SELFTEST] LOOK_SLIMETRAIL rule=True laid=True width 0.24/0.48/0.72 a=0.18/0.18 fox=True water=True drawn=True slime touchdown patches=1 PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 83f83eb로 갱신 예정.
+- 판정: 전부 통과. 2커밋 체리픽(4fe2956, 89430ea) 완료, 재검증 OVERALL PASS(found=173). SHA를 83f83eb로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
