@@ -29,7 +29,8 @@ namespace Morion.Combat
             }
             int id = Shader.PropertyToID("_BaseColor");
             var mat = hf.Data.FlashMaterial;
-            float baseR = mat.HasProperty(id) ? mat.GetColor(id).r : 1f;
+            bool hasColor = mat.HasProperty(id);   // false without a graphics device (batch mode): no block is set then
+            float baseR = hasColor ? mat.GetColor(id).r : 1f;
             var go = new GameObject("FlashFadeSelfTest");
             go.transform.position = new Vector3(-40f, -400f, 0f);
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -53,8 +54,10 @@ namespace Morion.Combat
                     if (r == null) break;
                     if (r.sharedMaterials.Length < 2) break;   // over
                     r.GetPropertyBlock(mpb, 1);
-                    if (mpb.isEmpty) continue;
-                    float share = baseR > 1e-4f ? mpb.GetColor(id).r / baseR : 1f;
+                    float share;
+                    if (!mpb.isEmpty) share = baseR > 1e-4f ? mpb.GetColor(id).r / baseR : 1f;
+                    else if (!hasColor && hf.ActiveFlashes == 1) share = hf.LastFlashShare;   // no _BaseColor here: read the share
+                    else continue;
                     frames++;
                     if (share > prev + 1e-3f) rises++;
                     prev = share;
@@ -76,7 +79,7 @@ namespace Morion.Combat
             bool live = restored && clean && rises == 0 && (!judged || minShare < 0.99f);
             bool ok = rule && live;
             results.Add($"HITFEEL_FLASHFADE rule={rule} frames={frames}{(judged ? "" : " (few frames, dip not judged)")} minShare={minShare:0.00} "
-                + $"rises={rises} restored={restored} clean={clean} left={(leftR < 0f ? "none" : leftR.ToString("0.00") + "/" + baseR.ToString("0.00"))} {(ok ? "PASS" : "FAIL")}");
+                + $"rises={rises} restored={restored} clean={clean} colorProp={hasColor} left={(leftR < 0f ? "none" : leftR.ToString("0.00") + "/" + baseR.ToString("0.00"))} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }
