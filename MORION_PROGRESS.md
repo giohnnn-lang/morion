@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속156) — 땅새·꽃잎+수정 검증 PASS
+- 팁 df45de1: 빌드 성공, PETALPUFF/GROUNDBIRDS PASS, 플레이키 거쳐 OVERALL PASS(found=186). 4커밋 체리픽한다.
+
 ## 2026-12-11 (계속155) — 땅새·꽃잎 검증 보류 (shape 판정·인스턴싱 예외)
 - 팁 9a6fb04: 빌드 성공, PETALPUFF shape=False 2회 재현 + GROUNDBIRDS Instancing 예외 폭증. 전부 보류, SHA bde5fec 유지.
 

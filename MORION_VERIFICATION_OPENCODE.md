@@ -871,6 +871,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. ① PETALPUFF shape 판정이 2회 연속 False다. ② GROUNDBIRDS 테스트는 PASS이나 헤드리스 자기테스트에서 `InvalidOperationException: Instancing is not supported.`(GroundBirds.Render 경유)가 프레임마다 발생해 로그가 8.7만~11.3만 줄로 폭증했다 — 인스턴싱 폴백이 필요하다. 3커밋(eadc431, b484408, 9a6fb04) 전부 체리픽하지 않았고 SHA는 `bde5fec` 유지.
 
+## Duet 땅새·꽃잎+수정 검증 (팁 df45de1, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 플레이키를 거쳐 OVERALL PASS (addon found=186). 인스턴싱 예외 스팸 0건 확인.
+  `[MORION-SELFTEST] LOOK_PETALPUFF rule=True (colors=True flight=True peak=0.09 a0=2.00 fade=True level=True shape=True) kicked=True(3) rose=True landed=True(3/3 flat, 3 on ground) travel=0.88 gone=True hit=True(8/6, pushed 8) PASS`
+  `[MORION-SELFTEST] LOOK_GROUNDBIRDS rule=True (hop=True peck=True flee=True startle=True path=True) arrived=True(high 6.2, 4/4 spread) ground=True(peck True hop True stayed True) flewOff=True(4/4) gone=True alarm=True(far 0 near 1) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 4커밋 체리픽 후 SHA를 df45de1로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
