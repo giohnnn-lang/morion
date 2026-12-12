@@ -167,3 +167,4 @@
 - 낙엽 소용돌이 적용: 강한 돌풍이 땅의 낙엽을 작은 소용돌이로 띄워 흩날리고 가라앉힘. LEAFSWIRL PASS, OVERALL PASS(addon 188종).
 - 대사창 테스트 안정화: 느린 헤드리스 실행에서도 말풍선 타이핑 판정이 흔들리지 않음. LOOK_SPEECH PASS, OVERALL PASS(addon 188종).
 - 궁극기·벌·톤라운드 적용: 게이지 충전 후 V키로 Dawn Bloom 발동, 핫바 옆 게이지와 모으는 연출, 낮의 벌, 파스텔 톤 레이어. ULTIMATE/BEES/TONEROUND/ULTHUD/ULTGRADE PASS, OVERALL PASS(addon 193종).
+- 스킬 문양·캐스트 자세 적용: 스킬마다 발밑에 빛나는 문양이 차오르고, 시전 시 뒤로 당겨졌다 앞으로 기울어짐. SKILLSIGIL/CASTPOSE PASS, OVERALL PASS(addon 195종).
