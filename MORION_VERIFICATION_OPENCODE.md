@@ -972,6 +972,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 9커밋 체리픽(d6b2ebb, e05c649, 70d30ba, 57e2e93, f8389d8, b61d089, 0811c81, 1e0be72, be86875) 완료, 재검증 OVERALL PASS(found=216). SHA를 c53f167로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 원소·회피 연계 11커밋 검증 — 빌드 실패로 보류 (팁 7736706, 판정 선푸시)
+- 빌드 실패. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Combat\MonsterAI.Globs.Tests.cs(73,26): error CS0136: A local or parameter named 'gone' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter`
+- 판정: 보류. 11커밋 전부 체리픽하지 않았고 SHA는 `c53f167` 유지. 'gone' 중복 선언을 고친 fix 커밋을 달라.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
