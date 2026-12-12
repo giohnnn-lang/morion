@@ -9,7 +9,7 @@ namespace Morion.Systems
     // lays a soft sole-shaped print on the ground under that foot, turned the way she faces and mirrored for the
     // left foot. Prints stay a while and then fade; in rain they are darker and last longer, like mud. All prints
     // live in one dynamic mesh drawn with the Morion/Print shader, so the whole trail is a single draw call.
-    public class Footprints : MonoBehaviour
+    public partial class Footprints : MonoBehaviour
     {
         public static Footprints Instance { get; private set; }
 
@@ -76,25 +76,35 @@ namespace Morion.Systems
         internal bool Add(bool left, Vector3 foot, Vector3 facing, float groundY)
         {
             var L = Look;
+            if (!Lay(left, foot, facing, groundY, out var print)) { Refused++; return false; }
+            while (_prints.Count >= Mathf.Max(1, L.PrintMax)) _prints.RemoveAt(0);
+            _prints.Add(print);
+            Made++;
+            return true;
+        }
+
+        // A print on the ground under foot, facing that way (false on ground too steep for one). Shared by her
+        // soles and the creatures' paws (Footprints.Paws).
+        bool Lay(bool left, Vector3 foot, Vector3 facing, float groundY, out Print print)
+        {
+            var L = Look;
+            print = default;
             Vector3 point = new Vector3(foot.x, groundY, foot.z), normal = Vector3.up;
             if (FindGround(foot, out var hit)) { point = hit.point; normal = hit.normal; }
-            if (Vector3.Angle(normal, Vector3.up) > L.PrintMaxSlope) { Refused++; return false; }
+            if (Vector3.Angle(normal, Vector3.up) > L.PrintMaxSlope) return false;
 
             facing.y = 0f;
             if (facing.sqrMagnitude < 1e-4f) facing = Vector3.forward;
             var fwd = Vector3.ProjectOnPlane(facing.normalized, normal).normalized;
             var right = Vector3.Cross(normal, fwd).normalized;
             float wet = WeatherSystem.Instance != null ? WeatherSystem.Instance.Wet : 0f;
-
-            while (_prints.Count >= Mathf.Max(1, L.PrintMax)) _prints.RemoveAt(0);
-            _prints.Add(new Print
+            print = new Print
             {
                 P = point + normal * L.PrintLift,
                 Right = right, Fwd = fwd, Left = left, Born = Time.time,
                 Stay = L.PrintStay + L.PrintWetStay * wet,
                 Alpha = Mathf.Clamp01(L.PrintColor.a + L.PrintWetAlpha * wet),
-            });
-            Made++;
+            };
             return true;
         }
 
@@ -128,8 +138,9 @@ namespace Morion.Systems
             float now = Time.time;
             for (int i = _prints.Count - 1; i >= 0; i--)
                 if (Strength(_prints[i], now) <= 0.002f && now - _prints[i].Born > _prints[i].Stay) _prints.RemoveAt(i);
+            ExpirePaws(now);
             Drawn = 0;
-            if (_mat == null || _prints.Count == 0) return;
+            if (_mat == null || (_prints.Count == 0 && !HasPaws)) return;
 
             _v.Clear(); _uv.Clear(); _c.Clear(); _tri.Clear();
             float hw = L.PrintSize.x * 0.5f, hl = L.PrintSize.y * 0.5f;
@@ -149,7 +160,8 @@ namespace Morion.Systems
                 _tri.Add(b); _tri.Add(b + 2); _tri.Add(b + 1); _tri.Add(b); _tri.Add(b + 3); _tri.Add(b + 2);
                 Drawn++;
             }
-            if (Drawn == 0) return;
+            DrawPaws(now);   // creatures' paw prints go into the same mesh (Footprints.Paws)
+            if (_v.Count == 0) return;
             _mesh.Clear();
             _mesh.SetVertices(_v); _mesh.SetUVs(0, _uv); _mesh.SetColors(_c); _mesh.SetTriangles(_tri, 0);
             _mesh.RecalculateBounds();
@@ -160,10 +172,16 @@ namespace Morion.Systems
         }
 
         // ---- test helpers ----
-        internal void ClearForTest() { _prints.Clear(); Made = 0; Refused = 0; Drawn = 0; }
+        internal void ClearForTest() { _prints.Clear(); Made = 0; Refused = 0; Drawn = 0; ClearPaws(); }
         internal void AgeForTest(float seconds)
         {
             for (int i = 0; i < _prints.Count; i++) { var p = _prints[i]; p.Born -= seconds; _prints[i] = p; }
+            AgePaws(seconds);
         }
+
+        partial void ExpirePaws(float now);
+        partial void DrawPaws(float now);
+        partial void ClearPaws();
+        partial void AgePaws(float seconds);
     }
 }
