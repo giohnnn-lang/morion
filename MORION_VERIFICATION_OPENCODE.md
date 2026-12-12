@@ -864,6 +864,13 @@
   `Assets\Morion\Scripts\Systems\PetalPuffs.cs(333,23): error CS0234: The type or namespace name 'main' does not exist in the namespace 'Morion.Camera' (are you missing an assembly reference?)`
 - 판정: 보류. 커밋 eadc431을 체리픽하지 않았고 SHA는 `bde5fec` 유지. Morion.Camera.main 참조를 실제 타입으로 바꾼 fix 커밋을 달라.
 
+## Duet 땅새·꽃잎+CS0234 수정 검증 — 보류 (팁 9a6fb04, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 PETALPUFF FAIL 재현 (addon found=186).
+  `[MORION-SELFTEST] LOOK_PETALPUFF rule=False (colors=True flight=True peak=0.09 a0=2.00 fade=True level=True shape=False) kicked=True(4) rose=True landed=True(4/4 flat, 4 on ground) travel=0.78 gone=True hit=True(8/6, pushed 8) FAIL`
+  `[MORION-SELFTEST] LOOK_GROUNDBIRDS rule=True (hop=True peck=True flee=True startle=True path=True) arrived=True(high 6.4, 5/5 spread) ground=True(peck True hop True stayed True) flewOff=True(5/5) gone=True alarm=True(far 0 near 1) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. ① PETALPUFF shape 판정이 2회 연속 False다. ② GROUNDBIRDS 테스트는 PASS이나 헤드리스 자기테스트에서 `InvalidOperationException: Instancing is not supported.`(GroundBirds.Render 경유)가 프레임마다 발생해 로그가 8.7만~11.3만 줄로 폭증했다 — 인스턴싱 폴백이 필요하다. 3커밋(eadc431, b484408, 9a6fb04) 전부 체리픽하지 않았고 SHA는 `bde5fec` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
