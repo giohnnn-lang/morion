@@ -144,3 +144,4 @@
 - 헐떡임·나비시선 테스트 판정 보정: 대상이 사라진 경우를 판정 제외하고 모션이 돈 프레임만 판정. WINDED/LOOKFLY PASS, OVERALL PASS(addon 152종).
 - 타격감 패키지 적용: 연속타 강화, 몬스터 간격 유지·주위 부채꼴 배치, 마지막 일격 강조, 피격 시 눈감기. CHAIN/SPACING/FINALKILL/HURTBLINK PASS, OVERALL PASS(addon 156종).
 - 피격 스프링·공격자 응시 적용: 맞은 몬스터가 쭉 늘어났다가 가라앉고, 주인공은 공격 중인 몬스터를 바라봄. WOBBLE/LOOKTHREAT PASS, OVERALL PASS(addon 158종).
+- 보스 피격 찌그러짐·떨림 적용: 보스도 맞으면 찌그러지고, 맞은 몬스터는 히트스톱 중 타격 방향으로 떪. BOSSPUNCH/SHUDDER PASS, OVERALL PASS(addon 160종).
