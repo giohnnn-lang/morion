@@ -21,6 +21,9 @@ namespace Morion.Combat
         public bool Slowing => _driving;
         public bool BonusReady => Time.realtimeSinceStartup < _bonusUntil;
         public float LastSlowScale { get; private set; } = 1f;
+        // The last perfect dodge: who dodged and where the nearest creature (the likely biter) stood.
+        public static Combatant LastBody { get; private set; }
+        public static Vector3 LastFrom { get; private set; }
 
         static HitFeelData F
         {
@@ -80,6 +83,8 @@ namespace Morion.Combat
         void Go(Combatant her, HitFeelData D)
         {
             Perfects++;
+            LastBody = her;
+            LastFrom = NearestFoe(her.transform.position, her.transform.position - her.transform.forward * 2f);
             float now = Time.realtimeSinceStartup;
             _slowStart = now;
             _bonusUntil = now + Mathf.Max(0f, D.JustSlowHold + D.JustSlowEase) + Mathf.Max(0f, D.JustBonusSeconds);
@@ -89,6 +94,20 @@ namespace Morion.Combat
             var hf = HitFeedback.Instance;
             if (hf != null && D.JustSparks > 0) hf.Burst(at, D.JustSparks, D.JustColor);
             if (!string.IsNullOrEmpty(D.JustText)) DamageNumber.Show(at + Vector3.up * 0.7f, D.JustText, DamageNumber.NumberKind.Guard);
+        }
+
+        static Vector3 NearestFoe(Vector3 at, Vector3 none)
+        {
+            float best = 8f * 8f; Vector3 pick = none;
+            foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsInactive.Exclude))
+            {
+                if (ai.Vanished) continue;
+                var b = ai.GetComponent<Combatant>();
+                if (b == null || b.IsDead) continue;
+                float d = (ai.transform.position - at).sqrMagnitude;
+                if (d < best) { best = d; pick = ai.transform.position; }
+            }
+            return pick;
         }
 
         // Called from Combatant.TakeDamage on a monster: her counter after a perfect dodge.
