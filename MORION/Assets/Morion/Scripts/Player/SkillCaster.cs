@@ -227,7 +227,7 @@ namespace Morion
         }
 
         partial void OnSkillImpact(SkillData s);   // SkillCaster.Impact.cs: per-skill impact looks
-        partial void OnProjectileHit(SkillData s, Vector3 at, Combatant hit);
+        partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
 
         void SpendRefund(SkillData s, float mpCost)
         {
@@ -385,7 +385,7 @@ namespace Morion
                         float dealt = c.TakeDamage(p.Dmg, p.Vel, 5f, p.Crit);
                         GetComponent<GameLoop>()?.SpawnDamageNumber(c.transform.position + Vector3.up * 1.6f, (p.Crit ? "CRIT " : "") + Mathf.RoundToInt(dealt));
                         SpawnFlash(p.T.position, 1.0f, p.Col);
-                        OnProjectileHit(p.Skill, p.T.position, c);   // SkillCaster.Impact.cs
+                        OnProjectileHit(p.Skill, p.T.position, p.Vel, c);   // SkillCaster.Impact.cs
                         dead = true; break;
                     }
                 }

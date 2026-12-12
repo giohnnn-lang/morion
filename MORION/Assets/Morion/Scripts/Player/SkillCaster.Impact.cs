@@ -10,6 +10,7 @@ namespace Morion
     // Heal (holy light): a column of light drops onto her from the sky (Combat.LightPillar).
     // DashStrike (shadow strike), on reaching the creature: two blade strokes cut across it in an X (Combat.ShadowCross).
     // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast).
+    // MultiProjectile (multi-shot), each arrow on reaching a creature: a streak through it and a punch ring (Combat.ArrowPierce).
     public partial class SkillCaster
     {
         public int FrostBursts { get; private set; }
@@ -18,6 +19,7 @@ namespace Morion
         public int FireBlasts { get; private set; }
         public int Pillars { get; private set; }
         public int Crosses { get; private set; }
+        public int Pierces { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -33,12 +35,13 @@ namespace Morion
         }
 
         // A projectile skill reaches a creature: the fireball (Projectile kind) bursts into flame (Combat.FireBlast).
-        partial void OnProjectileHit(SkillData s, Vector3 at, Combat.Combatant hit)
+        partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combat.Combatant hit)
         {
             if (s == null) return;
             try
             {
                 if (s.Kind == SkillKind.Projectile && Combat.FireBlast.Spawn(at, s.EffectColor) != null) FireBlasts++;
+                if (s.Kind == SkillKind.MultiProjectile && Combat.ArrowPierce.Spawn(at, dir, s.EffectColor) != null) Pierces++;
             }
             catch (System.Exception e) { Debug.LogException(e); }
         }
@@ -56,7 +59,8 @@ namespace Morion
 
         internal void DashArriveForTest(SkillData s, Vector3 at) => OnDashArrive(s, at);
 
-        internal void ProjectileHitForTest(SkillData s, Vector3 at) => OnProjectileHit(s, at, null);
+        internal void ProjectileHitForTest(SkillData s, Vector3 at) => OnProjectileHit(s, at, Vector3.forward, null);
+        internal void ProjectileHitForTest(SkillData s, Vector3 at, Vector3 dir) => OnProjectileHit(s, at, dir, null);
 
         // Self-test: the impact look for a skill, without its damage.
         internal void ImpactForTest(SkillData s) => OnSkillImpact(s);
