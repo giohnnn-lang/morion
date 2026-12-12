@@ -5,13 +5,14 @@ namespace Morion.Combat
 {
     // Resting at a wander spot, a monster no longer stands frozen facing the way it walked: every 1.2-2.8 s it
     // turns 30-80 degrees left or right to look somewhere else (at its usual turn rate), so a calm field feels
-    // alive. Numbers: CreatureMotionProfile.LookAround.
+    // alive (now and then toward a packmate, MonsterAI.PalLook). Numbers: CreatureMotionProfile.LookAround.
     public partial class MonsterAI
     {
         float _lookAroundT = -1f;
         Vector3 _lookAroundDir;
 
         public int LookArounds { get; private set; }
+        partial void PalLook(ref Vector3 dir);
 
         // Signed turn (deg) from two random 0..1 numbers: r1 picks the size, r2 the side.
         public static float LookAroundTurn(float r1, float r2, float minDeg, float maxDeg)
@@ -36,6 +37,7 @@ namespace Morion.Combat
             {
                 float turn = LookAroundTurn(Random.value, Random.value, M.LookAroundMinDeg, M.LookAroundMaxDeg);
                 _lookAroundDir = Quaternion.AngleAxis(turn, Vector3.up) * FacingFlat;
+                PalLook(ref _lookAroundDir);   // MonsterAI.PalLook: sometimes a calm packmate close by instead
                 _lookAroundT = Random.Range(M.LookAroundEveryMin, Mathf.Max(M.LookAroundEveryMin, M.LookAroundEveryMax));
                 LookArounds++;
             }
