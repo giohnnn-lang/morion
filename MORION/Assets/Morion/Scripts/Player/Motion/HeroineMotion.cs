@@ -73,6 +73,7 @@ namespace Morion.Player
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
+        partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
         partial void StepStartle(float dt);        // a close monster notices her: a little start
@@ -201,6 +202,7 @@ namespace Morion.Player
                 StepCatch(dt);
                 StepWade(dt);
                 StepRainHunch(dt);
+                StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
                 StepStartle(dt);
