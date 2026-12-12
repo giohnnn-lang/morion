@@ -37,7 +37,12 @@ namespace Morion
             try
             {
                 if (s.Kind == SkillKind.Nova && Combat.FrostBurst.Spawn(transform.position, s.Radius, s.EffectColor) != null) FrostBursts++;
-                if (s.Kind == SkillKind.AoE && Combat.WindVortex.Spawn(transform, s.Radius, s.EffectColor) != null) Vortices++;
+                if (s.Kind == SkillKind.AoE)
+                {
+                    Color wc = s.EffectColor;
+                    WhirlTint(ref wc);   // SkillCaster.FireWhirl: a whirl that caught a burning creature turns to fire
+                    if (Combat.WindVortex.Spawn(transform, s.Radius, wc) != null) Vortices++;
+                }
                 if (s.Kind == SkillKind.Single && Combat.SlashWave.Spawn(transform.position, transform.forward, s.EffectColor) != null) Waves++;
                 if (s.Kind == SkillKind.Heal && Combat.LightPillar.Spawn(transform, s.EffectColor) != null) Pillars++;
             }

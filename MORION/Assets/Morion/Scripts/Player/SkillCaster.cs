@@ -233,6 +233,8 @@ namespace Morion
         partial void OnSkillLinked(SkillData s);              // SkillCaster.Link.cs: the link's look as it lands
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
         partial void OnNovaHit(Combatant c);
+        partial void OnWhirlHits(List<Combatant> hits);   // SkillCaster.FireWhirl.cs
+        partial void WhirlTint(ref Color c);               // SkillCaster.FireWhirl.cs
 
         void SpendRefund(SkillData s, float mpCost)
         {
@@ -308,11 +310,13 @@ namespace Morion
         void HitSphere(Vector3 center, float radius, float raw, string pfx, float knock, SkillData s)
         {
             var loop = GetComponent<GameLoop>();
+            var caught = s.Kind == SkillKind.AoE ? new List<Combatant>() : null;   // the whirlwind's catch (SkillCaster.FireWhirl)
             foreach (var hit in Physics.OverlapSphere(center, radius))
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knock, pfx.Contains("CRIT"));
+                if (caught != null && !caught.Contains(c)) caught.Add(c);
                 loop?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
                 if (s.Kind == SkillKind.Nova)
                 {
@@ -326,6 +330,7 @@ namespace Morion
                     OnNovaHit(c);   // SkillCaster.Impact.cs: frost on fire puts it out
                 }
             }
+            if (caught != null && caught.Count > 0) OnWhirlHits(caught);   // SkillCaster.FireWhirl: a burning one kindles the whirl
         }
 
         // What the last projectile looked like when it was made: a point-blank shot can hit and vanish in the
