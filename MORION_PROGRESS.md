@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속153) — 연못식물·개구리+CS0619 수정 검증 PASS
+- 팁 bde5fec: 빌드 성공, PONDPLANTS/PONDFROG PASS, OVERALL PASS(found=184). 4커밋 체리픽한다.
+
 ## 2026-12-11 (계속152) — 연못식물·나비 테스트수정 빌드 실패로 보류
 - 팁 8dbabd9: CS0619 SceneHandle implicit int obsolete(PondPlants.cs:343). 전부 보류, SHA 7df179e 유지.
 
