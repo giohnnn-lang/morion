@@ -23,6 +23,7 @@ namespace Morion.Combat
         public float TickDamage => TickDamageFor(_hit, F.BurnShare, F.BurnMin);
         public bool Lit => !_ended;
         public float Heat => _hit;   // the hit that lit it (FireSpread passes a share on)
+        public int Lights { get; private set; }   // times lit (MonsterAI.BurnPanic rolls once per lighting)
         public int Flames { get; private set; }
 
         static HitFeelData F
@@ -62,6 +63,7 @@ namespace Morion.Combat
         {
             if (_ps == null) { _c = c; _ai = c.GetComponent<MonsterAI>(); Build(); Alive++; }
             _hit = Mathf.Max(_hit, hit);   // the stronger hit counts
+            Lights++;
             _t = 0f; _tick = 0f; _done = 0; _ended = false;
         }
 

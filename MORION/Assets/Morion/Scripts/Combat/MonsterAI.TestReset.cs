@@ -16,6 +16,7 @@ namespace Morion.Combat
             _aware = aware; _wasAware = aware; _noticeStart = -99f;
             _giveUpStart = -99f;
             _flStart = -1f; _flRolled = false; _feStart = -1f; _laStart = -1f; _dreading = false; DreadCenterForTest = null;
+            _bpStart = -1f; _bpForced = false;
             _attackStart = -1f; _moveVel = Vector3.zero;
             if (_body == null || _body.IsDead || Vanished) return;
             bool on = _cc != null && _cc.enabled;
