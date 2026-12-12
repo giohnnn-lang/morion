@@ -736,6 +736,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 4커밋 체리픽(7de9de1, 52cf605, 1f1df74, c4bf0a4) 완료, 재검증에서 COMBAT_EVADE 플레이키가 4회 연속 FAIL 후 5회차 OVERALL PASS(found=164). SHA를 b5e41e6으로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 모션 4커밋 검증 — 빌드 실패로 보류 (팁 3f49cde, 판정 선푸시)
+- 빌드 실패. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Player\Motion\HeroineMotion.cs(45,15): error CS0102: The type 'HeroineMotion' already contains a definition for '_airT'`
+- 판정: 보류. 4커밋(0907de3, 872be7c, 67f5215, 3f49cde) 전부 체리픽하지 않았고 SHA는 `b5e41e6` 유지. HeroineMotion.cs의 _airT 중복 정의를 제거한 fix 커밋을 달라.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

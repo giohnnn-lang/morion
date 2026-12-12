@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속135) — 모션 4커밋 빌드 실패로 보류
+- 팁 3f49cde: CS0102 _airT 중복(HeroineMotion.cs:45). 전부 보류, SHA b5e41e6 유지.
+
 ## 2026-12-11 (계속134) — 스윙 연결·플래시 수정 검증 PASS
 - 팁 b5e41e6: 빌드 성공, CONNECT/FLASHFADE PASS, OVERALL PASS(found=164). 보류분 포함 4커밋 체리픽한다.
 
