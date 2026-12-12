@@ -88,16 +88,29 @@ namespace Morion.Combat
             // ---- live volley
             string live = "no creature (not judged)"; bool liveOk = true;
             MonsterAI pick = null;
-            if (Time.timeScale >= 0.05f)
+            // wait a little for a free creature (they may all be mid attack or noticing); count why each was skipped
+            int seen = 0, noMotion = 0, off = 0, gone = 0, busy = 0;
+            float p0 = Time.realtimeSinceStartup;
+            while (pick == null && Time.timeScale >= 0.05f && Time.realtimeSinceStartup - p0 < 3f)
+            {
+                seen = noMotion = off = gone = busy = 0;
                 foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsInactive.Exclude))
                 {
-                    if (ai.Data == null || ai.Motion == null || !ai.Motion.GlobEnabled || ai.Motion.GlobCount <= 0 || ai.Vanished
-                        || ai.GetComponent<Combatant>().IsDead || ai.Attacking || ai.Roaring || ai.Fleeing || ai.Lurking
-                        || ai.Springing || ai.Sidestepping || ai.Noticing || ai.GlobNow != MonsterAI.GlobPhase.None) continue;
+                    seen++;
+                    if (ai.Data == null || ai.Motion == null) { noMotion++; continue; }
+                    if (!ai.Motion.GlobEnabled || ai.Motion.GlobCount <= 0) { off++; continue; }
+                    if (ai.Vanished || ai.GetComponent<Combatant>() == null || ai.GetComponent<Combatant>().IsDead) { gone++; continue; }
+                    if (ai.Attacking || ai.Roaring || ai.Fleeing || ai.Lurking || ai.Springing || ai.Sidestepping || ai.Noticing
+                        || ai.GlobNow != MonsterAI.GlobPhase.None) { busy++; continue; }
                     bool boss = ai.GetComponent<BossPulse>() != null;
                     if (pick == null || boss) pick = ai;
                     if (boss) break;
                 }
+                if (pick == null) yield return null;
+            }
+            if (pick == null)
+                live = Time.timeScale < 0.05f ? "paused (not judged)"
+                    : $"no creature (not judged: seen={seen} noMotion={noMotion} off={off} gone={gone} busy={busy})";
             if (pick != null)
             {
                 var body = pick.GetComponent<Combatant>();
