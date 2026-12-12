@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속151) — 물마시기·물고기응시판정·주민 곁눈질 검증 PASS
+- 팁 7df179e: 빌드 성공, DRINK/LOOKSPLASH/NPCGLANCE PASS, 플레이키 후 재실행 OVERALL PASS(found=182). 3커밋 체리픽한다.
+
 ## 2026-12-11 (계속150) — 잠자리 테스트·물고기 응시 검증 PASS
 - 팁 ffdd3af: 빌드 성공, DRAGONFLY/LOOKSPLASH PASS, OVERALL PASS(found=180). 2커밋 체리픽한다.
 

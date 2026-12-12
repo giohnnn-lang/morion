@@ -838,6 +838,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(a2434af, 9334c09) 완료, 재검증 OVERALL PASS(found=180). SHA를 ffdd3af로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 물마시기·물고기응시판정·주민 곁눈질 검증 (팁 7df179e, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 BUTTERFLYREST 플레이키 FAIL 후 재실행 OVERALL PASS (addon found=182).
+  `[MORION-SELFTEST] MMOTION_DRINK rule=True pose=True nearPond=2/10 slime_king drinks=1 laps=5 rings=5 frames=3208 angle=0.0 tilt=28.0 squash=0.950 ended=True rest=True PASS`
+  `[MORION-SELFTEST] HMOTION_LOOKSPLASH rule=True looked=True letGo=True looks=2 PASS`
+  `[MORION-SELFTEST] LOOK_NPCGLANCE rule=True glances=4 maxYaw=37.9 between=0.0 roll=1.19 dropped=True near=31.0/31.0 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 7df179e로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
