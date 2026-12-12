@@ -23,9 +23,9 @@ namespace Morion.Combat
         public Vector3 ChargeLaneDir => _chDir;
         public bool Charging => ChargeNow != ChargePhase.None;
         // Dizzy after a charge that missed, and not yet countered: the next hit is a counter (Combatant.Counter).
-        public bool DizzyExposed => ChargeNow == ChargePhase.Dizzy && _chMissed && !_chCountered && (_body == null || !_body.IsDead);
+        public bool DizzyExposed => (ChargeNow == ChargePhase.Dizzy && _chMissed && !_chCountered || SlamExposed) && (_body == null || !_body.IsDead);
         bool _chCountered;
-        internal void CounterTaken() { _chCountered = true; }
+        internal void CounterTaken() { if (SlamExposed) _slCountered = true; else _chCountered = true; }
 
         float _chT, _chPhaseStart = -1f, _chCd, _chTravel, _chDust, _chDizzyFor;
         int _chLife;
@@ -151,8 +151,13 @@ namespace Morion.Combat
         }
 
         // Hook from Update (right after the bite attack): runs a charge under way. Handled: Update stops here.
+        partial void ContinueSlam(ref bool handled);            // MonsterAI.Slam (the boss's move)
+        partial void MaybeSlam(float dist, ref bool handled);
+
         partial void ContinueCharge(ref bool handled)
         {
+            ContinueSlam(ref handled);
+            if (handled) return;
             if (ChargeNow == ChargePhase.None) { _chCd -= Time.deltaTime; return; }
             handled = true;
             var M = Motion;
@@ -246,6 +251,8 @@ namespace Morion.Combat
         // Hook from Update (just before chasing): may start a charge.
         partial void MaybeCharge(float dist, ref bool handled)
         {
+            MaybeSlam(dist, ref handled);
+            if (handled) return;
             if (!AutoCharge || ChargeNow != ChargePhase.None || _target == null) return;
             var M = Motion;
             bool engaged = dist <= ChaseRange(Data.SightRange, Provoked, M.ProvokeRangeMul);
