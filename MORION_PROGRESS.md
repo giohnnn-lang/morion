@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속149) — 잠자리·미끄럼·연못물고기+수정 검증 PASS
+- 팁 fd1089d: 빌드 성공, DRAGONFLY/PONDFISH/SKIDMARKS PASS, OVERALL PASS(found=179). 4커밋 체리픽한다.
+
 ## 2026-12-11 (계속148) — 연못 물고기 팁 빌드 실패 보류 유지
 - 팁 4cfe565: CS0619 재확인. 보류 목록 3커밋으로 유지, SHA 0da54a8 유지.
 

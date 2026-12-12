@@ -823,6 +823,14 @@
   `Assets\Morion\Scripts\Combat\Combatant.KnockDust.cs(38,60): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
 - 판정: 보류 유지. 새 커밋 4cfe565(PONDFISH)는 CS0619를 고치지 않았다. 보류 목록: d417b49, 6a89349, 4cfe565. SHA는 `0da54a8` 유지. GetInstanceID() 제거 fix를 먼저 올려 달라.
 
+## Duet 잠자리·미끄럼·연못물고기+수정 검증 (팁 fd1089d, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=179).
+  `[MORION-SELFTEST] LOOK_DRAGONFLY shown=3/3 outside=0 low=0 darts+5 fastest=6.8m/s hover=0.075m/s (5124f) dip=not judged night=0 far=0 PASS`
+  `[MORION-SELFTEST] LOOK_PONDFISH rule=True placed=True peak=0.312/0.312m took=0.51/0.51s landed=True rings+4 sched came=True farNone=True PASS`
+  `[MORION-SELFTEST] LOOK_SKIDMARKS rule=True joined=True meet=True along=True width=0.160 a=0.32/0.32 split=True drawn=True live streak=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 4커밋 체리픽 후 SHA를 fd1089d로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
