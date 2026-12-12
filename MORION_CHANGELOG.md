@@ -158,3 +158,4 @@
 - 포자 드래그 완화·득의양양 판정 보정: 포자 구름이 멈추지 않고 떠다니고 득의양양 종료 시점에 휴식 판정. GLOAT/SPORES PASS, OVERALL PASS(addon 174종).
 - 젖은 발자국 적용: 연못에서 나온 뒤 한동안 젖고 짙은 발자국이 남음. WETFEET PASS, OVERALL PASS(addon 175종).
 - 나비 앉기 적용: 나비가 꽃에 앉아 날개를 접고 쉬다 다시 날아오름. BUTTERFLYREST PASS, OVERALL PASS(addon 176종).
+- 잠자리·미끄럼 자국·연못 물고기 적용: 낮에 잠자리가 연못가를 돌고, 넉백 미끄럼이 흙에 자국을 내며, 가끔 물고기가 연못에서 튀어오름. DRAGONFLY/SKIDMARKS/PONDFISH PASS, OVERALL PASS(addon 179종).
