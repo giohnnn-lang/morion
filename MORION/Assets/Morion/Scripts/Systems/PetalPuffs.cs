@@ -335,7 +335,8 @@ namespace Morion.Systems
             {
                 if (_batch[c].Count == 0 || _mats[c] == null) continue;
                 var rp = new RenderParams(_mats[c]) { shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, layer = gameObject.layer, camera = cam };
-                Graphics.RenderMeshInstanced(rp, _mesh, 0, _batch[c]);
+                if (SystemInfo.supportsInstancing) Graphics.RenderMeshInstanced(rp, _mesh, 0, _batch[c]);
+                else foreach (var m in _batch[c]) Graphics.RenderMesh(rp, _mesh, 0, m);   // no instancing (headless runs, old GPUs)
                 Drawn += _batch[c].Count;
             }
         }
@@ -358,7 +359,7 @@ namespace Morion.Systems
             for (int i = 0; i <= rows; i++)
             {
                 float u = i / (float)rows;
-                float w = 0.3f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Lerp(0.02f, 1f, u)), 0.8f) * Mathf.Lerp(0.7f, 1f, u);
+                float w = 0.3f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Lerp(0.02f, 1f, u))), 0.8f) * Mathf.Lerp(0.7f, 1f, u);   // Sin(PI) is a hair below 0 in float: Pow would give NaN
                 float z = u - 0.5f, lift = 0.25f * w;
                 v.Add(new Vector3(-w, lift, z));
                 v.Add(new Vector3(0f, 0f, z));
