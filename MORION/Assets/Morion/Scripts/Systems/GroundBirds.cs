@@ -482,7 +482,8 @@ namespace Morion.Systems
         {
             if (mat == null || mesh == null || list.Count == 0) return;
             var rp = new RenderParams(mat) { shadowCastingMode = shadows, receiveShadows = true, layer = gameObject.layer, camera = cam };
-            Graphics.RenderMeshInstanced(rp, mesh, 0, list);
+            if (SystemInfo.supportsInstancing) Graphics.RenderMeshInstanced(rp, mesh, 0, list);
+            else foreach (var m in list) Graphics.RenderMesh(rp, mesh, 0, m);   // no instancing (headless runs, old GPUs)
         }
 
         static Material Mat(string name, float smooth)
