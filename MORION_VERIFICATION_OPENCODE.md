@@ -729,6 +729,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류 유지. 수정(38187f9) 후에도 clean=False가 재현된다 — 남는 색상(left)은 0.00인데 슬롯 1 프로퍼티 블록 자체는 비어 있지 않다. 정리 시점에 블록을 실제로 비우는지(새 MPB를 설정하는지) 확인해 달라. 6551d6d+38187f9는 체리픽하지 않았고 SHA는 `31cded1` 유지.
 
+## Duet 스윙 연결·플래시 수정2 검증 (팁 b5e41e6, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=164).
+  `[MORION-SELFTEST] HMOTION_CONNECT rule=True counted=1 peak=3.41/3.50 end=0.000 PASS`
+  `[MORION-SELFTEST] HITFEEL_FLASHFADE rule=True frames=134 minShare=0.00 rises=0 restored=True clean=True colorProp=False left=none PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 4커밋 체리픽 후 SHA를 b5e41e6으로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
