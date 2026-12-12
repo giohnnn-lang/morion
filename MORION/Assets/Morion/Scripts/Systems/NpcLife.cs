@@ -9,11 +9,11 @@ namespace Morion.Systems
     // and fall, give a little squash-and-stretch bounce to greet her, and a bigger double bounce when she hands
     // in a quest (QuestGiver.Noted). Works on each NPC's visual child from outside, so the NPC scripts are
     // unchanged; the turn pivots on the NPC's own position. Tunables: LookProfile.Npc*.
-    public class NpcLife : MonoBehaviour
+    public partial class NpcLife : MonoBehaviour
     {
         public static NpcLife Instance { get; private set; }
 
-        public class Npc
+        public partial class Npc
         {
             public MonoBehaviour Owner;
             public Transform Root, Visual;
@@ -136,6 +136,8 @@ namespace Morion.Systems
             n.AwayFor = near ? 0f : n.AwayFor + dt;
 
             float want = near ? FaceYaw(n.Root, target.Value, L.NpcMaxTurn) : (n.AwayFor >= L.NpcReturnDelay ? 0f : n.Yaw);
+            float roll = 0f;
+            StepGlance(n, L, dt, !near && n.AwayFor >= L.NpcReturnDelay, ref want, ref roll);   // NpcLife.Glance: idle glances, weight shift
             n.Yaw = Mathf.Lerp(n.Yaw, want, 1f - Mathf.Exp(-Mathf.Max(0.1f, L.NpcTurnRate) * dt));
 
             // second hop of the celebration
@@ -150,7 +152,7 @@ namespace Morion.Systems
             var turn = Quaternion.Euler(0f, n.Yaw, 0f);
             Vector3 p = turn * n.BasePos;
             n.Visual.localPosition = new Vector3(p.x, n.Visual.localPosition.y, p.z);
-            n.Visual.localRotation = turn * n.BaseRot;
+            n.Visual.localRotation = turn * Quaternion.Euler(0f, 0f, roll) * n.BaseRot;
             float y = 1f + breath + n.Bounce, xz = 1f - breath * 0.5f - n.Bounce * 0.45f;
             n.Visual.localScale = new Vector3(n.BaseScale.x * xz, n.BaseScale.y * y, n.BaseScale.z * xz);
         }
@@ -163,6 +165,8 @@ namespace Morion.Systems
             n.Visual.localRotation = n.BaseRot;
             n.Visual.localScale = n.BaseScale;
         }
+
+        partial void StepGlance(Npc n, LookProfile L, float dt, bool away, ref float want, ref float roll);
 
         internal void RescanForTest() => Rescan();
         internal void CheerForTest(Npc n) => Cheer(n);
