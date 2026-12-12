@@ -235,6 +235,7 @@ namespace Morion
         partial void OnNovaHit(Combatant c);
         partial void OnWhirlHits(List<Combatant> hits);   // SkillCaster.FireWhirl.cs
         partial void WhirlTint(ref Color c);               // SkillCaster.FireWhirl.cs
+        partial void OnHeavyHit(Combatant c, SkillData s, bool crit);   // SkillCaster.Launch.cs
 
         void SpendRefund(SkillData s, float mpCost)
         {
@@ -301,6 +302,7 @@ namespace Morion
             Combat.CombatFx.Ring(transform.position, s.EffectColor, 1.6f);
             Combat.CombatFx.ImpactLight(best.transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
             float dealt = best.TakeDamage(dmg, best.transform.position - (transform.position + Vector3.up), 9f, pfx.Contains("CRIT"));
+            OnHeavyHit(best, s, pfx.Contains("CRIT"));   // SkillCaster.Launch: a critical shadow strike pops it up
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
             OnDashArrive(s, best.transform.position);
         }
@@ -317,6 +319,7 @@ namespace Morion
                 if (c == null || c.IsPlayer || c.IsDead) continue;
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knock, pfx.Contains("CRIT"));
                 if (caught != null && !caught.Contains(c)) caught.Add(c);
+                if (s.Kind == SkillKind.Single) OnHeavyHit(c, s, pfx.Contains("CRIT"));   // SkillCaster.Launch: the power slash pops it up
                 loop?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
                 if (s.Kind == SkillKind.Nova)
                 {
