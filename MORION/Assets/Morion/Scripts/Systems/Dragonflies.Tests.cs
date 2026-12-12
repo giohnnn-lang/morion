@@ -63,7 +63,13 @@ namespace Morion.Systems
                 bool dipOk = true;
                 var w = Wading.Instance;
                 Dragonflies.Fly diver = null;
-                foreach (var f in d.Flies) if (f.Scale > 0.9f && f.Hovering && WaterPonds.Covers(f.Pos.x, f.Pos.z, -0.2f)) { diver = f; break; }
+                // wait a little for one hovering over the water (they may all be over the bank right now)
+                r0 = Time.realtimeSinceStartup;
+                while (diver == null && Time.realtimeSinceStartup - r0 < 4f)
+                {
+                    foreach (var f in d.Flies) if (f.Scale > 0.9f && f.Hovering && WaterPonds.Covers(f.Pos.x, f.Pos.z, -0.2f)) { diver = f; break; }
+                    if (diver == null) yield return null;
+                }
                 if (w != null && diver != null)
                 {
                     int rings0 = w.RingsMade;
