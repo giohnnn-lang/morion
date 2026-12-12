@@ -142,3 +142,4 @@
 - 몬스터 나비 응시 적용: 쉬고 있는 몬스터가 지나가는 나비를 고개를 들어 바라봄. WATCHFLY PASS, OVERALL PASS(addon 150종).
 - 경사 기울기·몬스터 헐떡임 적용: 오르막에서는 앞으로, 내리막에서는 뒤로 기울고 오래 쫓은 몬스터는 헐떡이며 멈춤. SLOPE/WINDED PASS, OVERALL PASS(addon 152종).
 - 헐떡임·나비시선 테스트 판정 보정: 대상이 사라진 경우를 판정 제외하고 모션이 돈 프레임만 판정. WINDED/LOOKFLY PASS, OVERALL PASS(addon 152종).
+- 타격감 패키지 적용: 연속타 강화, 몬스터 간격 유지·주위 부채꼴 배치, 마지막 일격 강조, 피격 시 눈감기. CHAIN/SPACING/FINALKILL/HURTBLINK PASS, OVERALL PASS(addon 156종).
