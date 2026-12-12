@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank), 17 feint (MonsterAI.Feint).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank), 17 feint (MonsterAI.Feint), 18 launched (MonsterAI.Launch).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -452,6 +452,7 @@ namespace Morion.Combat
             if (_body == null || _body.IsDead || _target == null || Data == null) return;
             TickPackCall();
             if (StepFrozen()) return;   // MonsterAI.Freeze: frozen solid by the ice nova
+            if (StepLaunch()) return;   // MonsterAI.Launch: popped into the air by a heavy hit
             if (Time.time < _staggerUntil && SlamNow != SlamPhase.Air)   // a hit never stops a boss slam in mid-air
             {
                 // reel backwards, then recover
