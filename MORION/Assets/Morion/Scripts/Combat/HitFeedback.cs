@@ -150,6 +150,7 @@ namespace Morion.Combat
         {
             var p = c.GetComponent<HitPunch>();
             if (p == null) p = c.gameObject.AddComponent<HitPunch>();
+            p.SetWobble(Data.PunchWobbleShare, Data.PunchWobbleHz, Data.PunchWobbleSeconds);
             p.Kick(Data.PunchDuration, Data.PunchScale);
         }
 

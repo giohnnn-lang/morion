@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Morion.Combat
 {
     // Squash punch on hit. Procedural animators (MonsterBounce/BossPulse) multiply Factor into their own scale;
-    // otherwise this applies it to the "Visual" child on top of its rest scale.
-    public class HitPunch : MonoBehaviour
+    // otherwise this applies it to the "Visual" child on top of its rest scale. A fading wobble follows (HitPunch.Wobble).
+    public partial class HitPunch : MonoBehaviour
     {
         private float _start = -1f, _dur, _amount;
         private Transform _visual;
@@ -21,7 +21,10 @@ namespace Morion.Combat
         public void Kick(float duration, float amount)
         {
             _start = Time.realtimeSinceStartup; _dur = Mathf.Max(0.01f, duration); _amount = amount;
+            Kicked();
         }
+
+        partial void Kicked();
 
         public bool Active => _start >= 0f && Time.realtimeSinceStartup - _start < _dur;
 
@@ -30,7 +33,7 @@ namespace Morion.Combat
         {
             get
             {
-                if (!Active) return Vector3.one;
+                if (!Active) return WobbleFactor();
                 float k = (Time.realtimeSinceStartup - _start) / _dur;
                 float s = Mathf.Sin(k * Mathf.PI) * (1f - k * 0.5f) * _amount;
                 return new Vector3(1f + s, 1f - s, 1f + s);
