@@ -30,47 +30,52 @@ namespace Morion.Player
                 yield break;
             }
             var P = m.Profile;
-            float r0 = Time.realtimeSinceStartup;
-            while (pf.Leaping && Time.realtimeSinceStartup - r0 < 3f) yield return null;
-
-            Vector3 fwd = ctl.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
-            Vector3 at = ctl.transform.position + fwd * Mathf.Min(3f, P.LookSplashRange * 0.5f);
-            pf.SplashForTest(at);
-            int ours = pf.Splashes;
-            Vector3 want = at + Vector3.up * P.LookSplashLift;
-
-            bool looked = false;
-            r0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - r0 < Mathf.Max(1f, P.LookScanInterval * 4f + P.LookSplashDelay + 0.5f))
+            m.LookIgnoreMonstersForTest = true;   // a monster nearby would otherwise take her eyes and leave this not judged
+            try
             {
-                if (m.WatchingSplash && Vector3.Distance(m.SplashProbePos, want) < 0.01f) { looked = true; break; }
-                yield return null;
-            }
-            var other = m.LookTarget;
-            bool monster = other != null && other.GetComponentInParent<MonsterAI>() != null;
-            bool drop = other != null && other.GetComponentInParent<LootFx>() != null;
-            bool inFront = Vector3.Dot(at - ctl.transform.position, ctl.transform.forward) > 0f;
-            bool busy = pf.Splashes != ours || pf.Leaping;
-            string live;
-            bool liveOk = true;
-            if (looked)
-            {
-                // its time runs out: she lets it go
-                float g0 = Time.time; r0 = Time.realtimeSinceStartup;
-                float until = P.LookSplashDelay + P.LookSplashSeconds + P.LookScanInterval * 2f + 0.1f;
-                while (m.WatchingSplash && Time.time - g0 < until + 0.5f && Time.realtimeSinceStartup - r0 < until + 3f) yield return null;
-                bool letGo = !m.WatchingSplash;
-                if (pf.Splashes != ours) live = "looked=True (a real fish leapt after, letGo not judged)";
-                else { liveOk = letGo; live = $"looked=True letGo={letGo}"; }
-            }
-            else if (monster) live = "a monster had her eyes (not judged)";
-            else if (drop) live = "a drop had her eyes (not judged)";
-            else if (!inFront) live = "she turned away (not judged)";
-            else if (busy) live = "a real fish leapt meanwhile (not judged)";
-            else { liveOk = false; live = $"looked=False target={(other != null ? other.name : "none")}"; }
+                float r0 = Time.realtimeSinceStartup;
+                while (pf.Leaping && Time.realtimeSinceStartup - r0 < 3f) yield return null;
 
-            bool ok = rule && liveOk;
-            results.Add($"HMOTION_LOOKSPLASH rule={rule} {live} looks={m.SplashLooks} {(ok ? "PASS" : "FAIL")}");
+                Vector3 fwd = ctl.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
+                Vector3 at = ctl.transform.position + fwd * Mathf.Min(3f, P.LookSplashRange * 0.5f);
+                pf.SplashForTest(at);
+                int ours = pf.Splashes;
+                Vector3 want = at + Vector3.up * P.LookSplashLift;
+
+                bool looked = false;
+                r0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - r0 < Mathf.Max(1f, P.LookScanInterval * 4f + P.LookSplashDelay + 0.5f))
+                {
+                    if (m.WatchingSplash && Vector3.Distance(m.SplashProbePos, want) < 0.01f) { looked = true; break; }
+                    yield return null;
+                }
+                var other = m.LookTarget;
+                bool monster = other != null && other.GetComponentInParent<MonsterAI>() != null;
+                bool drop = other != null && other.GetComponentInParent<LootFx>() != null;
+                bool inFront = Vector3.Dot(at - ctl.transform.position, ctl.transform.forward) > 0f;
+                bool busy = pf.Splashes != ours || pf.Leaping;
+                string live;
+                bool liveOk = true;
+                if (looked)
+                {
+                    // its time runs out: she lets it go
+                    float g0 = Time.time; r0 = Time.realtimeSinceStartup;
+                    float until = P.LookSplashDelay + P.LookSplashSeconds + P.LookScanInterval * 2f + 0.1f;
+                    while (m.WatchingSplash && Time.time - g0 < until + 0.5f && Time.realtimeSinceStartup - r0 < until + 3f) yield return null;
+                    bool letGo = !m.WatchingSplash;
+                    if (pf.Splashes != ours) live = "looked=True (a real fish leapt after, letGo not judged)";
+                    else { liveOk = letGo; live = $"looked=True letGo={letGo}"; }
+                }
+                else if (monster) live = "a monster had her eyes (not judged)";
+                else if (drop) live = "a drop had her eyes (not judged)";
+                else if (!inFront) live = "she turned away (not judged)";
+                else if (busy) live = "a real fish leapt meanwhile (not judged)";
+                else { liveOk = false; live = $"looked=False target={(other != null ? other.name : "none")}"; }
+
+                bool ok = rule && liveOk;
+                results.Add($"HMOTION_LOOKSPLASH rule={rule} {live} looks={m.SplashLooks} {(ok ? "PASS" : "FAIL")}");
+            }
+            finally { m.LookIgnoreMonstersForTest = false; }
         }
     }
 }
