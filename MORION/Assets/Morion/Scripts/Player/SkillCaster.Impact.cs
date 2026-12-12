@@ -5,9 +5,11 @@ namespace Morion
 {
     // Per-skill impact looks on top of the shared ring and flash, hooked from ExecuteSkill (OnSkillImpact).
     // Nova (ice nova): crystals burst out of the ground across its radius (Combat.FrostBurst).
+    // AoE (whirlwind): ribbons of wind spiral up around her and sweep out to its edge (Combat.WindVortex).
     public partial class SkillCaster
     {
         public int FrostBursts { get; private set; }
+        public int Vortices { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -15,6 +17,7 @@ namespace Morion
             try
             {
                 if (s.Kind == SkillKind.Nova && Combat.FrostBurst.Spawn(transform.position, s.Radius, s.EffectColor) != null) FrostBursts++;
+                if (s.Kind == SkillKind.AoE && Combat.WindVortex.Spawn(transform, s.Radius, s.EffectColor) != null) Vortices++;
             }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the skill
         }
