@@ -9,13 +9,14 @@ namespace Morion.Systems
     // radial falloff shader (Art/Shaders/MorionBlobShadow, material Resources/MorionFeel/BlobShadow). Follows
     // the character's feet on the ground below (raycast, own colliders skipped), fades and widens as it
     // leaves the ground (jumps, dodge hops), fades out on death. Boots itself; no scene edit.
-    public class BlobShadows : MonoBehaviour
+    public partial class BlobShadows : MonoBehaviour
     {
         public static BlobShadows Instance { get; private set; }
 
         class Blob
         {
             public Combatant Target;
+            public MonsterBounce Bounce;   // its hop and pounce move the Visual, not the root (BlobShadows.Lift)
             public Transform Quad;
             public MeshRenderer Renderer;
             public float Footprint, Alpha, DeadT;
@@ -80,6 +81,8 @@ namespace Morion.Systems
             return 0f;
         }
 
+        partial void VisualLift(Blob b, LookProfile D, ref Vector3 p, ref float h);
+
         public void ScanNow() { _scanTimer = 0f; Scan(); }
 
         void Scan()
@@ -95,7 +98,7 @@ namespace Morion.Systems
                 r.sharedMaterial = _mat;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
-                _blobs.Add(new Blob { Target = c, Quad = go.transform, Renderer = r, Footprint = Footprint(c) });
+                _blobs.Add(new Blob { Target = c, Bounce = c.GetComponent<MonsterBounce>(), Quad = go.transform, Renderer = r, Footprint = Footprint(c) });
             }
         }
 
@@ -153,10 +156,11 @@ namespace Morion.Systems
                 if (show && GroundBelow(b.Target, out float gy))
                 {
                     float h = Mathf.Max(0f, b.Target.transform.position.y - gy);
+                    var p = b.Target.transform.position;
+                    VisualLift(b, D, ref p, ref h);   // BlobShadows.Lift: a hop or pounce lifts the body off its shadow
                     a = 1f - Mathf.Clamp01(h / Mathf.Max(0.05f, D.BlobFadeHeight));
                     if (b.Target.IsDead) a *= 1f - Mathf.Clamp01(b.DeadT / Mathf.Max(0.05f, D.BlobDeathFade));
                     diameter *= 1f + h * D.BlobGrowPerMeter;
-                    var p = b.Target.transform.position;
                     b.Quad.SetPositionAndRotation(new Vector3(p.x, gy + 0.02f, p.z), Quaternion.identity);
                     b.Quad.localScale = new Vector3(diameter, 1f, diameter);
                 }
