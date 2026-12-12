@@ -10,7 +10,7 @@ namespace Morion.Combat
         // HITFEEL_FLASHFADE: the flash is full while holding, then falls and reaches exactly 0 at its end; with no
         // hold it starts falling at once; live: on a throw-away body under the map the overlay's colour only goes
         // down over the flash, dips below full before the end, and once over the materials are back and the
-        // overlay slot's property block is empty.
+        // overlay slot keeps nothing faded (its block is dropped, or holds the overlay's own full colour).
         [AddonSelfTest]
         static IEnumerator FlashFadeTest(List<string> results)
         {
@@ -41,6 +41,7 @@ namespace Morion.Combat
             var mpb = new MaterialPropertyBlock();
             int frames = 0, rises = 0; float minShare = 1f, prev = 1f;
             bool restored = false, clean = false;
+            float leftR = -1f;
             try
             {
                 hf.FlashRenderers(c, mat);
@@ -64,7 +65,9 @@ namespace Morion.Combat
                 {
                     restored = r.sharedMaterials.Length == 1;
                     r.GetPropertyBlock(mpb, 1);
-                    clean = mpb.isEmpty;
+                    // dropped, or (where Unity keeps it) holding the overlay's own full colour: nothing faded left
+                    clean = mpb.isEmpty || Mathf.Abs(mpb.GetColor(id).r - baseR) < 1e-3f;
+                    leftR = mpb.isEmpty ? -1f : mpb.GetColor(id).r;
                 }
                 restored &= applied;
             }
@@ -73,7 +76,7 @@ namespace Morion.Combat
             bool live = restored && clean && rises == 0 && (!judged || minShare < 0.99f);
             bool ok = rule && live;
             results.Add($"HITFEEL_FLASHFADE rule={rule} frames={frames}{(judged ? "" : " (few frames, dip not judged)")} minShare={minShare:0.00} "
-                + $"rises={rises} restored={restored} clean={clean} {(ok ? "PASS" : "FAIL")}");
+                + $"rises={rises} restored={restored} clean={clean} left={(leftR < 0f ? "none" : leftR.ToString("0.00") + "/" + baseR.ToString("0.00"))} {(ok ? "PASS" : "FAIL")}");
         }
     }
 }

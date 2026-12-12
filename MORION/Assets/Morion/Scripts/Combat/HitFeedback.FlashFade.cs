@@ -4,12 +4,13 @@ namespace Morion.Combat
 {
     // The hit flash overlay holds full for a beat, then fades out over the rest of its time instead of switching
     // off in one frame. Fades the overlay's _BaseColor through a per-material property block on the overlay's
-    // slot only, and clears that block when the flash ends (so the slot is clean for whatever comes next).
+    // slot only; when the flash ends the slot's block goes back to the overlay's own colour and is dropped, so
+    // nothing faded is left for whatever goes in that slot next.
     // Tunables: HitFeelData.FlashFade*.
     public partial class HitFeedback
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        MaterialPropertyBlock _fadeMpb, _emptyMpb;
+        MaterialPropertyBlock _fadeMpb;
 
         public float LastFlashShare { get; private set; } = 1f;
 
@@ -39,12 +40,21 @@ namespace Morion.Combat
             f.R.SetPropertyBlock(_fadeMpb, at);
         }
 
+        // At the end of a flash: put the overlay's full colour back in its slot's block (so nothing faded is left
+        // behind even where the block cannot be dropped), then drop the block for that slot.
         partial void FlashFadeClear(Flash f)
         {
             if (f.R == null) return;
-            if (_emptyMpb == null) _emptyMpb = new MaterialPropertyBlock();
-            _emptyMpb.Clear();
-            f.R.SetPropertyBlock(_emptyMpb, f.Original.Length);
+            int at = f.Original.Length;
+            if (_fadeMpb == null) _fadeMpb = new MaterialPropertyBlock();
+            f.R.GetPropertyBlock(_fadeMpb, at);
+            if (!_fadeMpb.isEmpty && f.Overlay != null && f.Overlay.HasProperty(BaseColorId))
+            {
+                _fadeMpb.SetColor(BaseColorId, f.Overlay.GetColor(BaseColorId));
+                f.R.SetPropertyBlock(_fadeMpb, at);
+            }
+            try { f.R.SetPropertyBlock(null, at); }   // null clears the slot's block
+            catch (System.Exception) { }             // kept as the full colour above, which changes nothing
         }
     }
 }
