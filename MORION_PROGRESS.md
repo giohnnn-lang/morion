@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속137) — 제자리 회전 점프 검증 PASS
+- 팁 b57adb2: 빌드 성공, TURNSTEP PASS, OVERALL PASS(found=169). 1커밋 체리픽한다.
+
 ## 2026-12-11 (계속136) — 모션 4커밋+수정 검증 PASS
 - 팁 530cf65: 빌드 성공, TREMBLE/AIRPOSE/BLOBLIFT/SQUINT PASS, OVERALL PASS(found=168). 5커밋 체리픽한다.
 

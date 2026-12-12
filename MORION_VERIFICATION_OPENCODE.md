@@ -750,6 +750,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 5커밋 체리픽(489f18e, 20b0432, a1342a8, 21646eb, 931dc2c) 완료, 재검증 OVERALL PASS(found=168). SHA를 530cf65로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 제자리 회전 점프 검증 (팁 b57adb2, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=169).
+  `[MORION-SELFTEST] MMOTION_TURNSTEP rule=True shroom track=0.00000 hops=1.20/1.20 energy=0.45 slow=0.000 frames=651 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 1커밋 체리픽 후 SHA를 b57adb2로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
