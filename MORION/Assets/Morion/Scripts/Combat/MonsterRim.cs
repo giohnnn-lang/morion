@@ -151,6 +151,8 @@ namespace Morion.Combat
                     continue;
                 }
                 var col = ColorFor(L, e.Warm, night, false, e.AI.WindupProgress);
+                float chill = e.AI.ChillShare;   // MonsterAI.Chill: frozen by the ice nova, the rim turns icy
+                if (chill > 0f) { var F = MonsterAI.Feel; col = MonsterAI.ChillRim(col, F.ChillRimColor, F.ChillRimStrength, chill); }
                 foreach (var r in e.Renderers)
                 {
                     if (r == null || !r.enabled) continue;

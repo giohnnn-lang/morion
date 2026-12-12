@@ -61,6 +61,7 @@ namespace Morion.Combat
         partial void StepWinded(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Winded
         partial void StepTurnInPlace(float dt, float speed);   // MonsterBounce.TurnStep: turning on the spot hops round
         partial void StepWindupTremble(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.Tremble
+        partial void StepChill(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.Chill: frozen by the ice nova
 
         void Start()
         {
@@ -146,6 +147,7 @@ namespace Morion.Combat
             StepDrowsy(dt, ref pos, ref euler, ref scale);
             StepWinded(dt, ref pos, ref euler, ref scale);
             StepWindupTremble(dt, ref pos, ref euler, ref scale);
+            StepChill(dt, ref pos, ref euler, ref scale);
             StepRecoil(dt, ref pos, ref euler, ref scale);
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
