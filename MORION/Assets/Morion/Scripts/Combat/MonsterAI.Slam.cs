@@ -135,7 +135,7 @@ namespace Morion.Combat
         {
             if (_cc != null && !_cc.enabled) _cc.enabled = true;
             SlamNow = SlamPhase.None;
-            _slCd = Motion.SlamCooldown;
+            _slCd = Motion.SlamCooldown * EnrageSlamCd;   // MonsterAI.Enrage: slams come sooner once enraged
             _attackCd = Mathf.Max(_attackCd, 0.5f);
             _moveVel = Vector3.zero;
             ResetPose();

@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -470,12 +470,13 @@ namespace Morion.Combat
             if (StepFallen()) return;
             if (StepFlee()) return;     // MonsterAI.Flee: badly hurt, it may turn tail
             if (StepSidestep()) return; // MonsterAI.Sidestep: a nimble one may hop aside from her swing
+            if (StepEnrage()) return;   // MonsterAI.Enrage: the boss at half health roars and turns fierce
             bool flyPose = false;
             Vector3 toTarget = _target.position - transform.position; toTarget.y = 0f;
             float dist = toTarget.magnitude;
 
             Vector3 move = Vector3.zero;
-            float speedMul = (SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f;
+            float speedMul = ((SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f) * EnrageSpeed;
             bool startedCharge = false;
             MaybeCharge(dist, ref startedCharge);   // MonsterAI.Charge: from mid range it may rush her
             if (startedCharge) return;
@@ -489,7 +490,7 @@ namespace Morion.Combat
                 Face(toTarget);
                 if (_attackCd <= 0f)
                 {
-                    _attackCd = Motion.AttackCooldown;
+                    _attackCd = Motion.AttackCooldown * EnrageAttackCd;
                     _attackStart = Time.time;
                     _attackLanded = false;
                     _whiff = 0f;
