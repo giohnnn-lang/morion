@@ -250,7 +250,7 @@ namespace Morion.Combat
                 return;
             }
             Vector3 dir = HitDirection(transform.position, _target.position) + _chDir;
-            victim.TakeDamage((Data != null ? Data.Attack : 5f) * Mathf.Max(0f, M.ChargeDamageMul), dir, M.ChargeKnockback);
+            victim.TakeDamage((Data != null ? Data.Attack : 5f) * AttackMul * Mathf.Max(0f, M.ChargeDamageMul), dir, M.ChargeKnockback);
             _chHit = true; ChargeHits++;
         }
 
