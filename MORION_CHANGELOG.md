@@ -149,3 +149,4 @@
 - 몬스터 산책 속도 적용: 몬스터마다 다른 속도로 느긋하게 돌아다니다 멈출 때 천천히 감속함. WANDERPACE PASS, OVERALL PASS(addon 162종).
 - 플래시 페이드·스윙 연결 적용: 피격 플래시가 잠깐 유지된 뒤 서서히 사라지고, 맞힌 스윙은 가슴 쪽으로 살짝 되돌아옴. FLASHFADE/CONNECT PASS, OVERALL PASS(addon 164종).
 - 모션 패키지 적용: 웅크린 몬스터 떨림, 점프 중 턱·시선, 공중 그림자 리프트, 휘두를 때 눈 좁힘. TREMBLE/AIRPOSE/BLOBLIFT/SQUINT PASS, OVERALL PASS(addon 168종).
+- 몬스터 제자리 회전 점프 적용: 그 자리에서 방향을 바꿀 때 미끄러지지 않고 폴짝 뛰어 돌아섬. TURNSTEP PASS, OVERALL PASS(addon 169종).
