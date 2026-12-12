@@ -18,7 +18,7 @@ namespace Morion.Systems
         public int PawsRefused { get; private set; }   // ground too steep under a paw
         public Vector3 PawPointOf(int i) => i >= 0 && i < _paws.Count ? _paws[i].P : Vector3.zero;
         public float PawAlphaOf(int i) => i >= 0 && i < _paws.Count ? Strength(_paws[i], Time.time) : 0f;
-        bool HasPaws => _paws.Count > 0;
+        bool HasPaws => _paws.Count > 0 || _smears.Count > 0;   // any creature print (paws or slime patches)
 
         // Does this species leave paw prints (the comma list in LookProfile.PawPrintSpecies)?
         public static bool PawsFor(LookProfile L, string species)
@@ -64,7 +64,14 @@ namespace Morion.Systems
             for (int i = _paws.Count - 1; i >= 0; i--)
                 if (Strength(_paws[i], now) <= 0.002f && now - _paws[i].Born > _paws[i].Stay) _paws.RemoveAt(i);
             PawsDrawn = 0;
+            ExpireSmears(now);
         }
+
+        // Smears live in Footprints.Smears; the paw hooks pass on to them.
+        partial void ExpireSmears(float now);
+        partial void DrawSmears(float now);
+        partial void ClearSmears();
+        partial void AgeSmears(float seconds);
 
         partial void DrawPaws(float now)
         {
@@ -86,13 +93,15 @@ namespace Morion.Systems
                 _tri.Add(b); _tri.Add(b + 2); _tri.Add(b + 1); _tri.Add(b); _tri.Add(b + 3); _tri.Add(b + 2);
                 PawsDrawn++;
             }
+            DrawSmears(now);
         }
 
-        partial void ClearPaws() { _paws.Clear(); PawsMade = 0; PawsDrawn = 0; PawsRefused = 0; }
+        partial void ClearPaws() { _paws.Clear(); PawsMade = 0; PawsDrawn = 0; PawsRefused = 0; ClearSmears(); }
 
         partial void AgePaws(float seconds)
         {
             for (int i = 0; i < _paws.Count; i++) { var p = _paws[i]; p.Born -= seconds; _paws[i] = p; }
+            AgeSmears(seconds);
         }
     }
 }
