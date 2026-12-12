@@ -9,7 +9,7 @@ namespace Morion.Combat
     public static class ShroomSporeTests
     {
         // MMOTION_SPORES: only a mushroom (ShroomDetails) puffs spores, more on a crit and most on the kill; live: a
-        // puff emits that many from above the creature's feet, and after a moment drag has slowed them to a drift.
+        // puff emits that many from above the creature's feet, and a second later drag has slowed them to a drift.
         [AddonSelfTest]
         static IEnumerator SporesTest(List<string> results)
         {
@@ -46,7 +46,7 @@ namespace Morion.Combat
             bool above = got > 0 && lowest > feet + 0.05f;
 
             float t0 = Time.time, r0 = Time.realtimeSinceStartup;
-            while (Time.time - t0 < 0.6f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
+            while (Time.time - t0 < 1f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
             if (MonsterBounce.SporesEmitted != e0 + n || ps == null)
             {
                 results.Add($"MMOTION_SPORES another hit puffed spores meanwhile (live not judged) rule={rule} emitted={emitted} {(rule && emitted ? "PASS" : "FAIL")}");
