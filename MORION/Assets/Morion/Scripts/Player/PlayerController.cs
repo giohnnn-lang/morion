@@ -251,7 +251,7 @@ namespace Morion.Player
             else
             {
                 // ease into and out of a run; while swinging, feet stay mostly planted
-                Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? MP.SprintMultiplier : 1f) * (_lungeTimer > -MP.SwingSettleSeconds ? MP.SwingMoveShare : 1f);
+                Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? MP.SprintMultiplier : 1f) * (_lungeTimer > -MP.SwingSettleSeconds ? MP.SwingMoveShare : 1f) * SlowNow;   // PlayerController.Slow
                 _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, Mathf.Max(0.005f, hasInput ? MP.MoveSmoothTime : MP.StopSmoothTime));
                 velocity = _moveVel;
                 if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed, MP.LungeSeconds);
