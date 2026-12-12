@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -305,6 +305,7 @@ namespace Morion.Combat
 
         partial void OnFell();
         partial void NewWanderLeg();                               // MonsterAI.WanderPace
+        partial void DrinkLeg();                                   // MonsterAI.Drink
         partial void WanderPaceSpeed(float dist, ref float speed);  // MonsterAI.WanderPace
 
         // Read-outs for the self-test: how far the last defeat moved this monster and what it emitted.
@@ -488,6 +489,7 @@ namespace Morion.Combat
                     _wanderTimer = Motion.WanderInterval;
                     _wanderTarget = _home + new Vector3(Random.Range(-wr, wr), 0f, Random.Range(-wr, wr));
                     NewWanderLeg();   // MonsterAI.WanderPace: its own pace for this walk
+                    DrinkLeg();       // MonsterAI.Drink: sometimes this walk goes to the pond to drink
                 }
                 Vector3 toWander = _wanderTarget - transform.position; toWander.y = 0f;
                 if (toWander.magnitude > 0.5f)
@@ -496,6 +498,7 @@ namespace Morion.Combat
                     WanderPaceSpeed(toWander.magnitude, ref wspeed);   // MonsterAI.WanderPace: paced, slows into the stop
                     move = toWander.normalized * wspeed; Face(toWander); _lookAroundT = -1f;
                 }
+                else if (StepDrink()) flyPose = true;
                 else if (StepWatchFly()) flyPose = true;
                 else StepLookAround();
             }
