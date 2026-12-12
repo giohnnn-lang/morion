@@ -30,6 +30,7 @@ namespace Morion.Combat
         float _chT, _chPhaseStart = -1f, _chCd, _chTravel, _chDust, _chDizzyFor;
         int _chLife;
         bool _chHit, _chMissed;
+        Collider _chPassed;   // her collider, ignored while it runs on past her after a dodge
         Vector3 _chDir = Vector3.forward, _chLast;
         ChargeLane _chLane;
 
@@ -139,10 +140,18 @@ namespace Morion.Combat
         void SetChargePhase(ChargePhase p)
         {
             ChargeNow = p; _chT = 0f; _chPhaseStart = Time.time; _chLast = transform.position;
+            if (p == ChargePhase.Dizzy) RestorePassed();
+        }
+
+        void RestorePassed()
+        {
+            if (_chPassed != null && _cc != null) Physics.IgnoreCollision(_cc, _chPassed, false);
+            _chPassed = null;
         }
 
         void EndCharge(bool cooldown)
         {
+            RestorePassed();
             ChargeNow = ChargePhase.None;
             if (cooldown) _chCd = Motion.ChargeCooldown;
             _attackCd = Mathf.Max(_attackCd, 0.4f);
@@ -193,7 +202,7 @@ namespace Morion.Combat
                     float maxT = M.ChargeDistance / Mathf.Max(0.5f, M.ChargeSpeed) + 0.4f;
                     if (_chHit || bumped || _chTravel >= M.ChargeDistance || _chT > maxT)
                     {
-                        if (!_chHit) { _chMissed = true; ChargeMisses++; }
+                        if (!_chHit && !_chMissed) { _chMissed = true; ChargeMisses++; }   // a dodge already counted its miss
                         SetChargePhase(ChargePhase.Skid);
                     }
                     break;
@@ -233,7 +242,13 @@ namespace Morion.Combat
             if (Vector3.Dot(gap, _chDir) < -0.2f) return;   // already past her
             var victim = _target.GetComponent<Combatant>();
             if (victim == null || victim.IsDead) return;
-            if (victim.TryEvade()) { _chMissed = true; ChargeMisses++; return; }   // runs on past her
+            if (victim.TryEvade())   // runs on past her: through her, not stopped dead against her
+            {
+                _chMissed = true; ChargeMisses++;
+                var her = _target.GetComponent<Collider>();
+                if (_cc != null && her != null && her != (Collider)_cc) { Physics.IgnoreCollision(_cc, her, true); _chPassed = her; }
+                return;
+            }
             Vector3 dir = HitDirection(transform.position, _target.position) + _chDir;
             victim.TakeDamage((Data != null ? Data.Attack : 5f) * Mathf.Max(0f, M.ChargeDamageMul), dir, M.ChargeKnockback);
             _chHit = true; ChargeHits++;
