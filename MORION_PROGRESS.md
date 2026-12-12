@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속130) — 보스 피격 찌그러짐·떨림 검증 PASS
+- 팁 4737e3f: 빌드 성공, BOSSPUNCH/SHUDDER PASS, OVERALL PASS(found=160). 2커밋 체리픽한다.
+
 ## 2026-12-11 (계속129) — 피격 스프링·공격자 응시 검증 PASS
 - 팁 6ccf6b1: 빌드 성공, WOBBLE/LOOKTHREAT PASS, OVERALL PASS(found=158). 2커밋 체리픽한다.
 
