@@ -75,6 +75,9 @@ namespace Morion.Player
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
         partial void StepStartle(float dt);        // a close monster notices her: a little start
         partial void StepHitReact(float dt);
+        partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
+        partial void EnableConnect();
+        partial void DisableConnect();
         partial void StepLookFly(float dt);        // keeps the butterfly probe on its butterfly
         partial void StepLook(float dt);
         partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
@@ -107,11 +110,13 @@ namespace Morion.Player
         {
             if (_body == null) _body = GetComponent<Combatant>();
             if (_body != null) _body.OnDamaged += OnHurt;
+            EnableConnect();
         }
 
         void OnDisable()
         {
             if (_body != null) _body.OnDamaged -= OnHurt;
+            DisableConnect();
         }
 
         void OnHurt(Combatant c, float dmg, bool crit)
@@ -177,6 +182,7 @@ namespace Morion.Player
                 StepSlopeLean(dt);
                 StepGuard(dt);
                 StepSwing(dt);
+                StepConnect(dt);
                 StepWeary(dt);
                 StepBreath(dt);
                 StepSigh(dt);
