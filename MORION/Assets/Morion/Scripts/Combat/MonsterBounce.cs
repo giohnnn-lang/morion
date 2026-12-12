@@ -146,7 +146,7 @@ namespace Morion.Combat
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
             Vector3 pose = _ai != null ? _ai.PoseScale : Vector3.one;
-            Visual.localPosition = offset + pos;
+            Visual.localPosition = offset + pos + (_punch != null ? _punch.ShudderLocal(Visual.parent) : Vector3.zero);   // HitPunch.Shudder
             Visual.localRotation = Quaternion.Euler((_ai != null ? _ai.PoseTilt : 0f) + euler.x, euler.y, euler.z);
             var punch = _punch != null ? _punch.Factor : Vector3.one;
             Visual.localScale = Vector3.Scale(Vector3.Scale(scale, pose), punch);
