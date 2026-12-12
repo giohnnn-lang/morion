@@ -1007,6 +1007,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. FEINT 무상해 판정(unhurt)이 이 팁에서 2회 연속 실패한다(51dcf40 팁에서는 PASS) — 신규 행동들의 라이브 간섭이 의심된다. 4커밋(e8fee5d, 6bf38c2, cc18582, a8f2cef) 전부 체리픽하지 않았고 SHA는 `c53f167` 유지.
 
+## 사용자 긴급 지시: 전면 업그레이드 (그래픽·게임성·UI·장비·무기)
+- 우선순위: ① 그래픽(조명·그림자·안개·파티클·포스트, 트라이 예산 80만 초과 해소 포함) ② 게임성(전투·스킬 연계·보스 패턴·난이도) ③ UI(HUD 가독성·장비창·데미지 숫자) ④ 장비(등급·세트·강화 연출) ⑤ 무기(종류별 궤적·이펙트 차별화).
+- 규칙은 기존과 동일: 기능당 1커밋, duet 브랜치에만 작성, ScriptableObject 데이터 우선, 하드코딩 금지.
+- 보류 중인 FEINT 라이브 간섭(unhurt=False 재현)과 CHARGE 변동성도 함께 정리해 달라. SHA는 `c53f167` 유지 중이며, 팁이 전부 통과하면 PC가 재검증 후 갱신한다.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
