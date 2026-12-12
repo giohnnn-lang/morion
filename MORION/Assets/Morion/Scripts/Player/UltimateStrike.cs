@@ -11,7 +11,8 @@ namespace Morion.Player
     //   thin column of light rises; she cannot be hit meanwhile.
     // - Bloom: time snaps back with a short hit stop, the camera shakes and dips, light bursts from her, and a ring of
     //   light petals blooms outward across the ground; every foe the bloom reaches is struck (her attack x a big
-    //   multiplier, crits as usual, thrown back hard) the moment the petals pass it, so near foes are hit first.
+    //   multiplier, crits as usual, thrown back hard) the moment the petals pass it, so near foes are hit first;
+    //   a lance of light strikes down onto each one as it is hit (Combat.DawnLance).
     // Built in code (procedural petal and ring meshes, additive glow material); no assets, no scene edit.
     // Tunables: HitFeelData.Ultimate (Ult*). Boots itself.
     public class UltimateStrike : MonoBehaviour
@@ -269,8 +270,18 @@ namespace Morion.Player
                 DamageNumber.Spawn(c.transform.position + Vector3.up * 1.6f, (crit ? "CRIT " : "") + Mathf.RoundToInt(dealt));
                 var hf = HitFeedback.Instance;
                 if (hf != null && D.UltBurstPerFoe > 0) hf.Burst(c.transform.position + Vector3.up * 0.9f, D.UltBurstPerFoe, D.UltCoreColor);
+                FoeStruck(c, D);
             }
         }
+
+        // The blow on each foe the bloom reaches: a lance of light from the sky and a flower on the ground (DawnLance).
+        public int Lances { get; private set; }
+        void FoeStruck(Combatant c, HitFeelData D)
+        {
+            try { if (c != null && DawnLance.Spawn(c.transform.position, D.UltColor, D.UltCoreColor) != null) Lances++; }
+            catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the ultimate
+        }
+        internal void FoeStruckForTest(Combatant c, HitFeelData D) => FoeStruck(c, D);
 
         static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
 
