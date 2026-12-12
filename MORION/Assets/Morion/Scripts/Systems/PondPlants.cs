@@ -42,6 +42,7 @@ namespace Morion.Systems
         readonly Mesh[] _reed = new Mesh[Variants], _stalk = new Mesh[Variants], _head = new Mesh[Variants];
         Material _padMat, _flowerMat, _reedMat, _headMat;
         int _builtHash = int.MinValue;
+        Scene _scene; bool _sceneSeen;   // rebuild on a scene change (ground heights differ); compared like WaterPonds does
         Transform _player;
         float _findPlayer;
         LookProfile _fallback;
@@ -349,8 +350,9 @@ namespace Morion.Systems
         {
             var D = Data;
             Drawn = 0;
-            int hash = LayoutHash(D) ^ SceneManager.GetActiveScene().handle;
-            if (hash != _builtHash) { _builtHash = hash; Build(D); }
+            int hash = LayoutHash(D);
+            var scene = SceneManager.GetActiveScene();
+            if (hash != _builtHash || !_sceneSeen || scene != _scene) { _builtHash = hash; _sceneSeen = true; _scene = scene; Build(D); }
             if (_pads.Count == 0 && _clumps.Count == 0) return;
             EnsureAssets(D);
             if (_padMat == null) return;
