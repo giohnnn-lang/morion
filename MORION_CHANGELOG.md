@@ -163,3 +163,4 @@
 - 몬스터 물마시기·주민 곁눈질 적용: 몬스터가 연못가에서 물을 마시고, 혼자 남은 주민은 주변을 둘러보며 무게중심을 옮김. DRINK/NPCGLANCE PASS, OVERALL PASS(addon 182종).
 - 연못식물·개구리 적용: 연꽃잎·꽃·부들갈대가 연못에 자라고 개구리가 잎 위에 앉아 울고 뛰어듦. PONDPLANTS/PONDFROG PASS, OVERALL PASS(addon 184종).
 - 꽃잎 흩날림·땅새 적용: 스친 꽃에서 꽃잎이 떨어져 흩날리고, 땅새 무리가 내려앉아 쪼아먹다 놀라 흩어짐. PETALPUFF/GROUNDBIRDS PASS, OVERALL PASS(addon 186종).
+- 땅새 응시 적용: 날아오르는 땅새 무리를 주인공이 눈으로 따라봄. LOOKBIRDS PASS, OVERALL PASS(addon 187종).
