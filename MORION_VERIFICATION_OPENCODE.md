@@ -938,6 +938,18 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 6커밋 체리픽(8b12ef4, a25650b, be1c963, f298b91, 723ab27, 5531a6f) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=200). SHA를 4b428c4로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 전투 패키지 9커밋 검증 (팁 b89bbd9, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=207).
+  `[MORION-SELFTEST] COMBAT_ELITE roll=True grew=True tough=True muls=True named=True aura=True motes=True back=True [hp 45->113 scale 1.00->1.30] PASS`
+  `[MORION-SELFTEST] COMBAT_SLASHWAVE travel=True fade=True made=True flew=True(3.7m, side 0.00) scar=True gone=True her[novaNone=True slashOne=True] PASS`
+  `[MORION-SELFTEST] COMBAT_FIREBLAST reach=True fade=True made=True peak=1.00 gone=True her[multiNone=True fireOne=True] PASS`
+  `[MORION-SELFTEST] COMBAT_HOLYLIGHT drop=True width=True fade=True made=True landed=True follows=True peak=1.00 motes=True gone=True her[whirlNone=True holyOne=True] PASS`
+  `[MORION-SELFTEST] COMBAT_SHADOWCROSS order=True fade=True made=True cut=True sparked=True gone=True her[slashNone=True shadowOne=True] PASS`
+  `[MORION-SELFTEST] COMBAT_DAWNLANCE fall=True width=True open=True made=True landed=True open=1.00 gone=True ult[lanceAtFoe=True] PASS`
+  `[MORION-SELFTEST] MMOTION_FLEE due=True glance=True dir=True pose=True slime started=True pose=True away=8.1m glance=True ended=True cornered=False PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 9커밋 체리픽 후 SHA를 b89bbd9로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
