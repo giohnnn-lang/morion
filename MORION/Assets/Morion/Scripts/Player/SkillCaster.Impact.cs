@@ -1,0 +1,25 @@
+using UnityEngine;
+using Morion.Data;
+
+namespace Morion
+{
+    // Per-skill impact looks on top of the shared ring and flash, hooked from ExecuteSkill (OnSkillImpact).
+    // Nova (ice nova): crystals burst out of the ground across its radius (Combat.FrostBurst).
+    public partial class SkillCaster
+    {
+        public int FrostBursts { get; private set; }
+
+        partial void OnSkillImpact(SkillData s)
+        {
+            if (s == null) return;
+            try
+            {
+                if (s.Kind == SkillKind.Nova && Combat.FrostBurst.Spawn(transform.position, s.Radius, s.EffectColor) != null) FrostBursts++;
+            }
+            catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the skill
+        }
+
+        // Self-test: the impact look for a skill, without its damage.
+        internal void ImpactForTest(SkillData s) => OnSkillImpact(s);
+    }
+}
