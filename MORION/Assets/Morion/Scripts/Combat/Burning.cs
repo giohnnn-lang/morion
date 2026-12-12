@@ -22,6 +22,7 @@ namespace Morion.Combat
         public int TicksDone => _done;
         public float TickDamage => TickDamageFor(_hit, F.BurnShare, F.BurnMin);
         public bool Lit => !_ended;
+        public float Heat => _hit;   // the hit that lit it (FireSpread passes a share on)
         public int Flames { get; private set; }
 
         static HitFeelData F
