@@ -996,7 +996,7 @@
   `[MORION-SELFTEST] COMBAT_FIREWHIRL none=True hottest=True lit=True(3) tint fire=True cleared=True plain=True PASS`
   `[MORION-SELFTEST] MMOTION_LAUNCH arc=True flip=True len=True paused (not judged) PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 보류분 포함 15커밋 체리픽 후 SHA를 51dcf40으로 갱신 예정.
+- 판정: 팁은 전부 통과. 15커밋 체리픽(12c68f7, d56907d, dbb0ea6, 4ba779c, 95f7192, c058b24, 62a2384, 22e095e, f2e3d83, fc3bc9b, 0f2badc, d84d5c8, 9dc2452, ae6f077, c5b151c)은 적용·푸시했으나 visual 재검증 7회 모두 OVERALL FAIL(CHARGE/FEINT 등 라이브 테스트 편차)이라 SHA는 `c53f167` 유지. FEINT(무상해 판정)·CHARGE 라이브 격리 보강을 권장.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
