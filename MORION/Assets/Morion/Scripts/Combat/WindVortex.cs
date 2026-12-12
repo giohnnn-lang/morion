@@ -73,7 +73,7 @@ namespace Morion.Combat
                 }
             _mesh = new Mesh { name = "WindVortex" };
             _mesh.vertices = _v; _mesh.colors = _col; _mesh.uv = new Vector2[_v.Length];
-            _mesh.SetTriangles(tri, 0);
+            _mesh.SetTriangles(MeshSides.Both(tri), 0);
             _mesh.MarkDynamic();
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             var mr = gameObject.AddComponent<MeshRenderer>();

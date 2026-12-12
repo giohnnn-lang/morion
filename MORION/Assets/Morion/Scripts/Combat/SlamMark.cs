@@ -86,7 +86,7 @@ namespace Morion.Combat
         static Mesh MakeMesh(string name, List<Vector3> v, List<Color> c, List<int> t)
         {
             var m = new Mesh { name = name };
-            m.SetVertices(v); m.SetColors(c); m.SetTriangles(t, 0);
+            m.SetVertices(v); m.SetColors(c); m.SetTriangles(MeshSides.Both(t), 0);
             m.uv = new Vector2[v.Count];
             m.RecalculateBounds();
             m.MarkDynamic();
