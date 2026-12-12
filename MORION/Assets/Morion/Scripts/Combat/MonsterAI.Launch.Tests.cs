@@ -24,6 +24,9 @@ namespace Morion.Combat
             Object.Destroy(M0);
 
             string live = "no creature (not judged)"; bool liveOk = true;
+            // a hit stop or the ultimate's slow-down left by the test before can still hold time: wait it out (up to 3 s)
+            float wait0 = Time.realtimeSinceStartup;
+            while ((Time.timeScale < 0.05f || Morion.PauseMenu.IsOpen) && Time.realtimeSinceStartup - wait0 < 3f) yield return null;
             if (Time.timeScale < 0.05f || Morion.PauseMenu.IsOpen) live = "paused (not judged)";
             else
             {
