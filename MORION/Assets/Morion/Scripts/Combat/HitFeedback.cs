@@ -91,6 +91,7 @@ namespace Morion.Combat
             KickCamera(c.LastHitDirection, killed ? Data.KickKill : crit ? Data.KickCrit : Data.KickNormal);
             FlashRenderers(c, Data.FlashMaterial);
             PunchVisual(c);
+            ShudderVictim(c, stop, crit);   // HitFeedback.Shudder: the body shakes along the blow during the stop
             Burst(HitPoint(c), count, col);
             CombatFx.ImpactLight(HitPoint(c), col, killed ? 7f : crit ? 5f : 3f);
             if (crit || killed)

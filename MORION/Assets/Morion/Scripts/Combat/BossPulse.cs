@@ -141,6 +141,7 @@ namespace Morion.Combat
             Vector3 worldOff = (right * poseOff.x + Vector3.up * poseOff.y + fwd * poseOff.z) * P.BossPoseOffsetScale;
             Quaternion d = Quaternion.AngleAxis(poseTilt * P.BossPoseTiltScale + wp + lean, right) * Quaternion.AngleAxis(-wr, fwd);
             StepRecoil(dt, ref d, ref worldOff);
+            if (_punch != null) worldOff += _punch.ShudderWorld;   // HitPunch.Shudder: shakes along the blow in the hit stop
             Quaternion r = transform.rotation;
             _pivot.localRotation = Quaternion.Inverse(r) * d * r;
             _pivot.localPosition = _pivotLocal + transform.InverseTransformVector(worldOff);
