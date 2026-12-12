@@ -170,3 +170,4 @@
 - 스킬 문양·캐스트 자세 적용: 스킬마다 발밑에 빛나는 문양이 차오르고, 시전 시 뒤로 당겨졌다 앞으로 기울어짐. SKILLSIGIL/CASTPOSE PASS, OVERALL PASS(addon 195종).
 - 돌진·반격·보스 슬램·서리·회오리 적용: 몬스터 돌진을 피하면 어지러워져 반격하고, 보스는 젤리 슬램, 아이스 노바와 회오리 스킬에 파편·바람 리본 연출. CHARGE/COUNTER/BOSSSLAM/FROSTNOVA/WHIRLVORTEX PASS, OVERALL PASS(addon 200종).
 - 전투 패키지 적용: 엘리트 몬스터, 베기 웨이브·파이어볼·성광·섀도우 크로스 스킬, 궁극기 빛창, 크게 다친 몬스터 도주. ELITE/SLASHWAVE/FIREBLAST/HOLYLIGHT/SHADOWCROSS/DAWNLANCE/FLEE PASS, OVERALL PASS(addon 207종).
+- 매복 패키지 적용: 슬라임 매복, 보스 격노, 여우 옆걸음·우회, 배리어 피격 연출, 관통 화살, 보스 젤리 탄막, 버섯 포자구름과 기침, 여우 뒤치기. AMBUSH/ENRAGE/SIDESTEP/BARRIERHIT/ARROWPIERCE/GLOBS/SPORECLOUD/SPORECOUGH/FLANK PASS, OVERALL PASS(addon 216종).
