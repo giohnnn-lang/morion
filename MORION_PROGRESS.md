@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속163) — 보스 슬램 포함 재검증 보류 유지
+- 팁 1291c15: 빌드 성공, BOSSSLAM PASS이나 CHARGE missed=False 통틀어 4회 재현. 보류 유지, SHA 5ad60d7 유지.
+
 ## 2026-12-11 (계속162) — 돌진·반격 검증 보류
 - 팁 3fa57b8: 빌드 성공, CHARGE missed=False 2회 재현으로 보류. SHA 5ad60d7 유지.
 
