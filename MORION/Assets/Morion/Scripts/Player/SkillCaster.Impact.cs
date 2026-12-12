@@ -7,11 +7,13 @@ namespace Morion
     // Nova (ice nova): crystals burst out of the ground across its radius (Combat.FrostBurst).
     // AoE (whirlwind): ribbons of wind spiral up around her and sweep out to its edge (Combat.WindVortex).
     // Single (power slash): a glowing crescent flies forward from her blade over a ground scar (Combat.SlashWave).
+    // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast).
     public partial class SkillCaster
     {
         public int FrostBursts { get; private set; }
         public int Vortices { get; private set; }
         public int Waves { get; private set; }
+        public int FireBlasts { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -24,6 +26,19 @@ namespace Morion
             }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the skill
         }
+
+        // A projectile skill reaches a creature: the fireball (Projectile kind) bursts into flame (Combat.FireBlast).
+        partial void OnProjectileHit(SkillData s, Vector3 at, Combat.Combatant hit)
+        {
+            if (s == null) return;
+            try
+            {
+                if (s.Kind == SkillKind.Projectile && Combat.FireBlast.Spawn(at, s.EffectColor) != null) FireBlasts++;
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
+        internal void ProjectileHitForTest(SkillData s, Vector3 at) => OnProjectileHit(s, at, null);
 
         // Self-test: the impact look for a skill, without its damage.
         internal void ImpactForTest(SkillData s) => OnSkillImpact(s);
