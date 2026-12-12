@@ -679,6 +679,13 @@
 - 판정: 전부 통과. 2커밋 체리픽(8f1e785, 3bbc296) 완료, 재검증 1차 WINDED FAIL(peak 0.55/0.38)·EVADE 플레이키 후 재실행 OVERALL PASS(found=152). SHA를 de9f291로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 - 관찰 기록: WINDED 실측은 peak가 목표 0.38을 초과(0.55)하고 after가 0.14에 남는 실행에서 FAIL, peak=0.38/after=0.00이면 PASS로 갈린다(누적 PASS 4회·FAIL 2회). 프레임 판정 보강 권장.
 
+## Duet 헐떡임·나비시선 테스트수정 검증 (팁 1711a04, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=152).
+  `[MORION-SELFTEST] HMOTION_LOOKFLY probeLag=0.000m probeTravel=0.71m flyTravel=0.71m judged=604 looks=8 rule=True PASS`
+  `[MORION-SELFTEST] MMOTION_WINDED rule=True slime gone=0 track=0.0000 rate=0.0000 frames=3574 peak=0.38/0.38 after=0.00 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 1711a04로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

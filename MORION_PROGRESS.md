@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속127) — 헐떡임·나비시선 테스트수정 검증 PASS
+- 팁 1711a04: 빌드 성공, WINDED/LOOKFLY PASS, OVERALL PASS(found=152). 2커밋 체리픽한다.
+
 ## 2026-12-11 (계속126) — 경사 기울기·몬스터 헐떡임 검증 PASS
 - 팁 de9f291: 빌드 성공, SLOPE/WINDED PASS, 플레이키 거쳐 OVERALL PASS(found=152). 2커밋 체리픽한다.
 
