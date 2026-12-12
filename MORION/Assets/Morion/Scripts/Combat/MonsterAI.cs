@@ -304,6 +304,8 @@ namespace Morion.Combat
         }
 
         partial void OnFell();
+        partial void NewWanderLeg();                               // MonsterAI.WanderPace
+        partial void WanderPaceSpeed(float dist, ref float speed);  // MonsterAI.WanderPace
 
         // Read-outs for the self-test: how far the last defeat moved this monster and what it emitted.
         public float LastDeathTravel { get; private set; }
@@ -485,9 +487,15 @@ namespace Morion.Combat
                     float wr = Motion.WanderRadius;
                     _wanderTimer = Motion.WanderInterval;
                     _wanderTarget = _home + new Vector3(Random.Range(-wr, wr), 0f, Random.Range(-wr, wr));
+                    NewWanderLeg();   // MonsterAI.WanderPace: its own pace for this walk
                 }
                 Vector3 toWander = _wanderTarget - transform.position; toWander.y = 0f;
-                if (toWander.magnitude > 0.5f) { move = toWander.normalized * Data.MoveSpeed * Motion.WanderSpeedShare; Face(toWander); _lookAroundT = -1f; }
+                if (toWander.magnitude > 0.5f)
+                {
+                    float wspeed = Data.MoveSpeed * Motion.WanderSpeedShare;
+                    WanderPaceSpeed(toWander.magnitude, ref wspeed);   // MonsterAI.WanderPace: paced, slows into the stop
+                    move = toWander.normalized * wspeed; Face(toWander); _lookAroundT = -1f;
+                }
                 else if (StepWatchFly()) flyPose = true;
                 else StepLookAround();
             }
