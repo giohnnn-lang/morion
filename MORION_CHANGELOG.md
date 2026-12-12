@@ -151,3 +151,4 @@
 - 모션 패키지 적용: 웅크린 몬스터 떨림, 점프 중 턱·시선, 공중 그림자 리프트, 휘두를 때 눈 좁힘. TREMBLE/AIRPOSE/BLOBLIFT/SQUINT PASS, OVERALL PASS(addon 168종).
 - 몬스터 제자리 회전 점프 적용: 그 자리에서 방향을 바꿀 때 미끄러지지 않고 폴짝 뛰어 돌아섬. TURNSTEP PASS, OVERALL PASS(addon 169종).
 - 몬스터 놀란 반응 적용: 동료가 쓰러지는 걸 본 근처 몬스터가 반대쪽으로 움찔 물러섬. FRIGHT PASS, OVERALL PASS(addon 170종).
+- 회피 테스트 재시도 내장: 타이밍 흔들림 시 1회 재시도하고 실패 사유 출력. COMBAT_EVADE PASS, OVERALL PASS(addon 170종).
