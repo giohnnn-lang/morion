@@ -6,7 +6,7 @@ using Morion.Systems;
 namespace Morion.Player
 {
     // Head, neck and eyes turn toward the nearest monster (or a drop lying near her, or a nearby quest giver /
-    // shopkeeper).
+    // shopkeeper). A monster attacking her is picked first and snapped to (HeroineMotion.LookThreat).
     // With nothing to look at: the head leads into turns while moving and glances around when idle.
     // The turn is shared over upper spine -> neck -> head; the eyes lead the head and settle back.
     // The head also cancels part of the whole-body lean so the gaze stays level.
@@ -62,7 +62,9 @@ namespace Morion.Player
 
             yaw = Mathf.Clamp(yaw, -P.LookMaxYaw, P.LookMaxYaw);
             pitch = Mathf.Clamp(pitch, -P.LookMaxPitchUp, P.LookMaxPitchDown);
-            float k = 1f - Mathf.Exp(-dt * P.LookSmoothing), ke = 1f - Mathf.Exp(-dt * P.LookEyeSmoothing);
+            float smooth = P.LookSmoothing;
+            ThreatSmoothing(ref smooth);   // HeroineMotion.LookThreat
+            float k = 1f - Mathf.Exp(-dt * smooth), ke = 1f - Mathf.Exp(-dt * P.LookEyeSmoothing);
             _lookYaw = Mathf.Lerp(_lookYaw, yaw, k);
             _lookPitch = Mathf.Lerp(_lookPitch, pitch, k);
             _eyeYaw = Mathf.Lerp(_eyeYaw, yaw, ke);
@@ -125,6 +127,7 @@ namespace Morion.Player
                 float dist = Vector3.Distance(eye, p);
                 if (dist > P.LookMonsterRange || !Aim(eye, p, out float y, out _)) continue;
                 float score = dist * (1f + Mathf.Abs(y) / 90f);   // prefer what is in front
+                ThreatScore(m, ref score);   // HeroineMotion.LookThreat: one attacking her draws the eye first
                 if (score < bestScore) { bestScore = score; best = m.transform; bestOff = m.transform.InverseTransformPoint(p); }
             }
             if (best == null) TryLoot(eye, ref best, ref bestOff, ref bestScore);

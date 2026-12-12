@@ -78,6 +78,8 @@ namespace Morion.Player
         partial void StepLookFly(float dt);        // keeps the butterfly probe on its butterfly
         partial void StepLook(float dt);
         partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
+        partial void ThreatScore(MonsterAI m, ref float score);   // Look's scan: a monster attacking her wins
+        partial void ThreatSmoothing(ref float smoothing);         // Look: the head snaps quicker to an attacker
         partial void StepSaccade(float dt);        // after Look: eye darts on top of the gaze
         partial void DartBlink();                  // a wide eye dart asks for a blink
         partial void StepBlink(float dt);          // eyelid blend shapes, independent of the bones
