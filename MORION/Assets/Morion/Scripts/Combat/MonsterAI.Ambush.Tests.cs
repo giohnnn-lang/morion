@@ -54,6 +54,7 @@ namespace Morion.Combat
             {
                 var body = pick.GetComponent<Combatant>();
                 Vector3 start = pick.transform.position;
+                bool wasAware = pick.AwareForTest;
                 pick.LurkForTest();
                 bool flat = false;
                 float g0 = Time.time, r0 = Time.realtimeSinceStartup;
@@ -84,6 +85,7 @@ namespace Morion.Combat
                 liveOk = interrupted || (flat && stayed && sprang && rose && closer && noNotice && ended);
                 live = interrupted ? "interrupted (not judged)"
                     : $"{pick.Data.Id} flat={flat} stayed={stayed} sprang={sprang} rose={rose} closer={closer}({d0:0.0}->{d1:0.0}m) noNotice={noNotice} ended={ended}";
+                pick.ResetForTest(start, wasAware);   // back as it was, so later tests pick the same creatures as before
             }
             bool ok = rules && liveOk;
             results.Add($"MMOTION_AMBUSH {ruleText} {live} {(ok ? "PASS" : "FAIL")}");
