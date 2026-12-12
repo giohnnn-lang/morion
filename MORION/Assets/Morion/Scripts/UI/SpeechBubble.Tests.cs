@@ -33,10 +33,18 @@ namespace Morion
             bool above = !(head.z > 0.1f) || screen.y > head.y;
             bool queued = pending == 1;
 
+            // The bubble's clock counts at most 0.05 s a frame, so on a slow (headless) run it falls behind real
+            // time: wait for the line itself, with a generous real-time cap, rather than for its nominal time.
             float typeTime = line.Length / Mathf.Max(1f, L.SpeechCharsPerSec);
             float t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < typeTime + 0.3f) yield return null;
-            sb.TryGet(speaker, out shown, out full, out var alpha, out _, out _);
+            float alpha = 0f;
+            while (Time.realtimeSinceStartup - t0 < (typeTime + 0.3f) * 4f + 2f)
+            {
+                yield return null;
+                if (sb.TryGet(speaker, out shown, out full, out alpha, out _, out _) && shown == line) break;
+            }
+            for (int i = 0; i < 3; i++) yield return null;   // let it settle fully opaque
+            sb.TryGet(speaker, out shown, out full, out alpha, out _, out _);
             bool typed = shown == line;
             bool seen = alpha > 0.9f || !(head.z > 0.1f) || Morion.MenuState.AnyOpen;
 
@@ -44,7 +52,7 @@ namespace Morion
             float hold = L.SpeechHoldBase + L.SpeechHoldPerChar * line.Length + L.SpeechFade + 0.4f;
             t0 = Time.realtimeSinceStartup;
             bool second = false;
-            while (Time.realtimeSinceStartup - t0 < hold + 4f)
+            while (Time.realtimeSinceStartup - t0 < hold * 3f + 4f)   // same slow-clock allowance
             {
                 bool on = sb.TryGet(speaker, out _, out full, out _, out _, out _);
                 if (on && full == "또 봐요!") second = true;
