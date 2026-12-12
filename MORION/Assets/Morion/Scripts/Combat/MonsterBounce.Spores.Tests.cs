@@ -26,7 +26,12 @@ namespace Morion.Combat
 
             MonsterBounce shroom = null;
             foreach (var b in Object.FindObjectsByType<MonsterBounce>(FindObjectsSortMode.None))
+            {
+                // a dead one sinks into the ground and one still spawning is tiny: neither puffs from its cap
+                var body = b.GetComponent<Combatant>(); var ai = b.GetComponent<MonsterAI>();
+                if (body != null && body.IsDead || ai != null && ai.Vanished) continue;
                 if (b.isActiveAndEnabled && b.Profile != null && b.Profile.ShroomDetails && b.Profile.SporesEnabled && b.Visual != null) { shroom = b; break; }
+            }
             if (shroom == null || Time.timeScale < 0.05f)
             {
                 results.Add($"MMOTION_SPORES no mushroom or time paused (live skipped) rule={rule} {(rule ? "PASS" : "FAIL")}");
@@ -44,6 +49,7 @@ namespace Morion.Combat
             speed0 = got > 0 ? speed0 / got : 0f;
             bool emitted = n == Q.SporeCount && MonsterBounce.SporesEmitted == e0 + n && got == n;
             bool above = got > 0 && lowest > feet + 0.05f;
+            string why = above ? "" : $" lowest={lowest - feet:0.00}m over its feet, scale={shroom.transform.lossyScale.y:0.00}";
 
             float t0 = Time.time, r0 = Time.realtimeSinceStartup;
             while (Time.time - t0 < 1f && Time.realtimeSinceStartup - r0 < 3f) yield return null;
@@ -59,7 +65,7 @@ namespace Morion.Combat
             bool drifting = left > 0 && speed1 < speed0 * 0.8f;
 
             bool all = rule && emitted && above && drifting;
-            results.Add($"MMOTION_SPORES rule={rule} puff={n}/{Q.SporeCount} live={got} above={above} speed {speed0:0.00}->{speed1:0.00} left={left} {(all ? "PASS" : "FAIL")}");
+            results.Add($"MMOTION_SPORES rule={rule} puff={n}/{Q.SporeCount} live={got} above={above}{why} speed {speed0:0.00}->{speed1:0.00} left={left} {(all ? "PASS" : "FAIL")}");
         }
     }
 }
