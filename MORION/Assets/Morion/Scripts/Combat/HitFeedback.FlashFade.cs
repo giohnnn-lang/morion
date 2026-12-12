@@ -33,9 +33,10 @@ namespace Morion.Combat
             if (at >= mats.Length || mats[at] != f.Overlay) return;   // someone else changed the list: leave it
             float share = FlashShareAt(f.EndRealtime - now, Data.FlashDuration, Data.FlashHoldShare, Data.FlashFadePower);
             LastFlashShare = share;
+            if (!f.Overlay.HasProperty(BaseColorId)) return;   // nothing to fade (e.g. no graphics device): set no block
             if (_fadeMpb == null) _fadeMpb = new MaterialPropertyBlock();
             f.R.GetPropertyBlock(_fadeMpb, at);
-            Color c = f.Overlay.HasProperty(BaseColorId) ? f.Overlay.GetColor(BaseColorId) : Color.white;
+            Color c = f.Overlay.GetColor(BaseColorId);
             _fadeMpb.SetColor(BaseColorId, new Color(c.r * share, c.g * share, c.b * share, c.a));
             f.R.SetPropertyBlock(_fadeMpb, at);
         }
@@ -48,9 +49,10 @@ namespace Morion.Combat
             int at = f.Original.Length;
             if (_fadeMpb == null) _fadeMpb = new MaterialPropertyBlock();
             f.R.GetPropertyBlock(_fadeMpb, at);
-            if (!_fadeMpb.isEmpty && f.Overlay != null && f.Overlay.HasProperty(BaseColorId))
+            if (!_fadeMpb.isEmpty)
             {
-                _fadeMpb.SetColor(BaseColorId, f.Overlay.GetColor(BaseColorId));
+                Color full = f.Overlay != null && f.Overlay.HasProperty(BaseColorId) ? f.Overlay.GetColor(BaseColorId) : Color.white;
+                _fadeMpb.SetColor(BaseColorId, full);
                 f.R.SetPropertyBlock(_fadeMpb, at);
             }
             try { f.R.SetPropertyBlock(null, at); }   // null clears the slot's block
