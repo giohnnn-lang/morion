@@ -774,6 +774,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(7814553) 완료, 재검증 OVERALL PASS(found=171). SHA를 a92f9e9로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 발자국·슬라임 자국 검증 (팁 83f83eb, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 플레이키 후 재실행 OVERALL PASS (addon found=173).
+  `[MORION-SELFTEST] LOOK_PAWPRINTS rule=True pair=True gap=0.090/0.090 a=0.21/0.21 slime=True stone=True water=True drawn=True fox touchdown paws=2 PASS`
+  `[MORION-SELFTEST] LOOK_SLIMETRAIL rule=True laid=True width 0.24/0.48/0.72 a=0.18/0.18 fox=True water=True drawn=True slime touchdown patches=1 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 83f83eb로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
