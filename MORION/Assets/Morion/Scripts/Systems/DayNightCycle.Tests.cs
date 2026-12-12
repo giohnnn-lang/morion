@@ -6,7 +6,8 @@ namespace Morion.Systems
 {
     public static class DayNightCycleTests
     {
-        // LOOK_DAYNIGHT: the cycle reads its palette from the look profile (noon fog/ambient/sun match the data),
+        // LOOK_DAYNIGHT: the cycle reads its palette from the look profile (noon fog/ambient/sun match the data, as
+        // passed through the MorionTone layer),
         // and it writes the sky colours into a runtime copy of the skybox, never into the skybox asset itself.
         [AddonSelfTest]
         static IEnumerator DayNightTest(List<string> results)
@@ -18,14 +19,14 @@ namespace Morion.Systems
             float keep = c.Time01;
 
             c.Apply(0.25f);   // noon: day factor 1, no dusk band
-            bool fog = ColorNear(RenderSettings.fogColor, L.FogDayColor);
-            bool amb = Mathf.Abs(RenderSettings.ambientIntensity - (L.AmbientNight + L.AmbientDayAdd)) < 0.01f;
+            bool fog = ColorNear(RenderSettings.fogColor, MorionTone.Fog(L.FogDayColor, 1f, L));   // the palette, through the tone layer
+            bool amb = Mathf.Abs(RenderSettings.ambientIntensity - (L.AmbientNight + L.AmbientDayAdd) * MorionTone.AmbientMul(1f, L)) < 0.01f;
             var sunGo = GameObject.Find("Sun");
             var sun = sunGo != null ? sunGo.GetComponent<Light>() : null;
             bool sunOk = sun == null || (Mathf.Abs(sun.intensity - (L.SunIntensityNight + L.SunIntensityDayAdd)) < 0.01f
                                          && ColorNear(sun.color, L.SunNoonColor));
             c.Apply(0.75f);   // midnight
-            bool fogNight = ColorNear(RenderSettings.fogColor, L.FogNightColor);
+            bool fogNight = ColorNear(RenderSettings.fogColor, MorionTone.Fog(L.FogNightColor, 0f, L));
 
             string skyNote = "no gradient sky";
             bool skyOk = true;
@@ -33,7 +34,7 @@ namespace Morion.Systems
             if (copy != null)
             {
                 bool inUse = RenderSettings.skybox == copy;
-                bool zenNight = !copy.HasProperty("_ZenithColor") || ColorNear(copy.GetColor("_ZenithColor"), L.SkyZenithNight);
+                bool zenNight = !copy.HasProperty("_ZenithColor") || ColorNear(copy.GetColor("_ZenithColor"), MorionTone.Zenith(L.SkyZenithNight, 0f, L));
                 skyOk = inUse && zenNight;
                 skyNote = $"copy inUse={inUse} zenNight={zenNight}";
             }
