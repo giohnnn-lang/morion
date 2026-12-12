@@ -31,6 +31,7 @@ namespace Morion.Combat
         public Transform Pivot => _pivot;
         public int Slams { get; private set; }
         public float JellyValue => _jelly.Value;
+        public bool HasPunch => _punch != null;
 
         static readonly Color DustColor = new Color(0.62f, 0.78f, 0.55f);
 
@@ -99,6 +100,7 @@ namespace Morion.Combat
         {
             if (_body != null && _body.IsDead) { RestPivot(); enabled = false; return; }
             float dt = Time.deltaTime;
+            if (_punch == null) _punch = GetComponent<HitPunch>();   // HitFeedback adds it on the first hit, after Start
             if (!Detailed || _pivot == null) { LegacyPulse(); return; }
             if (dt <= 0f) return;
             var P = Profile;
