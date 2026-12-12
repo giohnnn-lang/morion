@@ -4,9 +4,9 @@ using Morion.Data;
 
 namespace Morion.Combat
 {
-    // Central combat feel: hit stop, camera shake, flash overlay, squash punch, spark burst.
+    // Central combat feel: hit stop, camera shake, flash overlay, squash punch, spark burst (stronger along a hit chain, HitFeedback.Chain).
     // Listens to Combatant.AnyDamaged so every damage source (melee, skills, projectiles, monsters) gets it.
-    public class HitFeedback : MonoBehaviour
+    public partial class HitFeedback : MonoBehaviour
     {
         public HitFeelData Data;
         public static HitFeedback Instance { get; private set; }
@@ -73,6 +73,7 @@ namespace Morion.Combat
             if (dmg > 0f) Morion.Systems.Sfx.PlayHit(crit, killed, c.IsPlayer ? null : c.GetComponent<MonsterAI>()?.Data?.Id);
             if (c.IsPlayer)
             {
+                if (dmg > 0f) ChainBreak();   // HitFeedback.Chain: her chain ends when she is hit
                 ShakeCamera(Data.ShakePlayerHit);
                 if (dmg > 0f) KickCamera(c.LastHitDirection, Data.KickPlayerHit);
                 FlashRenderers(c, Data.PlayerFlashMaterial);
@@ -83,6 +84,7 @@ namespace Morion.Combat
             float shake = killed ? Data.ShakeKill : crit ? Data.ShakeCrit : Data.ShakeNormal;
             int count = killed ? Data.SparksKill : crit ? Data.SparksCrit : Data.SparksNormal;
             Color col = killed ? Data.KillColor : crit ? Data.CritColor : Data.SparkColor;
+            ApplyChain(ref stop, ref shake, ref count);   // HitFeedback.Chain: quick follow-up hits land harder
             HitStop(stop);
             ShakeCamera(shake);
             KickCamera(c.LastHitDirection, killed ? Data.KickKill : crit ? Data.KickCrit : Data.KickNormal);
