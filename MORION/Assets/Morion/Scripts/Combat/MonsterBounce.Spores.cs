@@ -93,7 +93,7 @@ namespace Morion.Combat
             main.maxParticles = 256;
             var emission = _spores.emission; emission.enabled = false;
             var shape = _spores.shape; shape.enabled = false;
-            var drag = _spores.limitVelocityOverLifetime; drag.enabled = true; drag.limit = 100f; drag.drag = 1.6f;
+            var drag = _spores.limitVelocityOverLifetime; drag.enabled = true; drag.limit = 100f; drag.drag = 0.6f;
             drag.multiplyDragByParticleSize = false;       // on by default: tiny spores would get next to no drag
             drag.multiplyDragByParticleVelocity = false;   // plain drag, so the slow-down follows SporeDrag
             var fade = _spores.colorOverLifetime; fade.enabled = true;

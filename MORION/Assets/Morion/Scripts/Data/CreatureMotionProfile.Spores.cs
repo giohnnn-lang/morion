@@ -13,7 +13,7 @@ namespace Morion.Data
         [Tooltip("Outward speed and upward speed at the start (m/s); drag slows them to a drift (1/s).")]
         public float SporeSpeed = 0.5f;
         public float SporeRise = 0.35f;
-        public float SporeDrag = 1.6f;
+        public float SporeDrag = 0.6f;
         [Tooltip("Slow sinking once they have drifted (share of gravity; 0 = they hang in the air).")]
         public float SporeGravity = 0.015f;
         [Tooltip("Lifetime (s) and size (m), each varied by +-30%.")]
