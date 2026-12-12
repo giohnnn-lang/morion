@@ -723,6 +723,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 990876a(WANDERPACE)는 통과해 체리픽(bd41ebf)하고 재검증 OVERALL PASS(found=162), 6551d6d(FLASHFADE)는 보류. 플래시 종료 후 슬롯 1의 MaterialPropertyBlock이 비워지지 않아 clean=False(`HitFeedback.FlashFade.Tests.cs:67`)로 2회 연속 실패했다. 정리 경로에서 프로퍼티 블록을 비우거나 테스트 판정을 그에 맞춘 fix 커밋을 달라. SHA는 `31cded1` 유지.
 
+## Duet 플래시 페이드 수정 재검증 — 보류 유지 (팁 38187f9, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 FLASHFADE FAIL 재현 (addon found=163).
+  `[MORION-SELFTEST] HITFEEL_FLASHFADE rule=True frames=117 minShare=0.00 rises=0 restored=True clean=False left=0.00/1.00 FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류 유지. 수정(38187f9) 후에도 clean=False가 재현된다 — 남는 색상(left)은 0.00인데 슬롯 1 프로퍼티 블록 자체는 비어 있지 않다. 정리 시점에 블록을 실제로 비우는지(새 MPB를 설정하는지) 확인해 달라. 6551d6d+38187f9는 체리픽하지 않았고 SHA는 `31cded1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
