@@ -156,3 +156,4 @@
 - 발자국·슬라임 자국 적용: 여우는 두 발자국을, 슬라임은 둥근 젖은 자국을 남김. PAWPRINTS/SLIMETRAIL PASS, OVERALL PASS(addon 173종).
 - 버섯 포자 적용: 맞은 버섯 몬스터가 갓에서 포자를 뿜고, 크리티컬·처치 시 더 많이 나옴. SPORES PASS, OVERALL PASS(addon 174종).
 - 포자 드래그 완화·득의양양 판정 보정: 포자 구름이 멈추지 않고 떠다니고 득의양양 종료 시점에 휴식 판정. GLOAT/SPORES PASS, OVERALL PASS(addon 174종).
+- 젖은 발자국 적용: 연못에서 나온 뒤 한동안 젖고 짙은 발자국이 남음. WETFEET PASS, OVERALL PASS(addon 175종).
