@@ -616,6 +616,7 @@ namespace Morion.Player
             {
                 var c = hit.GetComponent<Combatant>();
                 if (c == null || c.IsPlayer || c.IsDead) continue;
+                if (c.TryEvade()) continue;   // a creature hopping aside (MonsterAI.Sidestep) slips the blade
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knockback, prefix.StartsWith("CRIT"));
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
