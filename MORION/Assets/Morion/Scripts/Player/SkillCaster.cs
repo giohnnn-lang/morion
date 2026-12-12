@@ -20,7 +20,7 @@ namespace Morion
         private Animator _animator;
         private readonly Dictionary<string, float> _cdEnd = new();
 
-        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public float Born; public Color Col; public bool Crit; }
+        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public float Born; public Color Col; public bool Crit; public SkillData Skill; }
         class Fx { public Transform T; public float End; public float Life; public Vector3 From; public Vector3 To; public Material Mat; public Color Base; public bool Pulse; }
         class Pending { public float At; public System.Action Act; }
         private readonly List<Proj> _projs = new();
@@ -227,6 +227,7 @@ namespace Morion
         }
 
         partial void OnSkillImpact(SkillData s);   // SkillCaster.Impact.cs: per-skill impact looks
+        partial void OnProjectileHit(SkillData s, Vector3 at, Combatant hit);
 
         void SpendRefund(SkillData s, float mpCost)
         {
@@ -362,7 +363,7 @@ namespace Morion
                 float lum = Mathf.Max(c.r, c.g, c.b);
                 if (lum > LastProjLum) { LastProjLum = lum; LastProjShader = m.shader.name; }
             }
-            _projs.Add(new Proj { T = go.transform, Vel = dir.normalized * speed, Dmg = dmg, LifeEnd = Time.time + s.Range / speed, Born = Time.time, Col = s.EffectColor, Crit = crit });
+            _projs.Add(new Proj { T = go.transform, Vel = dir.normalized * speed, Dmg = dmg, LifeEnd = Time.time + s.Range / speed, Born = Time.time, Col = s.EffectColor, Crit = crit, Skill = s });
         }
 
         void UpdateProjectiles()
@@ -381,6 +382,7 @@ namespace Morion
                         float dealt = c.TakeDamage(p.Dmg, p.Vel, 5f, p.Crit);
                         GetComponent<GameLoop>()?.SpawnDamageNumber(c.transform.position + Vector3.up * 1.6f, (p.Crit ? "CRIT " : "") + Mathf.RoundToInt(dealt));
                         SpawnFlash(p.T.position, 1.0f, p.Col);
+                        OnProjectileHit(p.Skill, p.T.position, c);   // SkillCaster.Impact.cs
                         dead = true; break;
                     }
                 }
