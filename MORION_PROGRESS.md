@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속132) — 산책 속도 적용·플래시 페이드 보류
+- 팁 6551d6d: 빌드 성공, WANDERPACE PASS(체리픽), FLASHFADE clean=False 2회 재현으로 보류. SHA 31cded1 유지.
+
 ## 2026-12-11 (계속131) — 몬스터 동료 응시 검증 PASS
 - 팁 31cded1: 빌드 성공, PALLOOK PASS, 플레이키 후 재실행 OVERALL PASS(found=161). 1커밋 체리픽한다.
 

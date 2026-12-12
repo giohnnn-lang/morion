@@ -716,6 +716,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(7021521) 완료, 재검증 OVERALL PASS(found=161). SHA를 31cded1로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 산책 속도·플래시 페이드 검증 — 플래시페이드 보류 (팁 6551d6d, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 FLASHFADE FAIL 재현 (addon found=163).
+  `[MORION-SELFTEST] HITFEEL_FLASHFADE rule=True frames=128 minShare=0.00 rises=0 restored=True clean=False FAIL`
+  `[MORION-SELFTEST] MMOTION_WANDERPACE rule=True monsters=10 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 990876a(WANDERPACE)는 통과해 체리픽하고, 6551d6d(FLASHFADE)는 보류. 플래시 종료 후 슬롯 1의 MaterialPropertyBlock이 비워지지 않아 clean=False(`HitFeedback.FlashFade.Tests.cs:67`)로 2회 연속 실패했다. 정리 경로에서 프로퍼티 블록을 비우거나 테스트 판정을 그에 맞춘 fix 커밋을 달라. SHA는 `31cded1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
