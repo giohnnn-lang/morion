@@ -58,6 +58,7 @@ namespace Morion.Combat
         }
 
         partial void ModifyIncoming(ref float raw, ref bool crit);
+        partial void ShieldTook(float absorbed, bool broke);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -70,6 +71,7 @@ namespace Morion.Combat
             {
                 float absorbed = Mathf.Min(Shield, dmg);
                 Shield -= absorbed; dmg -= absorbed;
+                ShieldTook(absorbed, Shield <= 0.001f);   // Combatant.Barrier: ripple, or shatter when used up
                 if (dmg <= 0.01f) { OnDamaged?.Invoke(this, 0f, crit); AnyDamaged?.Invoke(this, 0f, crit, false); return 0f; }
             }
             HP -= dmg;
