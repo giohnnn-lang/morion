@@ -131,6 +131,7 @@ namespace Morion.Player
                 if (score < bestScore) { bestScore = score; best = m.transform; bestOff = m.transform.InverseTransformPoint(p); }
             }
             if (best == null) TryLoot(eye, ref best, ref bestOff, ref bestScore);
+            if (best == null) TrySplash(eye, ref best, ref bestOff, ref bestScore);   // HeroineMotion.LookSplash
             if (best == null) TryFly(eye, ref best, ref bestOff, ref bestScore);   // HeroineMotion.LookFly
             if (best == null)
             {

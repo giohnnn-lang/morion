@@ -84,6 +84,7 @@ namespace Morion.Player
         partial void DisableSquint();
         partial void BlinkFloor(float dt, ref float w);   // StepBlink: the lids close at least this far (squint)
         partial void StepLookFly(float dt);        // keeps the butterfly probe on its butterfly
+        partial void StepLookSplash(float dt);     // keeps the splash probe on the leaping fish
         partial void StepLook(float dt);
         partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
         partial void ThreatScore(MonsterAI m, ref float score);   // Look's scan: a monster attacking her wins
@@ -202,6 +203,7 @@ namespace Morion.Player
                 StepStartle(dt);
                 StepHitReact(dt);
                 StepLookFly(dt);
+                StepLookSplash(dt);
                 StepLook(dt);
                 StepSaccade(dt);
                 StepBlink(dt);
