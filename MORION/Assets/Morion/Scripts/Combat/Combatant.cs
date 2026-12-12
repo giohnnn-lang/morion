@@ -86,6 +86,7 @@ namespace Morion.Combat
                 if (dmg <= 0.01f) { OnDamaged?.Invoke(this, 0f, crit); AnyDamaged?.Invoke(this, 0f, crit, false); return 0f; }
             }
             HP -= dmg;
+            LastDamage = dmg;   // Combatant.Burn: a fireball's burn ticks a share of the hit that lit it
             if (_cc != null && knockback > 0f)
             {
                 Vector3 dir = fromDirection; dir.y = 0f;

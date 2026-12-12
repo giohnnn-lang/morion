@@ -20,6 +20,14 @@ namespace Morion.Combat
         Color _color;
 
         public NumberKind Kind { get; private set; }
+        public Color ShownColor => _color;
+        // Recolour and resize a number just shown (a burn tick's small orange number, Combat/Burning).
+        internal DamageNumber Tint(Color c, float sizeMul)
+        {
+            _color = c; if (_text != null) _text.color = c;
+            _size *= Mathf.Max(0.1f, sizeMul); PeakScale = _size * _pop;
+            return this;
+        }
         public string ShownText => _text != null ? _text.text : "";
         public float PeakScale { get; private set; }
         public Vector3 StartPosition { get; private set; }
