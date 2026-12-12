@@ -73,6 +73,7 @@ namespace Morion.Player
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
+        partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepStartle(float dt);        // a close monster notices her: a little start
         partial void StepHitReact(float dt);
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
@@ -190,6 +191,7 @@ namespace Morion.Player
                 StepCatch(dt);
                 StepWade(dt);
                 StepRainHunch(dt);
+                StepAirPose(dt);
                 StepStartle(dt);
                 StepHitReact(dt);
                 StepLookFly(dt);
