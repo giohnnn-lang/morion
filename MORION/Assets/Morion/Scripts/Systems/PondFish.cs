@@ -31,6 +31,10 @@ namespace Morion.Systems
         float _height, _length; int _look;
 
         public int Leaps { get; private set; }
+        // the last splash (leaving or falling back in): where, when, and a count of them
+        public Vector3 LastSplashAt { get; private set; }
+        public float LastSplashTime { get; private set; } = -99f;
+        public int Splashes { get; private set; }
         public int Landed { get; private set; }
         public float Surface { get; private set; }
         public Transform Player => _player;
@@ -173,6 +177,7 @@ namespace Morion.Systems
             Elapsed = 0f; Peak = 0f;
             Leaping = true;
             Leaps++;
+            MarkSplash(st);
             if (Wading.Instance != null) Wading.Instance.Splash(st, Mathf.Max(0, D.PondFishDropletsOut), Mathf.Max(0.1f, D.PondFishRingOut));
         }
 
@@ -184,6 +189,10 @@ namespace Morion.Systems
             return TryLeap(D.Ponds[pond], _player.position, D);
         }
         public void DueNowForTest() => _next = Time.time;
+        // Tests: a splash here now (no fish drawn), as if one had just leapt.
+        public void SplashForTest(Vector3 at) => MarkSplash(at);
+
+        void MarkSplash(Vector3 at) { LastSplashAt = at; LastSplashTime = Time.time; Splashes++; }
 
         // Where the fish is at u (0..1) of the leap, and which way its body points.
         public Vector3 ArcAt(float u, out Vector3 tangent)
@@ -226,6 +235,7 @@ namespace Morion.Systems
             {
                 Leaping = false;
                 Landed++;
+                MarkSplash(End);
                 if (Wading.Instance != null) Wading.Instance.Splash(End, Mathf.Max(0, D.PondFishDropletsIn), Mathf.Max(0.1f, D.PondFishRingIn));
                 return;
             }
