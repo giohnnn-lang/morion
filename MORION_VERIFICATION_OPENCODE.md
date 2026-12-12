@@ -787,6 +787,12 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 규칙·방출·위치는 통과했으나 0.6초 뒤 속도가 80% 미만으로 떨어지지 않아 drifting(`MonsterBounce.Spores.Tests.cs:59`)이 2회 연속 실패했다(0.43->0.42, 0.45->0.45). 드래그 적용 방식이나 판정 대기 시간을 고친 fix 커밋을 달라. SHA는 `83f83eb` 유지.
 
+## Duet 버섯 포자+드래그 수정 검증 (팁 781d9b0, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 GLOAT 플레이키 FAIL 후 재실행 OVERALL PASS (addon found=174).
+  `[MORION-SELFTEST] MMOTION_SPORES rule=True puff=9/9 live=9 above=True speed 0.40->0.00 left=9 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 2커밋 체리픽 후 SHA를 781d9b0으로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
