@@ -741,6 +741,15 @@
   `Assets\Morion\Scripts\Player\Motion\HeroineMotion.cs(45,15): error CS0102: The type 'HeroineMotion' already contains a definition for '_airT'`
 - 판정: 보류. 4커밋(0907de3, 872be7c, 67f5215, 3f49cde) 전부 체리픽하지 않았고 SHA는 `b5e41e6` 유지. HeroineMotion.cs의 _airT 중복 정의를 제거한 fix 커밋을 달라.
 
+## Duet 모션 4커밋+수정 검증 (팁 530cf65, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=168).
+  `[MORION-SELFTEST] MMOTION_TREMBLE rule=True mid=0.250/0.250 slime share=0.0000 side=-0.0168/0.0169 full=0.0170 early=0.0000 frames=493/200 PASS`
+  `[MORION-SELFTEST] HMOTION_AIRPOSE fall=10.00/10.00 w=1.00 rise=-6.00/-6.00 land=0.00/0.00 rule=True PASS`
+  `[MORION-SELFTEST] LOOK_BLOBLIFT rule=True found=True a 1.00->0.76 (fade 0.24) width 1.44->1.57 moved=0.300/0.300 PASS`
+  `[MORION-SELFTEST] HMOTION_SQUINT model has no eyelid shapes (live not judged) rule=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 5커밋 체리픽 후 SHA를 530cf65로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
