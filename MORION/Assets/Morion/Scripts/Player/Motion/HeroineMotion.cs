@@ -57,6 +57,7 @@ namespace Morion.Player
         partial void AwakeFootfall();
         partial void HurtReact(float dmg, bool crit);   // before HurtBreath: may turn down the generic flinch
         partial void HurtBreath(float dmg, bool crit);
+        partial void HurtBlink(float dmg, bool crit);   // a reflex blink on a hit
         partial void FilterLocomotion(ref float speed01, float dt);
         partial void CrossFadeGait(string state, float duration, ref bool handled);
         partial void StepGroundPelvis(float dt);   // before the upper body, moves the hip
@@ -116,6 +117,7 @@ namespace Morion.Player
             if (dmg <= 0f || c.IsDead) return;
             HurtReact(dmg, crit);
             HurtBreath(dmg, crit);
+            HurtBlink(dmg, crit);
         }
 
         // PlayerController feeds the Speed parameter through here so gait features can filter it.

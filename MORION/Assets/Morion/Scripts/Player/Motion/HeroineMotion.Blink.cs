@@ -83,10 +83,11 @@ namespace Morion.Player
             if (_blinkT >= 0f)
             {
                 _blinkT += dt;
-                w = BlinkCurve(_blinkT, P.BlinkClose, P.BlinkHold, P.BlinkOpen);
-                if (_blinkT >= P.BlinkClose + P.BlinkHold + P.BlinkOpen)
+                float hold = P.BlinkHold + _blinkExtraHold;   // HeroineMotion.HurtBlink holds a hit's blink longer
+                w = BlinkCurve(_blinkT, P.BlinkClose, hold, P.BlinkOpen);
+                if (_blinkT >= P.BlinkClose + hold + P.BlinkOpen)
                 {
-                    _blinkT = -1f; w = 0f;
+                    _blinkT = -1f; w = 0f; _blinkExtraHold = 0f;
                     if (_blinkTwice) { _blinkTwice = false; _blinkSecond = true; _blinkNext = now + Mathf.Max(0f, P.BlinkDoubleGap); }
                     else _blinkNext = now + Random.Range(min, max);
                 }
