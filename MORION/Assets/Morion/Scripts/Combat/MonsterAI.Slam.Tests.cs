@@ -9,10 +9,10 @@ namespace Morion.Combat
     {
         // COMBAT_BOSSSLAM: rules (only the boss, only from mid range while chasing and off cooldown; the landing
         // spot is her spot but never farther than the longest jump; the squat squashes, the jump arcs up and comes
-        // back to the ground, the splat recovers to rest). Live on the scene boss with the heroine 5 m in front:
+        // back to the ground, the splat recovers to rest). Live on the scene boss (or a slime or fox when no boss is around) with her 5 m in front:
         // (1) she is dodging: it squats (landing circle shown and filling), leaps above its own height, lands next
         // to her spot (jelly splat counted), sits splatted; it missed and she lost no HP. (2) not dodging: the
-        // landing hurts her. Her place and HP and its place are put back; skipped when there is no boss.
+        // landing hurts her. Her place and HP and its place are put back; skipped when neither is around.
         [AddonSelfTest]
         static IEnumerator BossSlamTest(List<string> results)
         {
@@ -51,9 +51,20 @@ namespace Morion.Combat
                 if (!ai.HasTarget || ai.Vanished || ai.Attacking || ai.Noticing || ai.GivingUp || !ai.Motion.SlamEnabled) continue;
                 pick = ai; break;
             }
+            // The automated scene may have no live boss within reach: the move itself works on any creature (only
+            // choosing it is boss-only), so run it on a slime or fox then.
+            string on = pick != null ? "boss" : "none";
+            if (pick == null)
+                foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsInactive.Exclude))
+                {
+                    if (ai.Data == null || (ai.Data.Id != "slime" && ai.Data.Id != "fox")) continue;
+                    var b = ai.GetComponent<Combatant>();
+                    if (!ai.HasTarget || b == null || b.IsDead || ai.Vanished || ai.Attacking || ai.Noticing || ai.GivingUp) continue;
+                    pick = ai; on = ai.Data.Id; break;
+                }
             if (ctl == null || me == null || me.IsDead || pick == null || Morion.MenuState.AnyOpen)
             {
-                results.Add($"COMBAT_BOSSSLAM {ruleText} (live skipped: no heroine/boss) {(rules ? "PASS" : "FAIL")}");
+                results.Add($"COMBAT_BOSSSLAM {ruleText} (live skipped: no heroine/creature) {(rules ? "PASS" : "FAIL")}");
                 yield break;
             }
 
@@ -91,11 +102,11 @@ namespace Morion.Combat
             }
             if (interfered)
             {
-                results.Add($"COMBAT_BOSSSLAM {ruleText} miss[{miss}] hit[{hit}] (live not judged: interrupted) {(rules ? "PASS" : "FAIL")}");
+                results.Add($"COMBAT_BOSSSLAM {ruleText} on={on} miss[{miss}] hit[{hit}] (live not judged: interrupted) {(rules ? "PASS" : "FAIL")}");
                 yield break;
             }
             bool all = rules && missOk && hitOk;
-            results.Add($"COMBAT_BOSSSLAM {ruleText} miss[{miss}] hit[{hit}] {(all ? "PASS" : "FAIL")}");
+            results.Add($"COMBAT_BOSSSLAM {ruleText} on={on} miss[{miss}] hit[{hit}] {(all ? "PASS" : "FAIL")}");
         }
 
         static IEnumerator RunOne(MonsterAI pick, Morion.Player.PlayerController ctl, CharacterController cc, Combatant me, bool evade,
