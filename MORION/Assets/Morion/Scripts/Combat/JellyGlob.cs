@@ -97,7 +97,7 @@ namespace Morion.Combat
             Step();
         }
 
-        static Mesh Disc(float inner, float outer, out Color[] col)
+        internal static Mesh Disc(float inner, float outer, out Color[] col)   // also SporeCloud
         {
             const int N = 40;
             var v = new Vector3[N * 2]; var t = new System.Collections.Generic.List<int>();
