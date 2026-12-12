@@ -141,6 +141,7 @@ namespace Morion
             var stats = st.ComputeStats();
             bool crit = Random.value < stats.CritChance;
             float dmg = SkillData.ComputeDamage(s, stats, crit) * (job != null ? job.GetDamageMultiplier(s) : 1f);
+            LinkCast(s, ref dmg);   // SkillCaster.Link: a different skill soon after the last links to it
             string pfx = crit ? "CRIT " : "";
             var target = dashTarget;
             _pending.Add(new Pending { At = Time.time + CastDelay(s.Kind), Act = () => ExecuteSkill(s, dmg, crit, pfx, target) });
@@ -224,9 +225,12 @@ namespace Morion
                 }
             }
             OnSkillImpact(s);
+            OnSkillLinked(s);
         }
 
         partial void OnSkillImpact(SkillData s);   // SkillCaster.Impact.cs: per-skill impact looks
+        partial void LinkCast(SkillData s, ref float dmg);   // SkillCaster.Link.cs
+        partial void OnSkillLinked(SkillData s);              // SkillCaster.Link.cs: the link's look as it lands
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
 
         void SpendRefund(SkillData s, float mpCost)
