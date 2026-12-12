@@ -950,6 +950,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 9커밋 체리픽(77ad217, bdaab24, 9da86be, 059d28b, bafac79, 7d4b0a6, 760deb7, fd1ecaf, d64dcef) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=207). SHA를 b89bbd9로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 매복·격노·옆걸음·배리어·관통화살 검증 — 보류 (팁 b3759c5, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 5회 모두 CHARGE hit FAIL 재현 (addon found=212). 신규 5종 테스트는 전 실행 PASS.
+  `[MORION-SELFTEST] COMBAT_CHARGE gate=True pose=True miss[wind=True lane=True(1.00) run=True skid=True dizzy=True(1.30s) missed=True forward=True(7.1m) ended=True] hit[run=True skid=True hurt=False(0.0) recover=1.30s ended=True] FAIL`
+  `[MORION-SELFTEST] MMOTION_AMBUSH rule=True pose=True slime flat=True stayed=True sprang=True rose=True closer=True(50.2->49.5m) noNotice=True ended=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 이전 팁(4b428c4)에서 통과하던 CHARGE hit 분기(hurt)가 이 팁에서 5회 연속 실패한다 — 신규 행동들의 공유 상태 간섭이 의심된다. 5커밋(202bf43, a6212bd, 461dac3, dc97b6e, b3759c5) 전부 체리픽하지 않았고 SHA는 `b89bbd9` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

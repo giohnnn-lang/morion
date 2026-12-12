@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속166) — 매복 등 5커밋 검증 보류 (CHARGE hit 회귀)
+- 팁 b3759c5: 빌드 성공, 신규 5종 PASS이나 CHARGE hurt=False 5회 재현으로 보류. SHA b89bbd9 유지.
+
 ## 2026-12-11 (계속165) — 전투 패키지 9커밋 검증 PASS
 - 팁 b89bbd9: 빌드 성공, ELITE/SLASHWAVE/FIREBLAST/HOLYLIGHT/SHADOWCROSS/DAWNLANCE/FLEE PASS, OVERALL PASS(found=207). 9커밋 체리픽한다.
 
