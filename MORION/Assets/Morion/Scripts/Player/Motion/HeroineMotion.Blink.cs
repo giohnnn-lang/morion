@@ -92,6 +92,7 @@ namespace Morion.Player
                     else _blinkNext = now + Random.Range(min, max);
                 }
             }
+            BlinkFloor(dt, ref w);   // HeroineMotion.Squint
             BlinkWeight01 = w;
             if (w <= 0f && _blinkLastW <= 0f) return;   // leave the shapes alone between blinks
             _blinkLastW = w;

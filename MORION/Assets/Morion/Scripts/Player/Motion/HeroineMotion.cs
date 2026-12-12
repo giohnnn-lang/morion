@@ -79,6 +79,9 @@ namespace Morion.Player
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
         partial void EnableConnect();
         partial void DisableConnect();
+        partial void EnableSquint();               // HeroineMotion.Squint: eyes narrow into a swing
+        partial void DisableSquint();
+        partial void BlinkFloor(float dt, ref float w);   // StepBlink: the lids close at least this far (squint)
         partial void StepLookFly(float dt);        // keeps the butterfly probe on its butterfly
         partial void StepLook(float dt);
         partial void HoldKillTarget(ref bool hold); // Look's scan: keep a just-fallen target a moment
@@ -112,12 +115,14 @@ namespace Morion.Player
             if (_body == null) _body = GetComponent<Combatant>();
             if (_body != null) _body.OnDamaged += OnHurt;
             EnableConnect();
+            EnableSquint();
         }
 
         void OnDisable()
         {
             if (_body != null) _body.OnDamaged -= OnHurt;
             DisableConnect();
+            DisableSquint();
         }
 
         void OnHurt(Combatant c, float dmg, bool crit)
