@@ -54,8 +54,8 @@ namespace Morion.Combat
 
         // The attack telegraph reads these: progress through the wind-up (the readable warning before the
         // pounce) and how far the pounce reaches.
-        public bool WindingUp => _attackStart >= 0f && (_body == null || !_body.IsDead) && Time.time - _attackStart < Windup;
-        public float WindupProgress => WindingUp ? Mathf.Clamp01((Time.time - _attackStart) / Windup) : 0f;
+        public bool WindingUp => (_attackStart >= 0f && (_body == null || !_body.IsDead) && Time.time - _attackStart < Windup) || FeintWindingUp;   // MonsterAI.Feint winds up the same
+        public float WindupProgress => _attackStart >= 0f && WindingUp ? Mathf.Clamp01((Time.time - _attackStart) / Windup) : FeintWindupProgress;
         public bool Attacking => _attackStart >= 0f || ((ChargeNow != ChargePhase.None && ChargeNow != ChargePhase.Dizzy) || SlamNow == SlamPhase.Crouch || SlamNow == SlamPhase.Air) && (_body == null || !_body.IsDead);   // bite, charge (MonsterAI.Charge) or slam (MonsterAI.Slam)
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank), 17 feint (MonsterAI.Feint).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -475,6 +475,7 @@ namespace Morion.Combat
             if (StepGlobs()) return;    // MonsterAI.Globs: the boss swells and lobs a volley of jelly globs
             if (StepSporePuff()) return; // MonsterAI.SporeCloud: a mushroom squats and puffs a slowing spore cloud
             if (StepFlank()) return;     // MonsterAI.Flank: a fox may circle round her to bite from behind
+            if (StepFeint()) return;     // MonsterAI.Feint: a fox in reach may fake a bite, hop back and bite for real
             bool flyPose = false;
             Vector3 toTarget = _target.position - transform.position; toTarget.y = 0f;
             float dist = toTarget.magnitude;
