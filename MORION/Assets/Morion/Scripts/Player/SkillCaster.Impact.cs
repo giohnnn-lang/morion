@@ -7,6 +7,7 @@ namespace Morion
     // Nova (ice nova): crystals burst out of the ground across its radius (Combat.FrostBurst).
     // AoE (whirlwind): ribbons of wind spiral up around her and sweep out to its edge (Combat.WindVortex).
     // Single (power slash): a glowing crescent flies forward from her blade over a ground scar (Combat.SlashWave).
+    // Heal (holy light): a column of light drops onto her from the sky (Combat.LightPillar).
     // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast).
     public partial class SkillCaster
     {
@@ -14,6 +15,7 @@ namespace Morion
         public int Vortices { get; private set; }
         public int Waves { get; private set; }
         public int FireBlasts { get; private set; }
+        public int Pillars { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -23,6 +25,7 @@ namespace Morion
                 if (s.Kind == SkillKind.Nova && Combat.FrostBurst.Spawn(transform.position, s.Radius, s.EffectColor) != null) FrostBursts++;
                 if (s.Kind == SkillKind.AoE && Combat.WindVortex.Spawn(transform, s.Radius, s.EffectColor) != null) Vortices++;
                 if (s.Kind == SkillKind.Single && Combat.SlashWave.Spawn(transform.position, transform.forward, s.EffectColor) != null) Waves++;
+                if (s.Kind == SkillKind.Heal && Combat.LightPillar.Spawn(transform, s.EffectColor) != null) Pillars++;
             }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the skill
         }
