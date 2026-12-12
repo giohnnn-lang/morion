@@ -451,6 +451,7 @@ namespace Morion.Combat
         {
             if (_body == null || _body.IsDead || _target == null || Data == null) return;
             TickPackCall();
+            if (StepFrozen()) return;   // MonsterAI.Freeze: frozen solid by the ice nova
             if (Time.time < _staggerUntil && SlamNow != SlamPhase.Air)   // a hit never stops a boss slam in mid-air
             {
                 // reel backwards, then recover
