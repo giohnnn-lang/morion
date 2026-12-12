@@ -19,7 +19,7 @@ namespace Morion.Combat
             => Mathf.Lerp(minDeg, Mathf.Max(minDeg, maxDeg), Mathf.Clamp01(r1)) * (r2 < 0.5f ? -1f : 1f);
 
         // Self-test: rest where it stands for a few seconds and look around now.
-        internal void RestHereForTest(float seconds) { _wanderTarget = transform.position; _wanderTimer = seconds; _lookAroundT = 0f; }
+        internal void RestHereForTest(float seconds) { _wanderTarget = transform.position; _wanderTimer = seconds; _lookAroundT = 0f; _drinkSpot = null; }
 
         Vector3 FacingFlat
         {
