@@ -134,6 +134,7 @@ namespace Morion
 
             st.CurrentMP -= mpCost;
             HotbarPress(hb);
+            OnCastBegin(s, CastDelay(s.Kind));
             (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
             Systems.Sfx.PlaySkill();
             _cdEnd[s.Id] = Time.time + (job != null ? job.GetEffectiveCooldown(s) : s.CooldownSeconds);
@@ -145,6 +146,8 @@ namespace Morion
             _pending.Add(new Pending { At = Time.time + CastDelay(s.Kind), Act = () => ExecuteSkill(s, dmg, crit, pfx, target) });
             return true;
         }
+
+        partial void OnCastBegin(SkillData s, float delay);   // SkillCaster.Sigil.cs
 
         static float CastDelay(SkillKind k) => k switch
         {
