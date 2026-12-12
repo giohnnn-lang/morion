@@ -813,6 +813,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(1c376cc) 완료, 재검증 OVERALL PASS(found=176). SHA를 0da54a8로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 잠자리·미끄럼 자국 검증 — 빌드 실패로 보류 (팁 6a89349, 판정 선푸시)
+- 빌드 실패. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Combat\Combatant.KnockDust.cs(38,60): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+- 판정: 보류. 2커밋(d417b49, 6a89349) 전부 체리픽하지 않았고 SHA는 `0da54a8` 유지. GetInstanceID() 사용을 제거한 fix 커밋을 달라.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
