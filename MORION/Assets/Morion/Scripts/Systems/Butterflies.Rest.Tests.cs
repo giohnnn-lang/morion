@@ -64,7 +64,7 @@ namespace Morion.Systems
                 float lo = D.ButterflyRestFoldDeg - D.ButterflyRestOpenDeg - 0.5f, hi = D.ButterflyRestFoldDeg + 0.5f;
                 bool foldOk = f.RestBlend >= 0.999f && fold >= lo && fold <= hi;
                 bool still = drift < 0.005f;
-                bool counted = b.Rests == rests0 + 1;
+                bool counted = b.Rests >= rests0 + 1;   // other butterflies may settle on flowers meanwhile and add to the count
 
                 // its time runs out: it hops off and flies away from the flower
                 float g1 = Time.time; r0 = Time.realtimeSinceStartup;
