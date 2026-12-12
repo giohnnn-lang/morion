@@ -52,6 +52,7 @@ namespace Morion.Systems
                 if (f == null) { live = $"no frog sitting (frogs={fr.Frogs.Count})"; liveOk = false; }
                 else
                 {
+                    HoldFrogs(fr);   // no frog croaks or hops by itself while the test drives one
                     yield return null;
                     var pp = PondPlants.Instance;
                     var padPos = PondPlants.PadPose(pp.Pads[f.Pad], D, Time.time, out _);
@@ -62,7 +63,7 @@ namespace Morion.Systems
                     fr.CroakForTest(f);
                     float g0 = Time.time; r0 = Time.realtimeSinceStartup;
                     while (Time.time - g0 < D.FrogCroakSeconds + 0.1f && Time.realtimeSinceStartup - r0 < 4f) { yield return null; throat = Mathf.Max(throat, f.Throat); }
-                    bool croaked = fr.Croaks == c0 + 1 && throat > 1f + D.FrogCroakPuff * 0.7f && Mathf.Approximately(f.Throat, 1f);
+                    bool croaked = fr.Croaks >= c0 + 1 && throat > 1f + D.FrogCroakPuff * 0.7f && Mathf.Approximately(f.Throat, 1f);
 
                     // she comes close from one side: it dives away from her
                     int d0 = fr.Dives;
@@ -75,14 +76,15 @@ namespace Morion.Systems
                     fr.ThreatForTest = new Vector3(9999f, -600f, 9999f);
                     Vector3 land = f.To; Vector3 moved = land - start; moved.y = 0f;
                     bool away = Vector3.Dot(moved, -side) > 0f || !WaterPonds.Covers(start.x - side.normalized.x * D.FrogDiveLeap, start.z - side.normalized.z * D.FrogDiveLeap, -0.15f);
-                    bool dived = fr.Dives == d0 + 1 && f.State == PondFrogs.State.Hidden && WaterPonds.Covers(land.x, land.z, 0f) && away
+                    bool dived = fr.Dives >= d0 + 1 && f.State == PondFrogs.State.Hidden && WaterPonds.Covers(land.x, land.z, 0f) && away
                         && (w == null || w.RingsMade > rings0);
 
                     // it surfaces on a free pad
                     int s0 = fr.Surfaced;
                     bool up = fr.SurfaceForTest(f);
+                    HoldFrogs(fr);
                     yield return null;
-                    bool surfaced = up && fr.Surfaced == s0 + 1 && f.State == PondFrogs.State.Sit && f.Pad >= 0;
+                    bool surfaced = up && fr.Surfaced >= s0 + 1 && f.State == PondFrogs.State.Sit && f.Pad >= 0;
 
                     // a hop to a nearby free pad, when there is one
                     string hop = "no free pad in reach (not judged)"; bool hopOk = true;
@@ -92,16 +94,26 @@ namespace Morion.Systems
                         int to = f.ToPad;
                         g0 = Time.time; r0 = Time.realtimeSinceStartup;
                         while (f.State != PondFrogs.State.Sit && Time.time - g0 < D.FrogHopSeconds + 1f && Time.realtimeSinceStartup - r0 < 4f) yield return null;
-                        hopOk = fr.Hops == h0 + 1 && f.State == PondFrogs.State.Sit && f.Pad == to && to != pad0;
+                        hopOk = fr.Hops >= h0 + 1 && f.State == PondFrogs.State.Sit && f.Pad == to && to != pad0;
                         hop = $"hop={hopOk}";
                     }
                     liveOk = onPad && croaked && dived && surfaced && hopOk;
                     live = $"frogs={fr.Frogs.Count} onPad={onPad} croak={croaked}({throat:0.00}) dive={dived} away={away} surfaced={surfaced} {hop}";
                 }
             }
-            finally { fr.ThreatForTest = null; }
+            finally
+            {
+                fr.ThreatForTest = null;
+                int i = 0;
+                foreach (var x in fr.Frogs) { x.NextCroak = Time.time + 1f + i; x.NextHop = Time.time + 2f + i; i++; }
+            }
             bool ok = rule && liveOk;
             results.Add($"LOOK_PONDFROG rule={rule} {live} {(ok ? "PASS" : "FAIL")}");
+        }
+
+        static void HoldFrogs(PondFrogs fr)
+        {
+            foreach (var x in fr.Frogs) { x.NextCroak = Time.time + 999f; x.NextHop = Time.time + 999f; }
         }
     }
 }
