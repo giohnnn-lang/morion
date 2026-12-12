@@ -8,7 +8,7 @@ namespace Morion.Combat
     public static class MonsterGloatTests
     {
         // MMOTION_GLOAT: the gloat pose hops and stretches and is at rest at both ends; live: a slime told its bite
-        // landed hops after it, then its attack ends and it is back at rest.
+        // landed hops after it, then its attack ends and it is back at rest the frame the gloat ends.
         [AddonSelfTest]
         static IEnumerator GloatTest(List<string> results)
         {
@@ -33,23 +33,34 @@ namespace Morion.Combat
                 }
             if (pick != null)
             {
-                int n0 = pick.Gloats;
-                pick.GloatNowForTest();
-                float hi = 0f, g0 = Time.time, r0 = Time.realtimeSinceStartup, ended = -1f;
-                bool sawGloat = false;
-                while (Time.time - g0 < pick.Motion.GloatSeconds + 0.4f && Time.realtimeSinceStartup - r0 < 4f)
-                {
-                    yield return null;
-                    sawGloat |= pick.InGloat;
-                    if (pick.InGloat) hi = Mathf.Max(hi, pick.PoseOffset.y);
-                    if (ended < 0f && !pick.Attacking) ended = Time.time - g0;
-                }
                 var body = pick.GetComponent<Combatant>();
-                bool interrupted = body.IsDead || (!sawGloat && ended < 0.05f);   // a hit staggers it out of the attack
-                int got = pick.Gloats - n0;
-                bool rest = pick.PoseOffset.magnitude < 0.05f && (pick.PoseScale - Vector3.one).magnitude < 0.05f;
-                liveOk = interrupted || (got == 1 && sawGloat && hi > pick.Motion.GloatHeight * 0.5f && ended > 0f && rest);
-                live = interrupted ? "interrupted (not judged)" : $"gloats={got} hop={hi:0.00}m ended={ended:0.00}s rest={rest}";
+                int hits = 0;
+                System.Action<Combatant, float, bool> onHit = (c, d, crit) => { if (d > 0f) hits++; };
+                body.OnDamaged += onHit;
+                int n0 = pick.Gloats;
+                float hi = 0f, ended = -1f, g0 = Time.time, r0 = Time.realtimeSinceStartup;
+                bool sawGloat = false, rest = false, restTaken = false;
+                try
+                {
+                    pick.GloatNowForTest();
+                    while (Time.time - g0 < pick.Motion.GloatSeconds + 0.4f && Time.realtimeSinceStartup - r0 < 4f)
+                    {
+                        yield return null;
+                        if (pick.InGloat) { sawGloat = true; hi = Mathf.Max(hi, pick.PoseOffset.y); }
+                        else if (sawGloat && !restTaken)
+                        {
+                            // judged the frame the gloat ends: right after, it may crouch for its next bite
+                            restTaken = true;
+                            rest = pick.PoseOffset.magnitude < 0.05f && (pick.PoseScale - Vector3.one).magnitude < 0.05f;
+                        }
+                        if (ended < 0f && !pick.Attacking) ended = Time.time - g0;
+                    }
+                }
+                finally { body.OnDamaged -= onHit; }
+                bool interrupted = body.IsDead || hits > 0 || (!sawGloat && ended < 0.05f);   // a hit staggers it out of the attack
+                int got = pick.Gloats - n0;   // its own bite may land meanwhile and add one
+                liveOk = interrupted || (got >= 1 && sawGloat && hi > pick.Motion.GloatHeight * 0.5f && ended > 0f && restTaken && rest);
+                live = interrupted ? $"interrupted{(hits > 0 ? " by a hit" : "")} (not judged)" : $"gloats={got} hop={hi:0.00}m ended={ended:0.00}s rest={rest}";
             }
             bool ok = pose && liveOk;
             results.Add($"MMOTION_GLOAT pose={pose} seconds={gloatS:0.00} height={gloatH:0.00} {live} {(ok ? "PASS" : "FAIL")}");
