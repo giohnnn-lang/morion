@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -468,6 +468,7 @@ namespace Morion.Combat
             if (StepNotice()) return;
             if (StepGiveUp()) return;
             if (StepFallen()) return;
+            if (StepFlee()) return;     // MonsterAI.Flee: badly hurt, it may turn tail
             bool flyPose = false;
             Vector3 toTarget = _target.position - transform.position; toTarget.y = 0f;
             float dist = toTarget.magnitude;
