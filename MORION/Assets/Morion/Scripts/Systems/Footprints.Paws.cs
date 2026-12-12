@@ -18,7 +18,7 @@ namespace Morion.Systems
         public int PawsRefused { get; private set; }   // ground too steep under a paw
         public Vector3 PawPointOf(int i) => i >= 0 && i < _paws.Count ? _paws[i].P : Vector3.zero;
         public float PawAlphaOf(int i) => i >= 0 && i < _paws.Count ? Strength(_paws[i], Time.time) : 0f;
-        bool HasPaws => _paws.Count > 0 || _smears.Count > 0;   // any creature print (paws or slime patches)
+        bool HasPaws => _paws.Count > 0 || _smears.Count > 0 || _skids.Count > 0;   // any creature print (paws, slime patches, skid marks)
 
         // Does this species leave paw prints (the comma list in LookProfile.PawPrintSpecies)?
         public static bool PawsFor(LookProfile L, string species)
@@ -65,6 +65,7 @@ namespace Morion.Systems
                 if (Strength(_paws[i], now) <= 0.002f && now - _paws[i].Born > _paws[i].Stay) _paws.RemoveAt(i);
             PawsDrawn = 0;
             ExpireSmears(now);
+            ExpireSkids(now);
         }
 
         // Smears live in Footprints.Smears; the paw hooks pass on to them.
@@ -72,6 +73,11 @@ namespace Morion.Systems
         partial void DrawSmears(float now);
         partial void ClearSmears();
         partial void AgeSmears(float seconds);
+        // Skid marks live in Footprints.Skids.
+        partial void ExpireSkids(float now);
+        partial void DrawSkids(float now);
+        partial void ClearSkids();
+        partial void AgeSkids(float seconds);
 
         partial void DrawPaws(float now)
         {
@@ -94,14 +100,16 @@ namespace Morion.Systems
                 PawsDrawn++;
             }
             DrawSmears(now);
+            DrawSkids(now);
         }
 
-        partial void ClearPaws() { _paws.Clear(); PawsMade = 0; PawsDrawn = 0; PawsRefused = 0; ClearSmears(); }
+        partial void ClearPaws() { _paws.Clear(); PawsMade = 0; PawsDrawn = 0; PawsRefused = 0; ClearSmears(); ClearSkids(); }
 
         partial void AgePaws(float seconds)
         {
             for (int i = 0; i < _paws.Count; i++) { var p = _paws[i]; p.Born -= seconds; _paws[i] = p; }
             AgeSmears(seconds);
+            AgeSkids(seconds);
         }
     }
 }
