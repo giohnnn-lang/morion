@@ -109,6 +109,7 @@ namespace Morion.Combat
         {
             if (Visual == null || Profile == null) return;
             if (_body != null && _body.IsDead) return;
+            if (_ai != null && _ai.FrozenNow) { _lastPos = transform.position; return; }   // Combat/Frozen: held still in the ice
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (_punch == null) _punch = GetComponent<HitPunch>();

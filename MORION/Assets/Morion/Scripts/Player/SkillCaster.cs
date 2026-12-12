@@ -317,7 +317,12 @@ namespace Morion
                 if (s.Kind == SkillKind.Nova)
                 {
                     var ai = c.GetComponent<MonsterAI>();
-                    if (ai != null) { ai.SlowFactor = s.SlowFactor; ai.SlowUntil = Time.time + s.Duration; }
+                    if (ai != null)
+                    {
+                        bool chilled = ai.ChillShare > 0f;   // still cold from the last nova: this one freezes it (Combat/Frozen)
+                        ai.SlowFactor = s.SlowFactor; ai.SlowUntil = Time.time + s.Duration;
+                        if (chilled) Frozen.TryFreeze(c, true);
+                    }
                     OnNovaHit(c);   // SkillCaster.Impact.cs: frost on fire puts it out
                 }
             }
