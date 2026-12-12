@@ -957,6 +957,21 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 이전 팁(4b428c4)에서 통과하던 CHARGE hit 분기(hurt)가 이 팁에서 5회 연속 실패한다 — 신규 행동들의 공유 상태 간섭이 의심된다. 5커밋(202bf43, a6212bd, 461dac3, dc97b6e, b3759c5) 전부 체리픽하지 않았고 SHA는 `b89bbd9` 유지.
 
+## Duet 매복 패키지+신규 4종 검증 (팁 c53f167, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 1차 플레이키 후 재실행 OVERALL PASS (addon found=216).
+  `[MORION-SELFTEST] COMBAT_CHARGE gate=True pose=True miss[wind=True lane=True(1.00) run=True skid=True dizzy=True(1.30s) missed=True forward=True(9.0m) ended=True] hit[run=True skid=True hurt=True(1.0) recover=0.35s ended=True] PASS`
+  `[MORION-SELFTEST] MMOTION_AMBUSH species=True roll=True due=True pose=True slime flat=True stayed=True sprang=True rose=True closer=True(23.8->22.5m) noNotice=True ended=True PASS`
+  `[MORION-SELFTEST] MMOTION_ENRAGE due=True pose=True on=boss roared=True pose=True after=True speed=1.30 biteWait=0.70 slamWait=0.60 PASS`
+  `[MORION-SELFTEST] MMOTION_SIDESTEP species=True want=True side=True hop=True fox inAir=True slipped=True pose=True landed=True across=1.80m along=0.00m after=True PASS`
+  `[MORION-SELFTEST] COMBAT_BARRIERHIT band=True ring=True shard=True ripple=True facing=True noShatter=True shattered=True shards=True bubbleGone=True creatureNone=True PASS`
+  `[MORION-SELFTEST] COMBAT_ARROWPIERCE streak=True ring=True made=True aligned=True head=1.00 gone=True her[fireNone=True arrowOne=True] PASS`
+  `[MORION-SELFTEST] MMOTION_GLOBS want=True count=True pose=True arc=True spots=True made=True landed=True peak=True splats=2 hits=1 hurt=True no creature (not judged) PASS`
+  `[MORION-SELFTEST] MMOTION_SPORECLOUD species=True want=True pose=True thick=True holds=True slow=True made=True ring=True cleared=True slowed=True caught=True started=True pose=True puffs=1 ended=True PASS`
+  `[MORION-SELFTEST] HMOTION_SPORECOUGH in=1.00 coughs=2 peak=1.00 out=0.00 after=0 rule=True PASS`
+  `[MORION-SELFTEST] MMOTION_FLANK species=True roll=True angle=True shorter=True ring=True pose=True started=True pose=True behind=False angle=165->150 ring=31.8->21.1 ended=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 9커밋 체리픽 후 SHA를 c53f167로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
