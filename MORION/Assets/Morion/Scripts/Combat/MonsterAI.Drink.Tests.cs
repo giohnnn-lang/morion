@@ -67,7 +67,9 @@ namespace Morion.Combat
                 var body = pick.GetComponent<Combatant>();
                 var w = Wading.Instance;
                 int d0 = pick.Drinks, l0 = pick.DrinkLaps, r0 = w != null ? w.RingsMade : 0;
-                int drinkFrames = 0, other = 0, endSrc = -1;
+                int drinkFrames = 0, other = 0, endSrc = -1, gaps = 0, herNear = 0;
+                bool started = false;
+                float sight = pick.Data.SightRange * Mathf.Max(1f, pick.Motion.NoticeForgetMul) + 0.5f;
                 float bestAngle = 180f, highTilt = 0f, lowY = 1f;
                 bool ended = false, rest = false;
                 float dur = pick.Motion.DrinkSeconds;
@@ -84,8 +86,16 @@ namespace Morion.Combat
                     {
                         pick.RestHereForTest(1f);
                         yield return null;
-                        if (pick.PoseSource == 7) drinkFrames++;
+                        if (pick.PoseSource == 7) { drinkFrames++; started = true; }
                         else if (pick.PoseSource != 0 && pick.PoseSource != 6 && !ended) other++;
+                        // a frame off the drink mid-way (her coming close, a packmate's call, a hitch) restarts it,
+                        // which counts a second drink: that is interference, not the drink's fault
+                        else if (started && !ended && Time.time - g0 < dur - 0.1f) gaps++;
+                        if (ctl != null)
+                        {
+                            Vector3 h = ctl.transform.position - pick.transform.position; h.y = 0f;
+                            if (h.magnitude <= sight) herNear++;
+                        }
                         if (pick.PoseSource == 7)
                         {
                             Vector3 f = pick.transform.rotation * Quaternion.Inverse(pick.ModelRotation) * Vector3.forward; f.y = 0f;
@@ -100,11 +110,12 @@ namespace Morion.Combat
                     rest = endSrc != 7 && Mathf.Abs(pick.PoseTilt) < 1.5f;
                 }
                 finally { pick.StopDrinkForTest(); }
-                bool interrupted = body.IsDead || pick.Attacking || pick.Provoked || other > 0 || drinkFrames < 10;
+                bool interrupted = body.IsDead || pick.Attacking || pick.Provoked || pick.Noticing || other > 0 || gaps > 0 || herNear > 0
+                    || drinkFrames < 10;
                 int got = pick.Drinks - d0, laps = pick.DrinkLaps - l0, rings = w != null ? w.RingsMade - r0 : -1;
                 liveOk = interrupted || (got == 1 && laps >= 3 && (w == null || rings >= laps) && bestAngle < 15f
                     && highTilt > pick.Motion.DrinkDipDeg * 0.8f && ended && rest);
-                live = (interrupted ? "busy or chasing (not judged) " : "") + $"{pick.Data.Id} drinks={got} laps={laps} rings={rings} frames={drinkFrames} angle={bestAngle:0.0} tilt={highTilt:0.0} squash={lowY:0.000} ended={ended} rest={rest}";
+                live = (interrupted ? "busy or chasing (not judged) " : "") + $"{pick.Data.Id} drinks={got} laps={laps} rings={rings} frames={drinkFrames} gaps={gaps} near={herNear} angle={bestAngle:0.0} tilt={highTilt:0.0} squash={lowY:0.000} ended={ended} rest={rest}";
             }
             bool ok = rule && pose && liveOk;
             results.Add($"MMOTION_DRINK rule={rule} pose={pose} nearPond={reachable}/{monsters} {live} {(ok ? "PASS" : "FAIL")}");
