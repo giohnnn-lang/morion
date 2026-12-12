@@ -37,6 +37,7 @@ namespace Morion.Combat
         static readonly List<MonsterAI> Chargers = new();
         static bool? _autoCharge;
         // Off during the automated runs, like the weather's auto changes; a test starts a charge itself.
+        internal static bool AutoRuns => AutoCharge;   // other systems' random or time-bending touches follow the same switch
         static bool AutoCharge
         {
             get

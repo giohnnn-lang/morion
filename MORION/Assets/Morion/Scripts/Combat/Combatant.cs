@@ -39,7 +39,12 @@ namespace Morion.Combat
         public bool Evading => !IsDead && Time.time < _evadeUntil;
         public int Evaded { get; private set; }
         public static event System.Action<Combatant> AnyEvaded;
-        public void Evade(float seconds) { if (seconds > 0f) _evadeUntil = Mathf.Max(_evadeUntil, Time.time + seconds); }
+        public void Evade(float seconds)
+        {
+            if (seconds <= 0f) return;
+            if (!Evading) EvadeOpened();   // Combatant.JustDodge: a fresh window, timed for the perfect dodge
+            _evadeUntil = Mathf.Max(_evadeUntil, Time.time + seconds);
+        }
         public void EndEvade() { _evadeUntil = -1f; }
 
         // Called by an attack about to land: true (and the miss is shown) when the target is evading.
@@ -51,19 +56,25 @@ namespace Morion.Combat
             var hf = HitFeedback.Instance;
             Vector3 at = transform.position + Vector3.up * 0.9f;
             if (hf != null && F.EvadeBurstPuffs > 0) hf.Burst(at, F.EvadeBurstPuffs, F.EvadeBurstColor);
-            if (IsPlayer && F.EvadeShowText && !string.IsNullOrEmpty(F.EvadeText))
+            bool perfect = false;
+            JustEvaded(ref perfect);   // Combatant.JustDodge: dodged at the last moment shows its own word
+            if (IsPlayer && !perfect && F.EvadeShowText && !string.IsNullOrEmpty(F.EvadeText))
                 DamageNumber.Show(at + Vector3.up * 0.6f, F.EvadeText, DamageNumber.NumberKind.Guard);
             try { AnyEvaded?.Invoke(this); } catch (System.Exception e) { Debug.LogException(e); }
             return true;
         }
 
         partial void ModifyIncoming(ref float raw, ref bool crit);
+        partial void EvadeOpened();
+        partial void JustEvaded(ref bool perfect);
+        partial void JustDodgeBonus(ref float raw, ref bool crit);
         partial void ShieldTook(float absorbed, bool broke);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
             if (IsDead) return 0f;
             ModifyIncoming(ref raw, ref crit);   // Combatant.Counter: a hit on a dizzy monster lands harder
+            JustDodgeBonus(ref raw, ref crit);   // Combatant.JustDodge: her counter after a perfect dodge
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
