@@ -147,6 +147,15 @@ namespace Morion.Systems
             return WindDir * ((Mathf.Abs(swayDeg) * w / 1.35f + Mathf.Abs(gustDeg) * g * g) * Mathf.Max(0f, strength));
         }
 
+        // Where a pad is drawn at time t (centre on the water, bobbing) and how it is turned; frogs sit on this.
+        public static Vector3 PadPose(Pad p, LookProfile D, float t, out Quaternion rot)
+        {
+            Vector2 at = p.Home + p.Push;
+            float bob = Mathf.Sin((t * D.LilyBobHz + p.Phase) * Mathf.PI * 2f) * D.LilyBob;
+            rot = Quaternion.Euler(0f, p.Yaw + t * D.LilyTurn * (p.Phase > 5f ? 1f : -1f), 0f);
+            return new Vector3(at.x, p.Y + bob, at.y);
+        }
+
         // Push away from the pusher: full `most` at the pusher, nothing at `reach`; points from the pusher to `at`.
         public static Vector2 PushAway(Vector2 at, Vector2 pusher, float reach, float most)
         {
@@ -370,11 +379,7 @@ namespace Morion.Systems
             {
                 Vector2 want = PushAway(p.Home, push2, p.Size + Mathf.Max(0f, D.LilyPushReach), Mathf.Max(0f, D.LilyPushMax));
                 p.Push = Vector2.Lerp(p.Push, want, padK);
-                Vector2 at = p.Home + p.Push;
-                float bob = Mathf.Sin((t * D.LilyBobHz + p.Phase) * Mathf.PI * 2f) * D.LilyBob;
-                float yaw = p.Yaw + t * D.LilyTurn * (p.Phase > 5f ? 1f : -1f);
-                var rot = Quaternion.Euler(0f, yaw, 0f);
-                var pos = new Vector3(at.x, p.Y + bob, at.y);
+                var pos = PadPose(p, D, t, out var rot);
                 Graphics.RenderMesh(flat, _padMesh, 0, Matrix4x4.TRS(pos, rot, Vector3.one * p.Size));
                 Drawn++;
                 if (p.Flower && _flowerMat != null)
