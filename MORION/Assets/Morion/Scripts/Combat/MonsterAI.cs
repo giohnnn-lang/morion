@@ -253,7 +253,7 @@ namespace Morion.Combat
                         }
                         else if (victim != null)
                         {
-                            victim.TakeDamage(Data.Attack, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
                             StartGloat();   // MonsterAI.Gloat: a couple of pleased hops after the bite
                         }
                     }
@@ -287,12 +287,16 @@ namespace Morion.Combat
                 if (p != null) _target = p.transform;
                 if (Data != null) _body.Init(Data.MaxHP, Data.Defense);
             }
+            OnSpawned();   // MonsterAI.Elite: may come out as an elite
         }
+
+        partial void OnSpawned();
 
         public void Bind(Transform target)
         {
             _target = target;
             if (Data != null) _body.Init(Data.MaxHP, Data.Defense);
+            OnSpawned();
         }
 
         void HandleDeath(Combatant c)
@@ -380,6 +384,7 @@ namespace Morion.Combat
             Vanished = false;
             _provokedUntil = -1f; _packCallAt = -1f;
             Respawns++;
+            OnSpawned();
             StartCoroutine(PopIn());
         }
 

@@ -79,9 +79,10 @@ namespace Morion
             if (ai.Data.Id == "slime") SlimeKills++;
             var st = _player.State;
             st.RecordKill(ai.Data.Id);
-            st.Gold += ai.Data.GoldReward;
-            bool leveled = st.GainXP(ai.Data.XPReward, out int lv);
-            Log($"{ai.Data.DisplayName} 처치! +{ai.Data.XPReward} XP, +{ai.Data.GoldReward}골드");
+            int gold = Mathf.RoundToInt(ai.Data.GoldReward * ai.RewardMul), xp = Mathf.RoundToInt(ai.Data.XPReward * ai.RewardMul);   // elites are worth more
+            st.Gold += gold;
+            bool leveled = st.GainXP(xp, out int lv);
+            Log($"{ai.ShownName} 처치! +{xp} XP, +{gold}골드");
             if (leveled)
             {
                 Sfx.PlayLevelUp();

@@ -213,7 +213,7 @@ namespace Morion.Combat
                 if (victim.TryEvade()) SlamMisses++;
                 else
                 {
-                    victim.TakeDamage((Data != null ? Data.Attack : 8f) * Mathf.Max(0f, M.SlamDamageMul), HitDirection(at, _target.position), M.SlamKnockback);
+                    victim.TakeDamage((Data != null ? Data.Attack : 8f) * AttackMul * Mathf.Max(0f, M.SlamDamageMul), HitDirection(at, _target.position), M.SlamKnockback);
                     SlamHits++;
                 }
             }
