@@ -30,6 +30,7 @@ namespace Morion.Combat
             LastTouchdownPuffs = P != null ? PuffsFor(baseline, surface, P.TouchdownHardPuffShare) : baseline;
             if (HitFeedback.Instance != null && LastTouchdownPuffs > 0)
                 HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.12f, LastTouchdownPuffs, LastTouchdownDust);
+            Footprints.LeavePaws(_id, transform.position, HeadingDir(), surface, transform, transform.position.y);   // paws only, soft ground
 
             LastTouchdownHeard = false;
             if (!read) return;

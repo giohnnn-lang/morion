@@ -1,7 +1,7 @@
 // Footprints pressed into the ground, for Footprints.cs. One dynamic mesh holds every print as a flat quad;
 // uv runs -1..1 across (x) and heel-to-toe (y), vertex colour carries the print's tint and current strength.
 // The sole shape is drawn procedurally (no texture): a round heel and a wider ball of the foot joined by a
-// soft waist, with a slightly darker pressed rim. Alpha-blended so it darkens the ground beneath it.
+// soft waist, with a slightly darker pressed rim. A paw quad (uv x 3..5) draws a pad and four toes instead. Alpha-blended so it darkens the ground beneath it.
 Shader "Morion/Print"
 {
     Properties
@@ -53,9 +53,21 @@ Shader "Morion/Print"
                 return min(min(heel, ball), waist);
             }
 
+            // signed distance of a four-toed paw (creatures, Footprints.Paws): a wide pad at the back and four
+            // round toes in an arc in front of it, each its own blob with a little ground between them
+            float paw(float2 p)
+            {
+                float pad = length((p - float2(0.0, -0.38)) / float2(0.56, 0.42)) - 1.0;
+                float t1 = length((p - float2(-0.62, 0.22)) / float2(0.20, 0.25)) - 1.0;
+                float t2 = length((p - float2(-0.22, 0.58)) / float2(0.21, 0.27)) - 1.0;
+                float t3 = length((p - float2(0.22, 0.58)) / float2(0.21, 0.27)) - 1.0;
+                float t4 = length((p - float2(0.62, 0.22)) / float2(0.20, 0.25)) - 1.0;
+                return min(pad, min(min(t1, t2), min(t3, t4)));
+            }
             half4 frag(Varyings i) : SV_Target
             {
-                float d = sole(i.uv);
+                // a paw quad's uv x runs 3..5 (centred on 4); a sole's runs -1..1
+                float d = i.uv.x > 2.0 ? paw(i.uv - float2(4.0, 0.0)) : sole(i.uv);
                 half body = 1.0 - smoothstep(-_Softness, 0.0, d);
                 half rim = smoothstep(-0.45, -0.1, d) * body;
                 half a = body * lerp(1.0 - _Rim * 0.5, 1.0, rim) * i.color.a;
