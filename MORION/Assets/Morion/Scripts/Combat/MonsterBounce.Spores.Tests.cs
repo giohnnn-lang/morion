@@ -40,7 +40,7 @@ namespace Morion.Combat
             var buf = new ParticleSystem.Particle[256];
             int got = ps != null ? ps.GetParticles(buf) : 0;
             float feet = shroom.transform.position.y, lowest = float.MaxValue, speed0 = 0f;
-            for (int i = 0; i < got; i++) { lowest = Mathf.Min(lowest, buf[i].position.y); speed0 += new Vector2(buf[i].velocity.x, buf[i].velocity.z).magnitude; }
+            for (int i = 0; i < got; i++) { lowest = Mathf.Min(lowest, buf[i].position.y); speed0 += new Vector2(buf[i].totalVelocity.x, buf[i].totalVelocity.z).magnitude; }
             speed0 = got > 0 ? speed0 / got : 0f;
             bool emitted = n == Q.SporeCount && MonsterBounce.SporesEmitted == e0 + n && got == n;
             bool above = got > 0 && lowest > feet + 0.05f;
@@ -54,7 +54,7 @@ namespace Morion.Combat
             }
             int left = ps.GetParticles(buf);
             float speed1 = 0f;
-            for (int i = 0; i < left; i++) speed1 += new Vector2(buf[i].velocity.x, buf[i].velocity.z).magnitude;
+            for (int i = 0; i < left; i++) speed1 += new Vector2(buf[i].totalVelocity.x, buf[i].totalVelocity.z).magnitude;
             speed1 = left > 0 ? speed1 / left : 0f;
             bool drifting = left > 0 && speed1 < speed0 * 0.8f;
 
