@@ -50,6 +50,8 @@ namespace Morion.Combat
             string globText = "paused (not judged)"; bool globOk = true;
             if (Time.timeScale >= 0.05f)
             {
+                var ult = Morion.Player.UltimateStrike.Instance;
+                float keepGauge = ult != null ? ult.Gauge : 0f;   // a hit on the stand-in fills her gauge: put it back
                 var dummy = new GameObject("GlobTestDummy");
                 dummy.transform.position = new Vector3(750f, -470f, 750f);
                 var c = dummy.AddComponent<Combatant>();
@@ -79,6 +81,7 @@ namespace Morion.Combat
                     if (g1 != null) Object.Destroy(g1.gameObject);
                     if (g2 != null) Object.Destroy(g2.gameObject);
                     Object.Destroy(dummy);
+                    if (ult != null) ult.SetGaugeForTest(keepGauge);
                 }
             }
 
