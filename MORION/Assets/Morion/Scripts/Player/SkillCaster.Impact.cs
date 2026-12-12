@@ -21,6 +21,15 @@ namespace Morion
         public int Crosses { get; private set; }
         public int Pierces { get; private set; }
         public int Burns { get; private set; }
+        public int SteamBursts { get; private set; }
+        public int Douses { get; private set; }
+
+        // The ice nova reaches a creature: a burning one is put out in a hiss of steam (Combat.Steam).
+        partial void OnNovaHit(Combat.Combatant c)
+        {
+            try { if (Combat.Steam.TryDouse(c)) Douses++; }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -42,7 +51,12 @@ namespace Morion
             try
             {
                 if (s.Kind == SkillKind.Projectile && Combat.FireBlast.Spawn(at, s.EffectColor) != null) FireBlasts++;
-                if (s.Kind == SkillKind.Projectile && hit != null && Combat.Burning.Ignite(hit, hit.LastDamage) != null) Burns++;   // and keeps it burning
+                if (s.Kind == SkillKind.Projectile && hit != null)
+                {
+                    float fb = hit.LastDamage;   // the fireball's own hit, before a steam burst adds its own
+                    if (Combat.Steam.TryBurst(hit, fb)) SteamBursts++;                  // fire on frost: steam
+                    if (Combat.Burning.Ignite(hit, fb) != null) Burns++;                // and keeps it burning
+                }
                 if (s.Kind == SkillKind.MultiProjectile && Combat.ArrowPierce.Spawn(at, dir, s.EffectColor) != null) Pierces++;
             }
             catch (System.Exception e) { Debug.LogException(e); }

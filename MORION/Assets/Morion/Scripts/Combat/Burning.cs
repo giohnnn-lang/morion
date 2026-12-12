@@ -148,6 +148,9 @@ namespace Morion.Combat
             }
         }
 
+        // The ice nova puts the fire out (Combat/Steam): no more ticks, the flames die down.
+        internal void Douse() { if (!_ended) { _ended = true; _t = 0f; } }
+
         void OnDestroy()
         {
             if (_ps != null) { Destroy(_ps.gameObject); Alive = Mathf.Max(0, Alive - 1); }

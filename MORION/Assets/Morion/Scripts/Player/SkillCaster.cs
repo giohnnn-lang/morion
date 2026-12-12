@@ -232,6 +232,7 @@ namespace Morion
         partial void LinkCast(SkillData s, ref float dmg);   // SkillCaster.Link.cs
         partial void OnSkillLinked(SkillData s);              // SkillCaster.Link.cs: the link's look as it lands
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
+        partial void OnNovaHit(Combatant c);
 
         void SpendRefund(SkillData s, float mpCost)
         {
@@ -317,6 +318,7 @@ namespace Morion
                 {
                     var ai = c.GetComponent<MonsterAI>();
                     if (ai != null) { ai.SlowFactor = s.SlowFactor; ai.SlowUntil = Time.time + s.Duration; }
+                    OnNovaHit(c);   // SkillCaster.Impact.cs: frost on fire puts it out
                 }
             }
         }
