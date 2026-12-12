@@ -146,7 +146,7 @@ namespace Morion.Combat
                 bool hurt = me.HP < hp - 0.01f && pick.ChargeHits == hits + 1;
                 bool shortRecover = dizzyFor < pick.Motion.ChargeDizzySeconds * 0.6f;
                 okOut(run && skid && dizzy && ended && hurt && shortRecover);
-                report($"run={run} skid={skid} hurt={hurt}({hp - me.HP:0.0}) recover={dizzyFor:0.00}s ended={ended}");
+                report($"run={run} skid={skid} hurt={hurt}({hp - me.HP:0.0}) recover={dizzyFor:0.00}s ended={ended} on={pick.Data.Id} hits={pick.ChargeHits - hits} misses={pick.ChargeMisses - misses} evading={me.Evading} shield={me.Shield:0.0}");
             }
         }
     }

@@ -69,6 +69,8 @@ namespace Morion.Combat
                 Vector3 flat0 = pick.transform.position - h.position; flat0.y = 0f;
                 float ring0 = Mathf.Abs(flat0.magnitude - PM.FlankRadius);
                 int f0 = pick.Flanks, b0 = pick.FlanksBehind;
+                Vector3 home = pick.transform.position;
+                bool wasAware = pick.AwareForTest;
                 bool started = false, sawPose = false, ended = false;
                 float angMin = ang0, ringMin = ring0;
                 try
@@ -92,6 +94,7 @@ namespace Morion.Combat
                 liveOk = interrupted || (started && (sawPose || behind) && ended && progress);
                 live = interrupted ? "interrupted (not judged)"
                     : $"started={started} pose={sawPose} behind={behind} angle={ang0:0}->{angMin:0} ring={ring0:0.0}->{ringMin:0.0} ended={ended}";
+                pick.ResetForTest(home, wasAware);   // back as it was, so later tests pick the same creatures
             }
             bool ok = rules && liveOk;
             results.Add($"MMOTION_FLANK {ruleText} {live} {(ok ? "PASS" : "FAIL")}");
