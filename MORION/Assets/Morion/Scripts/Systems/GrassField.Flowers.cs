@@ -27,6 +27,24 @@ namespace Morion.Systems
                 foreach (var m in c.Flowers) yield return m.GetColumn(3);
         }
 
+        // The flower clump nearest to a point (within reach, horizontally): the top of its stems, where the
+        // heads are (stems reach about 0.9 of the clump height). Used by butterflies to land on.
+        public bool NearestFlowerTop(Vector3 near, float reach, out Vector3 top)
+        {
+            top = near;
+            float best = reach * reach; bool found = false;
+            foreach (var c in _cells.Values)
+                foreach (var m in c.Flowers)
+                {
+                    Vector3 p = m.GetColumn(3);
+                    float dx = p.x - near.x, dz = p.z - near.z, d = dx * dx + dz * dz;
+                    if (d >= best) continue;
+                    best = d; found = true;
+                    top = p + Vector3.up * (((Vector3)m.GetColumn(1)).magnitude * 0.9f);
+                }
+            return found;
+        }
+
         public static bool InMeadow(float x, float z, LookProfile D)
         {
             float s = Mathf.Max(0.5f, D.FlowerPatchSize);

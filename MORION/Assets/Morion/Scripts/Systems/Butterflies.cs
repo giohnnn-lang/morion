@@ -11,11 +11,11 @@ namespace Morion.Systems
     // two leaf-shaped quads (fore and hind wing) drawn with the drifting-leaf material (Resources/MorionFeel/
     // MoteLeaf, Art/Shaders/MorionMote, alpha blended); the left side is the right side mirrored. Count fades
     // with AmbientMotes.Night. Tunables: LookProfile.Butterfly*. Boots itself; no scene edit.
-    public class Butterflies : MonoBehaviour
+    public partial class Butterflies : MonoBehaviour
     {
         public static Butterflies Instance { get; private set; }
 
-        public class Fly
+        public partial class Fly
         {
             public Vector3 Pos, Vel, Target;
             public float Phase, Flap, Scale, BaseY;
@@ -147,6 +147,7 @@ namespace Morion.Systems
                 bool shown = i < want;
                 f.Scale = Mathf.MoveTowards(f.Scale, shown ? 1f : 0f, dt * 1.5f);
                 if (f.Scale > 0.01f) ActiveCount++;
+                EaseRest(f, D, dt);
 
                 // left behind: reappear near the heroine (while folded away, so nobody sees the jump)
                 Vector3 off = f.Pos - hp; off.y = 0f;
@@ -156,12 +157,16 @@ namespace Morion.Systems
                 f.Fleeing = toHero.magnitude < D.ButterflyFleeRadius;
                 if (f.Fleeing)
                 {
+                    f.RestLeft = 0f;                             // startled off its flower
                     Vector3 away = toHero.sqrMagnitude > 1e-4f ? toHero.normalized : Random.insideUnitSphere;
                     f.Target = f.Pos + away * 4f + Vector3.up * 0.8f;
                     if (WaterPonds.GroundHeight(f.Target.x, f.Target.z, out float tgy)) f.BaseY = tgy;
                 }
+                else if (RestStep(f, D, dt)) continue;           // sitting on a flower (Butterflies.Rest)
                 else if ((f.Target - f.Pos).magnitude < 0.4f || Random.value < dt * 0.15f)
-                    PickSpot(hp, D, out f.Target, out f.BaseY);
+                {
+                    if ((f.Target - f.Pos).magnitude >= 0.4f || !StartRest(f, D)) PickSpot(hp, D, out f.Target, out f.BaseY);
+                }
 
                 // steer: smooth turn toward the target, faster when fleeing, little up-bob with each wing beat
                 float speed = D.ButterflySpeed * (f.Fleeing ? 2.4f : 1f);
@@ -204,7 +209,7 @@ namespace Morion.Systems
                 if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
                 var body = Quaternion.LookRotation(fwd.normalized, Vector3.up);
                 float s = D.ButterflySize * 0.5f * f.Scale;
-                float fold = (f.Flap * 0.5f + 0.5f) * D.ButterflyFlapDeg - 10f;   // wings rise from slightly below level
+                float fold = FoldOf(f, D);                   // Butterflies.Rest
                 var mesh = _wings[f.Colour % _wings.Length];
                 var right = Matrix4x4.TRS(f.Pos, body * Quaternion.Euler(0f, 0f, fold), new Vector3(s, s, s));
                 var left = Matrix4x4.TRS(f.Pos, body * Quaternion.Euler(0f, 0f, -fold), new Vector3(-s, s, s));
