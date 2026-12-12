@@ -8,7 +8,7 @@ namespace Morion.Player
     // bumps do not trigger it, and fades out on landing. Numbers: HeroineMotionProfile.AirPose.
     public partial class HeroineMotion
     {
-        float _airW, _airT;
+        float _airW, _airPoseT;   // _airT is the shared raw air time (HeroineMotion.cs)
         [System.NonSerialized] public bool? AirborneOverride;   // self-tests: pretend she is (or is not) in the air
         [System.NonSerialized] public float? AirVyOverride;     // self-tests: pretend this vertical speed
 
@@ -32,8 +32,8 @@ namespace Morion.Player
         {
             var P = Profile;
             bool air = AirborneOverride ?? (_cc != null && !_cc.isGrounded);
-            _airT = air ? _airT + dt : 0f;
-            _airW = AirWeightStep(_airW, P.AirPoseEnabled, _airT, P.AirPoseDelay, P.AirPoseRate, dt);
+            _airPoseT = air ? _airPoseT + dt : 0f;
+            _airW = AirWeightStep(_airW, P.AirPoseEnabled, _airPoseT, P.AirPoseDelay, P.AirPoseRate, dt);
             AirHeadNow = AirChestNow = 0f;
             if (_airW <= 1e-3f) return;
             AirPitch(P, AirVyOverride ?? (_ctl != null ? _ctl.VerticalSpeed : 0f), out float head, out float chest);
