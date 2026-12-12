@@ -897,6 +897,16 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 1커밋 체리픽(31a611d) 완료, 재검증 1차 NOTICE 플레이키 후 재실행 OVERALL PASS(found=188). SHA를 5b27396으로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 궁극기 패키지 검증 (팁 0d49a48, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=193).
+  `[MORION-SELFTEST] COMBAT_ULTIMATE rule=True (gain=True slow=True wave=True fade=True petal=True) refused=True filled=True cast=True emptied=True slowed=True(0.03) shown=True petals=True order=True once=True dmg=True(60) farSafe=True cleared=True timeBack=True noRefill=True PASS`
+  `[MORION-SELFTEST] LOOK_BEES rule=True (path=True buzz=True scared=True flee=True pick=True) arrived=True hovered=True(0.033) buzzed=True flapped=True hopped=True tipped=True(14.0) fled=True away=True settled=True gone=True natural=6 flowers=48 PASS`
+  `[MORION-SELFTEST] LOOK_TONEROUND rule=True (fog=True sky=True light=True grade=True haze=True off=True) nightFog on=0.077 off=0.089 nightExp on=-0.32 off=-0.17 noonContrast on=3.0 off=11.0 back=True PASS`
+  `[MORION-SELFTEST] LOOK_ULTHUD easesUp=True reaches=True drains=True calm=True breathes=True(1.000-1.060) half=True(1.00) noGlowHalf=True popped=True(peak 1.25) glows=True PASS`
+  `[MORION-SELFTEST] LOOK_ULTGRADE idle=True dims=True onlyGather=True flashes=True off=True exp 0.25->dim -0.20 (vig 0.20->0.45)->flash 0.85->after 0.25 liveDim=True liveFlash=True cleared=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 7커밋 체리픽 후 SHA를 0d49a48로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
