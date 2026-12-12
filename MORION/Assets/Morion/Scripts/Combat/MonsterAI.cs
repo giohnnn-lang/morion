@@ -56,7 +56,7 @@ namespace Morion.Combat
         // pounce) and how far the pounce reaches.
         public bool WindingUp => _attackStart >= 0f && (_body == null || !_body.IsDead) && Time.time - _attackStart < Windup;
         public float WindupProgress => WindingUp ? Mathf.Clamp01((Time.time - _attackStart) / Windup) : 0f;
-        public bool Attacking => _attackStart >= 0f || (ChargeNow != ChargePhase.None && ChargeNow != ChargePhase.Dizzy && (_body == null || !_body.IsDead));   // bite or charge (MonsterAI.Charge)
+        public bool Attacking => _attackStart >= 0f || ((ChargeNow != ChargePhase.None && ChargeNow != ChargePhase.Dizzy) || SlamNow == SlamPhase.Crouch || SlamNow == SlamPhase.Air) && (_body == null || !_body.IsDead);   // bite, charge (MonsterAI.Charge) or slam (MonsterAI.Slam)
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
         public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _whiff = 0f; _gloat = 0f; _moveVel = Vector3.zero; }
@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -300,12 +300,14 @@ namespace Morion.Combat
             // rewards are handled by GameLoop; here: hop + spin + squash into a puff, then hide (and maybe respawn)
             StopAllCoroutines();
             _attackStart = -1f;
+            SlamDropOnDeath();   // MonsterAI.Slam: felled in the air, it drops onto its landing spot first
             SnapPose();
             StartCoroutine(DeathRoutine());
             OnFell();   // MonsterAI.Fallen: the ones close by flinch
         }
 
         partial void OnFell();
+        partial void SlamDropOnDeath();
         partial void NewWanderLeg();                               // MonsterAI.WanderPace
         partial void DrinkLeg();                                   // MonsterAI.Drink
         partial void WanderPaceSpeed(float dist, ref float speed);  // MonsterAI.WanderPace
@@ -444,7 +446,7 @@ namespace Morion.Combat
         {
             if (_body == null || _body.IsDead || _target == null || Data == null) return;
             TickPackCall();
-            if (Time.time < _staggerUntil)
+            if (Time.time < _staggerUntil && SlamNow != SlamPhase.Air)   // a hit never stops a boss slam in mid-air
             {
                 // reel backwards, then recover
                 var M = Motion;
