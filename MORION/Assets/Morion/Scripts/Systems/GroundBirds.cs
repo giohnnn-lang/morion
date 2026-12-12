@@ -471,14 +471,14 @@ namespace Morion.Systems
                     _wingM.Add(M * Matrix4x4.TRS(new Vector3(-Shoulder.x, Shoulder.y, Shoulder.z), left, new Vector3(-1f, 1f, 1f)));
                     Drawn++;
                 }
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             Render(_bodyMat, _body, _bodyM, ShadowCastingMode.On, cam);
             Render(_headMat, _head, _headM, ShadowCastingMode.On, cam);
             Render(_beakMat, _beak, _beakM, ShadowCastingMode.Off, cam);
             Render(_wingMat, _wing, _wingM, ShadowCastingMode.On, cam);
         }
 
-        void Render(Material mat, Mesh mesh, List<Matrix4x4> list, ShadowCastingMode shadows, Camera cam)
+        void Render(Material mat, Mesh mesh, List<Matrix4x4> list, ShadowCastingMode shadows, UnityEngine.Camera cam)
         {
             if (mat == null || mesh == null || list.Count == 0) return;
             var rp = new RenderParams(mat) { shadowCastingMode = shadows, receiveShadows = true, layer = gameObject.layer, camera = cam };

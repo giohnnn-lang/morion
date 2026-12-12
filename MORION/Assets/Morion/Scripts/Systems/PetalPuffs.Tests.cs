@@ -47,7 +47,7 @@ namespace Morion.Systems
             }
 
             // a grown flower clump, preferably near the camera
-            Vector3 cam = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            Vector3 cam = UnityEngine.Camera.main != null ? UnityEngine.Camera.main.transform.position : Vector3.zero;
             Vector3 clump = default; bool found = false; float bestD = float.MaxValue;
             foreach (var f in g.AllFlowers())
             {

@@ -330,7 +330,7 @@ namespace Morion.Systems
                 if (s <= 1e-4f) continue;
                 _batch[Mathf.Clamp(p.Color, 0, 2)].Add(Matrix4x4.TRS(p.Pos, p.Rot, Vector3.one * s));
             }
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             for (int c = 0; c < 3; c++)
             {
                 if (_batch[c].Count == 0 || _mats[c] == null) continue;
