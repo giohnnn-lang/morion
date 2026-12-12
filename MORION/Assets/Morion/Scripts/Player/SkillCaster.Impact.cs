@@ -9,7 +9,7 @@ namespace Morion
     // Single (power slash): a glowing crescent flies forward from her blade over a ground scar (Combat.SlashWave).
     // Heal (holy light): a column of light drops onto her from the sky (Combat.LightPillar).
     // DashStrike (shadow strike), on reaching the creature: two blade strokes cut across it in an X (Combat.ShadowCross).
-    // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast).
+    // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast), then it burns (Combat.Burning).
     // MultiProjectile (multi-shot), each arrow on reaching a creature: a streak through it and a punch ring (Combat.ArrowPierce).
     public partial class SkillCaster
     {
@@ -20,6 +20,7 @@ namespace Morion
         public int Pillars { get; private set; }
         public int Crosses { get; private set; }
         public int Pierces { get; private set; }
+        public int Burns { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -41,6 +42,7 @@ namespace Morion
             try
             {
                 if (s.Kind == SkillKind.Projectile && Combat.FireBlast.Spawn(at, s.EffectColor) != null) FireBlasts++;
+                if (s.Kind == SkillKind.Projectile && hit != null && Combat.Burning.Ignite(hit, hit.LastDamage) != null) Burns++;   // and keeps it burning
                 if (s.Kind == SkillKind.MultiProjectile && Combat.ArrowPierce.Spawn(at, dir, s.EffectColor) != null) Pierces++;
             }
             catch (System.Exception e) { Debug.LogException(e); }
