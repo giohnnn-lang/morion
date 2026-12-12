@@ -160,3 +160,4 @@
 - 나비 앉기 적용: 나비가 꽃에 앉아 날개를 접고 쉬다 다시 날아오름. BUTTERFLYREST PASS, OVERALL PASS(addon 176종).
 - 잠자리·미끄럼 자국·연못 물고기 적용: 낮에 잠자리가 연못가를 돌고, 넉백 미끄럼이 흙에 자국을 내며, 가끔 물고기가 연못에서 튀어오름. DRAGONFLY/SKIDMARKS/PONDFISH PASS, OVERALL PASS(addon 179종).
 - 물고기 응시 적용: 근처에서 물고기가 뛰면 주인공 시선이 그 궤도를 따라감. LOOKSPLASH PASS, OVERALL PASS(addon 180종).
+- 몬스터 물마시기·주민 곁눈질 적용: 몬스터가 연못가에서 물을 마시고, 혼자 남은 주민은 주변을 둘러보며 무게중심을 옮김. DRINK/NPCGLANCE PASS, OVERALL PASS(addon 182종).
