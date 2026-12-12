@@ -223,7 +223,10 @@ namespace Morion
                     break;
                 }
             }
+            OnSkillImpact(s);
         }
+
+        partial void OnSkillImpact(SkillData s);   // SkillCaster.Impact.cs: per-skill impact looks
 
         void SpendRefund(SkillData s, float mpCost)
         {
