@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `ba78f66`
+> 마지막 검증 듀엣 팁: `0631643`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -889,7 +889,7 @@
   `[MORION-SELFTEST] LOOK_LEAFSWIRL rule=True (env=True gust=True orbit=True) lifted=True(high 1.22, turned 800) wandered=True(2.23) released=True landed=True(572/572 flat, 572 on ground) gone=True PASS`
   `[MORION-SELFTEST] LOOK_PONDFROG rule=True frogs=2 onPad=True croak=True(2.30) dive=True away=True surfaced=True hop=True PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 0631643으로 갱신 예정.
+- 판정: 전부 통과. 2커밋 체리픽(f36a197, f5d60a1) 완료, 재검증 1차 DRINK 플레이키 후 재실행 OVERALL PASS(found=188). SHA를 0631643으로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
