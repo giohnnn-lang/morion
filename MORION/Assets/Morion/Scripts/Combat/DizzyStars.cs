@@ -35,7 +35,7 @@ namespace Morion.Combat
             var t = new List<int>();
             for (int i = 0; i < 10; i++) t.AddRange(new[] { 0, 1 + i, 1 + (i + 1) % 10 });
             var m = new Mesh { name = "DizzyStar" };
-            m.SetVertices(v); m.SetColors(c); m.SetTriangles(t, 0);
+            m.SetVertices(v); m.SetColors(c); m.SetTriangles(MeshSides.Both(t), 0);
             m.uv = new Vector2[v.Count];
             m.RecalculateBounds();
             baseCols = c.ToArray();

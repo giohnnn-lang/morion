@@ -109,7 +109,7 @@ namespace Morion.Combat
             _mesh.SetVertices(v);
             _mesh.colors = _base;
             _mesh.uv = new Vector2[v.Count];
-            _mesh.SetTriangles(t, 0);
+            _mesh.SetTriangles(MeshSides.Both(t), 0);
             _mesh.RecalculateBounds();
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             var mr = gameObject.AddComponent<MeshRenderer>();

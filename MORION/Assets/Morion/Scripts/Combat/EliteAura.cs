@@ -56,7 +56,7 @@ namespace Morion.Combat
                 Band(0.66f, 0.74f, 1f, 0.6f, a, a + 1.1f);
             }
             _mesh = new Mesh { name = "EliteAura" };
-            _mesh.SetVertices(v); _mesh.SetColors(c); _mesh.SetTriangles(t, 0);
+            _mesh.SetVertices(v); _mesh.SetColors(c); _mesh.SetTriangles(MeshSides.Both(t), 0);
             _mesh.uv = new Vector2[v.Count];
             _mesh.RecalculateBounds();
             _mesh.MarkDynamic();
