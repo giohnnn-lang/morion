@@ -89,17 +89,17 @@ namespace Morion.Combat
             string live = "no creature (not judged)"; bool liveOk = true;
             MonsterAI pick = null;
             // wait a little for a free creature (they may all be mid attack or noticing); count why each was skipped
-            int seen = 0, noMotion = 0, off = 0, gone = 0, busy = 0;
+            int seen = 0, noMotion = 0, off = 0, dead = 0, busy = 0;
             float p0 = Time.realtimeSinceStartup;
             while (pick == null && Time.timeScale >= 0.05f && Time.realtimeSinceStartup - p0 < 3f)
             {
-                seen = noMotion = off = gone = busy = 0;
+                seen = noMotion = off = dead = busy = 0;
                 foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsInactive.Exclude))
                 {
                     seen++;
                     if (ai.Data == null || ai.Motion == null) { noMotion++; continue; }
                     if (!ai.Motion.GlobEnabled || ai.Motion.GlobCount <= 0) { off++; continue; }
-                    if (ai.Vanished || ai.GetComponent<Combatant>() == null || ai.GetComponent<Combatant>().IsDead) { gone++; continue; }
+                    if (ai.Vanished || ai.GetComponent<Combatant>() == null || ai.GetComponent<Combatant>().IsDead) { dead++; continue; }
                     if (ai.Attacking || ai.Roaring || ai.Fleeing || ai.Lurking || ai.Springing || ai.Sidestepping || ai.Noticing
                         || ai.GlobNow != MonsterAI.GlobPhase.None) { busy++; continue; }
                     bool boss = ai.GetComponent<BossPulse>() != null;
@@ -110,7 +110,7 @@ namespace Morion.Combat
             }
             if (pick == null)
                 live = Time.timeScale < 0.05f ? "paused (not judged)"
-                    : $"no creature (not judged: seen={seen} noMotion={noMotion} off={off} gone={gone} busy={busy})";
+                    : $"no creature (not judged: seen={seen} noMotion={noMotion} off={off} dead={dead} busy={busy})";
             if (pick != null)
             {
                 var body = pick.GetComponent<Combatant>();

@@ -24,7 +24,7 @@ namespace Morion.Combat
             string live = "paused (not judged)"; bool liveOk = true;
             var hf = HitFeedback.Instance;
             var made = new List<GameObject>();
-            Combatant Make(string n, Vector3 p) { var go = new GameObject(n); go.transform.position = p; made.Add(go); var c = go.AddComponent<Combatant>(); c.Init(1000f, 0f); return c; }
+            Combatant Make(string n, Vector3 p) { var mgo = new GameObject(n); mgo.transform.position = p; made.Add(mgo); var mc = mgo.AddComponent<Combatant>(); mc.Init(1000f, 0f); return mc; }
             if (Time.timeScale >= 0.05f && !Morion.PauseMenu.IsOpen && hf != null)
             {
                 var F = hf.Data;
