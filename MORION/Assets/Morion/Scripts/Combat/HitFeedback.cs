@@ -85,6 +85,7 @@ namespace Morion.Combat
             int count = killed ? Data.SparksKill : crit ? Data.SparksCrit : Data.SparksNormal;
             Color col = killed ? Data.KillColor : crit ? Data.CritColor : Data.SparkColor;
             ApplyChain(ref stop, ref shake, ref count);   // HitFeedback.Chain: quick follow-up hits land harder
+            float finalPunch = ApplyFinalKill(c, killed, ref stop, ref shake);   // HitFeedback.FinalKill: last one close by
             HitStop(stop);
             ShakeCamera(shake);
             KickCamera(c.LastHitDirection, killed ? Data.KickKill : crit ? Data.KickCrit : Data.KickNormal);
@@ -97,7 +98,7 @@ namespace Morion.Combat
                 CombatFx.Ring(c.transform.position, col, killed ? 2.2f : 1.5f);
                 var main = UnityEngine.Camera.main;
                 var follow = main != null ? main.GetComponent<Morion.Camera.QuarterViewCamera>() : null;
-                if (follow != null) follow.Punch(killed ? 3.5f : 2f);
+                if (follow != null) follow.Punch(Mathf.Max(killed ? 3.5f : 2f, finalPunch));
             }
         }
 
