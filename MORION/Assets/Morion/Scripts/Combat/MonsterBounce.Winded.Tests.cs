@@ -37,16 +37,17 @@ namespace Morion.Combat
                 var P = pick.Profile;
                 var body = pick.GetComponent<Combatant>();
                 var mai = pick.GetComponent<MonsterAI>();
-                float worstW = 0f, worstRate = 0f, peak = 0f, after = 1f; int frames = 0, gone = 0;
+                float worstW = 0f, worstRate = 0f, peak = 0f, after = 1f, w0 = pick.WindedWeight, chaseT = 0f; int frames = 0, gone = 0;
                 try
                 {
                     foreach (bool chase in new[] { true, false })
                     {
                         pick.WindedChasingOverride = chase;
                         float prev = pick.WindedWeight;
-                        float secs = chase ? 1.5f : 1.5f * P.WindedGainPerSecond / Mathf.Max(0.01f, P.WindedRecoverPerSecond) + 0.3f;
+                        // it may already be winded from a real chase when the test starts: recover from wherever it got to
+                        float secs = chase ? 1.5f : pick.WindedWeight / Mathf.Max(0.01f, P.WindedRecoverPerSecond) + 0.3f;
                         float g = Time.time, r = Time.realtimeSinceStartup;
-                        while (Time.time - g < secs && Time.realtimeSinceStartup - r < 8f)
+                        while (Time.time - g < secs && Time.realtimeSinceStartup - r < secs + 5f)
                         {
                             yield return null;
                             if (Time.deltaTime <= 0f) continue;
@@ -58,6 +59,7 @@ namespace Morion.Combat
                             float rate = P.BreathRate * Mathf.Lerp(1f, P.DrowsyBreathRateMul, pick.DrowsyWeight) * Mathf.Lerp(1f, P.WindedBreathRateMul, pick.WindedWeight);
                             worstRate = Mathf.Max(worstRate, Mathf.Abs(pick.BreathRateNow - rate));
                             prev = pick.WindedWeight;
+                            if (chase) chaseT += Time.deltaTime;
                             frames++;
                         }
                         if (pick == null) break;
@@ -66,9 +68,9 @@ namespace Morion.Combat
                 }
                 finally { if (pick != null) pick.WindedChasingOverride = null; }
                 bool notJudged = pick == null || gone > 0 || frames < 10;
-                float wantPeak = Mathf.Min(1f, 1.5f * P.WindedGainPerSecond);
-                liveOk = notJudged || (worstW < 1e-3f && worstRate < 1e-3f && Mathf.Abs(peak - wantPeak) < 0.1f && after < 0.02f);
-                live = (notJudged ? "died, hidden or paused (not judged) " : "") + $"{(pick != null ? pick.SpeciesId : "gone")} gone={gone} track={worstW:0.0000} rate={worstRate:0.0000} frames={frames} peak={peak:0.00}/{wantPeak:0.00} after={after:0.00}";
+                float wantPeak = Mathf.Min(1f, w0 + chaseT * P.WindedGainPerSecond);
+                liveOk = notJudged || (worstW < 1e-3f && worstRate < 1e-3f && Mathf.Abs(peak - wantPeak) < 0.02f && after < 0.02f);
+                live = (notJudged ? "died, hidden or paused (not judged) " : "") + $"{(pick != null ? pick.SpeciesId : "gone")} gone={gone} track={worstW:0.0000} rate={worstRate:0.0000} frames={frames} start={w0:0.00} peak={peak:0.00}/{wantPeak:0.00} after={after:0.00}";
             }
             bool ok = rule && liveOk;
             results.Add($"MMOTION_WINDED rule={rule} {live} {(ok ? "PASS" : "FAIL")}");
