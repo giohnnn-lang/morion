@@ -41,6 +41,7 @@ namespace Morion.Systems
         partial void StepDof(float unscaledDt);
         partial void ComposeTone(float noon, float night, ref float temperature, ref float saturation, ref float exposure, ref float vignette);
         partial void ComposeCombat(float unscaledDt, ref float exposure, ref float saturation, ref float vignette, ref Color vignetteColor);
+        partial void ComposeUltimate(ref float exposure, ref float saturation, ref float vignette, ref Color vignetteColor);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -135,6 +136,7 @@ namespace Morion.Systems
             ComposeSeason(ref temp, ref sat, ref exp);
             ComposeWeather(ref temp, ref sat, ref exp, ref bloom);
             ComposeCombat(Time.unscaledDeltaTime, ref exp, ref sat, ref vig, ref vigColor);
+            ComposeUltimate(ref exp, ref sat, ref vig, ref vigColor);
 
             _wb.temperature.Override(Mathf.Clamp(temp, -100f, 100f));
             _ca.saturation.Override(Mathf.Clamp(sat, -100f, 100f));
