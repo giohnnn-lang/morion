@@ -59,6 +59,7 @@ namespace Morion.Combat
         partial void StepDrowsy(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Drowsy
         partial void WindedBreath(float speed, ref float rate, ref float amp);
         partial void StepWinded(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);     // MonsterBounce.Winded
+        partial void StepTurnInPlace(float dt, float speed);   // MonsterBounce.TurnStep: turning on the spot hops round
         partial void StepWindupTremble(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.Tremble
 
         void Start()
@@ -117,6 +118,7 @@ namespace Morion.Combat
             Measure(moved / dt, dt);
             _energy = Mathf.Lerp(_energy, Mathf.Clamp01(speed / Mathf.Max(0.05f, P.EnergySpeed)), 1f - Mathf.Exp(-P.EnergySmoothing * dt));
             SimulateTravel(moved.magnitude);
+            StepTurnInPlace(dt, speed);
             float breathRate = P.BreathRate, breathAmp = P.BreathAmp;
             DrowsyBreath(ref breathRate, ref breathAmp);   // MonsterBounce.Drowsy: slow, deep breaths at night
             WindedBreath(speed, ref breathRate, ref breathAmp);   // MonsterBounce.Winded: panting after a long chase
