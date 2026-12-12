@@ -152,3 +152,4 @@
 - 몬스터 제자리 회전 점프 적용: 그 자리에서 방향을 바꿀 때 미끄러지지 않고 폴짝 뛰어 돌아섬. TURNSTEP PASS, OVERALL PASS(addon 169종).
 - 몬스터 놀란 반응 적용: 동료가 쓰러지는 걸 본 근처 몬스터가 반대쪽으로 움찔 물러섬. FRIGHT PASS, OVERALL PASS(addon 170종).
 - 회피 테스트 재시도 내장: 타이밍 흔들림 시 1회 재시도하고 실패 사유 출력. COMBAT_EVADE PASS, OVERALL PASS(addon 170종).
+- 착지 흡수 적용: 착지 순간 가슴과 머리가 살짝 출렁이며 충격을 흡수함. LANDABSORB PASS, OVERALL PASS(addon 171종).
