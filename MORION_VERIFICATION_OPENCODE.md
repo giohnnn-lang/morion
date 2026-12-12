@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `5ad60d7`
+> 마지막 검증 듀엣 팁: `4b428c4`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -936,7 +936,7 @@
   `[MORION-SELFTEST] COMBAT_FROSTNOVA grow=True(peak 1.25) wave=True count=True ordered=True stood=True(1.00) shards=True gone=True her[slashNone=True novaOne=True atFeet=True] PASS`
   `[MORION-SELFTEST] COMBAT_WHIRLVORTEX sweep=True fade=True made=True follows=True spins=True widens=True gone=True her[novaNone=True whirlOne=True] PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 보류분 포함 6커밋 체리픽 후 SHA를 4b428c4로 갱신 예정.
+- 판정: 전부 통과. 보류분 포함 6커밋 체리픽(8b12ef4, a25650b, be1c963, f298b91, 723ab27, 5531a6f) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=200). SHA를 4b428c4로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
