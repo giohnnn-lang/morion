@@ -492,6 +492,8 @@ namespace Morion.Combat
                 else StepLookAround();
             }
             if (!flyPose) ResetPose();
+            bool engaged = _attackStart < 0f && dist <= ChaseRange(Data.SightRange, Provoked, Motion.ProvokeRangeMul);
+            SpacingSteer(ref move, toTarget, engaged, dist <= Data.AttackRange);   // MonsterAI.Spacing: room between packmates
 
             _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
             if (_cc != null) _cc.Move(_moveVel * Time.deltaTime);
