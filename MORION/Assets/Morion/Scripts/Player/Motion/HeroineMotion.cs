@@ -78,6 +78,7 @@ namespace Morion.Player
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
         partial void StepStartle(float dt);        // a close monster notices her: a little start
         partial void StepJustGlance(float dt);     // after the startle: a snap look at the creature she dodged perfectly
+        partial void StepUltPose(float dt);        // after the glance: fold in through her ultimate's gather, arch back as it blooms
         partial void StepHitReact(float dt);
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
         partial void StepCastPose(float dt);       // after the swing: draw back on a skill wind-up, lean into its release
@@ -208,6 +209,7 @@ namespace Morion.Player
                 StepLandAbsorb(dt);
                 StepStartle(dt);
                 StepJustGlance(dt);
+                StepUltPose(dt);
                 StepHitReact(dt);
                 StepLookFly(dt);
                 StepLookSplash(dt);
