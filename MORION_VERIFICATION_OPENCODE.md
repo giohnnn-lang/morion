@@ -686,6 +686,16 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(e7332d8, b52991f) 완료, 재검증 OVERALL PASS(found=152). SHA를 1711a04로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 타격감 5커밋 검증 (팁 5da67ba, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=156).
+  `[MORION-SELFTEST] HITFEEL_CHAIN hits=1,2,3 broken=0 restart=1 rule=True PASS`
+  `[MORION-SELFTEST] MMOTION_SPACING push=True rule=True monsters=10 worstShare=0.00 PASS`
+  `[MORION-SELFTEST] MMOTION_WINDED rule=True slime gone=0 track=0.0000 rate=0.0000 frames=4563 start=0.00 peak=0.38/0.38 after=0.00 PASS`
+  `[MORION-SELFTEST] HITFEEL_FINALKILL near=2/2 all=8/8 finals=1 rule=True PASS`
+  `[MORION-SELFTEST] HMOTION_HURTBLINK shapes=0 (no eyelid shapes, live not judged) rule=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 5커밋 체리픽 후 SHA를 5da67ba로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
