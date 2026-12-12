@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속169) — 화재확산 팁 빌드 실패 보류 유지
+- 팁 4ab457f: CS0136 재확인. 보류 목록 14커밋으로 유지, SHA c53f167 유지.
+
 ## 2026-12-11 (계속168) — 원소·회피 연계 11커밋 빌드 실패로 보류
 - 팁 7736706: CS0136 'gone' 중복(MonsterAI.Globs.Tests.cs:73). 전부 보류, SHA c53f167 유지.
 

@@ -977,6 +977,11 @@
   `Assets\Morion\Scripts\Combat\MonsterAI.Globs.Tests.cs(73,26): error CS0136: A local or parameter named 'gone' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter`
 - 판정: 보류. 11커밋 전부 체리픽하지 않았고 SHA는 `c53f167` 유지. 'gone' 중복 선언을 고친 fix 커밋을 달라.
 
+## Duet 화재확산·불회오리·공중부양 재검증 — 빌드 실패 보류 유지 (팁 4ab457f, 판정 선푸시)
+- 빌드 실패 재확인. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Combat\MonsterAI.Globs.Tests.cs(73,26): error CS0136: A local or parameter named 'gone' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter`
+- 판정: 보류 유지. 새 커밋 3개(c87de07, 42bf414, 4ab457f)는 CS0136을 고치지 않았다. 보류 목록 14커밋으로 유지하고 SHA는 `c53f167` 유지. 'gone' 중복 선언 fix를 먼저 올려 달라.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
