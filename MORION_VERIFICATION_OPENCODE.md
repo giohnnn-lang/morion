@@ -928,6 +928,16 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류 유지. BOSSSLAM/COUNTER는 통과하나 CHARGE missed=False가 통틀어 4회 연속 재현된다. 보류 목록: 69602c5, 3fa57b8, 1291c15. SHA는 `5ad60d7` 유지.
 
+## Duet 돌진 수정·서리·회오리 검증 (팁 4b428c4, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=200).
+  `[MORION-SELFTEST] COMBAT_CHARGE gate=True pose=True miss[wind=True lane=True(1.00) run=True skid=True dizzy=True(1.30s) missed=True forward=True(9.0m) ended=True] hit[run=True skid=True hurt=True(2.0) recover=0.35s ended=True] PASS`
+  `[MORION-SELFTEST] COMBAT_COUNTER rule=True dizzy=True stars=True counter=True(6.4 vs 6.4) second=True(4.0) PASS`
+  `[MORION-SELFTEST] COMBAT_BOSSSLAM gate=True reach=True pose=True (live skipped: no heroine/boss) PASS`
+  `[MORION-SELFTEST] COMBAT_FROSTNOVA grow=True(peak 1.25) wave=True count=True ordered=True stood=True(1.00) shards=True gone=True her[slashNone=True novaOne=True atFeet=True] PASS`
+  `[MORION-SELFTEST] COMBAT_WHIRLVORTEX sweep=True fade=True made=True follows=True spins=True widens=True gone=True her[novaNone=True whirlOne=True] PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 6커밋 체리픽 후 SHA를 4b428c4로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
