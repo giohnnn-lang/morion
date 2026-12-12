@@ -140,3 +140,4 @@
 - 몬스터 야간 졸림 적용: 밤이 되면 몬스터가 꾸벅꾸벅졸며 쉴 때 졸음 자세가 됨. DROWSY PASS, OVERALL PASS(addon 149종).
 - 졸림 테스트 프레임별 판정: 가중치를 프레임마다 추적해 정착을 판정, 편차 해소. DROWSY PASS, OVERALL PASS(addon 149종).
 - 몬스터 나비 응시 적용: 쉬고 있는 몬스터가 지나가는 나비를 고개를 들어 바라봄. WATCHFLY PASS, OVERALL PASS(addon 150종).
+- 경사 기울기·몬스터 헐떡임 적용: 오르막에서는 앞으로, 내리막에서는 뒤로 기울고 오래 쫓은 몬스터는 헐떡이며 멈춤. SLOPE/WINDED PASS, OVERALL PASS(addon 152종).

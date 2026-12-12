@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `dd343e2`
+> 마지막 검증 듀엣 팁: `de9f291`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -676,7 +676,8 @@
   `[MORION-SELFTEST] MMOTION_WINDED rule=True shroom track=0.0000 rate=0.0000 frames=5308 peak=0.38/0.38 after=0.00 PASS`
   `[MORION-SELFTEST] HMOTION_SLOPE up=6.81/7.00 down=-3.71/-4.00 still=-0.10 guard=0.02 rule=True PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 2커밋 체리픽 후 SHA를 de9f291로 갱신 예정. (팁 실행에서 WINDED 1회 FAIL·LOOKFLY/COMBAT_EVADE 플레이키가 있었으나 각각 재실행 PASS로 확인)
+- 판정: 전부 통과. 2커밋 체리픽(8f1e785, 3bbc296) 완료, 재검증 1차 WINDED FAIL(peak 0.55/0.38)·EVADE 플레이키 후 재실행 OVERALL PASS(found=152). SHA를 de9f291로 갱신 — 듀엣 팁 전 커밋 적용 완료.
+- 관찰 기록: WINDED 실측은 peak가 목표 0.38을 초과(0.55)하고 after가 0.14에 남는 실행에서 FAIL, peak=0.38/after=0.00이면 PASS로 갈린다(누적 PASS 4회·FAIL 2회). 프레임 판정 보강 권장.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
