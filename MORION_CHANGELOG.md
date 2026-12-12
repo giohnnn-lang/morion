@@ -154,3 +154,4 @@
 - 회피 테스트 재시도 내장: 타이밍 흔들림 시 1회 재시도하고 실패 사유 출력. COMBAT_EVADE PASS, OVERALL PASS(addon 170종).
 - 착지 흡수 적용: 착지 순간 가슴과 머리가 살짝 출렁이며 충격을 흡수함. LANDABSORB PASS, OVERALL PASS(addon 171종).
 - 발자국·슬라임 자국 적용: 여우는 두 발자국을, 슬라임은 둥근 젖은 자국을 남김. PAWPRINTS/SLIMETRAIL PASS, OVERALL PASS(addon 173종).
+- 버섯 포자 적용: 맞은 버섯 몬스터가 갓에서 포자를 뿜고, 크리티컬·처치 시 더 많이 나옴. SPORES PASS, OVERALL PASS(addon 174종).
