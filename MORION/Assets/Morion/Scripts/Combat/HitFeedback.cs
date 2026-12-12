@@ -4,7 +4,7 @@ using Morion.Data;
 
 namespace Morion.Combat
 {
-    // Central combat feel: hit stop, camera shake, flash overlay, squash punch, spark burst (stronger along a hit chain, HitFeedback.Chain).
+    // Central combat feel: hit stop, camera shake, flash overlay (fading, HitFeedback.FlashFade), squash punch, spark burst (stronger along a hit chain, HitFeedback.Chain).
     // Listens to Combatant.AnyDamaged so every damage source (melee, skills, projectiles, monsters) gets it.
     public partial class HitFeedback : MonoBehaviour
     {
@@ -15,7 +15,9 @@ namespace Morion.Combat
         public int ActiveFlashes => _flashes.Count;
         public ParticleSystem Sparks => _sparks;
 
-        class Flash { public Renderer R; public Material[] Original; public float EndRealtime; }
+        class Flash { public Renderer R; public Material[] Original; public Material Overlay; public float EndRealtime; }
+        partial void FlashFadeStep(Flash f, float now);   // HitFeedback.FlashFade
+        partial void FlashFadeClear(Flash f);
         private readonly List<Flash> _flashes = new();
         private ParticleSystem _sparks;
         private bool _stopping;
@@ -34,7 +36,7 @@ namespace Morion.Combat
             Combatant.AnyDamaged -= OnDamaged;
             if (_stopping && !Morion.PauseMenu.IsOpen) Time.timeScale = 1f;
             _stopping = false;
-            foreach (var f in _flashes) if (f.R != null) f.R.sharedMaterials = f.Original;
+            foreach (var f in _flashes) if (f.R != null) { FlashFadeClear(f); f.R.sharedMaterials = f.Original; }
             _flashes.Clear();
         }
 
@@ -143,7 +145,7 @@ namespace Morion.Combat
                 orig.CopyTo(withFlash, 0);
                 withFlash[orig.Length] = overlay; // extra material re-draws the last submesh additively
                 r.sharedMaterials = withFlash;
-                _flashes.Add(new Flash { R = r, Original = orig, EndRealtime = end });
+                _flashes.Add(new Flash { R = r, Original = orig, Overlay = overlay, EndRealtime = end });
             }
         }
 
@@ -183,7 +185,8 @@ namespace Morion.Combat
             {
                 var f = _flashes[i];
                 if (f.R == null) { _flashes.RemoveAt(i); continue; }
-                if (now >= f.EndRealtime) { f.R.sharedMaterials = f.Original; _flashes.RemoveAt(i); }
+                if (now >= f.EndRealtime) { FlashFadeClear(f); f.R.sharedMaterials = f.Original; _flashes.RemoveAt(i); }
+                else FlashFadeStep(f, now);   // HitFeedback.FlashFade: hold, then fade
             }
 
         }
