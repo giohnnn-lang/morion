@@ -143,3 +143,4 @@
 - 경사 기울기·몬스터 헐떡임 적용: 오르막에서는 앞으로, 내리막에서는 뒤로 기울고 오래 쫓은 몬스터는 헐떡이며 멈춤. SLOPE/WINDED PASS, OVERALL PASS(addon 152종).
 - 헐떡임·나비시선 테스트 판정 보정: 대상이 사라진 경우를 판정 제외하고 모션이 돈 프레임만 판정. WINDED/LOOKFLY PASS, OVERALL PASS(addon 152종).
 - 타격감 패키지 적용: 연속타 강화, 몬스터 간격 유지·주위 부채꼴 배치, 마지막 일격 강조, 피격 시 눈감기. CHAIN/SPACING/FINALKILL/HURTBLINK PASS, OVERALL PASS(addon 156종).
+- 피격 스프링·공격자 응시 적용: 맞은 몬스터가 쭉 늘어났다가 가라앉고, 주인공은 공격 중인 몬스터를 바라봄. WOBBLE/LOOKTHREAT PASS, OVERALL PASS(addon 158종).
