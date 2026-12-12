@@ -35,7 +35,7 @@ namespace Morion.Combat
             LastKnockGround = s.ToString();
             LastKnockColor = KnockDustColorFor(F, s);
             LastKnockPuffs = KnockPuffsFor(F, s, count);
-            if (Footprints.SkidOn(s)) Footprints.LeaveSkid(GetInstanceID(), feet, transform, feet.y);   // grooves (Footprints.Skids)
+            if (Footprints.SkidOn(s)) Footprints.LeaveSkid(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this), feet, transform, feet.y);   // grooves (Footprints.Skids)
             var hf = HitFeedback.Instance;
             if (hf != null && LastKnockPuffs > 0) hf.Burst(feet + Vector3.up * 0.1f, LastKnockPuffs, LastKnockColor);
         }
