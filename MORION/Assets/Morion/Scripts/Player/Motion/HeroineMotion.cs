@@ -78,6 +78,7 @@ namespace Morion.Player
         partial void StepStartle(float dt);        // a close monster notices her: a little start
         partial void StepHitReact(float dt);
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
+        partial void StepCastPose(float dt);       // after the swing: draw back on a skill wind-up, lean into its release
         partial void EnableConnect();
         partial void DisableConnect();
         partial void EnableSquint();               // HeroineMotion.Squint: eyes narrow into a swing
@@ -192,6 +193,7 @@ namespace Morion.Player
                 StepGuard(dt);
                 StepSwing(dt);
                 StepConnect(dt);
+                StepCastPose(dt);
                 StepWeary(dt);
                 StepBreath(dt);
                 StepSigh(dt);
