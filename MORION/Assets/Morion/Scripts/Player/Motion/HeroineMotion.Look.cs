@@ -113,14 +113,14 @@ namespace Morion.Player
         void ScanLookTarget(Vector3 eye)
         {
             bool hold = false;
-            HoldKillTarget(ref hold);   // HeroineMotion.LookKill: stay on a monster that just fell
+            if (!LookIgnoreMonstersForTest) HoldKillTarget(ref hold);   // HeroineMotion.LookKill: stay on a monster that just fell
             if (hold) return;
             var P = Profile;
             _monsters = Object.FindObjectsByType<MonsterAI>(FindObjectsSortMode.None);
             Transform best = null; Vector3 bestOff = Vector3.zero; float bestScore = float.MaxValue;
             foreach (var m in _monsters)
             {
-                if (m == null || m.Vanished || !m.isActiveAndEnabled) continue;
+                if (m == null || m.Vanished || !m.isActiveAndEnabled || LookIgnoreMonstersForTest) continue;
                 var c = m.GetComponent<Combatant>();
                 if (c != null && c.IsDead) continue;
                 Vector3 p = MonsterEyePoint(m.transform);

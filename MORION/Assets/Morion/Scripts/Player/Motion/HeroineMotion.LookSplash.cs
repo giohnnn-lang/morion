@@ -10,6 +10,9 @@ namespace Morion.Player
     // so the normal gaze code can track it. Numbers: HeroineMotionProfile.LookSplash.
     public partial class HeroineMotion
     {
+        // Self-test: monsters do not draw her eyes while set (so a look test can be judged near them).
+        internal bool LookIgnoreMonstersForTest;
+
         Transform _splashProbe;
         int _splashSeen = -1;
 
