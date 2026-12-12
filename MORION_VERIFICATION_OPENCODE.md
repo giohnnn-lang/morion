@@ -914,6 +914,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 2커밋 체리픽(c2db01a, 25d794a) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=195). SHA를 5ad60d7로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 돌진·반격 검증 — 보류 (팁 3fa57b8, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 CHARGE FAIL 재현 (addon found=197).
+  `[MORION-SELFTEST] COMBAT_CHARGE gate=True pose=True miss[wind=True lane=True(1.00) run=True skid=True dizzy=True(1.30s) missed=False forward=True(4.1m) ended=True] hit[run=True skid=True hurt=True(1.0) recover=0.35s ended=True] FAIL`
+  `[MORION-SELFTEST] COMBAT_COUNTER rule=True dizzy=True stars=True counter=True(5.4 vs 5.4) second=True(3.0) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 회피 시나리오에서 빗나감 판정(missed, `MonsterAI.Charge.Tests.cs:139` — ChargeMisses 미증가 또는 HP 변화)이 2회 연속 실패했다. COUNTER 테스트는 통과하나 돌진 상태에 의존하므로 2커밋(69602c5, 3fa57b8) 전부 체리픽하지 않았고 SHA는 `5ad60d7` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
