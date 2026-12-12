@@ -59,6 +59,17 @@ namespace Morion.Systems
         public int Pecks { get; private set; }
         public int Hops { get; private set; }
         public int Drawn { get; private set; }
+        public float LastScatterTime { get; private set; } = -100f;
+        public Flock LastScattered { get; private set; }
+
+        // Middle of a flock's birds still about (false when every bird has gone).
+        public static Vector3 FlockCenter(Flock f, out bool any)
+        {
+            Vector3 sum = Vector3.zero; int n = 0;
+            if (f != null) foreach (var b in f.Birds) if (!b.Gone) { sum += b.Pos; n++; }
+            any = n > 0;
+            return n > 0 ? sum / n : (f != null ? f.Spot : Vector3.zero);
+        }
 
         LookProfile Data => LookDirector.Instance != null && LookDirector.Instance.Data != null ? LookDirector.Instance.Data : (_fallback ??= LookProfile.LoadOrDefault());
 
@@ -203,13 +214,18 @@ namespace Morion.Systems
         }
 
         internal Flock SpawnFlockForTest(Vector3 spot, bool arrive) => SpawnFlock(Data, spot, arrive, true);
-        internal void DropTestFlocksForTest() => _flocks.RemoveAll(f => f.Test);
+        internal void DropTestFlocksForTest()
+        {
+            _flocks.RemoveAll(f => f.Test);
+            if (LastScattered != null && LastScattered.Test) LastScattered = null;
+        }
 
         void Scatter(Flock f, Vector3 threat, LookProfile D)
         {
             if (f.Fled) return;
             f.Fled = true;
             Scatters++;
+            LastScatterTime = Time.time; LastScattered = f;
             foreach (var b in f.Birds)
             {
                 if (b.State == State.Flee) continue;
