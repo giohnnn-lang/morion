@@ -295,7 +295,10 @@ namespace Morion
             Combat.CombatFx.ImpactLight(best.transform.position + Vector3.up * 0.8f, s.EffectColor, 5f);
             float dealt = best.TakeDamage(dmg, best.transform.position - (transform.position + Vector3.up), 9f, pfx.Contains("CRIT"));
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
+            OnDashArrive(s, best.transform.position);
         }
+
+        partial void OnDashArrive(SkillData s, Vector3 at);   // SkillCaster.Impact.cs: the shadow strike's landing look
 
         void HitSphere(Vector3 center, float radius, float raw, string pfx, float knock, SkillData s)
         {

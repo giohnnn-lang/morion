@@ -8,6 +8,7 @@ namespace Morion
     // AoE (whirlwind): ribbons of wind spiral up around her and sweep out to its edge (Combat.WindVortex).
     // Single (power slash): a glowing crescent flies forward from her blade over a ground scar (Combat.SlashWave).
     // Heal (holy light): a column of light drops onto her from the sky (Combat.LightPillar).
+    // DashStrike (shadow strike), on reaching the creature: two blade strokes cut across it in an X (Combat.ShadowCross).
     // Projectile (fireball), on reaching a creature: a burst of flame tongues and embers (Combat.FireBlast).
     public partial class SkillCaster
     {
@@ -16,6 +17,7 @@ namespace Morion
         public int Waves { get; private set; }
         public int FireBlasts { get; private set; }
         public int Pillars { get; private set; }
+        public int Crosses { get; private set; }
 
         partial void OnSkillImpact(SkillData s)
         {
@@ -40,6 +42,19 @@ namespace Morion
             }
             catch (System.Exception e) { Debug.LogException(e); }
         }
+
+        // The shadow strike (DashStrike kind) reaches its creature: two strokes cut across it in an X.
+        partial void OnDashArrive(SkillData s, Vector3 at)
+        {
+            if (s == null) return;
+            try
+            {
+                if (s.Kind == SkillKind.DashStrike && Combat.ShadowCross.Spawn(at, transform.forward, s.EffectColor) != null) Crosses++;
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
+        internal void DashArriveForTest(SkillData s, Vector3 at) => OnDashArrive(s, at);
 
         internal void ProjectileHitForTest(SkillData s, Vector3 at) => OnProjectileHit(s, at, null);
 
