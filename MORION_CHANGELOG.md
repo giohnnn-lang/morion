@@ -165,3 +165,4 @@
 - 꽃잎 흩날림·땅새 적용: 스친 꽃에서 꽃잎이 떨어져 흩날리고, 땅새 무리가 내려앉아 쪼아먹다 놀라 흩어짐. PETALPUFF/GROUNDBIRDS PASS, OVERALL PASS(addon 186종).
 - 땅새 응시 적용: 날아오르는 땅새 무리를 주인공이 눈으로 따라봄. LOOKBIRDS PASS, OVERALL PASS(addon 187종).
 - 낙엽 소용돌이 적용: 강한 돌풍이 땅의 낙엽을 작은 소용돌이로 띄워 흩날리고 가라앉힘. LEAFSWIRL PASS, OVERALL PASS(addon 188종).
+- 대사창 테스트 안정화: 느린 헤드리스 실행에서도 말풍선 타이핑 판정이 흔들리지 않음. LOOK_SPEECH PASS, OVERALL PASS(addon 188종).
