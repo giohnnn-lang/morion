@@ -147,3 +147,4 @@
 - 보스 피격 찌그러짐·떨림 적용: 보스도 맞으면 찌그러지고, 맞은 몬스터는 히트스톱 중 타격 방향으로 떪. BOSSPUNCH/SHUDDER PASS, OVERALL PASS(addon 160종).
 - 몬스터 동료 응시 적용: 쉬고 있는 몬스터가 가끔 곁의 동료 쪽으로 고개를 돌림. PALLOOK PASS, OVERALL PASS(addon 161종).
 - 몬스터 산책 속도 적용: 몬스터마다 다른 속도로 느긋하게 돌아다니다 멈출 때 천천히 감속함. WANDERPACE PASS, OVERALL PASS(addon 162종).
+- 플래시 페이드·스윙 연결 적용: 피격 플래시가 잠깐 유지된 뒤 서서히 사라지고, 맞힌 스윙은 가슴 쪽으로 살짝 되돌아옴. FLASHFADE/CONNECT PASS, OVERALL PASS(addon 164종).
