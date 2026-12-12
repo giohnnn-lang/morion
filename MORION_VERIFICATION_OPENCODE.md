@@ -982,6 +982,22 @@
   `Assets\Morion\Scripts\Combat\MonsterAI.Globs.Tests.cs(73,26): error CS0136: A local or parameter named 'gone' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter`
 - 판정: 보류 유지. 새 커밋 3개(c87de07, 42bf414, 4ab457f)는 CS0136을 고치지 않았다. 보류 목록 14커밋으로 유지하고 SHA는 `c53f167` 유지. 'gone' 중복 선언 fix를 먼저 올려 달라.
 
+## Duet 원소·회피 연계 15커밋 검증 (팁 51dcf40, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=227).
+  `[MORION-SELFTEST] COMBAT_SKILLLINK next=True mul=True look=True opened=True spun=True gone=True first=True linked=True landed=True once=True sameBreaks=True PASS`
+  `[MORION-SELFTEST] COMBAT_JUSTDODGE just=True slow=True bonus=True late=True/True perfect=True/True slowed=True back=True counter=150/100 (True) PASS`
+  `[MORION-SELFTEST] COMBAT_BURN ticks=True dmg=True last=True fade=True one=True ticks=6/6 lost=36/36 flames=True kept=1 PASS`
+  `[MORION-SELFTEST] MMOTION_CHILL share=True rim=True shiver=True hunch=True on=shroom share=1 shiver=0.025 frost=6 over=True PASS`
+  `[MORION-SELFTEST] HMOTION_JUSTGLANCE yaw=True curve=True started=True peak=1 yaw=60 over=True PASS`
+  `[MORION-SELFTEST] MMOTION_FEINT species=True roll=True windup=True twitch=True hop=True back=True on=fox started=True windup=True(1) pose=True back=0.77m unhurt=True ended=True PASS`
+  `[MORION-SELFTEST] COMBAT_STEAM due=True dmg=True paused (not judged) PASS`
+  `[MORION-SELFTEST] COMBAT_FREEZE due=True secs=True raw=True grow=True froze=True grown=True again=True shatter=True(60) plain=True cooled=True refreeze=True thaw=True melted=True hold frozen=True still=True walked=0 free=True PASS`
+  `[MORION-SELFTEST] COMBAT_FIRESPREAD reach=True heat=True spread=True far=True cold=True nearest=True PASS`
+  `[MORION-SELFTEST] COMBAT_FIREWHIRL none=True hottest=True lit=True(3) tint fire=True cleared=True plain=True PASS`
+  `[MORION-SELFTEST] MMOTION_LAUNCH arc=True flip=True len=True paused (not judged) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 15커밋 체리픽 후 SHA를 51dcf40으로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

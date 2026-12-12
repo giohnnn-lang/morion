@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-11 (계속170) — 원소·회피 연계 15커밋 검증 PASS
+- 팁 51dcf40: 빌드 성공, SKILLLINK/JUSTDODGE/BURN/CHILL/JUSTGLANCE/FEINT/STEAM/FREEZE/FIRESPREAD/FIREWHIRL/LAUNCH PASS, OVERALL PASS(found=227). 15커밋 체리픽한다.
+
 ## 2026-12-11 (계속169) — 화재확산 팁 빌드 실패 보류 유지
 - 팁 4ab457f: CS0136 재확인. 보류 목록 14커밋으로 유지, SHA c53f167 유지.
 
