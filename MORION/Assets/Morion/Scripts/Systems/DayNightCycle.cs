@@ -79,20 +79,22 @@ namespace Morion.Systems
                 _sun.intensity = L.SunIntensityNight + dayFactor * L.SunIntensityDayAdd;
                 sunCol = Color.Lerp(L.SunNoonColor, L.SunDuskColor, duskBand * L.SunDuskShare);
                 if (dayFactor < 0.25f) sunCol = Color.Lerp(L.SunNightColor, sunCol, dayFactor / 0.25f);
+                sunCol = MorionTone.Moon(sunCol, dayFactor, L);   // MorionTone: cooler moonlight (off = unchanged)
                 _sun.color = sunCol;
             }
-            RenderSettings.fogColor = Color.Lerp(L.FogNightColor, L.FogDayColor, dayFactor);
+            var fogCol = MorionTone.Fog(Color.Lerp(L.FogNightColor, L.FogDayColor, dayFactor), dayFactor, L);   // MorionTone: pastel haze / cool night
+            RenderSettings.fogColor = fogCol;
             _torchBoost = L.TorchBoostDay + (1f - dayFactor) * L.TorchBoostNightAdd;
             for (int i = 0; i < _torches.Count; i++) _torches[i].intensity = _torchBase[i] * _torchBoost;
-            RenderSettings.ambientIntensity = L.AmbientNight + dayFactor * L.AmbientDayAdd;
+            RenderSettings.ambientIntensity = (L.AmbientNight + dayFactor * L.AmbientDayAdd) * MorionTone.AmbientMul(dayFactor, L);
 
             // Gradient sky (GOAL 14): colors follow the same sun math; stars fade in at night.
             var sky = RuntimeSky();
             if (sky != null && sky.shader != null && sky.shader.name == "Morion/GradientSky")
             {
-                var zen = Color.Lerp(L.SkyZenithNight, L.SkyZenithDay, dayFactor);
+                var zen = MorionTone.Zenith(Color.Lerp(L.SkyZenithNight, L.SkyZenithDay, dayFactor), dayFactor, L);
                 zen = Color.Lerp(zen, L.SkyZenithDusk, duskBand * L.SkyZenithDuskShare * dayFactor);
-                var hor = Color.Lerp(L.SkyHorizonNight, L.SkyHorizonDay, dayFactor);
+                var hor = MorionTone.Horizon(Color.Lerp(L.SkyHorizonNight, L.SkyHorizonDay, dayFactor), fogCol, dayFactor, L);
                 hor = Color.Lerp(hor, L.SkyHorizonDusk, duskBand * L.SkyHorizonDuskShare);
                 var gnd = Color.Lerp(L.SkyGroundNight, L.SkyGroundDay, dayFactor);
                 sky.SetColor("_ZenithColor", zen);
