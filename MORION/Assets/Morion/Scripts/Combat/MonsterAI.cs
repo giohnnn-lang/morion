@@ -56,7 +56,7 @@ namespace Morion.Combat
         // pounce) and how far the pounce reaches.
         public bool WindingUp => _attackStart >= 0f && (_body == null || !_body.IsDead) && Time.time - _attackStart < Windup;
         public float WindupProgress => WindingUp ? Mathf.Clamp01((Time.time - _attackStart) / Windup) : 0f;
-        public bool Attacking => _attackStart >= 0f;
+        public bool Attacking => _attackStart >= 0f || (ChargeNow != ChargePhase.None && ChargeNow != ChargePhase.Dizzy && (_body == null || !_body.IsDead));   // bite or charge (MonsterAI.Charge)
         public float AttackReach => (Data != null ? Data.AttackRange : 1.5f) + 0.35f;
         // Self-test: start the attack animation without it being able to hurt anyone.
         public void ForceAttackForTest() { _attackCd = Motion.AttackCooldown; _attackStart = Time.time; _attackLanded = true; _whiff = 0f; _gloat = 0f; _moveVel = Vector3.zero; }
@@ -160,7 +160,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -212,6 +212,8 @@ namespace Morion.Combat
         }
 
         partial void StepPounceLand(float t);
+        partial void ContinueCharge(ref bool handled);
+        partial void MaybeCharge(float dist, ref bool handled);
 
         // Crouch back (readable warning, can be dodged), spring forward, settle.
         void RunAttack()
@@ -453,6 +455,9 @@ namespace Morion.Combat
             }
             _attackCd -= Time.deltaTime;
             if (_attackStart >= 0f) { RunAttack(); return; }
+            bool charging = false;
+            ContinueCharge(ref charging);   // MonsterAI.Charge: a charge under way
+            if (charging) return;
             if (StepNotice()) return;
             if (StepGiveUp()) return;
             if (StepFallen()) return;
@@ -462,6 +467,9 @@ namespace Morion.Combat
 
             Vector3 move = Vector3.zero;
             float speedMul = (SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f;
+            bool startedCharge = false;
+            MaybeCharge(dist, ref startedCharge);   // MonsterAI.Charge: from mid range it may rush her
+            if (startedCharge) return;
             if (dist <= ChaseRange(Data.SightRange, Provoked, Motion.ProvokeRangeMul) && dist > Data.AttackRange)
             {
                 move = toTarget.normalized * Data.MoveSpeed * speedMul;
