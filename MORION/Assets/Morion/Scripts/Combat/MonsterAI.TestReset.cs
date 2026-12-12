@@ -15,7 +15,7 @@ namespace Morion.Combat
             _lurking = false; _popStart = -99f;
             _aware = aware; _wasAware = aware; _noticeStart = -99f;
             _giveUpStart = -99f;
-            _flStart = -1f; _flRolled = false;
+            _flStart = -1f; _flRolled = false; _feStart = -1f;
             _attackStart = -1f; _moveVel = Vector3.zero;
             if (_body == null || _body.IsDead || Vanished) return;
             bool on = _cc != null && _cc.enabled;
