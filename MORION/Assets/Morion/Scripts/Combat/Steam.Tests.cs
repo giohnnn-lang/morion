@@ -24,6 +24,9 @@ namespace Morion.Combat
 
             string live = "paused (not judged)"; bool liveOk = true;
             var hf = HitFeedback.Instance;
+            // a hit stop or the ultimate's slow-down left by the test before can still hold time: wait it out (up to 3 s)
+            float wait0 = Time.realtimeSinceStartup;
+            while ((Time.timeScale < 0.05f || Morion.PauseMenu.IsOpen) && Time.realtimeSinceStartup - wait0 < 3f) yield return null;
             if (Time.timeScale >= 0.05f && !Morion.PauseMenu.IsOpen && hf != null)
             {
                 var F = hf.Data;
