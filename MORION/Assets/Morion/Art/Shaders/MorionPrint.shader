@@ -1,7 +1,7 @@
 // Footprints pressed into the ground, for Footprints.cs. One dynamic mesh holds every print as a flat quad;
 // uv runs -1..1 across (x) and heel-to-toe (y), vertex colour carries the print's tint and current strength.
 // The sole shape is drawn procedurally (no texture): a round heel and a wider ball of the foot joined by a
-// soft waist, with a slightly darker pressed rim. A paw quad (uv x 3..5) draws a pad and four toes instead. Alpha-blended so it darkens the ground beneath it.
+// soft waist, with a slightly darker pressed rim. A paw quad (uv x 3..5) draws a pad and four toes instead, a slime patch quad (uv x 7..9) a round wet blob. Alpha-blended so it darkens the ground beneath it.
 Shader "Morion/Print"
 {
     Properties
@@ -64,10 +64,23 @@ Shader "Morion/Print"
                 float t4 = length((p - float2(0.62, 0.22)) / float2(0.20, 0.25)) - 1.0;
                 return min(pad, min(min(t1, t2), min(t3, t4)));
             }
+            // signed distance of a slime's wet patch (Footprints.Smears): a round blob with a soft wavy edge and a
+            // couple of small drops beside it
+            float blob(float2 p)
+            {
+                float ang = atan2(p.y, p.x);
+                float edge = 0.07 * sin(ang * 5.0 + 0.8) + 0.04 * sin(ang * 3.0 - 1.7);
+                float body = length(p / float2(0.74, 0.80)) - 1.0 - edge;
+                float d1 = length((p - float2(0.78, 0.55)) / 0.13) - 1.0;
+                float d2 = length((p - float2(-0.70, -0.66)) / 0.09) - 1.0;
+                return min(body, min(d1, d2));
+            }
             half4 frag(Varyings i) : SV_Target
             {
                 // a paw quad's uv x runs 3..5 (centred on 4); a sole's runs -1..1
-                float d = i.uv.x > 2.0 ? paw(i.uv - float2(4.0, 0.0)) : sole(i.uv);
+                // a slime patch's uv x runs 7..9 (centred on 8)
+                float d = i.uv.x > 6.0 ? blob(i.uv - float2(8.0, 0.0))
+                        : i.uv.x > 2.0 ? paw(i.uv - float2(4.0, 0.0)) : sole(i.uv);
                 half body = 1.0 - smoothstep(-_Softness, 0.0, d);
                 half rim = smoothstep(-0.45, -0.1, d) * body;
                 half a = body * lerp(1.0 - _Rim * 0.5, 1.0, rim) * i.color.a;

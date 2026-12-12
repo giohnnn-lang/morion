@@ -31,6 +31,7 @@ namespace Morion.Combat
             if (HitFeedback.Instance != null && LastTouchdownPuffs > 0)
                 HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.12f, LastTouchdownPuffs, LastTouchdownDust);
             Footprints.LeavePaws(_id, transform.position, HeadingDir(), surface, transform, transform.position.y);   // paws only, soft ground
+            Footprints.LeaveSmear(_id, transform.position, Mathf.Abs(transform.lossyScale.x), transform, transform.position.y);   // slimes: wet patch
 
             LastTouchdownHeard = false;
             if (!read) return;
