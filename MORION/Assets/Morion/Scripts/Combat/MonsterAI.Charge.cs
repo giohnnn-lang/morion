@@ -22,6 +22,10 @@ namespace Morion.Combat
         public float ChargeWindProgress => ChargeNow == ChargePhase.Wind ? Mathf.Clamp01(_chT / Mathf.Max(0.01f, Motion.ChargeWindup)) : 0f;
         public Vector3 ChargeLaneDir => _chDir;
         public bool Charging => ChargeNow != ChargePhase.None;
+        // Dizzy after a charge that missed, and not yet countered: the next hit is a counter (Combatant.Counter).
+        public bool DizzyExposed => ChargeNow == ChargePhase.Dizzy && _chMissed && !_chCountered && (_body == null || !_body.IsDead);
+        bool _chCountered;
+        internal void CounterTaken() { _chCountered = true; }
 
         float _chT, _chPhaseStart = -1f, _chCd, _chTravel, _chDust, _chDizzyFor;
         int _chLife;
@@ -122,7 +126,7 @@ namespace Morion.Combat
             Charges++;
             _attackStart = -1f; _whiff = 0f; _gloat = 0f;
             _moveVel = Vector3.zero;
-            _chHit = false; _chMissed = false; _chTravel = 0f; _chDust = 0f;
+            _chHit = false; _chMissed = false; _chCountered = false; _chTravel = 0f; _chDust = 0f;
             _chLife = Respawns;
             Vector3 d = _target != null ? _target.position - transform.position : transform.forward;
             d.y = 0f;
@@ -202,6 +206,7 @@ namespace Morion.Combat
                     {
                         _chDizzyFor = _chHit ? M.ChargeRecoverSeconds : M.ChargeDizzySeconds;
                         SetChargePhase(ChargePhase.Dizzy);
+                        if (_chMissed) DizzyStars.Show(this);
                     }
                     break;
                 }

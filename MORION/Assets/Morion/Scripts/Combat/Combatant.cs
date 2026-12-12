@@ -57,9 +57,12 @@ namespace Morion.Combat
             return true;
         }
 
+        partial void ModifyIncoming(ref float raw, ref bool crit);
+
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
             if (IsDead) return 0f;
+            ModifyIncoming(ref raw, ref crit);   // Combatant.Counter: a hit on a dizzy monster lands harder
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
