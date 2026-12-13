@@ -312,9 +312,11 @@ namespace Morion
             OnHeavyHit(best, s, pfx.Contains("CRIT"));   // SkillCaster.Launch: a critical shadow strike pops it up
             GetComponent<GameLoop>()?.SpawnDamageNumber(best.transform.position + Vector3.up * 1.6f, pfx + Mathf.RoundToInt(dealt));
             OnDashArrive(s, best.transform.position);
+            OnDashReel(best);   // SkillCaster.ShadowReel: the creature it cut reels round
         }
 
         partial void OnDashArrive(SkillData s, Vector3 at);   // SkillCaster.Impact.cs: the shadow strike's landing look
+        partial void OnDashReel(Combatant c);
 
         void HitSphere(Vector3 center, float radius, float raw, string pfx, float knock, SkillData s)
         {
