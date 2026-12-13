@@ -72,9 +72,6 @@ namespace Morion.Combat
         partial void ShieldTook(float absorbed, bool broke);
         partial void BreakHit(ref float raw, ref bool crit);
         partial void ComboPower(ref float raw);
-        partial void KnockTaken(ref float knockback);
-        partial void AirJuggle(ref float raw);
-        partial void Execute(ref float raw, ref bool crit);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -84,8 +81,6 @@ namespace Morion.Combat
             FrozenHit(ref raw, ref crit);        // Combatant.Freeze: a frozen creature's ice shatters
             ComboPower(ref raw);                 // Combatant.ComboPower: a long hit chain of hers lands harder
             BreakHit(ref raw, ref crit);         // Combatant.Break: the boss's break gauge fills, or groggy it takes more
-            AirJuggle(ref raw);                  // Combatant.AirJuggle: a launched creature hit in the air takes more and is lifted
-            Execute(ref raw, ref crit);          // Combatant.Execute: her finisher on a nearly beaten creature lands harder
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
@@ -98,7 +93,6 @@ namespace Morion.Combat
             }
             HP -= dmg;
             LastDamage = dmg;   // Combatant.Burn: a fireball's burn ticks a share of the hit that lit it
-            KnockTaken(ref knockback);   // Combatant.Affix: an ironhide elite barely moves
             if (_cc != null && knockback > 0f)
             {
                 Vector3 dir = fromDirection; dir.y = 0f;
@@ -174,7 +168,6 @@ namespace Morion.Combat
             {
                 float dt = Time.deltaTime;
                 if (_cc != null) _cc.Move(_knockVelocity * dt);
-                KnockBump(_knockVelocity.magnitude);   // Combatant.Bump: sliding into another creature knocks it too
                 float sp = _knockVelocity.magnitude;
                 if (F.KnockDustEnabled && sp > F.KnockDustMinSpeed && !IsDead && _cc != null && _cc.enabled && OnGround())
                 {
@@ -187,11 +180,8 @@ namespace Morion.Combat
                     }
                 }
                 _knockVelocity = _knockVelocity.normalized * KnockSpeedAfter(F, sp, dt);
-                if (_knockVelocity.sqrMagnitude <= stop * stop) { _knockVelocity = Vector3.zero; _dustT = 0f; KnockSlideEnded(); }
+                if (_knockVelocity.sqrMagnitude <= stop * stop) { _knockVelocity = Vector3.zero; _dustT = 0f; }
             }
         }
-
-        partial void KnockBump(float speed);    // Combatant.Bump
-        partial void KnockSlideEnded();         // Combatant.Bump
     }
 }

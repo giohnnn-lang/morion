@@ -133,7 +133,7 @@ namespace Morion
         void ShowPower()
         {
             var hf = HitFeedback.Instance;
-            int pct = Combatant.ComboPowerLive ? Mathf.RoundToInt((Combatant.ComboPowerMul(hf != null ? hf.Data : null, ActiveCount) - 1f) * 100f) : 0;
+            int pct = Mathf.RoundToInt((Combatant.ComboPowerMul(hf != null ? hf.Data : null, ActiveCount) - 1f) * 100f);
             if (pct == _powerShown) return;
             _powerShown = pct;
             string fmt = hf != null && hf.Data != null ? hf.Data.ComboPowerLabel : null;
