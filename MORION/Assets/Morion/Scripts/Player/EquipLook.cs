@@ -231,6 +231,7 @@ namespace Morion.Player
             StepChargeEdge(dt);       // a full charge sheds light along the whole blade (EquipLook.ChargeEdge.cs)
             StepEmberEdge(dt);        // embers shed along the blade after a fireball (EquipLook.EmberEdge.cs)
             StepMoonlight(dt);        // a moon blade sheds silver motes at night (EquipLook.Moonlight.cs)
+            StepAfterglow(dt);        // after her ultimate the blade sheds golden dawn motes (EquipLook.Afterglow.cs)
 
             for (int i = _motes.Count - 1; i >= 0; i--)
             {
@@ -254,6 +255,7 @@ namespace Morion.Player
         partial void StepChargeEdge(float dt);  // EquipLook.ChargeEdge
         partial void StepEmberEdge(float dt);   // EquipLook.EmberEdge
         partial void StepMoonlight(float dt);   // EquipLook.Moonlight
+        partial void StepAfterglow(float dt);   // EquipLook.Afterglow
         partial void NoteSets(GameState st, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)

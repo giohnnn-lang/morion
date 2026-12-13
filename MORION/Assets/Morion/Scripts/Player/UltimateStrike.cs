@@ -218,6 +218,7 @@ namespace Morion.Player
                 {
                     Cleanup();
                     Now = Phase.Ready;
+                    AfterglowBegin(D);   // UltimateStrike.Afterglow: the dawn light lingers on her blade
                 }
             }
         }
@@ -287,6 +288,7 @@ namespace Morion.Player
         }
 
         partial void ChainKill(Combatant fell, HitFeelData D);   // UltimateStrike.Chain
+        partial void AfterglowBegin(HitFeelData D);               // UltimateStrike.Afterglow
 
         // The blow on each foe the bloom reaches: a lance of light from the sky and a flower on the ground (DawnLance).
         public int Lances { get; private set; }
