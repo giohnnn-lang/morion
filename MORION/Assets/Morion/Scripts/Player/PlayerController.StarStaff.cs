@@ -55,12 +55,15 @@ namespace Morion.Player
                 try { CombatFx.Ring(transform.position + Vector3.up * 0.05f, P.StarStaffColor, P.StarStaffRing); }
                 catch (System.Exception e) { Debug.LogException(e); }
             }
+            StarSting(cost);   // PlayerController.StarSting: the dust stings creatures round her feet
             if (!StarLive || State == null) yield break;
             float give = StarRefund(cost, P.StarStaffRefund, State.CurrentMP, State.ComputeStats().MaxMP);
             if (give <= 0f) yield break;
             State.CurrentMP += give;
             StarMpGiven += give;
         }
+
+        partial void StarSting(float cost);   // PlayerController.StarSting
 
         internal bool StarEnabledForTest => MP.StarStaffEnabled;
         internal float StarDelayForTest => MP.StarStaffDelay;
