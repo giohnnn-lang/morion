@@ -170,6 +170,7 @@ namespace Morion.Combat
             {
                 float dt = Time.deltaTime;
                 if (_cc != null) _cc.Move(_knockVelocity * dt);
+                KnockBump(_knockVelocity.magnitude);   // Combatant.Bump: sliding into another creature knocks it too
                 float sp = _knockVelocity.magnitude;
                 if (F.KnockDustEnabled && sp > F.KnockDustMinSpeed && !IsDead && _cc != null && _cc.enabled && OnGround())
                 {
@@ -182,8 +183,11 @@ namespace Morion.Combat
                     }
                 }
                 _knockVelocity = _knockVelocity.normalized * KnockSpeedAfter(F, sp, dt);
-                if (_knockVelocity.sqrMagnitude <= stop * stop) { _knockVelocity = Vector3.zero; _dustT = 0f; }
+                if (_knockVelocity.sqrMagnitude <= stop * stop) { _knockVelocity = Vector3.zero; _dustT = 0f; KnockSlideEnded(); }
             }
         }
+
+        partial void KnockBump(float speed);    // Combatant.Bump
+        partial void KnockSlideEnded();         // Combatant.Bump
     }
 }
