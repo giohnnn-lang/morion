@@ -53,6 +53,7 @@ namespace Morion.Combat
                     o._fleeRolled = true; o._fleeLife = o.Respawns;
                     o.BeginFlee();
                     o.LeaderFallFlees++; n++;
+                    if (Morion.MonsterAlerts.Instance != null) Morion.MonsterAlerts.Instance.ShowRout(o);   // UI_ROUTALERT
                 }
                 else if (kind == LeaderFallKind.Hold)
                 {
