@@ -13,8 +13,8 @@ namespace Morion
     // the middle names it. Tunables: LookProfile.GearChip*. Boots itself; waits for the hotbar.
     public class GearChips : MonoBehaviour
     {
-        public enum Kind { Moon, Fox, Leaf, Spore, Ward }
-        public const int KindCount = 5;
+        public enum Kind { Moon, Fox, Leaf, Spore, Ward, Glow }
+        public const int KindCount = 6;
         public static GearChips Instance { get; private set; }
 
         public bool Attached => _root != null;
@@ -51,6 +51,10 @@ namespace Morion
 
         // UI_WARDCHIP: the guardian shield's ward too (its share left, emptying as it runs out).
         public static float FillFor(Kind k, float moonShare, float foxShare, bool leafOn, float sporeRest, float wardShare)
+            => FillFor(k, moonShare, foxShare, leafOn, sporeRest, wardShare, 0f);
+
+        // UI_GLOWCHIP: the dawn light lingering on her blade after her ultimate too (its share left).
+        public static float FillFor(Kind k, float moonShare, float foxShare, bool leafOn, float sporeRest, float wardShare, float glowShare)
         {
             switch (k)
             {
@@ -58,7 +62,8 @@ namespace Morion
                 case Kind.Fox: return Mathf.Clamp01(foxShare);
                 case Kind.Leaf: return leafOn ? 1f : 0f;
                 case Kind.Spore: return Mathf.Clamp01(sporeRest);
-                default: return Mathf.Clamp01(wardShare);
+                case Kind.Ward: return Mathf.Clamp01(wardShare);
+                default: return Mathf.Clamp01(glowShare);
             }
         }
 
@@ -92,8 +97,8 @@ namespace Morion
             }
         }
 
-        static string GlyphOf(LookProfile L, Kind k) => k == Kind.Moon ? L.GearChipMoonGlyph : k == Kind.Fox ? L.GearChipFoxGlyph : k == Kind.Leaf ? L.GearChipLeafGlyph : k == Kind.Spore ? L.GearChipSporeGlyph : L.GearChipWardGlyph;
-        static Color ColorOf(LookProfile L, Kind k) => k == Kind.Moon ? L.GearChipMoonColor : k == Kind.Fox ? L.GearChipFoxColor : k == Kind.Leaf ? L.GearChipLeafColor : k == Kind.Spore ? L.GearChipSporeColor : L.GearChipWardColor;
+        static string GlyphOf(LookProfile L, Kind k) => k == Kind.Moon ? L.GearChipMoonGlyph : k == Kind.Fox ? L.GearChipFoxGlyph : k == Kind.Leaf ? L.GearChipLeafGlyph : k == Kind.Spore ? L.GearChipSporeGlyph : k == Kind.Ward ? L.GearChipWardGlyph : L.GearChipGlowGlyph;
+        static Color ColorOf(LookProfile L, Kind k) => k == Kind.Moon ? L.GearChipMoonColor : k == Kind.Fox ? L.GearChipFoxColor : k == Kind.Leaf ? L.GearChipLeafColor : k == Kind.Spore ? L.GearChipSporeColor : k == Kind.Ward ? L.GearChipWardColor : L.GearChipGlowColor;
 
         static Image Img(RectTransform parent, string name, Sprite sprite, Color color, float inset)
         {
@@ -141,7 +146,7 @@ namespace Morion
             for (int i = 0; i < KindCount; i++)
             {
                 ref var c = ref _chips[i];
-                float f = FillFor((Kind)i, moon, _ctl.FoxShare, _ctl.LeafGathering, _ctl.SporeRestShare, _ctl.WardShare);
+                float f = FillFor((Kind)i, moon, _ctl.FoxShare, _ctl.LeafGathering, _ctl.SporeRestShare, _ctl.WardShare, UltimateStrike.Instance != null ? UltimateStrike.Instance.AfterglowShare : 0f);
                 bool on = f > 0.001f;
                 if (c.Root.gameObject.activeSelf != on) c.Root.gameObject.SetActive(on);
                 if (!on) { c.Was = false; continue; }

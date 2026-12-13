@@ -22,6 +22,9 @@ namespace Morion.Data
         [Tooltip("The guardian shield's ward after a parry (UI_WARDCHIP).")]
         public string GearChipWardGlyph = "수";
         public Color GearChipWardColor = new Color(0.45f, 0.75f, 0.98f, 1f);
+        [Tooltip("The dawn light lingering on her blade after her ultimate (UI_GLOWCHIP).")]
+        public string GearChipGlowGlyph = "빛";
+        public Color GearChipGlowColor = new Color(1f, 0.86f, 0.5f, 1f);
         [Tooltip("A chip pops this much bigger as it appears.")]
         public float GearChipPop = 1.25f;
     }
