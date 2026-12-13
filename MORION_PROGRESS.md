@@ -807,3 +807,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-13 (계속190) — 장비·패리 11커밋 검증 보류
 - 팁 1fef164: STARSTAFF gave/quiet=False 2회 재현으로 보류. SHA 5bdbf65 유지.
+
+## 2026-12-13 (계속191) — 템퍼 패키지 검증 보류
+- 팁 cdc6017: 빌드 성공, STARSTAFF gave/quiet=False 통틀어 4회 재현으로 보류. SHA 5bdbf65 유지.

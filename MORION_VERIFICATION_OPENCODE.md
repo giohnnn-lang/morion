@@ -1190,6 +1190,17 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 별 지팡이의 마나 환원(gave)과 무소음 판정(quiet)이 2회 연속 실패한다. 보류 목록 41커밋으로 유지하고 SHA는 `5bdbf65` 유지.
 
+## Duet 템퍼 패키지 검증 — 보류 (팁 cdc6017, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 STARSTAFF FAIL 재현 (addon found=368). 신규 템퍼 테스트는 PASS.
+  `[MORION-SELFTEST] GEAR_STARSTAFF who=True rule=True up=True landed=True gave=False sword=True quiet=False FAIL`
+  `[MORION-SELFTEST] HMOTION_BLADEADMIRE started=True yaw=22.0 over=True once=True again=True rule=True PASS`
+  `[MORION-SELFTEST] MMOTION_DAWNDREAD rule=True cower=1.00 after=0.00 shiver=-4.0..4.0 PASS`
+  `[MORION-SELFTEST] COMBAT_RAINDOUSE dry=True full=True hiss=True doused=True ticks=3/3 hisses=3 out=True PASS`
+  `[MORION-SELFTEST] MMOTION_STEAMSHY size=True shape=True hook=True front=True(-14.8) right=True(14.8) far=True over=True PASS`
+  `[MORION-SELFTEST] WEAPON_TEMPERARC cold=True hot=True(1.3) half=True off=True warmer=True brighter=True(1.32->1.72) counted=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 별 지팡이 마나 환원(gave)과 무소음(quiet)이 통틀어 4회 연속 실패한다. 보류 목록 46커밋으로 유지하고 SHA는 `5bdbf65` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
