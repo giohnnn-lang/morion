@@ -52,7 +52,7 @@ namespace Morion
             Combatant best = null; float bestAngle = float.MaxValue;
             foreach (var c in _homingPool)
             {
-                if (c == null || c.IsPlayer || c.IsDead || c.Evading) continue;   // never chase a creature hopping clear
+                if (c == null || c.IsPlayer || c.IsDead) continue;
                 Vector3 to = c.transform.position + Vector3.up * 0.8f - pos;
                 if (!InHomingCone(L, vel, to)) continue;
                 Vector3 f = vel; f.y = 0f; Vector3 t = to; t.y = 0f;
