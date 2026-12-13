@@ -1040,6 +1040,15 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 7커밋 체리픽(b430185, 22a918e, bb91876, 87c5c4b, 9a3e60b, 2b605ce, 5811b8a) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=240). SHA를 265e12c로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 콤보·엘리트특성·보스 패턴 9커밋 검증 — 보류 (팁 57bdc57, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 3회 모두 SHOCKWAVE FAIL 재현 (addon found=248). 신규 나머지 테스트는 PASS.
+  `[MORION-SELFTEST] BOSS_SHOCKWAVE grow=True band=True gaps=True due=True hurt=False(100->95) once=True jumped=False safe=True gone=True FAIL`
+  `[MORION-SELFTEST] COMBO_POWER rules=True harder=True(106.0/106.0) label=True plain=True(100.0) PASS`
+  `[MORION-SELFTEST] ELITE_AFFIX roll=True traits=True stone=True vamp=True swift=True on=slime PASS`
+  `[MORION-SELFTEST] BOSS_ROCKFALL order=True drop=True inside=True due=True spots=True falling=True hurt=True missed=True faceted=True volley=4/4 PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 충격파 링이 서 있는 주인공에게 닿지 않아 hurt=False가 3회 연속 재현된다. 나머지 테스트는 전부 PASS이나 순서상 9커밋 전부 체리픽하지 않았고 SHA는 `265e12c` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
