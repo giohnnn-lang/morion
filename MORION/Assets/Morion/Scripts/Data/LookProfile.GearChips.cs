@@ -25,6 +25,9 @@ namespace Morion.Data
         [Tooltip("The dawn light lingering on her blade after her ultimate (UI_GLOWCHIP).")]
         public string GearChipGlowGlyph = "빛";
         public Color GearChipGlowColor = new Color(1f, 0.86f, 0.5f, 1f);
+        [Tooltip("The iron longsword's heat as its landed swings stack up (UI_HEATCHIP).")]
+        public string GearChipHeatGlyph = "열";
+        public Color GearChipHeatColor = new Color(1f, 0.48f, 0.2f, 1f);
         [Tooltip("A chip pops this much bigger as it appears.")]
         public float GearChipPop = 1.25f;
     }
