@@ -73,6 +73,7 @@ namespace Morion.Combat
         partial void BreakHit(ref float raw, ref bool crit);
         partial void ComboPower(ref float raw);
         partial void KnockTaken(ref float knockback);
+        partial void AirJuggle(ref float raw);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -82,6 +83,7 @@ namespace Morion.Combat
             FrozenHit(ref raw, ref crit);        // Combatant.Freeze: a frozen creature's ice shatters
             ComboPower(ref raw);                 // Combatant.ComboPower: a long hit chain of hers lands harder
             BreakHit(ref raw, ref crit);         // Combatant.Break: the boss's break gauge fills, or groggy it takes more
+            AirJuggle(ref raw);                  // Combatant.AirJuggle: a launched creature hit in the air takes more and is lifted
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
