@@ -87,7 +87,7 @@ namespace Morion.Combat
             transform.localScale = new Vector3(size, 1f, size) * (0.97f + 0.03f * pulse);
             float bright = M.EliteBrightness * pulse;
             BrightShown = bright;
-            for (int i = 0; i < _col.Length; i++) _col[i] = _base[i] * M.EliteColor * bright;
+            for (int i = 0; i < _col.Length; i++) _col[i] = _base[i] * _ai.AuraColor * bright;   // tinted by its trait (MonsterAI.EliteAffix)
             _mesh.colors = _col;
 
             _mote -= Time.deltaTime;
@@ -99,7 +99,7 @@ namespace Morion.Combat
                 {
                     float a = Random.value * Mathf.PI * 2f;
                     var p = _ai.transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * size * 0.6f + Vector3.up * Random.Range(0.2f, 0.9f);
-                    hf.Burst(p, 1, M.EliteColor);
+                    hf.Burst(p, 1, _ai.AuraColor);
                     Motes++;
                 }
             }

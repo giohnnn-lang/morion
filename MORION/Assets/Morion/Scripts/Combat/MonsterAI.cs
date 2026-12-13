@@ -254,7 +254,8 @@ namespace Morion.Combat
                         }
                         else if (victim != null)
                         {
-                            victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            float bit = victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            AffixBite(bit);   // MonsterAI.EliteAffix: a vampiric elite drinks a share back
                             BitesLanded++;
                             StartGloat();   // MonsterAI.Gloat: a couple of pleased hops after the bite
                         }
@@ -490,7 +491,7 @@ namespace Morion.Combat
             float dist = toTarget.magnitude;
 
             Vector3 move = Vector3.zero;
-            float speedMul = ((SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f) * EnrageSpeed;
+            float speedMul = ((SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f) * EnrageSpeed * AffixSpeed;
             bool startedCharge = false;
             MaybeCharge(dist, ref startedCharge);   // MonsterAI.Charge: from mid range it may rush her
             if (startedCharge) return;
@@ -504,7 +505,7 @@ namespace Morion.Combat
                 Face(toTarget);
                 if (_attackCd <= 0f)
                 {
-                    _attackCd = Motion.AttackCooldown * EnrageAttackCd;
+                    _attackCd = Motion.AttackCooldown * EnrageAttackCd * AffixAttackCd;
                     _attackStart = Time.time;
                     _attackLanded = false;
                     _whiff = 0f;
