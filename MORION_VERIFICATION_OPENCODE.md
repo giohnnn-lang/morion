@@ -1070,6 +1070,11 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 12커밋 체리픽(b41b58c, 68ec96b, 6f51208, 2875427, c2e54f6, 664c672, c55d1e3, b1914ef, 7f8973f, b0f340e, ff6059a, 932823e) 완료, 재검증 OVERALL PASS(found=250). SHA를 3043764로 갱신 — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 콤보 연계 14커밋 검증 — 빌드 실패로 보류 (팁 0baaec7, 판정 선푸시)
+- 빌드 실패. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Combat\CritCut.cs(96,23): error CS0234: The type or namespace name 'main' does not exist in the namespace 'Morion.Camera' (are you missing an assembly reference?)`
+- 판정: 보류. 14커밋 전부 체리픽하지 않았고 SHA는 `3043764` 유지. Camera.main 참조를 UnityEngine.Camera로 한정한 fix 커밋을 달라(9a6fb04와 동일 패턴).
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
