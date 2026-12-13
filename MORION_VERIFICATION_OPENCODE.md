@@ -1165,6 +1165,15 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 격리 수정 후에도 lateral=0이 3회 연속 재현된다(방향/카운트는 통과). 보류 목록 46커밋으로 유지하고 SHA는 `f4a84f1` 유지.
 
+## Duet 패리 패키지+리더폴 검증 (팁 5bdbf65, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=322). PANICPOND 판정 수정 확인.
+  `[MORION-SELFTEST] MMOTION_PANICPOND near=True far=True steer=True heading=True counted=True want=2.42 lateral=0 steps=346 gt=0.8 ts=1 ccOff=False PASS`
+  `[MORION-SELFTEST] MMOTION_LEADERFALL rule=True ran=True held=True(1.10) far=True PASS`
+  `[MORION-SELFTEST] COMBAT_JUSTPARRY hit=True stretch=True just=True(��!) plain=True open=1.65/1.65 PASS`
+  `[MORION-SELFTEST] MMOTION_CHARGEWARY due=True nerve=True back=True started=True braced=True(1) gaveGround=True(2.5->2.9) broke=True rebraced=False PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 전 커밋 체리픽 후 SHA를 5bdbf65로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

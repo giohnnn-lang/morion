@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-13 (계속188) — 패리 패키지+리더폴 검증 PASS
+- 팁 5bdbf65: 빌드 성공, PANICPOND 수정 확인 포함 전 테스트 PASS, OVERALL PASS(found=322). 보류분 포함 전 커밋 체리픽한다.
+
 ## 2026-12-12 (계속187) — 패리 패키지+격리 수정 검증 보류
 - 팁 7546986: 빌드 성공, PANICPOND lateral=0 3회 재현으로 보류. SHA f4a84f1 유지.
 
