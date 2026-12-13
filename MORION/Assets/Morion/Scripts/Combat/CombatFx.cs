@@ -78,9 +78,16 @@ namespace Morion.Combat
             float dir = comboStep == 1 ? -1f : 1f;
             float sweep = finisher ? L.SlashFinisherSweep : L.SlashSweep;
             float outer = Mathf.Max(0.3f, finisher ? L.SlashFinisherOuter : L.SlashOuter);
-            float bandW = Mathf.Clamp(L.SlashWidth, 0.05f, outer - 0.05f);
-            var color = (finisher ? L.SlashFinisherColor : L.SlashColor) * Mathf.Max(0f, L.SlashBrightness);
-            var edge = Color.Lerp(color, Color.white * Mathf.Max(0f, L.SlashBrightness), Mathf.Clamp01(L.SlashEdgeWhite)) * 0.9f;
+            float wantW = L.SlashWidth, bright = Mathf.Max(0f, L.SlashBrightness);
+            var baseColor = finisher ? L.SlashFinisherColor : L.SlashColor;
+            float life = Mathf.Max(0.08f, L.SlashLife) * (finisher ? Mathf.Max(1f, L.SlashFinisherLife) : 1f);
+            var weapon = WeaponSlash.WeaponOf(owner);   // WEAPON_SLASHSTYLE: the weapon in her hand shapes the arc
+            WeaponSlash.Shape(L, weapon, finisher, ref sweep, ref outer, ref wantW, ref baseColor, ref bright, ref life, out int glints, out var glintColor);
+            outer = Mathf.Max(0.3f, outer);
+            float bandW = Mathf.Clamp(wantW, 0.05f, outer - 0.05f);
+            var color = baseColor * bright;
+            var edge = Color.Lerp(color, Color.white * bright, Mathf.Clamp01(L.SlashEdgeWhite)) * 0.9f;
+            WeaponSlash.Note(weapon, sweep, outer, bandW, bright, life, baseColor, glints);
 
             const int N = 32;
             var v = new Vector3[(N + 1) * 3];
@@ -113,13 +120,13 @@ namespace Morion.Combat
             go.transform.position = owner.position + Vector3.up * 0.75f;
             go.transform.rotation = owner.rotation * Quaternion.Euler(finisher ? 0f : 8f, 0f, -14f * dir);
             var fx = go.AddComponent<CombatFx>();
-            float life = Mathf.Max(0.08f, L.SlashLife) * (finisher ? Mathf.Max(1f, L.SlashFinisherLife) : 1f);
             fx.Build(v, new Color[v.Length], tris, life);
             fx._unit = unit; fx._along = along;
             fx._reveal = Mathf.Clamp(L.SlashReveal, 0.01f, life * 0.8f);
             fx._tailStart = Mathf.Clamp01(L.SlashTailStart); fx._tailSoft = Mathf.Clamp(L.SlashTailSoft, 0.05f, 1f);
             fx._grow0 = 0.94f; fx._grow1 = 1.06f; fx._spin = 0f;   // the sweep itself carries the motion now
             fx.Sweep(0f);
+            WeaponSlash.Sparkle(go.transform, outer, sweep, dir, glints, glintColor);
             return fx;
         }
 
