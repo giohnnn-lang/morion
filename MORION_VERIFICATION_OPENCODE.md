@@ -1113,6 +1113,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 장비 반짝임 종료(ends)와 얼음 패치 소멸(gone)이 2회 연속 실패한다. 15커밋 전부 체리픽하지 않았고 SHA는 `f4a84f1` 유지.
 
+## Duet 얼음·비 연계 7커밋+수정 검증 — 보류 (팁 f07fe50, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 3회 모두 RAINDOUSE FAIL 재현 (addon found=289). EQUIPGLINT/ICEPATCH 수정은 통과 확인.
+  `[MORION-SELFTEST] COMBAT_RAINDOUSE dry=True full=True hiss=True doused=True ticks=-1/3 hisses=0 out=False FAIL`
+  `[MORION-SELFTEST] GEAR_EQUIPGLINT point=True steps=True ends=True ran=True tip=True PASS`
+  `[MORION-SELFTEST] COMBAT_ICEPATCH due=True fade=True look made=True drawn=True sized=True mid=True gone=True live Shroom on=1 slow=0.60 chill=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 빗물 진압 틱이 -1/3으로 음수가 돼 out=False가 3회 연속 재현된다. 22커밋 전부 체리픽하지 않았고 SHA는 `f4a84f1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
