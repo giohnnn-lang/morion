@@ -74,6 +74,8 @@ namespace Morion.Player
             _chWasHeld = held;
         }
 
+        partial void ChargeImpactFx(Vector3 ground);
+
         Vector3 BladeTip()
         {
             if (WeaponSocket != null) return WeaponSocket.position + transform.forward * 0.5f + Vector3.up * 0.2f;
@@ -109,6 +111,7 @@ namespace Morion.Player
                 CombatFx.Slash(transform, 2);
                 Vector3 ground = at; ground.y = transform.position.y;
                 if (P.ChargeSlashRing > 0f) CombatFx.Ring(ground, P.ChargeColor, P.ChargeSlashRing);
+                ChargeImpactFx(ground);   // PlayerController.ChargeImpact: crescent wave and cracked ground
                 var hf = HitFeedback.Instance;
                 if (hf != null)
                 {
