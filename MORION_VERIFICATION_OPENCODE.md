@@ -1056,6 +1056,20 @@
 - 판정: 보류 유지. HP는 100->95로 줄었는데 Hit 플래그가 서지 않았고(hurt=False), 공중 통과도 jumped=False로 4회 연속 재현된다 — Shockwave의 Hit/Jumped 판정 경로 수정이 먼저다.
 - 사용자 결정(12:28): **계속 진행해** — 검증 없이 쌓지 말고, SHOCKWAVE fix를 우선해 계속 올리고 PC 결과는 기다리지 않아도 된다. PC는 팁이 올라올 때마다 재검증해 SHA를 갱신한다. SHA는 `265e12c` 유지 중.
 
+## Duet 콤보 패키지+충격파 수정 검증 (팁 3043764, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 플레이키를 거쳐 OVERALL PASS (addon found=250).
+  `[MORION-SELFTEST] BOSS_SHOCKWAVE grow=True band=True gaps=True due=True hurt=True(100->95) once=True jumped=True safe=True gone=True PASS`
+  `[MORION-SELFTEST] ELITE_AFFIXFX rate=True gates=True drain=True off=True chips=True streaks=True calm=True motes=True on=slime PASS`
+  `[MORION-SELFTEST] UI_HURTDIR angle=True fade=True pop=True side=True shows=True points=True(-90/-90deg) refresh=True adds=True off=True gone=True PASS`
+  `[MORION-SELFTEST] COMBO_POWER rules=True harder=True(106.0/106.0) label=True plain=True(100.0) PASS`
+  `[MORION-SELFTEST] ELITE_AFFIX roll=True traits=True stone=True vamp=True swift=True on=slime PASS`
+  `[MORION-SELFTEST] UI_ELITEBAR tagged=True('���� ��ö Ǯ�� ����') plain=True on=slime PASS`
+  `[MORION-SELFTEST] BOSS_ROCKFALL order=True drop=True inside=True due=True spots=True falling=True hurt=True missed=True faceted=True volley=4/4 PASS`
+  `[MORION-SELFTEST] LOOK_SCORCH rule=True laid=True sized=True tinted=True noGround=True capped=True drawn=True apart=True PASS`
+  `[MORION-SELFTEST] WEAPON_ECHO rules=True hurt=True(45.0/45.0) spared=True counted=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 12커밋 체리픽 후 SHA를 3043764로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
