@@ -1201,6 +1201,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 별 지팡이 마나 환원(gave)과 무소음(quiet)이 통틀어 4회 연속 실패한다. 보류 목록 46커밋으로 유지하고 SHA는 `5bdbf65` 유지.
 
+## Duet 스타게이즈 검증 — 보류 (팁 d808f44, STARSTAFF fix PASS)
+- 빌드 성공(errors=0). 자기테스트 2회: STARSTAFF fix PASS 확인, STARGAZE rule=False 재현.
+  `[MORION-SELFTEST] GEAR_STARSTAFF who=True rule=True up=True landed=True gave=True sword=True quiet=True PASS`
+  `[MORION-SELFTEST] MMOTION_STARGAZE rule=False hook=True far=True started=True up=True(20.0) dip=True(-8.0) over=True FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 별 지팡이 환원·무소음 수정은 통과했으나 STARGAZE rule 게이트가 2회 연속 실패한다. 보류 목록 48커밋(46+fix+d808f44)으로 유지하고 SHA는 `5bdbf65` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
