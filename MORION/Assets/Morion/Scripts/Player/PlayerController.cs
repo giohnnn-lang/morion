@@ -601,6 +601,7 @@ namespace Morion.Player
             try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
             finally { Combatant.FinisherBlow = false; }
             if (swing == 2) FinisherEcho(transform.position + transform.forward * reach, raw, crit);   // PlayerController.Echo: some weapons strike again
+            if (swing == 2) MoonCrescent(transform.position + transform.forward * reach, radius, raw, crit);   // PlayerController.MoonCrescent: a moon blade's finisher sends a crescent at night
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
             GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
             Wading.StrikeSplash(transform.position + transform.forward * reach, swing, transform.position.y);
@@ -632,6 +633,7 @@ namespace Morion.Player
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
         partial void FoxStride(ref Vector3 velocity);   // PlayerController.FoxCharm
         partial void FoxCharmDodge();                    // PlayerController.FoxCharm
+        partial void MoonCrescent(Vector3 strikeAt, float strikeRadius, float raw, bool crit);   // PlayerController.MoonCrescent
         partial void StepLeafCirclet(float dt, bool moving, Morion.Core.StatBlock stats);   // PlayerController.LeafCirclet
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
