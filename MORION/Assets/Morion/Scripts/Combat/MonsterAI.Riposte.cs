@@ -25,11 +25,13 @@ namespace Morion.Combat
             _riposteUntil = Time.time + open;
             _riposteUsed = false;
             Ripostes++;
+            ShowRiposteStars(M);   // MonsterAI.RiposteStars
         }
 
         void RiposteTaken() { _riposteUsed = true; RipostesTaken++; }
 
         internal void RiposteOpenForTest(float seconds) { _riposteUntil = Time.time + seconds; _riposteUsed = false; }
+        internal void OpenRiposteForTest() { if (Motion != null) OpenRiposte(Motion); }
         internal void RiposteClearForTest() { _riposteUntil = -99f; _riposteUsed = false; }
     }
 }
