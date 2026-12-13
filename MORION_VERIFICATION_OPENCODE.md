@@ -1121,6 +1121,18 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 빗물 진압 틱이 -1/3으로 음수가 돼 out=False가 3회 연속 재현된다. 22커밋 전부 체리픽하지 않았고 SHA는 `f4a84f1` 유지.
 
+## Duet 차지 패키지 검증 — 보류 유지 (팁 67d66a2, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 2회 모두 RAINDOUSE FAIL 재현 (addon found=295). 신규 차지 테스트는 전부 PASS.
+  `[MORION-SELFTEST] COMBAT_RAINDOUSE dry=True full=True hiss=True doused=True ticks=-1/3 hisses=0 out=False FAIL`
+  `[MORION-SELFTEST] UI_CHARGEGAUGE lit=True breath=True live[part=True allLit=True popped=True hidden=True] PASS`
+  `[MORION-SELFTEST] COMBAT_CHARGEIMPACT rule=True live[released=True wave=True crack=True(made 1)] PASS`
+  `[MORION-SELFTEST] COMBAT_CHARGELAUNCH rule=True live[plainStays=True up=True down=True] PASS`
+  `[MORION-SELFTEST] COMBAT_CHARGEPERFECT rule=True live[perfect=True sureCrit=True late=True] PASS`
+  `[MORION-SELFTEST] HMOTION_CHARGEPOSE weight=True live[coiled=True trembled=True back=True] PASS`
+  `[MORION-SELFTEST] MMOTION_CHARGEWARY due=True nerve=True back=True started=True braced=True(1) gaveGround=True(2.5->2.9) broke=True rebraced=False PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류 유지. 빗물 진압 틱이 -1/3으로 음수가 돼 out=False가 통틀어 5회 연속 재현된다 — Burning.Wet의 틱 감소/종료 판정 수정이 먼저다. 보류 목록 29커밋으로 유지하고 SHA는 `f4a84f1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

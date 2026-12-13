@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-12 (계속183) — 차지 패키지 검증 보류 유지
+- 팁 67d66a2: 빌드 성공, 차지 테스트 전부 PASS이나 RAINDOUSE ticks=-1/3 통틀어 5회 재현으로 보류 유지. SHA f4a84f1 유지.
+
 ## 2026-12-12 (계속182) — 얼음·비 연계 7커밋 검증 보류
 - 팁 f07fe50: 빌드 성공, RAINDOUSE out=False(ticks=-1/3) 3회 재현으로 보류. SHA f4a84f1 유지.
 
