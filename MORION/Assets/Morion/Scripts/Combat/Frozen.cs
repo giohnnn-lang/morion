@@ -131,7 +131,12 @@ namespace Morion.Combat
                 Thaws++;
                 ReadyAt = Time.time + Mathf.Max(0f, _d.FreezeCooldown);
             }
-            if (_thawStart >= 0f && Time.time - _thawStart >= Mathf.Max(0f, _d.FreezeThawSeconds)) End();
+            if (_thawStart >= 0f && Time.time - _thawStart >= Mathf.Max(0f, _d.FreezeThawSeconds))
+            {
+                End();
+                var mb = GetComponent<MonsterBounce>();
+                if (mb != null) mb.StartThawShake();   // MMOTION_THAWSHAKE: it shakes the last of the ice off
+            }
         }
 
         void LateUpdate()
