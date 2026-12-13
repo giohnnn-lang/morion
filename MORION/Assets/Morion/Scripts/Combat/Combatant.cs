@@ -72,6 +72,7 @@ namespace Morion.Combat
         partial void ShieldTook(float absorbed, bool broke);
         partial void BreakHit(ref float raw, ref bool crit);
         partial void ComboPower(ref float raw);
+        partial void KnockTaken(ref float knockback);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -93,6 +94,7 @@ namespace Morion.Combat
             }
             HP -= dmg;
             LastDamage = dmg;   // Combatant.Burn: a fireball's burn ticks a share of the hit that lit it
+            KnockTaken(ref knockback);   // Combatant.Affix: an ironhide elite barely moves
             if (_cc != null && knockback > 0f)
             {
                 Vector3 dir = fromDirection; dir.y = 0f;
