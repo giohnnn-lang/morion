@@ -314,6 +314,7 @@ namespace Morion.Combat
         }
 
         partial void OnFell();
+        partial void OverkillDeath(bool boss, ref float travel, ref float hop, ref float spin);   // MonsterAI.Overkill
         partial void SlamDropOnDeath();
         partial void NewWanderLeg();                               // MonsterAI.WanderPace
         partial void DrinkLeg();                                   // MonsterAI.Drink
@@ -335,6 +336,8 @@ namespace Morion.Combat
             Vector3 dir = _body != null ? _body.LastHitDirection : Vector3.zero;
             bool boss = Data != null && Data.XPReward >= 100;
             float travel = boss || dir.sqrMagnitude < 0.01f ? 0f : Mathf.Max(0f, L.DeathLaunch);
+            float hop = L.DeathHop, spin = L.DeathSpin;
+            OverkillDeath(boss, ref travel, ref hop, ref spin);   // MonsterAI.Overkill: a blow far past zero blasts it off
             if (travel > 0f && Physics.SphereCast(start + Vector3.up * 0.4f, 0.25f, dir, out var wall, travel + 0.3f, ~0, QueryTriggerInteraction.Ignore)
                 && !wall.collider.transform.IsChildOf(transform))
                 travel = Mathf.Max(0f, wall.distance - 0.3f);
@@ -344,9 +347,9 @@ namespace Morion.Combat
             for (float t = 0f; t < pop; t += Time.deltaTime)
             {
                 float k = t / pop;
-                transform.position = Vector3.Lerp(start, land, EaseOut(k) * 0.6f) + Vector3.up * Mathf.Sin(k * Mathf.PI * 0.5f) * L.DeathHop;
+                transform.position = Vector3.Lerp(start, land, EaseOut(k) * 0.6f) + Vector3.up * Mathf.Sin(k * Mathf.PI * 0.5f) * hop;
                 transform.localScale = Vector3.Scale(_baseScale, new Vector3(1f + 0.15f * k, 1f + 0.2f * k, 1f + 0.15f * k));
-                transform.rotation = rot0 * Quaternion.Euler(0f, L.DeathSpin * EaseOut(k), -L.DeathTilt * k);
+                transform.rotation = rot0 * Quaternion.Euler(0f, spin * EaseOut(k), -L.DeathTilt * k);
                 yield return null;
             }
             Vector3 top = transform.position;
@@ -357,7 +360,7 @@ namespace Morion.Combat
                 transform.position = new Vector3(flat.x, Mathf.Lerp(top.y, land.y, k * k), flat.z);
                 float w = Mathf.Lerp(1.15f, 1.5f, k), h = Mathf.Lerp(1.2f, L.DeathFlatten, EaseOut(k));
                 transform.localScale = Vector3.Scale(_baseScale, new Vector3(w, h, w)) * (1f - 0.5f * k);
-                transform.rotation = rot0 * Quaternion.Euler(0f, L.DeathSpin + L.DeathSquashSpin * k, -L.DeathTilt * (1f - k));
+                transform.rotation = rot0 * Quaternion.Euler(0f, spin + L.DeathSquashSpin * k, -L.DeathTilt * (1f - k));
                 yield return null;
             }
             transform.position = land;
