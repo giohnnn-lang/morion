@@ -234,6 +234,7 @@ namespace Morion.Player
             StepAfterglow(dt);        // after her ultimate the blade sheds golden dawn motes (EquipLook.Afterglow.cs)
             StepTemper(dt);           // an iron blade heated by her blows glows and sheds embers, then steams as it cools (EquipLook.IronTemper.cs)
             StepQuench(dt);           // a hot iron blade in the rain hisses steam (EquipLook.RainQuench.cs)
+            StepLuckGleam(dt);        // the wooden sword's lucky swing is ripe: gold twinkles on the blade (EquipLook.LuckGleam.cs)
 
             for (int i = _motes.Count - 1; i >= 0; i--)
             {
@@ -260,6 +261,7 @@ namespace Morion.Player
         partial void StepAfterglow(float dt);   // EquipLook.Afterglow
         partial void StepTemper(float dt);      // EquipLook.IronTemper
         partial void StepQuench(float dt);      // EquipLook.RainQuench
+        partial void StepLuckGleam(float dt);   // EquipLook.LuckGleam
         partial void NoteSets(GameState st, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)
