@@ -58,6 +58,8 @@ namespace Morion.Combat
             ResetPose();
         }
 
+        partial void PanicToPond(ref Vector3 dir, float t);
+
         // Called each frame after StepFlee; true while it runs about in a panic.
         bool StepBurnPanic()
         {
@@ -78,6 +80,7 @@ namespace Morion.Combat
 
             Vector3 away = FleeDir(transform.position, _target.position, transform.forward);
             Vector3 dir = PanicDir(away, t, M.PanicZigDeg, M.PanicZigHz);
+            PanicToPond(ref dir, t);   // MonsterAI.PanicPond: a pond close by pulls the run toward the water
             float speedMul = (SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f;
             float speed = Data.MoveSpeed * Mathf.Max(0f, M.PanicSpeedMul) * speedMul;
             Face(dir);
