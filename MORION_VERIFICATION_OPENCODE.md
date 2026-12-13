@@ -1106,6 +1106,13 @@
   `Assets\Morion\Scripts\Combat\MonsterAI.Overkill.Tests.cs(13,10): error CS0246: The type or namespace name 'AddonSelfTestAttribute' could not be found (are you missing a using directive or an assembly reference?)`
 - 판정: 보류. 10커밋 전부 체리픽하지 않았고 SHA는 `f4a84f1` 유지. 세 테스트 파일에 using 지시(또는 어트리뷰트 한정명)를 넣은 fix 커밋을 달라.
 
+## Duet 천둥 패키지+얼음 5종 검증 — 보류 (팁 e9f508a, 판정 선푸시)
+- 빌드 성공(errors=0, CS0246 수정 확인). 자기테스트 2회 모두 EQUIPGLINT/ICEPATCH FAIL 재현 (addon found=283). 나머지 신규 테스트 PASS.
+  `[MORION-SELFTEST] GEAR_EQUIPGLINT point=True steps=True ends=False ran=True tip=True FAIL`
+  `[MORION-SELFTEST] COMBAT_ICEPATCH due=True fade=True look made=True drawn=True sized=True mid=True gone=False live Shroom on=1 slow=0.60 chill=True FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 장비 반짝임 종료(ends)와 얼음 패치 소멸(gone)이 2회 연속 실패한다. 15커밋 전부 체리픽하지 않았고 SHA는 `f4a84f1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 

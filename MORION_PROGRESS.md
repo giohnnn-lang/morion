@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-12 (계속181) — 천둥 패키지+얼음 5종 검증 보류
+- 팁 e9f508a: 빌드 성공(CS0246 수정 확인), EQUIPGLINT ends=False·ICEPATCH gone=False 2회 재현으로 보류. SHA f4a84f1 유지.
+
 ## 2026-12-12 (계속180) — 천둥·오버킬 10커밋 빌드 실패로 보류
 - 팁 d7e9a5d: CS0246 AddonSelfTestAttribute 없음(FireArrow/XpGain/Overkill 테스트 3파일). 전부 보류, SHA f4a84f1 유지.
 
