@@ -256,6 +256,7 @@ namespace Morion.Player
                 velocity = _moveVel;
                 if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed * _lungeBoost, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);   // PlayerController.RunStrike: longer out of a sprint
             }
+            if (_dodgeTimer <= 0f) FoxStride(ref velocity);   // PlayerController.FoxCharm: a fox-charm burst after a dodge
             ExtraVelocity(ref velocity);   // PlayerController.ParrySkid: a caught bite slides her back
             if (_dodgeTimer > 0f) _moveVel = velocity;
             _lungeTimer -= Time.deltaTime;
@@ -370,6 +371,7 @@ namespace Morion.Player
             _dodgeLen = Mathf.Max(0.05f, MP.DodgeSeconds);
             _dodgeTimer = _dodgeLen; _dodgeDir = dir.normalized;
             Dodges++;
+            FoxCharmDodge();   // PlayerController.FoxCharm
             _dodgeCooldown = _dodgeLen + Mathf.Max(0f, MP.DodgeCooldown);
             _animator?.SetTrigger("Dodge");
             if (_body != null) _body.Evade(MP.DodgeEvadeSeconds);
@@ -627,6 +629,8 @@ namespace Morion.Player
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
+        partial void FoxStride(ref Vector3 velocity);   // PlayerController.FoxCharm
+        partial void FoxCharmDodge();                    // PlayerController.FoxCharm
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
