@@ -20,6 +20,7 @@ namespace Morion.Combat
         float _head, _age, _fade, _spin;
         public float Fade => _fade;
         public int StarCount => _stars.Count;
+        public MonsterAI Over => _ai;   // MonsterAI.RiposteStars: so a second open doesn't stack a second ring
 
         static Mesh StarMesh(out Color[] baseCols)
         {
@@ -89,7 +90,7 @@ namespace Morion.Combat
             float dt = Time.unscaledDeltaTime;
             _age += dt;
             var body = _ai.GetComponent<Combatant>();
-            bool dizzy = (_ai.ChargeNow == MonsterAI.ChargePhase.Dizzy || _ai.KnockLying || _ai.BreakGroggy) && (body == null || !body.IsDead);   // KnockLying: MonsterAI.Knockdown
+            bool dizzy = (_ai.ChargeNow == MonsterAI.ChargePhase.Dizzy || _ai.KnockLying || _ai.BreakGroggy || _ai.RiposteStarsHold) && (body == null || !body.IsDead);   // KnockLying: MonsterAI.Knockdown
             _fade = dizzy ? Mathf.Min(1f, _fade + dt / 0.12f) : Mathf.Max(0f, _fade - dt / 0.15f);
             if (!dizzy && _fade <= 0f) { Destroy(gameObject); return; }
             _spin += _ai.Motion.DizzyStarSpin * dt;
