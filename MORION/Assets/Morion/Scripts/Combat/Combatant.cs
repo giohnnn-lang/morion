@@ -70,6 +70,7 @@ namespace Morion.Combat
         partial void JustDodgeBonus(ref float raw, ref bool crit);
         partial void FrozenHit(ref float raw, ref bool crit);
         partial void ShieldTook(float absorbed, bool broke);
+        partial void BreakHit(ref float raw, ref bool crit);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -77,6 +78,7 @@ namespace Morion.Combat
             ModifyIncoming(ref raw, ref crit);   // Combatant.Counter: a hit on a dizzy monster lands harder
             JustDodgeBonus(ref raw, ref crit);   // Combatant.JustDodge: her counter after a perfect dodge
             FrozenHit(ref raw, ref crit);        // Combatant.Freeze: a frozen creature's ice shatters
+            BreakHit(ref raw, ref crit);         // Combatant.Break: the boss's break gauge fills, or groggy it takes more
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
