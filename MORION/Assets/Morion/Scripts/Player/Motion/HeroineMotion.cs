@@ -72,6 +72,7 @@ namespace Morion.Player
         partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
         partial void StepTwirl(float dt);          // after the sigh: she spins her sword once in hand
         partial void StepVictory(float dt);        // after the twirl: proud stance when the boss falls
+        partial void StepLevelUpPose(float dt);    // after the victory: gather in, then open up into the level-up light
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
@@ -147,6 +148,7 @@ namespace Morion.Player
             if (dmg <= 0f || c.IsDead) return;
             if (Twirling) EndTwirl(true);   // a hit cuts a sword twirl short
             CutVictory();                    // a hit breaks the victory stance
+            CutLevelUp();                    // and the level-up pose
             HurtReact(dmg, crit);
             HurtBreath(dmg, crit);
             HurtBlink(dmg, crit);
@@ -214,6 +216,7 @@ namespace Morion.Player
                 StepSigh(dt);
                 StepTwirl(dt);
                 StepVictory(dt);
+                StepLevelUpPose(dt);
                 StepStretch(dt);
                 StepCatch(dt);
                 StepWade(dt);
