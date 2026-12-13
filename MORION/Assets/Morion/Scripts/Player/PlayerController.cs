@@ -593,6 +593,7 @@ namespace Morion.Player
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
             WeaponReach(ref reach, ref radius);   // PlayerController.WeaponReach: the hit follows the weapon's arc
             RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
+            MoonlightRaw(ref raw);   // PlayerController.Moonlight: a moon blade bites harder at night
             Combatant.FinisherBlow = swing == 2;   // Combatant.Execute: the finisher can finish off a nearly beaten creature
             try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
             finally { Combatant.FinisherBlow = false; }
@@ -622,6 +623,7 @@ namespace Morion.Player
 
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
         partial void EmberHit(Combatant c, float dealt);   // PlayerController.EmberEdge
+        partial void MoonlightRaw(ref float raw);   // PlayerController.Moonlight
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
