@@ -227,6 +227,7 @@ namespace Morion.Player
 
             StepEnhanceGlow(dt, L);   // enhanced weapons: tier-coloured motes and a blade gleam (EquipLook.Enhance.cs)
             StepGlint(dt, L);         // a new weapon's shine runs up the blade (EquipLook.Glint.cs)
+            StepFrostEdge(dt);        // frost shed along the blade after an ice nova (EquipLook.FrostEdge.cs)
 
             for (int i = _motes.Count - 1; i >= 0; i--)
             {
@@ -246,6 +247,7 @@ namespace Morion.Player
         partial void StepEnhanceGlow(float dt, LookProfile L);
         partial void StartGlint(ItemSlot slot, ItemData d, LookProfile L);   // EquipLook.Glint: a new blade's hilt-to-tip shine
         partial void StepGlint(float dt, LookProfile L);
+        partial void StepFrostEdge(float dt);   // EquipLook.FrostEdge
         partial void NoteSets(GameState st, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)

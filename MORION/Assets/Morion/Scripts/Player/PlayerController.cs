@@ -617,6 +617,8 @@ namespace Morion.Player
             GetComponent<GameLoop>()?.Log("스킬: 별빛 회오리!");
         }
 
+        partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
+
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
         {
             foreach (var hit in Physics.OverlapSphere(center, radius))
@@ -625,6 +627,7 @@ namespace Morion.Player
                 if (c == null || c.IsPlayer || c.IsDead) continue;
                 if (c.TryEvade()) continue;   // a creature hopping aside (MonsterAI.Sidestep) slips the blade
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knockback, prefix.StartsWith("CRIT"));
+                BladeHit(c, dealt);   // PlayerController.FrostEdge: a frosted blade chills
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
         }
