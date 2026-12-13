@@ -15,6 +15,7 @@ namespace Morion.Combat
         public static event System.Action<MonsterAI> AnyRiposteOpened;
         // How much of the open window is left, 1 just after the parry to 0 when it shuts (0 once used).
         public float RiposteLeft01 => ParryExposed ? RiposteLeftShare(_riposteUntil, Time.time, _riposteLen) : 0f;
+        public float RiposteWindowLen => _riposteLen;   // read-out: how long the last opening was
         public static float RiposteLeftShare(float until, float now, float len) => Mathf.Clamp01((until - now) / Mathf.Max(0.01f, len));
         public bool ParryExposed => Time.time < _riposteUntil && !_riposteUsed;
         public int Ripostes { get; private set; }

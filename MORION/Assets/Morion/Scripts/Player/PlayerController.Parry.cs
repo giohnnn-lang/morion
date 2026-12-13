@@ -34,6 +34,7 @@ namespace Morion.Player
         void OpenParry(HeroineMotionProfile P)
         {
             _parryUntil = Time.time + Mathf.Max(0.02f, P.ParryWindow);
+            _parryOpenedAt = Time.time;   // PlayerController.JustParry: a catch right at the raise is a just parry
             _parryCd = Mathf.Max(0f, P.ParryCooldown);
             ParryPresses++;
             try
@@ -53,6 +54,7 @@ namespace Morion.Player
             int chain = ParryChainStep(P);   // PlayerController.ParryChain
             float k = ParryChainScale(chain, P.ParryChainGrow, P.ParryChainMax);
             ParryGain(P, chain);   // PlayerController.ParryGain: the ultimate gauge fills a little
+            bool just = JustParryNote(P);   // PlayerController.JustParry: caught right at the raise
             _parryUntil = -99f;
             _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
             try
@@ -66,7 +68,8 @@ namespace Morion.Player
                     if (P.ParryShake > 0f) hf.ShakeCamera(P.ParryShake);
                 }
                 if (P.ParryRing > 0f) CombatFx.Ring(transform.position, P.ParryColor, P.ParryRing * k);
-                string word = LastParryWord = ParryChainText(P.ParryText, chain, P.ParryChainFrom, P.ParryChainFormat);
+                if (just) JustParryFx(P, mid);
+                string word = LastParryWord = ParryChainText(just && !string.IsNullOrEmpty(P.JustParryText) ? P.JustParryText : P.ParryText, chain, P.ParryChainFrom, P.ParryChainFormat);
                 if (!string.IsNullOrEmpty(word)) DamageNumber.Show(mid + Vector3.up * 0.5f, word, DamageNumber.NumberKind.Guard);
                 Vector3 to = biter - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);   // she turns square to what she caught
@@ -76,6 +79,6 @@ namespace Morion.Player
         }
 
         internal void ParryPressForTest() => StepParry(0f, true);
-        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; _parryBufUntil = -99f; ParrySkidStopForTest(); }
+        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryOpenedAt = -99f; _parryCd = 0f; _parryBufUntil = -99f; ParrySkidStopForTest(); }
     }
 }
