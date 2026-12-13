@@ -598,6 +598,7 @@ namespace Morion.Player
             RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
             MoonlightRaw(ref raw);   // PlayerController.Moonlight: a moon blade bites harder at night
             AfterglowRaw(ref raw);   // PlayerController.Afterglow: after her ultimate the dawn light on her blade bites harder
+            TemperRaw(ref raw);      // PlayerController.IronTemper: an iron blade heated by blow after blow bites harder
             Combatant.FinisherBlow = swing == 2;   // Combatant.Execute: the finisher can finish off a nearly beaten creature
             try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
             finally { Combatant.FinisherBlow = false; }
@@ -630,6 +631,8 @@ namespace Morion.Player
         partial void EmberHit(Combatant c, float dealt);   // PlayerController.EmberEdge
         partial void MoonlightRaw(ref float raw);   // PlayerController.Moonlight
         partial void AfterglowRaw(ref float raw);   // PlayerController.Afterglow
+        partial void TemperRaw(ref float raw);      // PlayerController.IronTemper
+        partial void TemperHit(Combatant c, float dealt);   // PlayerController.IronTemper
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
@@ -650,6 +653,7 @@ namespace Morion.Player
                 BladeHit(c, dealt);   // PlayerController.FrostEdge: a frosted blade chills
                 EmberHit(c, dealt);   // PlayerController.EmberEdge: an ember blade sets it alight
                 BladeLanded(c, dealt);   // PlayerController.ChargeLaunch: the charged slash pops creatures into the air
+                TemperHit(c, dealt);     // PlayerController.IronTemper: a landed swing heats the iron blade
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
         }
