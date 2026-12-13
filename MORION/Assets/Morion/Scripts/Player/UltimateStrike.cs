@@ -276,10 +276,14 @@ namespace Morion.Player
 
         // The blow on each foe the bloom reaches: a lance of light from the sky and a flower on the ground (DawnLance).
         public int Lances { get; private set; }
+        public int Knockdowns { get; private set; }
         void FoeStruck(Combatant c, HitFeelData D)
         {
             try { if (c != null && DawnLance.Spawn(c.transform.position, D.UltColor, D.UltCoreColor) != null) Lances++; }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the ultimate
+            // MMOTION_ULTKNOCKDOWN: one that lived through it is knocked flat (MonsterAI.Knockdown)
+            var ai = c != null && !c.IsDead ? c.GetComponent<MonsterAI>() : null;
+            if (ai != null && ai.TryKnockdown(Center)) Knockdowns++;
         }
         internal void FoeStruckForTest(Combatant c, HitFeelData D) => FoeStruck(c, D);
 
