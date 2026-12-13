@@ -39,6 +39,7 @@ namespace Morion.Player
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats)
         {
             var P = MP;
+            StepChargeGauge(dt);   // PlayerController.ChargeGauge: the fill ring under her feet
             if (ChargeHoldForTest.HasValue) held = ChargeHoldForTest.Value;
             if (!P.ChargeEnabled || _dodgeTimer > 0f) { held = false; if (_chHeld > 0f) { _chHeld = 0f; ChargeLevel = 0f; } _chWasHeld = false; return; }
             if (held)
@@ -75,6 +76,7 @@ namespace Morion.Player
         }
 
         partial void ChargeImpactFx(Vector3 ground);
+        partial void StepChargeGauge(float dt);
 
         Vector3 BladeTip()
         {
