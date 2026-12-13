@@ -1149,6 +1149,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 불붙은 몬스터가 연못 쪽으로 향하지 않아(heading=False, lateral=0) 4회 연속 실패한다. 보류 목록 36커밋으로 유지하고 SHA는 `f4a84f1` 유지.
 
+## Duet 패리 패키지 검증 — 보류 (팁 21409d2, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 5회 모두 PANICPOND FAIL (lateral=0, 4회) (addon found=318). 신규 패리 테스트는 PASS.
+  `[MORION-SELFTEST] MMOTION_PANICPOND near=True far=True steer=True heading=True counted=True lateral=0 steps=675 FAIL`
+  `[MORION-SELFTEST] COMBAT_JUSTPARRY hit=True stretch=True just=True(��!) plain=True open=1.65/1.65 PASS`
+  `[MORION-SELFTEST] COMBAT_RAINDOUSE dry=True full=True hiss=True doused=True ticks=3/3 hisses=3 out=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. 연못으로 도망치는 몬스터의 횡방향 이동량(lateral)이 0으로 재현된다(1회만 3.93으로 통과). 방향 판정/측정 정의를 고친 fix 커밋을 달라. 보류 목록 36커밋으로 유지하고 SHA는 `f4a84f1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
