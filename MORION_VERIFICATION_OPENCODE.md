@@ -1012,6 +1012,13 @@
 - 규칙은 기존과 동일: 기능당 1커밋, duet 브랜치에만 작성, ScriptableObject 데이터 우선, 하드코딩 금지.
 - 보류 중인 FEINT 라이브 간섭(unhurt=False 재현)과 CHARGE 변동성도 함께 정리해 달라. SHA는 `c53f167` 유지 중이며, 팁이 전부 통과하면 PC가 재검증 후 갱신한다.
 
+## Duet CHARGE·FEINT 간섭 판정 수정 검증 (팁 842a428, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=230).
+  `[MORION-SELFTEST] COMBAT_CHARGE gate=True pose=True miss[wind=True lane=True(1.00) run=True skid=True dizzy=True(1.30s) missed=True forward=True(9.0m) ended=True] hit[run=True skid=True hurt=True(1.0) recover=0.35s ended=True on=slime hits=1 misses=0 evading=False shield=0.0] PASS`
+  `[MORION-SELFTEST] MMOTION_FEINT species=True roll=True windup=True twitch=True hop=True back=True on=fox started=True windup=True(1) pose=True back=0.94m unhurt=True(own=0 others=1) ended=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 6커밋 체리픽 후 SHA를 842a428로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
