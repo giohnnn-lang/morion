@@ -1049,6 +1049,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 충격파 링이 서 있는 주인공에게 닿지 않아 hurt=False가 3회 연속 재현된다. 나머지 테스트는 전부 PASS이나 순서상 9커밋 전부 체리픽하지 않았고 SHA는 `265e12c` 유지.
 
+## Duet 콤보 패키지 재검증 — 보류 유지 + 사용자 결정 전달 (팁 57bdc57, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트에서 SHOCKWAVE 재현 확인 (addon found=248).
+  `[MORION-SELFTEST] BOSS_SHOCKWAVE grow=True band=True gaps=True due=True hurt=False(100->95) once=True jumped=False safe=True gone=True FAIL`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류 유지. HP는 100->95로 줄었는데 Hit 플래그가 서지 않았고(hurt=False), 공중 통과도 jumped=False로 4회 연속 재현된다 — Shockwave의 Hit/Jumped 판정 경로 수정이 먼저다.
+- 사용자 결정(12:28): **계속 진행해** — 검증 없이 쌓지 말고, SHOCKWAVE fix를 우선해 계속 올리고 PC 결과는 기다리지 않아도 된다. PC는 팁이 올라올 때마다 재검증해 SHA를 갱신한다. SHA는 `265e12c` 유지 중.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
