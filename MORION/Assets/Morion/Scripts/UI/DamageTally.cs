@@ -161,7 +161,7 @@ namespace Morion
             if (!showing) { if (_group != null) _group.alpha = 0f; return; }
             Ensure();
             float a = MenuState.AnyOpen ? 0f : AlphaAt(now - _lastHit, L.DmgTallyHold * (_killed ? 1.4f : 1f), L.DmgTallyFade);
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             if (cam == null) a = 0f;
             else
             {

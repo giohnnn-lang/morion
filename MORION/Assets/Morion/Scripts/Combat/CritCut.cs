@@ -93,7 +93,7 @@ namespace Morion.Combat
             var L = Look;
             int lines = LinesFor(L, crit, killed);
             if (lines <= 0) return;
-            var cam = Camera.main;
+            var cam = UnityEngine.Camera.main;
             Vector3 right = cam != null ? cam.transform.right : Vector3.right;
             Vector3 up = cam != null ? cam.transform.up : Vector3.up;
             float h = 0f;
