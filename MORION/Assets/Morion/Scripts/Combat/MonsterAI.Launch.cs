@@ -9,7 +9,7 @@ namespace Morion.Combat
     // lobbing or frozen. Pose source 18. Numbers: CreatureMotionProfile.Launch*.
     public partial class MonsterAI
     {
-        float _laStart = -1f, _laReadyAt = -99f;
+        float _laStart = -1f, _laReadyAt = -99f, _laFlipStart = -1f;   // the flip keeps its own clock (MonsterAI.AirJuggle lifts move _laStart back)
         bool _laLanded;
 
         public bool Launching => _laStart >= 0f && (_body == null || !_body.IsDead);
@@ -37,7 +37,7 @@ namespace Morion.Combat
             if (Flanking) EndFlank(false);
             if (SporeNow != SporePhase.None) EndSporePuff();
             _attackStart = -1f; _moveVel = Vector3.zero;
-            _laStart = Time.time; _laLanded = false;
+            _laStart = Time.time; _laFlipStart = _laStart; _laLanded = false;
             _laReadyAt = Time.time + Mathf.Max(0f, M.LaunchCooldown);
             Launches++;
             return true;
@@ -56,7 +56,7 @@ namespace Morion.Combat
                 float k = t / air;
                 float up = Mathf.Clamp01(1f - 2f * k) * M.LaunchStretch;   // stretched on the way up, round at the top
                 SetPose(18, new Vector3(0f, LaunchHeightAt(k, M.LaunchHeight), 0f), new Vector3(1f - up * 0.5f, 1f + up, 1f - up * 0.5f),
-                        Mathf.DeltaAngle(0f, LaunchFlipAt(k, M.LaunchSpinDeg)));
+                        Mathf.DeltaAngle(0f, LaunchFlipAt(Mathf.Max(k, (Time.time - _laFlipStart) / air), M.LaunchSpinDeg)));
                 return true;
             }
             if (!_laLanded)
