@@ -6,6 +6,8 @@ namespace Morion.Combat
     // MonsterBounce.FlyPounce.
     public partial class MonsterAI
     {
+        internal Morion.Systems.Butterflies.Fly WatchedFly => WatchingFly && !WatchFlyAtForTest.HasValue ? _watchFly : null;
+
         internal bool WatchedFlySpot(out Vector3 at)
         {
             at = default;
