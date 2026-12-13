@@ -256,6 +256,7 @@ namespace Morion.Player
                 velocity = _moveVel;
                 if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed * _lungeBoost, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);   // PlayerController.RunStrike: longer out of a sprint
             }
+            ExtraVelocity(ref velocity);   // PlayerController.ParrySkid: a caught bite slides her back
             if (_dodgeTimer > 0f) _moveVel = velocity;
             _lungeTimer -= Time.deltaTime;
 
@@ -622,6 +623,7 @@ namespace Morion.Player
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
+        partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
