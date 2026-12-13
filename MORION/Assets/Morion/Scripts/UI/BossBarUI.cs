@@ -87,6 +87,7 @@ namespace Morion
             _fill.color = new Color(0.85f, 0.25f, 0.2f, 1f);
             _fill.fillAmount = 1f;
             if (UiSkin.On) SkinWarm(bgGo.GetComponent<Image>(), nt);
+            BuildBreakStrip();   // thin break gauge under the HP bar (BossBarUI.Break.cs)
             _panel.SetActive(false);
         }
 
@@ -99,6 +100,7 @@ namespace Morion
             float frac = _body.MaxHP > 0f ? Mathf.Clamp01(_body.HP / _body.MaxHP) : 0f;
             // fade/slide in with an intro the first time in a while, fade out when leaving (BossBarUI.Intro.cs)
             if (!StepShow(show, frac)) return;
+            StepBreakStrip();
             if (_fill == null) return;
             if (_trail == null) { _fill.fillAmount = frac; return; }
             // skinned: rounded bar glides down and leaves a pale trail (same feel as the HUD card)
@@ -113,6 +115,9 @@ namespace Morion
             _fill.rectTransform.anchorMax = new Vector2(_shown, 1f); _fill.enabled = _shown > 0.005f;
             _trail.rectTransform.anchorMax = new Vector2(_trailShown, 1f); _trail.enabled = _trailShown > 0.005f;
         }
+
+        partial void BuildBreakStrip();
+        partial void StepBreakStrip();
 
         Image _trail;
         float _shown = 1f, _trailShown = 1f, _target = 1f, _trailWait;
