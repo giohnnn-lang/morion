@@ -33,6 +33,7 @@ namespace Morion.Player
 
         partial void ShieldParry(HeroineMotionProfile P, ref float window);
         partial void GuardianWardStart(HeroineMotionProfile P, bool just);   // PlayerController.GuardianWard
+        partial void PlankSplinter(HeroineMotionProfile P, Vector3 biter);   // PlayerController.PlankSplinter
 
         void OpenParry(HeroineMotionProfile P)
         {
@@ -62,6 +63,7 @@ namespace Morion.Player
             ParryGain(P, chain);   // PlayerController.ParryGain: the ultimate gauge fills a little
             bool just = JustParryNote(P);   // PlayerController.JustParry: caught right at the raise
             GuardianWardStart(P, just);   // PlayerController.GuardianWard: the guardian shield's crest wards her for a moment
+            PlankSplinter(P, biter);      // PlayerController.PlankSplinter: the wooden shield's planks splinter into the biter
             _parryUntil = -99f;
             _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
             try
