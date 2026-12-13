@@ -22,6 +22,9 @@ namespace Morion
         public string NumberText => _num != null ? _num.text : "";
         public string CheerText => _cheer != null && _cheerT > 0f ? _cheer.text : "";
         public Color NumberColor => _num != null ? _num.color : Color.clear;
+        // the chain as it stands now (0 once it has run out, even before Update clears it)
+        public int ActiveCount => _since <= Look.ComboWindow ? Count : 0;
+        public string LabelText => _label != null ? _label.text : "";
         public float TimeLeft01 => Count > 0 ? Mathf.Clamp01(1f - _since / Mathf.Max(0.1f, Look.ComboWindow)) : 0f;
 
         CanvasGroup _group;
@@ -126,6 +129,19 @@ namespace Morion
 
         public void End() { _since = 999f; Count = 0; }
 
+        int _powerShown = -1;
+        void ShowPower()
+        {
+            var hf = HitFeedback.Instance;
+            int pct = Mathf.RoundToInt((Combatant.ComboPowerMul(hf != null ? hf.Data : null, ActiveCount) - 1f) * 100f);
+            if (pct == _powerShown) return;
+            _powerShown = pct;
+            string fmt = hf != null && hf.Data != null ? hf.Data.ComboPowerLabel : null;
+            string line = "";
+            if (pct > 0 && !string.IsNullOrEmpty(fmt)) { try { line = string.Format(fmt, pct); } catch (System.FormatException) { line = "+" + pct + "%"; } }
+            _label.text = pct > 0 ? $"HIT  <size={Mathf.Max(8, Look.ComboLabelSize - 4)}>{line}</size>" : "HIT";
+        }
+
         void Update()
         {
             var L = Look;
@@ -143,6 +159,7 @@ namespace Morion
             _scale = Mathf.Clamp(_scale + _scaleVel * dt, 0.6f, 2.2f);
             _num.rectTransform.localScale = Vector3.one * _scale;
 
+            ShowPower();   // COMBO_POWER: the damage bonus under the count
             Color col = Count >= L.ComboTier2 ? L.ComboColor2 : Count >= L.ComboTier1 ? L.ComboColor1 : L.ComboColor;
             _num.color = col; _label.color = Color.Lerp(col, Color.white, 0.35f);
             foreach (var o in new[] { _num.GetComponent<Outline>(), _label.GetComponent<Outline>(), _cheer.GetComponent<Outline>() })
