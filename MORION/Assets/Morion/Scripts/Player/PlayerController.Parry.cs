@@ -1,0 +1,72 @@
+using UnityEngine;
+using Morion.Combat;
+using Morion.Data;
+
+namespace Morion.Player
+{
+    // COMBAT_PARRY: pressing L raises her blade for a short window. A creature's bite that lands inside it is turned
+    // aside (MonsterAI.Parry): she takes nothing, steel rings with a burst of sparks, a short freeze and "팅!", and the
+    // creature reels back off balance. A good parry gives the button straight back, so a calm player can turn bite
+    // after bite; a press that catches nothing waits out the cooldown. Numbers: HeroineMotionProfile.Parry*.
+    public partial class PlayerController
+    {
+        float _parryUntil = -99f, _parryCd;
+        public bool ParryActive => ParryHoldForTest || Time.time < _parryUntil;
+        public int ParryPresses { get; private set; }
+        public int Parries { get; private set; }
+        public float ParryCooldownLeft => _parryCd;
+        internal bool ParryHoldForTest;
+
+        // Rule: whether a press opens the window now.
+        public static bool ParryOpens(bool enabled, float cooldownLeft, bool dead) => enabled && !dead && cooldownLeft <= 0f;
+
+        partial void StepParry(float dt, bool pressed)
+        {
+            var P = MP;
+            if (_parryCd > 0f) _parryCd -= dt;
+            if (!pressed || !ParryOpens(P.ParryEnabled, _parryCd, _body != null && _body.IsDead)) return;
+            OpenParry(P);
+        }
+
+        void OpenParry(HeroineMotionProfile P)
+        {
+            _parryUntil = Time.time + Mathf.Max(0.02f, P.ParryWindow);
+            _parryCd = Mathf.Max(0f, P.ParryCooldown);
+            ParryPresses++;
+            try
+            {
+                var hf = HitFeedback.Instance;
+                if (hf != null && P.ParryRaiseSparks > 0) hf.Burst(BladeTip(), P.ParryRaiseSparks, P.ParryColor);
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
+        // MonsterAI.Parry: a bite was turned aside by her blade.
+        internal void ParryLanded(Vector3 biter)
+        {
+            var P = MP;
+            Parries++;
+            _parryUntil = -99f;
+            _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
+            try
+            {
+                Vector3 mid = Vector3.Lerp(BladeTip(), biter + Vector3.up * 0.6f, 0.4f);
+                var hf = HitFeedback.Instance;
+                if (hf != null)
+                {
+                    if (P.ParrySparks > 0) hf.Burst(mid, P.ParrySparks, P.ParryColor);
+                    if (P.ParryStop > 0f) hf.HitStop(P.ParryStop);
+                    if (P.ParryShake > 0f) hf.ShakeCamera(P.ParryShake);
+                }
+                if (P.ParryRing > 0f) CombatFx.Ring(transform.position, P.ParryColor, P.ParryRing);
+                if (!string.IsNullOrEmpty(P.ParryText)) DamageNumber.Show(mid + Vector3.up * 0.5f, P.ParryText, DamageNumber.NumberKind.Guard);
+                Vector3 to = biter - transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);   // she turns square to what she caught
+            }
+            catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop play
+        }
+
+        internal void ParryPressForTest() => StepParry(0f, true);
+        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; }
+    }
+}

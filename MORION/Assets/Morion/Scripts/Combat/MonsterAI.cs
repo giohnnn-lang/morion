@@ -252,6 +252,7 @@ namespace Morion.Combat
                             _whiff = Mathf.Max(0f, M.WhiffExtraSeconds);
                             if (_whiff > 0f) Whiffs++;
                         }
+                        else if (victim != null && TryParried(victim)) { }   // MonsterAI.Parry: her raised blade turns the bite aside
                         else if (victim != null)
                         {
                             float bit = victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
