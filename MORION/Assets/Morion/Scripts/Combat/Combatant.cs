@@ -110,7 +110,7 @@ namespace Morion.Combat
             bool killed = false;
             if (HP <= 0f && !IsDead)
             {
-                IsDead = true; HP = 0f; killed = true;
+                IsDead = true; LastOverkill = -HP; HP = 0f; killed = true;   // Combatant.Overkill: how far past zero the blow went
                 OnDied?.Invoke(this);
             }
             AnyDamaged?.Invoke(this, dmg, crit, killed);
