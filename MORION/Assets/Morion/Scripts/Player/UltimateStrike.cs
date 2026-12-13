@@ -249,6 +249,7 @@ namespace Morion.Player
             CombatFx.Ring(Center, D.UltCoreColor, D.UltRadius * 0.5f);
             CombatFx.Ring(Center, D.UltColor, D.UltRadius);
             CombatFx.ImpactLight(Center + Vector3.up * 1f, D.UltColor, D.UltLight);
+            GroundCrack.Spawn(Center, D.UltRadius * Mathf.Max(0f, UiSkin.Look.CrackUltShare), UiSkin.Look.CrackUltSeam);   // GroundCrack
             Morion.Systems.Sfx.PlayHit(true, true, null);
             SpawnPetals(D);
         }
