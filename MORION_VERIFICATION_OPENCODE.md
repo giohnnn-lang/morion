@@ -1133,6 +1133,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류 유지. 빗물 진압 틱이 -1/3으로 음수가 돼 out=False가 통틀어 5회 연속 재현된다 — Burning.Wet의 틱 감소/종료 판정 수정이 먼저다. 보류 목록 29커밋으로 유지하고 SHA는 `f4a84f1` 유지.
 
+## Duet 차지·패리 패키지 검증 — 보류 (팁 47a3296, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 6회 모두 OVERALL FAIL (addon found=307). 신규 차지/패리 테스트는 PASS.
+  `[MORION-SELFTEST] MMOTION_CHARGEWARY due=True nerve=True back=True started=True braced=True(1) gaveGround=False(3.4->3.4) broke=True rebraced=False FAIL`
+  `[MORION-SELFTEST] MMOTION_PANICPOND near=True far=True steer=True heading=False counted=False lateral=0 FAIL`
+  `[MORION-SELFTEST] COMBAT_RAINDOUSE dry=True full=True hiss=True doused=True ticks=3/3 hisses=3 out=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류. CHARGEWARY 물러섬(gaveGround)과 PANICPOND 방향(heading)이 번갈아 실패해 6회 연속 클린 통과가 없다 — 라이브 판정 격리 보강이 먼저다. 보류 목록 29커밋으로 유지하고 SHA는 `f4a84f1` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
