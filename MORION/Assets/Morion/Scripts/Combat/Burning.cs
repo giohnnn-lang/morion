@@ -7,7 +7,7 @@ namespace Morion.Combat
     // of the hit that lit it (at least BurnMin, never its last HP), a small orange number pops and a few embers fly;
     // meanwhile flames lick up from its body. Another fireball hit lights it again for the full time. It runs on game
     // time, so a hit stop or the pause menu holds it too. Ends early if the creature falls or vanishes.
-    public class Burning : MonoBehaviour
+    public partial class Burning : MonoBehaviour
     {
         public static int Ignites { get; private set; }
         public static int Ticks { get; private set; }
@@ -130,6 +130,8 @@ namespace Morion.Combat
             float seconds = Mathf.Max(0.05f, D.BurnSeconds);
             if (!gone)
             {
+                StepWet(dt, ref seconds);   // Burning.Wet: rain shortens it, water puts it out
+                if (_ended) return;
                 _carry += Mathf.Max(0f, D.BurnRate) * FlameAt(_t, seconds) * dt;
                 int n = Mathf.FloorToInt(_carry);
                 if (n > 0) { _carry -= n; Emit(n, 1f); }
@@ -150,6 +152,8 @@ namespace Morion.Combat
                 if (n != null) n.Tint(D.BurnNumberColor, D.BurnNumberSize);
             }
         }
+
+        partial void StepWet(float dt, ref float seconds);
 
         // The ice nova puts the fire out (Combat/Steam): no more ticks, the flames die down.
         internal void Douse() { if (!_ended) { _ended = true; _t = 0f; } }
