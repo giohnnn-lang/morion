@@ -11,7 +11,7 @@ namespace Morion.Systems
     // past) it darts away and up, then settles on another flower out of her way. At dusk or in rain they rise and fly
     // off. Procedural meshes (yellow body, dark stripes and head, pale wings beating fast) drawn instanced; no
     // objects or assets. Tunables: LookProfile.Bees (Bee*). Boots itself.
-    public class FlowerBees : MonoBehaviour
+    public partial class FlowerBees : MonoBehaviour
     {
         public static FlowerBees Instance { get; private set; }
 
@@ -227,6 +227,7 @@ namespace Morion.Systems
                     b.State = State.Flee; b.From = b.Pos; b.T = 0f; b.Flees++;
                     b.Away = b.Pos - h.Value; b.Away.y = 0f;
                     if (b.Away.sqrMagnitude < 1e-4f) b.Away = new Vector3(Mathf.Cos(b.Seed), 0f, Mathf.Sin(b.Seed));
+                    BeeStartled(b);                              // FlowerBees.Startle: tells anyone who cares (her duck)
                 }
 
                 b.T += dt;
