@@ -50,8 +50,11 @@ namespace Morion.Combat
             return v.sqrMagnitude > 1e-6f ? v.normalized : toPond.normalized;
         }
 
+        internal int PanicStepsForTest;   // panic steps that reached the pond check (self-test read-out)
+
         partial void PanicToPond(ref Vector3 dir, float t)
         {
+            PanicStepsForTest++;
             HeadingToPond = false;
             var M = Motion;
             if (M == null || !M.PanicPondEnabled || !PanicPondLive) return;

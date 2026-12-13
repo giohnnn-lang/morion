@@ -40,7 +40,7 @@ namespace Morion.Combat
                 foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsSortMode.None))
                 {
                     if (!ai.RunsForTest || ai.Heavy || ai.IsElite || ai.FreezeBusy || ai.FrozenNow || ai.Launching || ai.Dreading
-                        || ai.Panicking || ai.Fleeing || ai.Motion == null || ai.Data.MoveSpeed <= 0f || !ai.Motion.PanicPondEnabled) continue;
+                        || ai.Panicking || ai.Fleeing || ai.FallenFlinching || ai.Noticing || ai.GivingUp || ai.Motion == null || ai.Data.MoveSpeed <= 0f || !ai.Motion.PanicPondEnabled) continue;
                     pick = ai; break;
                 }
                 if (pick != null)
@@ -58,6 +58,14 @@ namespace Morion.Combat
                     {
                         MonsterAI.PanicPondLiveForTest = true;
                         MonsterAI.PondsOverrideForTest = new List<PondSpec> { new PondSpec { Center = new Vector2(c.x, c.z), Radius = 2f } };
+                        // Settle it first so no other state (a fresh notice, giving up, a bite under way) holds the
+                        // panic back: aware of her if she is within its forget range, unaware (and so no notice) beyond it.
+                        Vector3 toHer = her.transform.position - home; toHer.y = 0f;
+                        float forget = pick.Data.SightRange * Mathf.Max(1f, M.NoticeForgetMul);
+                        pick.ResetForTest(home, toHer.magnitude <= forget || pick.Provoked);
+                        pick.ParryClearForTest();
+                        pick.WaryClearForTest();
+                        int steps0 = pick.PanicStepsForTest;
                         pick.ForcePanicForTest();
                         bool heading = false;
                         float r0 = Time.realtimeSinceStartup, g0 = Time.time;
@@ -67,7 +75,9 @@ namespace Morion.Combat
                             if (pick.HeadingToPond) heading = true;
                             yield return null;
                         }
+                        int steps = pick.PanicStepsForTest - steps0;
                         if (!pick.RunsForTest) live = "interrupted (not judged)";
+                        else if (steps < 3) live = $"panic held by another state, steps={steps} (not judged)";
                         else
                         {
                             Vector3 moved = pick.transform.position - home; moved.y = 0f;
@@ -75,7 +85,7 @@ namespace Morion.Combat
                             bool counted = pick.PondRuns == runs0 + 1;
                             bool drifted = M.PanicPondShare < 0.2f || M.PanicSpeedMul <= 0f || lateral > 0.3f;
                             liveOk = heading && counted && drifted;
-                            live = $"heading={heading} counted={counted} lateral={lateral:0.##}";
+                            live = $"heading={heading} counted={counted} lateral={lateral:0.##} steps={steps}";
                         }
                     }
                     finally

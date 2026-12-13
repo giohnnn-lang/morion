@@ -26,6 +26,8 @@ namespace Morion.Combat
         public static bool WaryDue(bool ready, float dist, float radius) => ready && radius > 0f && dist <= radius;
         public static bool WaryNerveBroken(float held, float max) => max > 0f && held >= max;
         // How far it still wants to back off (0 once it stands at `keep` or beyond).
+        public float WaryAwaySpeed { get; private set; }   // m/s away from her on the last bracing step (read-out)
+
         public static float WaryBackShare(float dist, float keep) => keep <= 0f ? 0f : Mathf.Clamp01((keep - dist) / Mathf.Max(0.25f, keep * 0.3f));
 
         bool HerChargeReady()
@@ -72,6 +74,7 @@ namespace Morion.Combat
             Vector3 move = dist > 0.01f ? -to / dist * Data.MoveSpeed * Mathf.Max(0f, M.WaryBackSpeedShare) * back : Vector3.zero;
             _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
             if (_cc != null) _cc.Move(_moveVel * Time.deltaTime);
+            WaryAwaySpeed = dist > 0.01f ? Vector3.Dot(_moveVel, -to / dist) : 0f;   // read-out: how fast it is backing off
             float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_waryT / Mathf.Max(0.01f, M.WaryOnsetSeconds)));
             float bob = Mathf.Abs(Mathf.Sin(Time.time * Mathf.Max(0f, M.WaryBobHz) * Mathf.PI)) * M.WaryBobHeight * k;
             float c = Mathf.Clamp(M.WaryCrouch, 0f, 0.4f) * k;
