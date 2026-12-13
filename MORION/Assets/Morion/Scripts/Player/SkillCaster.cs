@@ -171,6 +171,7 @@ namespace Morion
                 case SkillKind.AoE:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 7f, s);
                     WhirlFollowUp(s, dmg, pfx);   // SkillCaster.WhirlTicks: a few more spins that gather the crowd
+                    _player.BeginWhirlSpin(WhirlTickCount(UiSkin.Look, WhirlTicksLive), UiSkin.Look.WhirlTickGap);   // PlayerController.WhirlSpin
                     GrassReact(s.Kind, transform.position);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
                     Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
