@@ -37,6 +37,8 @@ namespace Morion.Combat
 
         internal void ForgetForTest() { _aware = false; _lastNotice = -99f; _noticeStart = -99f; }
 
+        partial void MantleNoticed();   // MonsterAI.KingsMantle
+
         // Called each frame before the move logic; true while the startle holds the monster in place.
         bool StepNotice()
         {
@@ -50,6 +52,7 @@ namespace Morion.Combat
                 _noticeStart = Time.time; _lastNotice = Time.time;
                 Notices++;
                 AnyNotices++; LastNoticeAt = transform.position;   // HeroineMotion.Startle reads these
+                MantleNoticed();   // MonsterAI.KingsMantle: a slime that knows the king's mantle bows to it after the startle
             }
             if (inSight || Provoked) _aware = true;
             else if (dist > Data.SightRange * Mathf.Max(1f, M.NoticeForgetMul)) _aware = false;

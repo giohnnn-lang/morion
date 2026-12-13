@@ -56,5 +56,24 @@ namespace Morion.Combat
         float MantleAttackCd => _target != null && _target.TryGetComponent<PlayerController>(out var pc) ? MantleCdFor(pc) : 1f;
 
         internal float MantleCdForTest(PlayerController pc) => MantleCdFor(pc);
+
+        // MMOTION_MANTLEBOW: a slime that knows the mantle, spotting her in it, bows to it once its startle is over.
+        bool MantleKnows(PlayerController pc)
+        {
+            var M = Motion;
+            if (M == null || pc == null || Data == null) return false;
+            bool boss = GetComponent<BossPulse>() != null || Data.XPReward >= 100;
+            return MantleCdMul(M.KingsMantleEnabled, MantleSpeciesOf(M, Data.Id), IsMantleGear(M, pc.WornTorsoIdForAI), boss, IsElite, 1f) > 1f;
+        }
+
+        partial void MantleNoticed()
+        {
+            var M = Motion;
+            if (M == null || _target == null || !_target.TryGetComponent<PlayerController>(out var pc) || !MantleKnows(pc)) return;
+            if (TryGetComponent<MonsterBounce>(out var mb)) mb.MantleBow(Mathf.Max(0.05f, M.NoticeSeconds));
+        }
+
+        internal void MantleNoticedForTest() => MantleNoticed();
+        internal bool MantleKnowsForTest(PlayerController pc) => MantleKnows(pc);
     }
 }
