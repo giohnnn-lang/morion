@@ -41,8 +41,10 @@ namespace Morion.Combat
                     sized = Mathf.Approximately(p.transform.localScale.x, 2.5f) && Mathf.Approximately(p.Radius, 2.5f);
                     p.AgeForTest(p.Life * 0.5f);
                     mid = p.Shown > 0.9f;
-                    p.AgeForTest(p.Life - 0.01f);
-                    yield return null; yield return null;
+                    p.AgeForTest(p.Life);   // at the end of its life: the next update removes it
+                    // headless runs go very fast (tiny frame times), so wait on the patch, not on a frame count
+                    float g0 = Time.time, w0 = Time.realtimeSinceStartup;
+                    while (p != null && Time.time - g0 < 0.3f && Time.realtimeSinceStartup - w0 < 2f) yield return null;
                     gone = p == null || Time.timeScale < 0.05f;
                     if (p != null) Object.Destroy(p.gameObject);
                 }

@@ -34,7 +34,11 @@ namespace Morion.Player
             hilt = tip = hand;
             if (blade == null) return false;
             var b = blade.localBounds;
-            Vector3 s = b.size;
+            // the longest side as it stands in the world (the renderer's scale counts, not just its mesh)
+            var tr = blade.transform;
+            Vector3 s = new Vector3(tr.TransformVector(new Vector3(b.size.x, 0f, 0f)).magnitude,
+                                    tr.TransformVector(new Vector3(0f, b.size.y, 0f)).magnitude,
+                                    tr.TransformVector(new Vector3(0f, 0f, b.size.z)).magnitude);
             int ax = s.x >= s.y && s.x >= s.z ? 0 : (s.y >= s.z ? 1 : 2);
             Vector3 a = b.center, c = b.center;
             a[ax] = b.min[ax]; c[ax] = b.max[ax];
