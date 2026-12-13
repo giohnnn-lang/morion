@@ -257,7 +257,9 @@ namespace Morion.Combat
                         else if (victim != null && TryParried(victim)) { }   // MonsterAI.Parry: her raised blade turns the bite aside
                         else if (victim != null)
                         {
+                            int sb0 = victim.ShieldBlows, sk0 = victim.ShieldBreaks;
                             float bit = victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            BarrierRebuff(victim, sb0, sk0);   // MonsterAI.BarrierRebuff: her barrier held, so it is thrown back
                             AffixBite(bit);   // MonsterAI.EliteAffix: a vampiric elite drinks a share back
                             BitesLanded++;
                             StartGloat();   // MonsterAI.Gloat: a couple of pleased hops after the bite
@@ -319,6 +321,7 @@ namespace Morion.Combat
 
         partial void OnFell();
         partial void OnLeaderFell();
+        partial void BarrierRebuff(Combatant victim, int blowsBefore, int breaksBefore);
         partial void OverkillDeath(bool boss, ref float travel, ref float hop, ref float spin);   // MonsterAI.Overkill
         partial void SlamDropOnDeath();
         partial void NewWanderLeg();                               // MonsterAI.WanderPace
