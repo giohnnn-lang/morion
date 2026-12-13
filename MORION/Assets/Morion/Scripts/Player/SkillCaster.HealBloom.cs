@@ -1,8 +1,9 @@
 using UnityEngine;
 using Morion.Combat;
 using Morion.Data;
+using Morion.Player;
 
-namespace Morion.Player
+namespace Morion
 {
     // SKILL_HEALBLOOM: her heal soaks into the ground round her feet and leaves a patch of blessed ground
     // (HealBloomRadius) for HealBloomSeconds: its rim pulses with soft rings and little blooms of light keep rising
