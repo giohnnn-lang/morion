@@ -11,7 +11,8 @@ namespace Morion
     // or a chill can be followed to its end. Numbers and colours: LookProfile.Status*.
     public partial class MonsterBars
     {
-        public const int StatusBurn = 1, StatusChill = 2, StatusFrozen = 4;
+        public const int StatusBurn = 1, StatusChill = 2, StatusFrozen = 4, StatusPinned = 8;   // StatusPinned: MonsterBars.PinPip
+        const int StatusPipCount = 4;
 
         partial class Bar
         {
@@ -19,13 +20,15 @@ namespace Morion
             public Image[] PipFill;
             public float[] PipPop;
             public int StatusMask;
-            public float BurnLeft, ChillLeft;
+            public float BurnLeft, ChillLeft, PinLeft;
             public Combatant StOf; public MonsterAI StAi;
         }
 
         // Rules.
         public static int StatusMaskFor(bool burning, bool chilled, bool frozen)
             => (burning ? StatusBurn : 0) | (chilled ? StatusChill : 0) | (frozen ? StatusFrozen : 0);
+        public static int StatusMaskFor(bool burning, bool chilled, bool frozen, bool pinned)
+            => StatusMaskFor(burning, chilled, frozen) | (pinned ? StatusPinned : 0);
         // How full the chill pip is: time left over the "full" time.
         public static float ChillLeft01(float slowUntil, float now, float fullSeconds)
             => Mathf.Clamp01((slowUntil - now) / Mathf.Max(0.05f, fullSeconds));
@@ -34,8 +37,8 @@ namespace Morion
 
         partial void MakeStatus(Bar b)
         {
-            b.Pips = new RectTransform[3]; b.PipFill = new Image[3]; b.PipPop = new float[3];
-            for (int i = 0; i < 3; i++)
+            b.Pips = new RectTransform[StatusPipCount]; b.PipFill = new Image[StatusPipCount]; b.PipPop = new float[StatusPipCount];
+            for (int i = 0; i < StatusPipCount; i++)
             {
                 var go = new GameObject("StatusPip" + i, typeof(RectTransform), typeof(Image));
                 go.transform.SetParent(b.Rt, false);
@@ -68,7 +71,9 @@ namespace Morion
             float t = Time.time;
             bool frozen = b.StAi != null && b.StAi.FrozenNow;
             bool chilled = !frozen && b.StAi != null && b.StAi.SlowFactor < 1f && t < b.StAi.SlowUntil;
-            b.StatusMask = StatusMaskFor(burning, chilled, frozen);
+            bool pinned = b.StAi != null && b.StAi.Pinned && L.StatusPinEnabled;   // MonsterAI.VolleyPin
+            b.StatusMask = StatusMaskFor(burning, chilled, frozen, pinned);
+            b.PinLeft = pinned ? b.StAi.PinLeft01 : 0f;
             b.BurnLeft = burning ? burn.Left01 : 0f;
             b.ChillLeft = chilled ? ChillLeft01(b.StAi.SlowUntil, t, L.StatusChillFullSeconds) : 0f;
             if (b.Pips != null && was != b.StatusMask) Pop(b, was, b.StatusMask);
@@ -78,7 +83,7 @@ namespace Morion
 
         static void Pop(Bar b, int was, int now)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < StatusPipCount; i++)
             {
                 int bit = 1 << i;
                 if ((now & bit) != 0 && (was & bit) == 0) b.PipPop[i] = Mathf.Max(1f, Look.StatusPipPop);
@@ -92,7 +97,7 @@ namespace Morion
             float size = Mathf.Max(2f, L.StatusPipSize) * scale, gap = Mathf.Max(0f, L.StatusPipGap) * scale;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             int slot = 0;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < StatusPipCount; i++)
             {
                 bool on = (b.StatusMask & (1 << i)) != 0;
                 var rt = b.Pips[i];
@@ -112,13 +117,14 @@ namespace Morion
                     amount = b.BurnLeft;
                 }
                 else if (i == 1) { col = L.StatusChillColor; amount = b.ChillLeft; }
-                else { col = L.StatusFrozenColor; amount = 1f; }
+                else if (i == 2) { col = L.StatusFrozenColor; amount = 1f; }
+                else { col = L.StatusPinColor; amount = b.PinLeft; }
                 fill.color = col;
                 fill.fillAmount = Mathf.Max(0.12f, amount);
             }
         }
 
-        // for tests: which pips a monster's bar shows (StatusBurn | StatusChill | StatusFrozen), and its alpha
+        // for tests: which pips a monster's bar shows (StatusBurn | StatusChill | StatusFrozen | StatusPinned), and its alpha
         public int StatusOf(Combatant c, out float alpha)
         {
             var b = Find(c);
