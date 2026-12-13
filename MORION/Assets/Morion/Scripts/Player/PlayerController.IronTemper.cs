@@ -42,7 +42,7 @@ namespace Morion.Player
         {
             get
             {
-                if (_temper > 0 && (Time.time - _temperAt > Mathf.Max(0f, MP.IronTemperHold) || !TemperGearNow())) CoolTemper();
+                if (_temper > 0 && (Time.time - _temperAt > TemperHoldNow() || !TemperGearNow())) CoolTemper();
                 return _temper;
             }
         }
