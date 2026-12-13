@@ -523,7 +523,7 @@ namespace Morion.Combat
                 Face(toTarget);
                 if (_attackCd <= 0f)
                 {
-                    _attackCd = Motion.AttackCooldown * EnrageAttackCd * AffixAttackCd;
+                    _attackCd = Motion.AttackCooldown * EnrageAttackCd * AffixAttackCd * MantleAttackCd;   // MonsterAI.KingsMantle: slimes hesitate before the king's mantle
                     _attackStart = Time.time;
                     _attackLanded = false;
                     _whiff = 0f;
