@@ -15,6 +15,8 @@ namespace Morion.Player
         public int ParryPresses { get; private set; }
         public int Parries { get; private set; }
         public float ParryCooldownLeft => _parryCd;
+        public float ParryReadyShare => ParryReadyAt(_parryCd, MP.ParryCooldown);   // UI ParryGauge: 1 = ready
+        public static float ParryReadyAt(float cooldownLeft, float cooldown) => cooldown > 0f ? 1f - Mathf.Clamp01(cooldownLeft / cooldown) : 1f;
         internal bool ParryHoldForTest;
 
         // Rule: whether a press opens the window now.
