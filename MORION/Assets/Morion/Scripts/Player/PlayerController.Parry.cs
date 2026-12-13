@@ -70,11 +70,12 @@ namespace Morion.Player
                 if (!string.IsNullOrEmpty(word)) DamageNumber.Show(mid + Vector3.up * 0.5f, word, DamageNumber.NumberKind.Guard);
                 Vector3 to = biter - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);   // she turns square to what she caught
+                StartParrySkid(P);   // PlayerController.ParrySkid: the blow pushes her back a step
             }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop play
         }
 
         internal void ParryPressForTest() => StepParry(0f, true);
-        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; _parryBufUntil = -99f; }
+        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; _parryBufUntil = -99f; ParrySkidStopForTest(); }
     }
 }
