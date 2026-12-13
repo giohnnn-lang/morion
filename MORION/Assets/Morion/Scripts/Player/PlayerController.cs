@@ -588,6 +588,7 @@ namespace Morion.Player
             if (_body != null && _body.IsDead) yield break;
             CombatFx.Slash(transform, swing);
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
+            WeaponReach(ref reach, ref radius);   // PlayerController.WeaponReach: the hit follows the weapon's arc
             RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
             Combatant.FinisherBlow = swing == 2;   // Combatant.Execute: the finisher can finish off a nearly beaten creature
             try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
