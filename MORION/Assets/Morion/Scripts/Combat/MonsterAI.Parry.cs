@@ -25,10 +25,14 @@ namespace Morion.Combat
             if (!Heavy)
             {
                 _staggerUntil = Time.time + Mathf.Max(0f, M.ParryStaggerSeconds);
+                OpenRiposte(M);   // MonsterAI.Riposte: her next blow on it is a counter
                 Vector3 away = transform.position - victim.transform.position; away.y = 0f;
                 if (_body != null && away.sqrMagnitude > 1e-4f) _body.ParryShove(away.normalized * Mathf.Max(0f, M.ParryShove));
             }
             return true;
         }
+
+        // self-test hygiene: no reel or opening left behind for the tests after
+        internal void ParryClearForTest() { _staggerUntil = -1f; RiposteClearForTest(); }
     }
 }
