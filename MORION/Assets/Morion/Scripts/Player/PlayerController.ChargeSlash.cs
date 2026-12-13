@@ -79,6 +79,7 @@ namespace Morion.Player
         partial void ChargeImpactFx(Vector3 ground);
         partial void StepChargeGauge(float dt);
         partial void ChargePerfect(ref bool crit);
+        partial void ChargeAfterHit(int hits);
 
         Vector3 BladeTip()
         {
@@ -127,9 +128,10 @@ namespace Morion.Player
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the hit
             if (ChargeNoHitForTest) yield break;
             Combatant.FinisherBlow = true;
-            _chargeLanding = true;
+            _chargeLanding = true; _chargeHits = 0;
             try { HitSphere(at, Mathf.Max(0.1f, P.ChargeRadius), raw, crit ? "CRIT " : "", Mathf.Max(0f, P.ChargeKnockback)); }
             finally { Combatant.FinisherBlow = false; _chargeLanding = false; }
+            ChargeAfterHit(_chargeHits);   // PlayerController.PerfectStop: a perfect release that connects freezes the moment
             GrassField.Wave(transform.position + transform.forward * (P.ChargeReach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
         }
 
