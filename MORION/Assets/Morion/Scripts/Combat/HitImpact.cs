@@ -8,7 +8,7 @@ namespace Morion.Combat
     // critical or a killing blow; real time, so it reads during the hit stop) and a spray of sparks thrown in
     // the direction of the blow, on top of HitFeedback's round burst. Pooled stars; sparks go through
     // HitFeedback's particle system. Self-boots and listens to Combatant.AnyDamaged. Tunables: LookProfile.Impact*.
-    public class HitImpact : MonoBehaviour
+    public partial class HitImpact : MonoBehaviour
     {
         public static HitImpact Instance { get; private set; }
 
@@ -71,19 +71,25 @@ namespace Morion.Combat
             }
             int tier = killed ? 2 : crit ? 1 : 0;
             Color col = feel == null ? Color.white : killed ? feel.KillColor : crit ? feel.CritColor : feel.SparkColor;
-            Hit(at, dir, tier, col);
+            int addPts = 0; float sizeMul = 1f, sprayMul = 1f;
+            WeaponTouch(tier, ref col, ref addPts, ref sizeMul, ref sprayMul);   // HitImpact.Weapon: her weapon's spark look
+            Hit(at, dir, tier, col, addPts, sizeMul, sprayMul);
         }
 
+        partial void WeaponTouch(int tier, ref Color col, ref int addPoints, ref float sizeMul, ref float sprayMul);
+
         // tier: 0 normal, 1 critical, 2 killing blow.
-        public void Hit(Vector3 at, Vector3 dir, int tier, Color col)
+        public void Hit(Vector3 at, Vector3 dir, int tier, Color col) => Hit(at, dir, tier, col, 0, 1f, 1f);
+
+        internal void Hit(Vector3 at, Vector3 dir, int tier, Color col, int addPoints, float sizeMul, float sprayMul)
         {
             var L = Look;
             if (!L.ImpactEnabled) return;
-            float size = tier == 2 ? L.ImpactStarKillSize : tier == 1 ? L.ImpactStarCritSize : L.ImpactStarSize;
-            int points = Mathf.Clamp(tier > 0 ? L.ImpactStarCritPoints : L.ImpactStarPoints, 3, 12);
+            float size = (tier == 2 ? L.ImpactStarKillSize : tier == 1 ? L.ImpactStarCritSize : L.ImpactStarSize) * Mathf.Max(0.1f, sizeMul);
+            int points = Mathf.Clamp((tier > 0 ? L.ImpactStarCritPoints : L.ImpactStarPoints) + addPoints, 3, 12);
             ShowStar(at, size, points, Color.Lerp(col, Color.white, 0.55f) * Mathf.Max(0f, L.ImpactStarBrightness));
             int count = tier == 2 ? L.ImpactSprayKill : tier == 1 ? L.ImpactSprayCrit : L.ImpactSprayNormal;
-            Spray(at, dir, count, col);
+            Spray(at, dir, Mathf.RoundToInt(count * Mathf.Max(0f, sprayMul)), col);
         }
 
         void Spray(Vector3 at, Vector3 dir, int count, Color col)
