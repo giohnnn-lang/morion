@@ -120,7 +120,7 @@ namespace Morion.Combat
             if (AngleFromBehind(_target.position, _target.forward, transform.position) <= M.FlankBehindDeg) { EndFlank(true); return false; }
 
             Vector3 dir = FlankDir(_target.position, transform.position, M.FlankRadius, _flSide, M.FlankPull);
-            float speedMul = ((SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f) * EnrageSpeed;
+            float speedMul = ((SlowFactor < 1f && Time.time < SlowUntil) ? SlowFactor : 1f) * EnrageSpeed * AffixSpeed;
             float speed = Data.MoveSpeed * Mathf.Max(0f, M.FlankSpeedMul) * speedMul;
             Face(dir);
             FlankPose(M, t, out var o, out var s, out var tl);

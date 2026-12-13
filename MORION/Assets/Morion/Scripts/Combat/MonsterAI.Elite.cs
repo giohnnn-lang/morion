@@ -13,7 +13,8 @@ namespace Morion.Combat
         public bool IsElite { get; private set; }
         public float AttackMul => IsElite ? Mathf.Max(0f, Motion.EliteAttackMul) : 1f;
         public float RewardMul => IsElite ? Mathf.Max(0f, Motion.EliteRewardMul) : 1f;
-        public string ShownName => Data == null ? "" : IsElite && !string.IsNullOrEmpty(Motion.ElitePrefix) ? $"{Motion.ElitePrefix} {Data.DisplayName}" : Data.DisplayName;
+        public string ShownName => Data == null ? "" : IsElite && !string.IsNullOrEmpty(Motion.ElitePrefix) ? $"{Motion.ElitePrefix} {AffixWord}{Data.DisplayName}" : Data.DisplayName;
+        string AffixWord { get { string w = AffixName(Motion, Affix); return string.IsNullOrEmpty(w) ? "" : w + " "; } }
         public static int ElitesMade { get; private set; }
 
         int _eliteLife = -1;
@@ -33,6 +34,7 @@ namespace Morion.Combat
                 _eliteLife = Respawns;
                 bool boss = Data.XPReward >= 100 || GetComponent<BossPulse>() != null;
                 IsElite = AutoCharge && RollElite(Motion, boss, Random.value);
+                RollEliteAffix();   // MonsterAI.EliteAffix: an elite also carries one trait
             }
             ApplyElite();
         }
@@ -42,6 +44,7 @@ namespace Morion.Combat
         {
             IsElite = on;
             _eliteLife = Respawns;
+            if (!on) Affix = EliteAffix.None;
             ApplyElite();
         }
 
@@ -52,17 +55,22 @@ namespace Morion.Combat
             float size = IsElite ? Mathf.Max(0.1f, M.EliteScale) : 1f;
             _baseScale = _plainScale * size;
             if (!Vanished) transform.localScale = _baseScale;
-            if (Data != null && _body != null && !_body.IsDead)
-            {
-                float hp = Data.MaxHP * (IsElite ? Mathf.Max(0.1f, M.EliteHpMul) : 1f);
-                float def = Data.Defense + (IsElite ? M.EliteDefenseAdd : 0f);
-                _body.Init(hp, def);
-            }
+            ApplyEliteBody();
             if (IsElite)
             {
                 ElitesMade++;
                 if (_aura == null) _aura = EliteAura.For(this);
             }
+        }
+
+        // Health and defence for its kind, as an elite (and its trait: MonsterAI.EliteAffix) or plain.
+        void ApplyEliteBody()
+        {
+            var M = Motion;
+            if (Data == null || _body == null || _body.IsDead || M == null) return;
+            float hp = Data.MaxHP * (IsElite ? Mathf.Max(0.1f, M.EliteHpMul) : 1f);
+            float def = Data.Defense + (IsElite ? M.EliteDefenseAdd + AffixDefenseOf(M, Affix) : 0f);
+            _body.Init(hp, def);
         }
     }
 }
