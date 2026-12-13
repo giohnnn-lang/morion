@@ -31,9 +31,14 @@ namespace Morion.Player
             OpenParry(P);
         }
 
+        partial void ShieldParry(HeroineMotionProfile P, ref float window);
+
         void OpenParry(HeroineMotionProfile P)
         {
-            _parryUntil = Time.time + Mathf.Max(0.02f, P.ParryWindow);
+            float window = Mathf.Max(0.02f, P.ParryWindow);
+            ShieldParry(P, ref window);   // PlayerController.ShieldParry: a shield on her arm opens it a little wider
+            _parryUntil = Time.time + window;
+            LastParryWindow = window;
             _parryOpenedAt = Time.time;   // PlayerController.JustParry: a catch right at the raise is a just parry
             _parryCd = Mathf.Max(0f, P.ParryCooldown);
             ParryPresses++;
