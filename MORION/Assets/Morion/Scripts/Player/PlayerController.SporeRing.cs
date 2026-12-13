@@ -36,6 +36,7 @@ namespace Morion.Player
         public static float SporeTickHeal(float maxHp, float share, int ticks) => ticks <= 0 ? 0f : Mathf.Max(0f, maxHp) * Mathf.Max(0f, share) / ticks;
 
         public bool SporeResting => Time.time < _sporeReadyAt;
+        public float SporeRestShare => MP.SporeRingCooldown > 0f ? Mathf.Clamp01((_sporeReadyAt - Time.time) / MP.SporeRingCooldown) : 0f;
 
         internal void SporeRingHurt()
         {

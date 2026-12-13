@@ -33,6 +33,7 @@ namespace Morion.Player
         }
 
         public float FoxLeft => Time.time >= _foxFrom ? Mathf.Max(0f, _foxUntil - Time.time) : 0f;
+        public float FoxShare => MP.FoxCharmSeconds > 0f ? Mathf.Clamp01(FoxLeft / MP.FoxCharmSeconds) : 0f;
 
         string WornAccessoryId()
         {
