@@ -73,6 +73,7 @@ namespace Morion.Combat
         partial void BreakHit(ref float raw, ref bool crit);
         partial void ComboPower(ref float raw);
         partial void KnockTaken(ref float knockback);
+        partial void JellyKnock(ref float knockback);   // Combatant.JellyVest
         partial void AirJuggle(ref float raw);
         partial void Execute(ref float raw, ref bool crit);
         partial void ShroomDuck(ref float raw);
@@ -101,6 +102,7 @@ namespace Morion.Combat
             HP -= dmg;
             LastDamage = dmg;   // Combatant.Burn: a fireball's burn ticks a share of the hit that lit it
             KnockTaken(ref knockback);   // Combatant.Affix: an ironhide elite barely moves
+            JellyKnock(ref knockback);   // Combatant.JellyVest: her jelly vest cushions the blow
             if (_cc != null && knockback > 0f)
             {
                 Vector3 dir = fromDirection; dir.y = 0f;
