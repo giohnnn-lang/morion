@@ -25,6 +25,9 @@ namespace Morion.Systems
 
         public static bool TwoOn(GearSet s, int worn) => s != null && s.TwoCount > 0 && worn >= s.TwoCount;
         public static bool FullOn(GearSet s, int worn) => s != null && s.FullCount > 0 && worn >= s.FullCount;
+        // 0 = no bonus, 1 = two-piece bonus, 2 = full set.
+        public static int TierOf(GearSet s, int worn) => FullOn(s, worn) ? 2 : TwoOn(s, worn) ? 1 : 0;
+        public static GearSetProfile Profile => P;
 
         public static StatBlock BonusOf(GearSet s, int worn)
         {

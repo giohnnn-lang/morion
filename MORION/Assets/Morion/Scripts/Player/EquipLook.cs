@@ -89,6 +89,7 @@ namespace Morion.Player
                     _worn[slot] = id;
                     if (!first && id != null && id != was && on && L.EquipBurst) Burst(slot, it.Data, L);
                 }
+            if (st != null) NoteSets(st, L);   // a set bonus switching on plays its own ring and banner (EquipLook.SetFx.cs)
         }
 
         // ---- head: circlet -----------------------------------------------------------------------------
@@ -242,6 +243,7 @@ namespace Morion.Player
         }
 
         partial void StepEnhanceGlow(float dt, LookProfile L);
+        partial void NoteSets(GameState st, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)
         {
