@@ -174,3 +174,4 @@
 - 원소·회피 연계 적용: 스킬 연계, 저스트 회피와 응시, 화상·냉기·증기·동결, 여우 페이크, 불 확산·불회오리, 공중 띄우기. SKILLLINK/JUSTDODGE/BURN/CHILL/JUSTGLANCE/FEINT/STEAM/FREEZE/FIRESPREAD/FIREWHIRL/LAUNCH PASS, OVERALL PASS(addon 227종).
 - 공포·궁극기 자세 적용: 궁극기 모으는 동안 몬스터가 움츠러들고, 불붙은 몬스터가 패닉 질주하며, 주인공이 궁극기 자세를 취함. ULTDREAD/ULTPOSE/BURNPANIC PASS, OVERALL PASS(addon 230종).
 - 해빙 흔들기·궁극기 넉다운·무기별 궤적 적용: 얼음에서 풀린 몬스터가 몸을 털어내고, 궁극기가 남은 적을 쓰러뜨리며, 무기마다 다른 베기 궤적과 등급·강화 반짝임. THAWSHAKE/ULTKNOCKDOWN/WEAPON_SLASHSTYLE PASS, OVERALL PASS(addon 233종).
+- 장비 세트·보스 브레이크 적용: 장비 세트 보너스와 발동 연출, 강화 글로우, 타격 크기별 데미지 숫자, 보스 브레이크 게이지와 무기별 타격감. GEAR_SETS/DMG_SIZEBYHIT/ENHANCEGLOW/SETFX/BOSS_BREAK/BOSSBREAK/WEAPON_IMPACT PASS, OVERALL PASS(addon 240종).
