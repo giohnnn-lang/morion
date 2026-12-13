@@ -40,6 +40,7 @@ namespace Morion.Combat
             bool unaware = !ai.HasTarget;
             BackstabsTaken++; BackstabsLanded++;
             LastBackstabUnaware = unaware;
+            GetComponent<MonsterBounce>()?.BackJolt(unaware);   // MonsterBounce.BackJolt: it jumps and glances back over its shoulder
             try
             {
                 Vector3 at = transform.position + Vector3.up * 1f;
