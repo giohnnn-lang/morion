@@ -49,15 +49,20 @@ namespace Morion.Combat
                     float shortSec = Burning.RainSeconds(sec, 1f, F.RainDouseMinWet, F.RainBurnCut);
                     var burnA = Burning.Ignite(a, 50f);
                     float g0 = Time.time, r0 = Time.realtimeSinceStartup;
-                    while (Time.time - g0 < sec + 0.3f && Time.realtimeSinceStartup - r0 < sec * 3f + 2f) yield return null;
+                    // a finished burn removes itself a little later, so read it while it is still there
+                    bool made = burnA != null;
+                    int done = made ? burnA.TicksDone : -1, hisses = made ? burnA.HissesHere : 0;
+                    while (Time.time - g0 < sec + 0.3f && Time.realtimeSinceStartup - r0 < sec * 3f + 2f)
+                    {
+                        if (burnA != null) { done = burnA.TicksDone; hisses = burnA.HissesHere; }
+                        yield return null;
+                    }
                     bool finished = Time.time - g0 >= sec + 0.3f;
                     int expect = Burning.TicksBy(sec + 1f, F.BurnEvery, shortSec);
-                    int done = burnA != null ? burnA.TicksDone : -1;
-                    int hisses = burnA != null ? burnA.HissesHere : 0;
                     bool hissExpected = F.RainHissEvery > 0f && F.RainHissEvery < shortSec - 0.05f;
                     bool shorter = done == expect && (expect < Burning.TicksBy(sec + 1f, F.BurnEvery, sec) || F.RainBurnCut <= 0f);
                     bool hissed = !hissExpected || hisses > 0;
-                    bool out_ = burnA != null && !burnA.Lit;
+                    bool out_ = made && (burnA == null || !burnA.Lit);   // gone counts as out
                     if (!finished) live = "world too slow (not judged)";
                     else
                     {
