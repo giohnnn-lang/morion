@@ -38,6 +38,8 @@ namespace Morion.Combat
                 var c = pick.GetComponent<Combatant>();
                 var M = pick.Motion;
                 bool back = false, front = false, tick = false, off = false;
+                Quaternion rot0 = pick.transform.rotation;
+                float cd0 = pick.AttackCdForTest;
                 try
                 {
                     Vector3 face = pick.FacingDir();
@@ -45,12 +47,17 @@ namespace Morion.Combat
                     int n0 = c.BackstabsTaken;
                     float want = 50f * Combatant.BackstabFactor(true, !pick.HasTarget, M.BackstabMul, M.BackstabUnawareMul);
                     back = Mathf.Abs(c.BackstabRawForTest(50f, face) - want) < 1e-3f && c.BackstabsTaken == n0 + 1;
+                    pick.transform.rotation = rot0;   // COMBAT_BACKTURN turned it round: put it back for the next blows
                     front = Mathf.Abs(c.BackstabRawForTest(50f, -face) - 50f) < 1e-4f && c.BackstabsTaken == n0 + 1;
                     tick = Mathf.Abs(c.BackstabRawForTest(50f, Vector3.zero) - 50f) < 1e-4f;
                     Combatant.BackstabLiveForTest = false;
                     off = Mathf.Abs(c.BackstabRawForTest(50f, face) - 50f) < 1e-4f && c.BackstabsTaken == n0 + 2;
                 }
-                finally { Combatant.BackstabLiveForTest = false; }
+                finally
+                {
+                    Combatant.BackstabLiveForTest = false;
+                    if (pick != null) { pick.transform.rotation = rot0; pick.AttackCdSetForTest(cd0); }
+                }
                 liveOk = back && front && tick && off;
                 live = $"back={back} front={front} tick={tick} off={off} unaware={!pick.HasTarget}";
             }
