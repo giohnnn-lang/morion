@@ -175,3 +175,4 @@
 - 공포·궁극기 자세 적용: 궁극기 모으는 동안 몬스터가 움츠러들고, 불붙은 몬스터가 패닉 질주하며, 주인공이 궁극기 자세를 취함. ULTDREAD/ULTPOSE/BURNPANIC PASS, OVERALL PASS(addon 230종).
 - 해빙 흔들기·궁극기 넉다운·무기별 궤적 적용: 얼음에서 풀린 몬스터가 몸을 털어내고, 궁극기가 남은 적을 쓰러뜨리며, 무기마다 다른 베기 궤적과 등급·강화 반짝임. THAWSHAKE/ULTKNOCKDOWN/WEAPON_SLASHSTYLE PASS, OVERALL PASS(addon 233종).
 - 장비 세트·보스 브레이크 적용: 장비 세트 보너스와 발동 연출, 강화 글로우, 타격 크기별 데미지 숫자, 보스 브레이크 게이지와 무기별 타격감. GEAR_SETS/DMG_SIZEBYHIT/ENHANCEGLOW/SETFX/BOSS_BREAK/BOSSBREAK/WEAPON_IMPACT PASS, OVERALL PASS(addon 240종).
+- 콤보·엘리트특성·보스 패턴 적용: 연속타 보너스, 엘리트 특성(신속·강철피부·흡혈)과 표시, 분노 보스 충격파·낙석, 그을음 자국, 무기 에코, 피격 방향 표시. COMBO_POWER/BOSS_SHOCKWAVE/ROCKFALL/SCORCH/WEAPON_ECHO/ELITE_AFFIX/ELITEBAR/BOSSRAGE/AFFIXFX/HURTDIR PASS, OVERALL PASS(addon 250종).
