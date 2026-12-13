@@ -84,6 +84,7 @@ namespace Morion.Combat
             var weapon = WeaponSlash.WeaponOf(owner);   // WEAPON_SLASHSTYLE: the weapon in her hand shapes the arc
             WeaponSlash.Shape(L, weapon, finisher, ref sweep, ref outer, ref wantW, ref baseColor, ref bright, ref life, out int glints, out var glintColor);
             WeaponSlash.Moonlight(L, weapon, WeaponSlash.NightNow, ref bright, ref life);   // WEAPON_MOONLIGHT: a moon blade shines brighter at night
+            WeaponSlash.TemperArc(L, WeaponSlash.HeatOf(owner), ref baseColor, ref bright, ref life);   // WEAPON_TEMPERARC: a heated iron blade sweeps ember orange
             outer = Mathf.Max(0.3f, outer);
             float bandW = Mathf.Clamp(wantW, 0.05f, outer - 0.05f);
             var color = baseColor * bright;
