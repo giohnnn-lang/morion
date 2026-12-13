@@ -56,6 +56,7 @@ namespace Morion.Combat
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the blow
             if (!BackstabLive) return;
             raw *= BackstabFactor(true, unaware, M.BackstabMul, M.BackstabUnawareMul);
+            ai.BackTurn(from);   // MonsterAI.BackTurn: it whips round to face her, so the next blow is not free
         }
 
         internal float BackstabRawForTest(float raw, Vector3 from) { Backstab(ref raw, from); return raw; }
