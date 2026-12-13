@@ -78,7 +78,7 @@ namespace Morion.Player
                 finally
                 {
                     ctl.ParryResetForTest();
-                    if (pick != null) { pick.ResetForTest(home, aware); pick.transform.rotation = rot; }
+                    if (pick != null) { pick.ParryClearForTest(); pick.ResetForTest(home, aware); pick.transform.rotation = rot; }
                 }
             }
             bool ok = rule && liveOk;

@@ -23,9 +23,9 @@ namespace Morion.Combat
         public Vector3 ChargeLaneDir => _chDir;
         public bool Charging => ChargeNow != ChargePhase.None;
         // Dizzy after a charge that missed, and not yet countered: the next hit is a counter (Combatant.Counter).
-        public bool DizzyExposed => (ChargeNow == ChargePhase.Dizzy && _chMissed && !_chCountered || SlamExposed) && (_body == null || !_body.IsDead);
+        public bool DizzyExposed => (ChargeNow == ChargePhase.Dizzy && _chMissed && !_chCountered || SlamExposed || ParryExposed) && (_body == null || !_body.IsDead);   // MonsterAI.Riposte: reeling from a parry
         bool _chCountered;
-        internal void CounterTaken() { if (SlamExposed) _slCountered = true; else _chCountered = true; }
+        internal void CounterTaken() { if (ParryExposed) { RiposteTaken(); return; } if (SlamExposed) _slCountered = true; else _chCountered = true; }
 
         float _chT, _chPhaseStart = -1f, _chCd, _chTravel, _chDust, _chDizzyFor;
         int _chLife;
