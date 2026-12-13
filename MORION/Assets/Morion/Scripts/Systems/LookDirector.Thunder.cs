@@ -15,6 +15,7 @@ namespace Morion.Systems
         float _flashGain;              // this strike's flash strength (by distance)
         float _rumbleIn = -1f;         // seconds until this strike's rumble (-1 = none pending)
         float _rumbleVol;
+        float _rumbleNear;             // the pending strike's nearness (0 = farthest, 1 = nearest)
         AudioSource _thunderAudio;
         static AudioClip _rumbleClip;
 
@@ -22,6 +23,9 @@ namespace Morion.Systems
         public int ThunderStrikes { get; private set; }
         public int ThunderRumbles { get; private set; }
         public bool ThunderRumblePending => _rumbleIn >= 0f;
+
+        // Fires as a strike's rumble rolls in, with its nearness 0..1 (creatures and the heroine react to it).
+        public static event System.Action<float> Rumbled;
 
         // Pure: can strikes come now (enabled, rain heavy enough, the weather on its own timer)?
         public static bool ThunderDue(LookProfile D, float wet, bool weatherAuto)
@@ -88,6 +92,7 @@ namespace Morion.Systems
             ThunderStrike(D, nearness, out _flashGain, out float delay, out _rumbleVol);
             _flashT = 0f;
             _rumbleIn = delay;
+            _rumbleNear = Mathf.Clamp01(nearness);
             ThunderStrikes++;
         }
 
@@ -105,6 +110,13 @@ namespace Morion.Systems
                 _rumbleClip = MakeThunderClip(D.ThunderRumbleSeconds);
             _thunderAudio.PlayOneShot(_rumbleClip, _rumbleVol);
             ThunderRumbles++;
+            NoteRumble(_rumbleNear);
+        }
+
+        static void NoteRumble(float nearness)
+        {
+            try { Rumbled?.Invoke(nearness); }
+            catch (System.Exception e) { Debug.LogException(e); }
         }
 
         partial void ComposeThunder(float unscaledDt, ref float temperature, ref float saturation, ref float exposure)
@@ -140,6 +152,7 @@ namespace Morion.Systems
         }
 
         internal void StrikeForTest(float nearness) => Strike(Data, nearness);
+        internal static void RumbleForTest(float nearness) => NoteRumble(nearness);
         internal void ClearThunderForTest() { _flashT = -1f; _rumbleIn = -1f; _thunderIn = -1f; LastThunderFlash = 0f; }
     }
 }
