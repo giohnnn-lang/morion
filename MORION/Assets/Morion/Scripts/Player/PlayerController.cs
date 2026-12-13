@@ -254,7 +254,7 @@ namespace Morion.Player
                 Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? MP.SprintMultiplier : 1f) * (_lungeTimer > -MP.SwingSettleSeconds ? MP.SwingMoveShare : 1f) * SlowNow;   // PlayerController.Slow
                 _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, Mathf.Max(0.005f, hasInput ? MP.MoveSmoothTime : MP.StopSmoothTime));
                 velocity = _moveVel;
-                if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed, MP.LungeSeconds);
+                if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed * _lungeBoost, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);   // PlayerController.RunStrike: longer out of a sprint
             }
             if (_dodgeTimer > 0f) _moveVel = velocity;
             _lungeTimer -= Time.deltaTime;
@@ -528,8 +528,9 @@ namespace Morion.Player
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
+            RunStrikeCheck(swing, stats.MoveSpeed, ref raw);   // PlayerController.RunStrike
             AimAtNearest(MP.AimRange);
-            _lungeTimer = Mathf.Max(0.01f, MP.LungeSeconds);
+            _lungeTimer = Mathf.Max(0.01f, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);
             Swung?.Invoke(swing);
             StartCoroutine(Strike(swing, raw, crit));
         }
@@ -586,6 +587,7 @@ namespace Morion.Player
             if (_body != null && _body.IsDead) yield break;
             CombatFx.Slash(transform, swing);
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
+            RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
             HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
             if (swing == 2) FinisherEcho(transform.position + transform.forward * reach, raw, crit);   // PlayerController.Echo: some weapons strike again
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
