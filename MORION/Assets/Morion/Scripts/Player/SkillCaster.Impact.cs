@@ -68,6 +68,7 @@ namespace Morion
                     if (Combat.Burning.Ignite(hit, fb) != null) Burns++;                // and keeps it burning
                 }
                 if (s.Kind == SkillKind.MultiProjectile && Combat.ArrowPierce.Spawn(at, dir, s.EffectColor) != null) Pierces++;
+                if (s.Kind == SkillKind.MultiProjectile) NoteVolleyHit(hit, dir);   // SkillCaster.VolleyPin: a quick run of arrows pins it
             }
             catch (System.Exception e) { Debug.LogException(e); }
         }
