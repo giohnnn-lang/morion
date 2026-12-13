@@ -804,3 +804,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-13 (계속189) — 장비·백스탭 패키지 빌드 실패로 보류
 - 팁 4c71759: CS0759 partial 선언 누락(SkillCaster.HealBloom/StarStaff). 전부 보류, SHA 5bdbf65 유지.
+
+## 2026-12-13 (계속190) — 장비·패리 11커밋 검증 보류
+- 팁 1fef164: STARSTAFF gave/quiet=False 2회 재현으로 보류. SHA 5bdbf65 유지.
