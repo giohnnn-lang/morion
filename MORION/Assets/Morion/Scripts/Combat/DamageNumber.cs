@@ -9,7 +9,7 @@ namespace Morion.Combat
     // (LookProfile.DmgSkinEnabled) the number gets a dark outline, draws over scenery so trees never hide it,
     // crits drop the CRIT word for a bigger gold number with a small wobble, hits that land together stack
     // upward instead of overlapping, and the heroine's own hurt shows in coral above her. Objects are pooled.
-    public class DamageNumber : MonoBehaviour
+    public partial class DamageNumber : MonoBehaviour
     {
         public enum NumberKind { Normal, Crit, Hurt, Guard, Heal, Mana, Gold }
 
@@ -68,7 +68,8 @@ namespace Morion.Combat
         {
             bool crit = text != null && text.Contains("CRIT");
             if (crit && Skin) text = text.Replace("CRIT", "").Trim() + Look.DmgCritSuffix;
-            Show(pos, text ?? "", crit ? NumberKind.Crit : NumberKind.Normal);
+            var n = Show(pos, text ?? "", crit ? NumberKind.Crit : NumberKind.Normal);
+            ScaleByHit(n);
         }
 
         public static DamageNumber Show(Vector3 pos, string text, NumberKind kind)
