@@ -328,6 +328,7 @@ namespace Morion.Player
             _attackFresh = false;
             StepCharge(Time.deltaTime, !menu && (Input.GetMouseButton(0) || Input.GetKey(KeyCode.J)), stats);
             StepParry(Time.deltaTime, !menu && Input.GetKeyDown(MP.ParryKey));   // PlayerController.Parry: a quick raised blade   // PlayerController.ChargeSlash: hold to wind up
+            StepLeafCirclet(Time.deltaTime, hasInput, stats);   // PlayerController.LeafCirclet: standing still, the circlet's leaves gather mana
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
             if (!menu && Input.GetKeyDown(KeyCode.K))
             {
@@ -631,6 +632,7 @@ namespace Morion.Player
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
         partial void FoxStride(ref Vector3 velocity);   // PlayerController.FoxCharm
         partial void FoxCharmDodge();                    // PlayerController.FoxCharm
+        partial void StepLeafCirclet(float dt, bool moving, Morion.Core.StatBlock stats);   // PlayerController.LeafCirclet
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
