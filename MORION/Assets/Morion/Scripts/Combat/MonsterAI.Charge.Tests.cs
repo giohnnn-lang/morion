@@ -12,6 +12,8 @@ namespace Morion.Combat
         // at rest). Live on a slime or fox with the heroine 5 m in front: (1) she is evading: it paws (lane shown,
         // filling), runs, skids and stands dizzy; it missed and she lost no HP. (2) not evading: the run hits her
         // (HP down, a hit counted) and it only recovers briefly. Her place and HP and its place are put back.
+        // Another creature hurting her during a run (counted from AnyDamaged against the charge's own hits), or her
+        // being shoved off her mark before the run reaches her, is interference: not judged.
         [AddonSelfTest]
         static IEnumerator ChargeTest(List<string> results)
         {
@@ -111,9 +113,20 @@ namespace Morion.Combat
             Vector3 start = pick.transform.position;
             if (!pick.ForceChargeForTest()) { badOut(true); report("no start"); yield break; }
             bool wind = false, lane = false, run = false, skid = false, dizzy = false;
-            float laneFill = 0f, dizzyFor = 0f, t0 = Time.time;
+            float laneFill = 0f, dizzyFor = 0f, t0 = Time.time, shoved = 0f;
+            Vector3 mark = ctl.transform.position;
+            int herHits = 0;
+            System.Action<Combatant, float, bool, bool> watch = (hc, hd, hcr, hk) => { if (hc == me && hd > 0.01f) herHits++; };
+            Combatant.AnyDamaged += watch;
+            try
+            {
             while (pick.ChargeNow != MonsterAI.ChargePhase.None && Time.time - t0 < 6f)
             {
+                if (pick.ChargeHits == hits)   // before its own hit, she should stay where she was put
+                {
+                    Vector3 sh = ctl.transform.position - mark; sh.y = 0f;
+                    shoved = Mathf.Max(shoved, sh.magnitude);
+                }
                 if (mBody.IsDead || pick.Vanished) { badOut(true); break; }
                 switch (pick.ChargeNow)
                 {
@@ -128,6 +141,10 @@ namespace Morion.Combat
                 }
                 yield return null;
             }
+            }
+            finally { Combatant.AnyDamaged -= watch; }
+            int others = Mathf.Max(0, herHits - (pick.ChargeHits - hits));
+            if (others > 0 || shoved > 0.6f) badOut(true);
             bool ended = pick.ChargeNow == MonsterAI.ChargePhase.None;
             Vector3 moved = pick.transform.position - start; moved.y = 0f;
             bool forward = Vector3.Dot(moved, fwd) > 2f;
@@ -139,14 +156,14 @@ namespace Morion.Combat
                 bool missed = pick.ChargeMisses == misses + 1 && pick.ChargeHits == hits && me.HP >= hp - 0.01f;
                 bool longDizzy = dizzyFor > pick.Motion.ChargeDizzySeconds * 0.6f;
                 okOut(wind && lane && laneFill > 0.8f && run && skid && dizzy && ended && missed && longDizzy && forward);
-                report($"wind={wind} lane={lane}({laneFill:0.00}) run={run} skid={skid} dizzy={dizzy}({dizzyFor:0.00}s) missed={missed} forward={forward}({moved.magnitude:0.0}m) ended={ended}");
+                report($"wind={wind} lane={lane}({laneFill:0.00}) run={run} skid={skid} dizzy={dizzy}({dizzyFor:0.00}s) missed={missed} forward={forward}({moved.magnitude:0.0}m) ended={ended} others={others} shoved={shoved:0.0}m");
             }
             else
             {
                 bool hurt = me.HP < hp - 0.01f && pick.ChargeHits == hits + 1;
                 bool shortRecover = dizzyFor < pick.Motion.ChargeDizzySeconds * 0.6f;
                 okOut(run && skid && dizzy && ended && hurt && shortRecover);
-                report($"run={run} skid={skid} hurt={hurt}({hp - me.HP:0.0}) recover={dizzyFor:0.00}s ended={ended} on={pick.Data.Id} hits={pick.ChargeHits - hits} misses={pick.ChargeMisses - misses} evading={me.Evading} shield={me.Shield:0.0}");
+                report($"run={run} skid={skid} hurt={hurt}({hp - me.HP:0.0}) recover={dizzyFor:0.00}s ended={ended} on={pick.Data.Id} hits={pick.ChargeHits - hits} misses={pick.ChargeMisses - misses} evading={me.Evading} shield={me.Shield:0.0} others={others} shoved={shoved:0.0}m");
             }
         }
     }
