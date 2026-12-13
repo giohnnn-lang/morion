@@ -35,6 +35,7 @@ namespace Morion.Player
             if (!D.FrostEdgeEnabled || D.FrostEdgeSeconds <= 0f) return;
             _frostEdgeLength = D.FrostEdgeSeconds;
             _frostEdgeUntil = Time.time + D.FrostEdgeSeconds;
+            EndEmberEdge();   // PlayerController.EmberEdge: frost puts the embers out
         }
 
         partial void BladeHit(Combatant c, float dealt)
