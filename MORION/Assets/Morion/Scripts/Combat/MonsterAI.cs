@@ -213,6 +213,7 @@ namespace Morion.Combat
         }
 
         partial void StepPounceLand(float t);
+        partial void StepParryCue(float t);   // MonsterAI.ParryCue: a glint just before the bite lands
         partial void ContinueCharge(ref bool handled);
         partial void MaybeCharge(float dist, ref bool handled);
 
@@ -222,6 +223,7 @@ namespace Morion.Combat
             float t = Time.time - _attackStart;
             var M = Motion;
             StepPounceLand(t);
+            StepParryCue(t);
             if (t < Windup + Pounce + Recover)
             {
                 AttackPose(M, t, out var po, out var ps, out var pt);
