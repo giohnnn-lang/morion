@@ -239,6 +239,7 @@ namespace Morion
         partial void ArrowCatchFire(Proj p);   // SkillCaster.FireArrow.cs
         partial void FireArrowHit(Proj p, Combatant c, float dealt);   // SkillCaster.FireArrow.cs
         partial void OnNovaHit(Combatant c);
+        partial void WetFreeze(Combatant c, MonsterAI ai);   // SkillCaster.WetFreeze.cs
         partial void OnWhirlHits(List<Combatant> hits);   // SkillCaster.FireWhirl.cs
         partial void WhirlTint(ref Color c);               // SkillCaster.FireWhirl.cs
         partial void OnHeavyHit(Combatant c, SkillData s, bool crit);   // SkillCaster.Launch.cs
@@ -335,6 +336,7 @@ namespace Morion
                         bool chilled = ai.ChillShare > 0f;   // still cold from the last nova: this one freezes it (Combat/Frozen)
                         ai.SlowFactor = s.SlowFactor; ai.SlowUntil = Time.time + s.Duration;
                         if (chilled) Frozen.TryFreeze(c, true);
+                        else WetFreeze(c, ai);   // SkillCaster.WetFreeze: rain- or pond-wet, the first nova freezes it
                     }
                     OnNovaHit(c);   // SkillCaster.Impact.cs: frost on fire puts it out
                 }
