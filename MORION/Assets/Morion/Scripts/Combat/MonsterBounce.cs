@@ -72,6 +72,7 @@ namespace Morion.Combat
         partial void StepWindLean(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.WindLean
         partial void StepBackJolt(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.BackJolt
         partial void StepEmberSting(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.EmberSting
+        partial void StepSunBask(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.SunBask
 
         void Start()
         {
@@ -167,6 +168,7 @@ namespace Morion.Combat
             StepWindLean(dt, ref pos, ref euler, ref scale);   // MonsterBounce.WindLean: leans into strong gusts
             StepBackJolt(dt, ref pos, ref euler, ref scale);   // MonsterBounce.BackJolt: struck from behind, it jumps and glances back
             StepEmberSting(dt, ref pos, ref euler, ref scale);   // MonsterBounce.EmberSting: a heated blade's sting, shaken off
+            StepSunBask(dt, ref pos, ref euler, ref scale);   // MonsterBounce.SunBask: a still creature soaks up a bright day
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
