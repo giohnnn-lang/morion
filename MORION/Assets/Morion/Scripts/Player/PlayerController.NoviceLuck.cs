@@ -55,6 +55,7 @@ namespace Morion.Player
                 var hf = HitFeedback.Instance;
                 if (hf != null && P.NoviceLuckSparks > 0) hf.Burst(at + Vector3.up * 1f, P.NoviceLuckSparks, P.NoviceLuckColor);
                 if (!string.IsNullOrEmpty(P.NoviceLuckText)) DamageNumber.Show(at + Vector3.up * 2f, P.NoviceLuckText, DamageNumber.NumberKind.Crit);
+                if (c.TryGetComponent<MonsterBounce>(out var mb)) mb.LuckDaze();   // MMOTION_LUCKDAZE: it sees stars
             }
             if (!_luckCounted) return;
             _luckCounted = false;
