@@ -99,6 +99,7 @@ namespace Morion
 
             UpdateProjectiles();
             UpdateFx();
+            StepHealBloom(Time.deltaTime);   // SkillCaster.HealBloom
             UpdateHotbar();
         }
 
@@ -151,6 +152,8 @@ namespace Morion
 
         partial void OnCastBegin(SkillData s, float delay);   // SkillCaster.Sigil.cs
         partial void StarStaffSpent(float mpCost);   // SkillCaster.StarStaff
+        partial void HealBloomCast(Vector3 at, float amount);   // SkillCaster.HealBloom
+        partial void StepHealBloom(float dt);                   // SkillCaster.HealBloom
 
         static float CastDelay(SkillKind k) => k switch
         {
@@ -217,6 +220,7 @@ namespace Morion
                     if (Combat.HitFeedback.Instance != null)
                         Combat.HitFeedback.Instance.Burst(transform.position + Vector3.up * 0.9f, 14, s.EffectColor);
                     loop?.Log($"{s.DisplayName} +{Mathf.RoundToInt(_body.HP - before)} HP");
+                    HealBloomCast(transform.position, amount);   // SkillCaster.HealBloom: the healing light soaks into the ground round her
                     break;
                 }
                 case SkillKind.Shield:
