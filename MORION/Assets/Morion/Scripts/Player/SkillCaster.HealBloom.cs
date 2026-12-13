@@ -41,6 +41,7 @@ namespace Morion
             _hbTick = Mathf.Max(0.05f, L.HealBloomTick);
             _hbPulse = 0f; _hbPuff = 0f;
             HealBlooms++;
+            MonsterAI.BloomSoothe(at, L.HealBloomRadius, L.HealBloomSeconds);   // MMOTION_BLOOMLULL: creatures on the patch grow drowsy
         }
 
         partial void StepHealBloom(float dt)
