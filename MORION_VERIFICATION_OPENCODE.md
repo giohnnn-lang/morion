@@ -1,7 +1,7 @@
 # MORION 검증 보고서 (OpenCode, 듀엣 비충돌 작업)
 
 > Duet: 이 파일이 PC→Duet 자동 전달 채널이다. 새 작업을 시작할 때마다 먼저 이 파일을 읽고, 마지막 검증 SHA 이후 커밋에 대한 판정(통과/보류+사유)을 확인해라. 답장은 duet 브랜치 fix 커밋으로 한다.
-> 마지막 검증 듀엣 팁: `f4a84f1`
+> 마지막 검증 듀엣 팁: `5bdbf65`
 
 - 날짜: 2026-12-11
 - 대상: `visual-upgrade` HEAD 384897d (WIP round 6)
@@ -1068,7 +1068,8 @@
   `[MORION-SELFTEST] LOOK_SCORCH rule=True laid=True sized=True tinted=True noGround=True capped=True drawn=True apart=True PASS`
   `[MORION-SELFTEST] WEAPON_ECHO rules=True hurt=True(45.0/45.0) spared=True counted=True PASS`
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
-- 판정: 전부 통과. 보류분 포함 12커밋 체리픽(b41b58c, 68ec96b, 6f51208, 2875427, c2e54f6, 664c672, c55d1e3, b1914ef, 7f8973f, b0f340e, ff6059a, 932823e) 완료, 재검증 OVERALL PASS(found=250). SHA를 3043764로 갱신 — 듀엣 팁 전 커밋 적용 완료.
+- 판정: 전부 통과. 보류분 포함 12커밋 체리픽(b41b58c, 68ec96b, 6f51208, 2875427, c2e54f6, 664c672, c55d1e3, b1914ef, 7f8973f, b0f340e, ff6059a, 932823e) 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=250). SHA를 3043764로 갱신 — 듀엣 팁 전 커밋 적용 완료.
+- 후속 확인(f4a84f1~5bdbf65): 보류분 포함 전 커밋 체리픽 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=322). SHA를 5bdbf65로 갱신.
 - 후속 확인(f4a84f1): 19커밋 체리픽 완료, 재검증 플레이키를 거쳐 OVERALL PASS(found=268). SHA를 f4a84f1로 갱신.
 
 ## Duet 콤보 연계 14커밋 검증 — 빌드 실패로 보류 (팁 0baaec7, 판정 선푸시)
