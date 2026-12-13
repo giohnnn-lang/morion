@@ -10,7 +10,7 @@ namespace Morion.Combat
     // and a soft ring spreads out at her feet; any HP she regains shows a green "+N" over her head, mana from
     // the blue potion a blue "+N MP". Listens to PlayerController.PotionUsed and Combatant.AnyHealed.
     // The ring is a procedural mesh drawn with the additive spark material. Tunables: LookProfile.Restore*.
-    public class RestoreFx : MonoBehaviour
+    public partial class RestoreFx : MonoBehaviour
     {
         public static RestoreFx Instance { get; private set; }
 
@@ -93,6 +93,7 @@ namespace Morion.Combat
             var L = Look;
             if (!L.RestoreFxEnabled || who == null) return;
             Fountain(who.transform, red ? L.RestoreRedSparkle : L.RestoreBlueSparkle);
+            Scent(who.transform, red);   // RestoreFx.PotionScent: the smell drifting out (FX_POTIONSCENT)
             // HP numbers come from AnyHealed; mana has no heal event, so the blue potion shows its own
             if (!red && restored >= L.RestoreMinShown) Number(who.transform.position, "+" + Mathf.RoundToInt(restored) + " MP", DamageNumber.NumberKind.Mana);
         }
