@@ -314,9 +314,11 @@ namespace Morion.Combat
             SnapPose();
             StartCoroutine(DeathRoutine());
             OnFell();   // MonsterAI.Fallen: the ones close by flinch
+            OnLeaderFell();   // MonsterAI.LeaderFall: an elite's fall shakes the light ones near it
         }
 
         partial void OnFell();
+        partial void OnLeaderFell();
         partial void OverkillDeath(bool boss, ref float travel, ref float hop, ref float spin);   // MonsterAI.Overkill
         partial void SlamDropOnDeath();
         partial void NewWanderLeg();                               // MonsterAI.WanderPace
