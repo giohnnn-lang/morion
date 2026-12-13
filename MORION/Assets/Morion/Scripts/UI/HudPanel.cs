@@ -11,7 +11,7 @@ namespace Morion
     // the numbers feel alive: bars glide to their value, a lost chunk of HP stays as a pale trail for a moment
     // before it slides away, HP pulses when low, the badge pops on level up and gold counts to its new value.
     // All colours and timings come from LookProfile.Hud*. HudSkinEnabled=false = the old text box.
-    public class HudPanel : MonoBehaviour
+    public partial class HudPanel : MonoBehaviour
     {
         public RectTransform Root { get; private set; }
         public float HpShown { get; private set; }      // 0..1 drawn
@@ -158,7 +158,11 @@ namespace Morion
             _goldValue = Mathf.Lerp(_goldFrom, _goldTo, 1f - (1f - _goldT) * (1f - _goldT));
             _goldText.text = $"{Mathf.RoundToInt(_goldValue):N0}G";
             _items.text = $"<color=#F08070>●</color> {st.RedPotions} <size=11>R</size>   <color=#78B4F0>●</color> {st.BluePotions} <size=11>F</size>   가방 {st.Inventory.Count}";
+
+            StepXpGain(st, dt, first);   // HudPanel.XpGain: "+N XP" rises from the bar, its edge flashes
         }
+
+        partial void StepXpGain(Morion.Systems.GameState st, float dt, bool first);
 
         static void Fill(Image img, float frac)
         {
