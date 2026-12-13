@@ -260,6 +260,8 @@ namespace Morion.Player
             GroundCrack.Spawn(Center, D.UltRadius * Mathf.Max(0f, UiSkin.Look.CrackUltShare), UiSkin.Look.CrackUltSeam);   // GroundCrack
             Morion.Systems.Sfx.PlayHit(true, true, null);
             SpawnPetals(D);
+            try { if (PetalDrift.Spawn(Center, D.UltRadius, D.UltColor, D.UltCoreColor) != null) Drifts++; }   // PetalDrift: light petals settle after the bloom
+            catch (System.Exception e) { Debug.LogException(e); }
         }
 
         void StrikeReached(HitFeelData D)
@@ -285,6 +287,7 @@ namespace Morion.Player
 
         // The blow on each foe the bloom reaches: a lance of light from the sky and a flower on the ground (DawnLance).
         public int Lances { get; private set; }
+        public int Drifts { get; private set; }
         public int Knockdowns { get; private set; }
         void FoeStruck(Combatant c, HitFeelData D)
         {
