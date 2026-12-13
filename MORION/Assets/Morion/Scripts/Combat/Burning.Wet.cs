@@ -15,6 +15,8 @@ namespace Morion.Combat
         public static int WaterDouses { get; private set; }
         public int HissesHere { get; private set; }
         public float SecondsNow { get; private set; }
+        // share of the burn still to come (1 just lit .. 0 out); used by the status pip over its bar
+        public float Left01 => _ended ? 0f : (SecondsNow > 0f ? Mathf.Clamp01(1f - _t / SecondsNow) : 1f);
 
         internal static bool RainDouseLiveForTest;
         internal static float WetOverrideForTest = -1f;
