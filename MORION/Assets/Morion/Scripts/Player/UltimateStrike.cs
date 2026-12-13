@@ -15,7 +15,7 @@ namespace Morion.Player
     //   a lance of light strikes down onto each one as it is hit (Combat.DawnLance).
     // Built in code (procedural petal and ring meshes, additive glow material); no assets, no scene edit.
     // Tunables: HitFeelData.Ultimate (Ult*). Boots itself.
-    public class UltimateStrike : MonoBehaviour
+    public partial class UltimateStrike : MonoBehaviour
     {
         public static UltimateStrike Instance { get; private set; }
 
@@ -282,8 +282,11 @@ namespace Morion.Player
                 var hf = HitFeedback.Instance;
                 if (hf != null && D.UltBurstPerFoe > 0) hf.Burst(c.transform.position + Vector3.up * 0.9f, D.UltBurstPerFoe, D.UltCoreColor);
                 FoeStruck(c, D);
+                if (c.IsDead) ChainKill(c, D);   // UltimateStrike.Chain: a foe the bloom fells bursts into a small bloom
             }
         }
+
+        partial void ChainKill(Combatant fell, HitFeelData D);   // UltimateStrike.Chain
 
         // The blow on each foe the bloom reaches: a lance of light from the sky and a flower on the ground (DawnLance).
         public int Lances { get; private set; }
