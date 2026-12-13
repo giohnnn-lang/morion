@@ -11,12 +11,14 @@ namespace Morion.Player
     {
         bool _chargeLanding;   // true only while the charged slash's blade is landing (PlayerController.ChargeSlash)
         public int ChargeLaunched { get; private set; }
+        int _chargeHits;
 
         // Rule: whether a creature hit by her blade goes up.
         public static bool ChargeLaunchDue(bool chargeLanding, bool enabled, bool targetAlive) => chargeLanding && enabled && targetAlive;
 
         partial void BladeLanded(Combatant c, float dealt)
         {
+            if (_chargeLanding && c != null) _chargeHits++;   // PlayerController.PerfectStop counts what the charged slash struck
             if (c == null || !ChargeLaunchDue(_chargeLanding, MP.ChargeLaunchEnabled, !c.IsDead)) return;
             var ai = c.GetComponent<MonsterAI>();
             if (ai != null && ai.TryLaunch()) ChargeLaunched++;
