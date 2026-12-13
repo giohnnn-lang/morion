@@ -12,6 +12,7 @@ namespace Morion.Combat
 
         public float DrowsyWeight => _drowsy;
         public float DrowsyTargetNow { get; private set; }
+        public float DrowsyNightNow { get; private set; }
 
         // How drowsy it should be: night, standing still, and nothing going on.
         public static float DrowsyTarget(bool enabled, float night, float energy, bool busy)
@@ -27,6 +28,7 @@ namespace Morion.Combat
         {
             var P = Profile;
             float night = NightOverride ?? (Morion.Systems.DayNightCycle.Instance != null ? Morion.Systems.AmbientMotes.NightWeight(Morion.Systems.DayNightCycle.Instance.Time01) : 0f);
+            DrowsyNightNow = night;   // MMOTION_DAWNWAKE reads it
             DrowsyTargetNow = DrowsyTarget(P.DrowsyEnabled, night, _energy, DrowsyBusy());
             float k = DrowsyTargetNow < _drowsy ? 4f : 1f;   // wakes faster than it nods off
             _drowsy = Mathf.MoveTowards(_drowsy, DrowsyTargetNow, Time.deltaTime * Mathf.Max(0.05f, P.DrowsyRate) * k);
