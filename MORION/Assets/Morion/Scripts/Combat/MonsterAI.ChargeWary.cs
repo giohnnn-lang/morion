@@ -35,7 +35,7 @@ namespace Morion.Combat
             return _waryHer != null && _waryHer.ChargeReady;
         }
 
-        // Called in Update once nothing busier is going on; true while it braces (Update stops there).
+        // Called in Update before it would start a puff, a lob, a flank or a feint; true while it braces (Update stops there).
         bool StepChargeWary()
         {
             var M = Motion;
@@ -50,7 +50,14 @@ namespace Morion.Combat
                 if (_wary) { _wary = false; ResetPose(); }
                 return false;
             }
-            if (!_wary) { _wary = true; _waryT = 0f; Waries++; }
+            if (!_wary)
+            {
+                _wary = true; _waryT = 0f; Waries++;
+                // bracing comes before any trick it had started
+                if (Feinting) EndFeint(false);
+                if (Flanking) EndFlank(false);
+                if (SporeNow != SporePhase.None) EndSporePuff();
+            }
             _waryT += Time.deltaTime;
             if (WaryNerveBroken(_waryT, M.WaryMaxSeconds))
             {

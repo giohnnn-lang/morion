@@ -488,11 +488,11 @@ namespace Morion.Combat
             if (StepBurnPanic()) return; // MonsterAI.BurnPanic: set alight, it may dash about in a zigzag
             if (StepSidestep()) return; // MonsterAI.Sidestep: a nimble one may hop aside from her swing
             if (StepEnrage()) return;   // MonsterAI.Enrage: the boss at half health roars and turns fierce
+            if (StepChargeWary()) return; // MonsterAI.ChargeWary: she holds a full charged slash, so it braces and gives ground
             if (StepGlobs()) return;    // MonsterAI.Globs: the boss swells and lobs a volley of jelly globs
             if (StepSporePuff()) return; // MonsterAI.SporeCloud: a mushroom squats and puffs a slowing spore cloud
             if (StepFlank()) return;     // MonsterAI.Flank: a fox may circle round her to bite from behind
             if (StepFeint()) return;     // MonsterAI.Feint: a fox in reach may fake a bite, hop back and bite for real
-            if (StepChargeWary()) return; // MonsterAI.ChargeWary: she holds a full charged slash, so it braces and gives ground
             bool flyPose = false;
             Vector3 toTarget = _target.position - transform.position; toTarget.y = 0f;
             float dist = toTarget.magnitude;
