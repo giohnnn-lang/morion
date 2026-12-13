@@ -37,6 +37,7 @@ namespace Morion.Player
             {
                 var hf = HitFeedback.Instance;
                 if (hf != null && P.ParryRaiseSparks > 0) hf.Burst(BladeTip(), P.ParryRaiseSparks, P.ParryColor);
+                if (P.ParryGlintEnabled) GetComponent<EquipLook>()?.ParryGlint(P.ParryColor);   // EquipLook.ParryGlint: the shine runs up the blade
             }
             catch (System.Exception e) { Debug.LogException(e); }
         }
