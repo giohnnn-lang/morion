@@ -226,6 +226,7 @@ namespace Morion.Player
             }
 
             StepEnhanceGlow(dt, L);   // enhanced weapons: tier-coloured motes and a blade gleam (EquipLook.Enhance.cs)
+            StepGlint(dt, L);         // a new weapon's shine runs up the blade (EquipLook.Glint.cs)
 
             for (int i = _motes.Count - 1; i >= 0; i--)
             {
@@ -243,6 +244,8 @@ namespace Morion.Player
         }
 
         partial void StepEnhanceGlow(float dt, LookProfile L);
+        partial void StartGlint(ItemSlot slot, ItemData d, LookProfile L);   // EquipLook.Glint: a new blade's hilt-to-tip shine
+        partial void StepGlint(float dt, LookProfile L);
         partial void NoteSets(GameState st, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)
@@ -257,6 +260,7 @@ namespace Morion.Player
                 ItemSlot.Weapon => _handR != null ? _handR.position : transform.position + Vector3.up * _height * 0.5f,
                 _ => transform.position + Vector3.up * _height * 0.55f
             };
+            StartGlint(slot, d, L);   // EquipLook.Glint
             for (int i = 0; i < L.EquipBurstSparkles; i++)
             {
                 Vector3 off = Random.insideUnitSphere * _height * 0.12f;
