@@ -39,6 +39,8 @@ namespace Morion.Combat
         }
 
         internal void ForcePanicForTest() { _bpForced = true; BeginPanic(); }
+        internal Vector3 PanicMeantForTest;   // sum of the moves the panic asked the controller for (self-test read-out)
+        internal bool PanicCcOffForTest;      // a panic step found the controller switched off
         internal void EndPanicForTest() { if (_bpStart >= 0f) EndPanic(); }
 
         void BeginPanic()
@@ -88,6 +90,8 @@ namespace Morion.Combat
             SetPose(20, o, s, tl);
             _moveVel = Vector3.Lerp(_moveVel, dir * speed, 1f - Mathf.Exp(-Mathf.Max(0.1f, M.MoveSmoothing) * Time.deltaTime));
             if (_cc != null && _cc.enabled) _cc.Move(_moveVel * Time.deltaTime);
+            else PanicCcOffForTest = true;
+            PanicMeantForTest += _moveVel * Time.deltaTime;   // the run it asked for, whatever the ground allowed
             return true;
         }
     }

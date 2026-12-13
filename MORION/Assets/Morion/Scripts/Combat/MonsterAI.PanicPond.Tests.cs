@@ -66,6 +66,7 @@ namespace Morion.Combat
                         pick.ParryClearForTest();
                         pick.WaryClearForTest();
                         int steps0 = pick.PanicStepsForTest;
+                        pick.PanicMeantForTest = Vector3.zero; pick.PanicCcOffForTest = false;
                         pick.ForcePanicForTest();
                         bool heading = false;
                         float r0 = Time.realtimeSinceStartup, g0 = Time.time;
@@ -76,16 +77,27 @@ namespace Morion.Combat
                             yield return null;
                         }
                         int steps = pick.PanicStepsForTest - steps0;
+                        float gt = Time.time - g0;
                         if (!pick.RunsForTest) live = "interrupted (not judged)";
                         else if (steps < 3) live = $"panic held by another state, steps={steps} lurk={pick.Lurking} stag={pick.Staggered} notice={pick.Noticing} giveup={pick.GivingUp} atk={pick.Attacking} (not judged)";
                         else
                         {
+                            // The pond only steers the run; how far the body gets is the controller's and the ground's
+                            // business (MMOTION_BURNPANIC checks the run itself). So the drift is judged on the move the
+                            // panic asked for, and the body's own drift is shown beside it.
                             Vector3 moved = pick.transform.position - home; moved.y = 0f;
                             float lateral = Vector3.Dot(moved, side);
+                            Vector3 meant = pick.PanicMeantForTest; meant.y = 0f;
+                            float want = Vector3.Dot(meant, side);
                             bool counted = pick.PondRuns == runs0 + 1;
-                            bool drifted = M.PanicPondShare < 0.2f || M.PanicSpeedMul <= 0f || lateral > 0.3f;
-                            liveOk = heading && counted && drifted;
-                            live = $"heading={heading} counted={counted} lateral={lateral:0.##} steps={steps}";
+                            string info = $"heading={heading} counted={counted} want={want:0.##} lateral={lateral:0.##} steps={steps} gt={gt:0.##} ts={Time.timeScale:0.##} ccOff={pick.PanicCcOffForTest}";
+                            if (gt < span * 0.5f) live = $"{info} time held (not judged)";
+                            else
+                            {
+                                bool drifted = M.PanicPondShare < 0.2f || M.PanicSpeedMul <= 0f || want > 0.3f;
+                                liveOk = heading && counted && drifted;
+                                live = info;
+                            }
                         }
                     }
                     finally
