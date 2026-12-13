@@ -74,6 +74,7 @@ namespace Morion.Combat
         partial void ComboPower(ref float raw);
         partial void KnockTaken(ref float knockback);
         partial void JellyKnock(ref float knockback);   // Combatant.JellyVest
+        partial void HurtAfter(float dmg);   // Combatant.SporeRing
         partial void AirJuggle(ref float raw);
         partial void Execute(ref float raw, ref bool crit);
         partial void ShroomDuck(ref float raw);
@@ -108,6 +109,7 @@ namespace Morion.Combat
                 Vector3 dir = fromDirection; dir.y = 0f;
                 if (dir.sqrMagnitude > 0.001f) _knockVelocity = dir.normalized * knockback;
             }
+            HurtAfter(dmg);   // Combatant.SporeRing: her mushroom ring answers a deep wound
             OnDamaged?.Invoke(this, dmg, crit);
             bool killed = false;
             if (HP <= 0f && !IsDead)
