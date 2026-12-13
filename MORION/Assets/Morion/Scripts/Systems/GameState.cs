@@ -212,6 +212,7 @@ namespace Morion.Systems
                 for (int i = 1; i < Level; i++) s += LevelCurve.GrowthPerLevel();
             }
             foreach (var kv in Equipped) if (kv.Value?.Data != null) s += kv.Value.Bonus;
+            s += GearSets.BonusFor(this);   // GEAR_SETS: matching pieces worn together
             s.CritChance = UnityEngine.Mathf.Clamp01(s.CritChance);
             return s;
         }
