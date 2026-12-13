@@ -26,6 +26,7 @@ namespace Morion.Combat
             {
                 _staggerUntil = Time.time + Mathf.Max(0f, M.ParryStaggerSeconds);
                 OpenRiposte(M);   // MonsterAI.Riposte: her next blow on it is a counter
+                if (pc.LastParryJust) JustParryStretch(M);   // MonsterAI.JustParry: a just parry leaves it reeling and open longer
                 RattleNote(M);    // MonsterAI.Rattle: parried twice in quick succession, it loses its nerve
                 Vector3 away = transform.position - victim.transform.position; away.y = 0f;
                 if (_body != null && away.sqrMagnitude > 1e-4f) _body.ParryShove(away.normalized * Mathf.Max(0f, M.ParryShove));
