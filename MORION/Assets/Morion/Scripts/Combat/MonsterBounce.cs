@@ -79,6 +79,7 @@ namespace Morion.Combat
         partial void StepStarGaze(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.StarGaze
         partial void StepLuckDaze(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.LuckDaze
         partial void StepBloomLull(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.BloomLull
+        partial void StepLevelAwe(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.LevelAwe
 
         void Start()
         {
@@ -181,6 +182,7 @@ namespace Morion.Combat
             StepStarGaze(dt, ref pos, ref euler, ref scale);   // MonsterBounce.StarGaze: her star staff's dust: it watches it rise and fall
             StepLuckDaze(dt, ref pos, ref euler, ref scale);   // MonsterBounce.LuckDaze: the wooden sword's lucky blow: it sees stars
             StepBloomLull(dt, ref pos, ref euler, ref scale);  // MonsterBounce.BloomLull: on her heal's blessed patch: drowsy droop and sway
+            StepLevelAwe(dt, ref pos, ref euler, ref scale);   // MonsterBounce.LevelAwe: her level-up light: it rears back dazzled
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over

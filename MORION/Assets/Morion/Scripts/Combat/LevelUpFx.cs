@@ -68,6 +68,7 @@ namespace Morion.Combat
             if (_player == null) _player = FindAnyObjectByType<PlayerController>();
             if (_player == null) return;
             Plays++;
+            MonsterAI.LevelAwe(_player.transform.position);   // MMOTION_LEVELAWE: creatures close by are dazzled
             if (_run != null) StopCoroutine(_run);
             _run = StartCoroutine(Run(level));
         }
