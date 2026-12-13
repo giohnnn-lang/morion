@@ -79,6 +79,7 @@ namespace Morion.Combat
         partial void Execute(ref float raw, ref bool crit);
         partial void ShroomDuck(ref float raw);
         partial void GuardWard(ref float raw);   // Combatant.GuardianWard
+        partial void Backstab(ref float raw, Vector3 from);   // Combatant.Backstab
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -92,6 +93,7 @@ namespace Morion.Combat
             Execute(ref raw, ref crit);          // Combatant.Execute: her finisher on a nearly beaten creature lands harder
             ShroomDuck(ref raw);                 // Combatant.ShroomDuck: a mushroom ducked under its cap takes less
             GuardWard(ref raw);                  // Combatant.GuardianWard: her guardian shield's ward softens the blow
+            Backstab(ref raw, fromDirection);    // Combatant.Backstab: her blow from behind a creature lands harder
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
