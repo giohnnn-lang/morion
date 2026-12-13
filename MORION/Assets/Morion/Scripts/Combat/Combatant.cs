@@ -74,6 +74,7 @@ namespace Morion.Combat
         partial void ComboPower(ref float raw);
         partial void KnockTaken(ref float knockback);
         partial void AirJuggle(ref float raw);
+        partial void Execute(ref float raw, ref bool crit);
 
         public float TakeDamage(float raw, Vector3 fromDirection, float knockback = 6f, bool crit = false)
         {
@@ -84,6 +85,7 @@ namespace Morion.Combat
             ComboPower(ref raw);                 // Combatant.ComboPower: a long hit chain of hers lands harder
             BreakHit(ref raw, ref crit);         // Combatant.Break: the boss's break gauge fills, or groggy it takes more
             AirJuggle(ref raw);                  // Combatant.AirJuggle: a launched creature hit in the air takes more and is lifted
+            Execute(ref raw, ref crit);          // Combatant.Execute: her finisher on a nearly beaten creature lands harder
             Vector3 hitDir = fromDirection; hitDir.y = 0f;
             LastHitDirection = hitDir.sqrMagnitude > 0.001f ? hitDir.normalized : Vector3.zero;
             float dmg = Mathf.Max(1f, raw - DefenseStat);
