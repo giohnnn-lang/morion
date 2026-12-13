@@ -8,6 +8,7 @@ namespace Morion.Combat
     public partial class MonsterAI
     {
         Frozen _ice;
+        MonsterBounce _thawMb;
 
         public bool FrozenNow => _ice != null && _ice.Holding;
         internal bool Heavy => Data != null && Data.XPReward >= 100;
@@ -23,10 +24,14 @@ namespace Morion.Combat
             _moveVel = Vector3.zero;
         }
 
-        // Called first thing each frame; true while it is frozen (Update stops there).
+        // Called first thing each frame; true while it is frozen or shaking the ice off (Update stops there).
         bool StepFrozen()
         {
-            if (!FrozenNow) return false;
+            if (!FrozenNow)
+            {
+                if (_thawMb == null) _thawMb = GetComponent<MonsterBounce>();
+                if (_thawMb == null || !_thawMb.ThawHolds) return false;   // MMOTION_THAWSHAKE: stands while it shakes
+            }
             _moveVel = Vector3.zero;
             return true;
         }
