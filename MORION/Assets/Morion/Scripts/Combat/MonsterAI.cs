@@ -66,6 +66,7 @@ namespace Morion.Combat
         // A dodged bite overreaches: the attack runs WhiffExtraSeconds longer with a forward pitch (WhiffPose).
         float _whiff;
         public int Whiffs { get; private set; }
+        public int BitesLanded { get; private set; }   // bites that hurt her (the feint test tells its fox's own from others')
         public bool InWhiff => _attackStart >= 0f && _whiff > 0f && Time.time - _attackStart >= Windup + Pounce + Recover;
         // Overreach pose at k = 0..1 through the extra time: eases in and out (sin), so it joins the settle with no pop.
         public static void WhiffPose(CreatureMotionProfile M, float k, out Vector3 offset, out float tilt)
@@ -254,6 +255,7 @@ namespace Morion.Combat
                         else if (victim != null)
                         {
                             victim.TakeDamage(Data.Attack * AttackMul, HitDirection(transform.position, _target.position), M.AttackKnockback);
+                            BitesLanded++;
                             StartGloat();   // MonsterAI.Gloat: a couple of pleased hops after the bite
                         }
                     }
