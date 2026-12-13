@@ -62,6 +62,12 @@ namespace Morion.Player
             if (_luckSwing) LuckySwings++;
         }
 
+        // UI_LUCKCHIP: holding the wooden sword, how close the next lucky blow is: 0 right after a lucky one (or before
+        // the first blow, so the chip is not always on), rising each landed swing, 1 when the next one will be lucky;
+        // 0 with any other weapon.
+        public static float LuckShare(int landed, int every) => every > 1 ? (Mathf.Max(0, landed) % every) / (float)(every - 1) : 0f;
+        public float NoviceLuckShare => NoviceGearNow() ? LuckShare(_luckLanded, MP.NoviceLuckEvery) : 0f;
+
         internal float NoviceRawForTest(float raw) { NoviceRaw(ref raw); return raw; }
         internal void NoviceHitForTest(Combatant c, float dealt) => NoviceHit(c, dealt);
         internal void NoviceClearForTest() { _luckLanded = 0; _luckSwing = false; _luckCounted = false; }

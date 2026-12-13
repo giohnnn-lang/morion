@@ -31,6 +31,9 @@ namespace Morion.Data
         [Tooltip("The traveler's tunic's walking rhythm on a long calm walk (UI_ROADCHIP).")]
         public string GearChipRoadGlyph = "길";
         public Color GearChipRoadColor = new Color(0.86f, 0.74f, 0.5f, 1f);
+        [Tooltip("UI_LUCKCHIP: the wooden sword's beginner's luck, filling toward its next lucky blow.")]
+        public string GearChipLuckGlyph = "운";
+        public Color GearChipLuckColor = new Color(0.62f, 1f, 0.5f, 1f);
         [Tooltip("A chip pops this much bigger as it appears.")]
         public float GearChipPop = 1.25f;
     }
