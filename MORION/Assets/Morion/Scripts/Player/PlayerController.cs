@@ -484,6 +484,8 @@ namespace Morion.Player
             Sfx.PlayPotion();
             try { PotionUsed?.Invoke(this, red, restored); }
             catch (System.Exception e) { Debug.LogException(e); }
+            try { MonsterAI.PotionWhiff(transform.position); }   // MMOTION_POTIONSNIFF: creatures close by catch the smell
+            catch (System.Exception e) { Debug.LogException(e); }
             return true;
         }
 
