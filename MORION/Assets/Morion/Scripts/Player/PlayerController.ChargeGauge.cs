@@ -89,7 +89,7 @@ namespace Morion.Player
                 int t = i * 6;
                 tris[t] = k; tris[t + 1] = k + 1; tris[t + 2] = k + 2; tris[t + 3] = k + 2; tris[t + 4] = k + 1; tris[t + 5] = k + 3;
             }
-            _gaugeMesh = new Mesh { name = "ChargeGauge", vertices = v, triangles = tris, colors = _gaugeCol };
+            _gaugeMesh = new Mesh { name = "ChargeGauge", vertices = v, uv = new Vector2[v.Length], triangles = tris, colors = _gaugeCol };
             _gaugeMesh.bounds = new Bounds(Vector3.zero, new Vector3(r1 * 3f, 0.2f, r1 * 3f));
             var go = new GameObject("ChargeGauge");
             go.transform.SetParent(transform, false);
