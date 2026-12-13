@@ -41,6 +41,7 @@ namespace Morion.Player
                     float cost = 20f, want = PlayerController.StarRefund(cost, ctl.StarShareForTest, Mathf.Max(0f, max - 60f), max);
                     WeaponSlash.UseOverrideForTest = true;
                     WeaponSlash.OverrideForTest = new ItemInstance(staffD, 50, 0);
+                    Morion.SkillCaster.RegenHoldForTest = true;   // her natural mana regen would blur the exact refund
                     PlayerController.StarLiveForTest = true;
                     ctl.State.CurrentMP = Mathf.Max(0f, max - 60f);
                     int c0 = ctl.StarCasts, l0 = ctl.StarLandings;
@@ -69,6 +70,7 @@ namespace Morion.Player
                 {
                     PlayerController.StarLiveForTest = false;
                     WeaponSlash.UseOverrideForTest = false; WeaponSlash.OverrideForTest = null;
+                    Morion.SkillCaster.RegenHoldForTest = false;
                     if (ctl != null && ctl.State != null) ctl.State.CurrentMP = mp0;
                     Object.Destroy(staffD); Object.Destroy(swordD);
                 }

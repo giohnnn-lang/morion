@@ -55,7 +55,7 @@ namespace Morion.Player
                 hf.Burst(transform.position + off + Vector3.up * Random.Range(0.3f, 1.1f), P.LeafCircletLeaves, P.LeafCircletColor);
                 LeafPuffs++;
             }
-            if (!LeafLive || State == null) return;
+            if (!LeafLive || State == null || Morion.SkillCaster.RegenHoldForTest) return;   // a mana-measuring self-test holds this still
             float add = LeafMp(dt, _leafStill, P.LeafCircletStill, P.LeafCircletMpPerSecond);
             float room = Mathf.Max(0f, stats.MaxMP - State.CurrentMP);
             add = Mathf.Min(add, room);

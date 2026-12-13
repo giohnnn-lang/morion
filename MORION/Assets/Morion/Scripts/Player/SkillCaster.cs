@@ -89,7 +89,7 @@ namespace Morion
         void Update()
         {
             var st = _player != null ? _player.State : null;
-            if (st != null) st.CurrentMP = Mathf.Min(st.ComputeStats().MaxMP, st.CurrentMP + 2f * Time.deltaTime);
+            if (st != null && !RegenHoldForTest) st.CurrentMP = Mathf.Min(st.ComputeStats().MaxMP, st.CurrentMP + 2f * Time.deltaTime);
 
             for (int i = 1; i <= 8; i++)
                 if (!Morion.MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Alpha1 + (i - 1))) TryCastBySlot(i);
