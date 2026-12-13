@@ -234,6 +234,7 @@ namespace Morion
         partial void LinkCast(SkillData s, ref float dmg);   // SkillCaster.Link.cs
         partial void OnSkillLinked(SkillData s);              // SkillCaster.Link.cs: the link's look as it lands
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
+        partial void HomeProjectile(Proj p);   // SkillCaster.Homing.cs
         partial void OnNovaHit(Combatant c);
         partial void OnWhirlHits(List<Combatant> hits);   // SkillCaster.FireWhirl.cs
         partial void WhirlTint(ref Color c);               // SkillCaster.FireWhirl.cs
@@ -396,6 +397,7 @@ namespace Morion
             {
                 var p = _projs[i];
                 if (p.T == null || Time.time > p.LifeEnd) { if (p.T != null) Destroy(p.T.gameObject); _projs.RemoveAt(i); continue; }
+                HomeProjectile(p);   // SkillCaster.Homing.cs
                 p.T.position += p.Vel * Time.deltaTime;
                 bool dead = false;
                 foreach (var c in FindObjectsByType<Combatant>(FindObjectsInactive.Exclude))
