@@ -85,6 +85,7 @@ namespace Morion.Player
         partial void StepJustGlance(float dt);     // after the startle: a snap look at the creature she dodged perfectly
         partial void StepUltPose(float dt);        // after the glance: fold in through her ultimate's gather, arch back as it blooms
         partial void StepHitReact(float dt);
+        partial void StepBarrierBrace(float dt);
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
         partial void StepCastPose(float dt);       // after the swing: draw back on a skill wind-up, lean into its release
         partial void StepChargePose(float dt);     // after the cast pose: coil back while she winds up a charged slash
@@ -236,6 +237,7 @@ namespace Morion.Player
                 StepStartle(dt);
                 StepJustGlance(dt);
                 StepUltPose(dt);
+                StepBarrierBrace(dt);   // HeroineMotion.BarrierBrace: a blow the barrier takes still rocks her
                 StepHitReact(dt);
                 StepLookFly(dt);
                 StepLookSplash(dt);
