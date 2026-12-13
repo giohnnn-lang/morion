@@ -16,6 +16,7 @@ namespace Morion.Combat
         {
             float mul = Mathf.Max(1f, M.JustParryStretch);
             JustParried++;
+            StartJustSpin(M);   // MonsterAI.JustSpin
             if (mul <= 1f) return;
             float now = Time.time;
             _staggerUntil = JustStretchUntil(_staggerUntil, now, mul);
