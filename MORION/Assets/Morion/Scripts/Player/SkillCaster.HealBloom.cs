@@ -79,6 +79,15 @@ namespace Morion
             BloomGiven += _hbPerTick;
         }
 
+        // HMOTION_BLOOMBASK: is `p` on her blessed patch while it lasts?
+        public bool OnBloomAt(Vector3 p)
+        {
+            var L = Morion.UiSkin.Look;
+            if (_hbLeft <= 0f || L == null) return false;
+            Vector3 d = p - _hbAt; d.y = 0f;
+            return OnBloom(d.magnitude, Mathf.Max(0.2f, L.HealBloomRadius));
+        }
+
         internal void HealBloomForTest(Vector3 at, float amount) => HealBloomCast(at, amount);
         internal void HealBloomClearForTest() { _hbLeft = 0f; }
     }
