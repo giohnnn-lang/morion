@@ -17,6 +17,8 @@ namespace Morion.Combat
         public float BreakFill => _brFill;
         public bool BreakGroggy => _brStart >= 0f && (_body == null || !_body.IsDead);
         public bool BreakPending => _brPending;
+        // While groggy: the share of the groggy time still to go (1 -> 0); otherwise 0.
+        public float BreakGroggyShare => BreakGroggy && Motion != null ? Mathf.Clamp01(1f - (Time.time - _brStart) / Mathf.Max(0.1f, Motion.BreakSeconds)) : 0f;
         public int Breaks { get; private set; }
         public int BreaksDone { get; private set; }
         public float BreakBonusDealt { get; private set; }
