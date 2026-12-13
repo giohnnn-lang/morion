@@ -39,6 +39,7 @@ namespace Morion.Combat
             float dChain = 0f, dPlain = 0f;
             try
             {
+                Combatant.LiveForTest = true;
                 cc.End();
                 for (int i = 0; i < Mathf.Max(1, D.ComboPowerEvery) * steps; i++) cc.Hit(false);
                 yield return null;   // let the counter show it
@@ -54,6 +55,7 @@ namespace Morion.Combat
             }
             finally
             {
+                Combatant.LiveForTest = false;
                 cc.End();
                 Object.Destroy(go);
             }
