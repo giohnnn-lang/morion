@@ -65,6 +65,8 @@ namespace Morion.Combat
             tilt = M.SidestepLean * arc;
         }
 
+        partial void ShotDodgeDue();   // MonsterAI.ShotDodge
+
         void BeginSidestep(Vector3 side)
         {
             var M = Motion;
@@ -99,6 +101,7 @@ namespace Morion.Combat
             var M = Motion;
             if (M == null || _target == null || Data == null) return false;
             if (_sideCd > 0f) _sideCd -= Time.deltaTime;
+            ShotDodgeDue();   // MonsterAI.ShotDodge: a hop out of a shot's path, once its reaction time is up
             if (_herCtl == null || _herCtl.transform != _target) _herCtl = _target.GetComponent<Morion.Player.PlayerController>();
             if (_herCtl != null) HookSwings(_herCtl);
             if (_swingSeen < 0) _swingSeen = _swingId;

@@ -378,6 +378,7 @@ namespace Morion
             go.AddComponent<ProjectileEmbers>().Tint = s.EffectColor;   // embers along the flight + core flicker
             float speed = 18f;
             ProjectilesSpawned++;
+            MonsterAI.ShotLaunched(spawn, dir.normalized, speed);   // MonsterAI.ShotDodge: nimble creatures may hop out of its path
             LastProjTrail = trail != null;
             LastProjShader = ""; LastProjLum = 0f;
             foreach (var r in go.GetComponentsInChildren<Renderer>())
@@ -402,7 +403,7 @@ namespace Morion
                 bool dead = false;
                 foreach (var c in FindObjectsByType<Combatant>(FindObjectsInactive.Exclude))
                 {
-                    if (c.IsPlayer || c.IsDead) continue;
+                    if (c.IsPlayer || c.IsDead || c.Evading) continue;   // a creature hopping clear (MonsterAI.ShotDodge) lets it pass
                     if (Vector3.Distance(p.T.position, c.transform.position + Vector3.up * 0.8f) < 1.1f)
                     {
                         float dealt = c.TakeDamage(p.Dmg, p.Vel, 5f, p.Crit);
