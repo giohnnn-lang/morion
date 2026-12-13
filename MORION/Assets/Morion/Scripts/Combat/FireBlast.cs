@@ -64,6 +64,7 @@ namespace Morion.Combat
                 else ground.y -= 0.8f;
                 CombatFx.Ring(ground, color, D.BlastRing);
             }
+            Morion.Systems.Footprints.LeaveScorch(at, false);   // a sooty patch stays on the ground (Footprints.Scorch)
             return fb;
         }
 
