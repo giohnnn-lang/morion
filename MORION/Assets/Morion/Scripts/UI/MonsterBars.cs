@@ -120,6 +120,7 @@ namespace Morion
             b.Trail = Part("Trail", b.Rt, L.MonsterBarTrail);
             b.Fill = Part("Fill", b.Rt, L.MonsterBarFill);
             MakeEliteTag(b, back);   // MonsterBars.Elite: an elite's name over its bar
+            MakeBreakStrip(b);       // MonsterBars.EliteBreak: an elite's break gauge under its bar
             return b;
         }
 
@@ -188,11 +189,14 @@ namespace Morion
                 b.Pop += b.PopVel * dt;
                 b.Rt.localScale = new Vector3(b.Pop, b.Pop, 1f);
                 b.Group.alpha = alpha;
+                StepBreakStrip(b, scale, now);   // MonsterBars.EliteBreak
             }
         }
 
         partial void MakeEliteTag(Bar b, Image back);
         partial void StepEliteTag(Bar b, Combatant c);
+        partial void MakeBreakStrip(Bar b);
+        partial void StepBreakStrip(Bar b, float scale, float now);
 
         static void Set(Image img, float frac)
         {
