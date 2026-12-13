@@ -70,6 +70,7 @@ namespace Morion.Player
         partial void StepBreath(float dt);
         partial void StepStretch(float dt);        // after the sigh: a stretch after standing a while
         partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
+        partial void StepJustTwirl(float dt);      // before the twirl: a just parry sets her spinning her sword too
         partial void StepTwirl(float dt);          // after the sigh: she spins her sword once in hand
         partial void StepVictory(float dt);        // after the twirl: proud stance when the boss falls
         partial void StepLevelUpPose(float dt);    // after the victory: gather in, then open up into the level-up light
@@ -220,6 +221,7 @@ namespace Morion.Player
                 StepWeary(dt);
                 StepBreath(dt);
                 StepSigh(dt);
+                StepJustTwirl(dt);
                 StepTwirl(dt);
                 StepVictory(dt);
                 StepLevelUpPose(dt);
