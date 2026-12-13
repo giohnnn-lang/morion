@@ -85,6 +85,7 @@ namespace Morion.Combat
             WeaponSlash.Shape(L, weapon, finisher, ref sweep, ref outer, ref wantW, ref baseColor, ref bright, ref life, out int glints, out var glintColor);
             WeaponSlash.Moonlight(L, weapon, WeaponSlash.NightNow, ref bright, ref life);   // WEAPON_MOONLIGHT: a moon blade shines brighter at night
             WeaponSlash.TemperArc(L, WeaponSlash.HeatOf(owner), ref baseColor, ref bright, ref life);   // WEAPON_TEMPERARC: a heated iron blade sweeps ember orange
+            WeaponSlash.LuckGlint(L, WeaponSlash.LuckReadyOf(owner), ref baseColor, ref bright, ref life);   // WEAPON_LUCKGLINT: the wooden sword's lucky swing sweeps gold
             outer = Mathf.Max(0.3f, outer);
             float bandW = Mathf.Clamp(wantW, 0.05f, outer - 0.05f);
             var color = baseColor * bright;
