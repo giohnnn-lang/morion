@@ -76,6 +76,7 @@ namespace Morion.Combat
         partial void StepMantleBow(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.MantleBow
         partial void StepDawnDread(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.DawnDread
         partial void StepSteamShy(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.SteamShy
+        partial void StepStarGaze(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.StarGaze
 
         void Start()
         {
@@ -175,6 +176,7 @@ namespace Morion.Combat
             StepMantleBow(dt, ref pos, ref euler, ref scale);   // MonsterBounce.MantleBow: a slime bows to the king's mantle
             StepDawnDread(dt, ref pos, ref euler, ref scale);   // MonsterBounce.DawnDread: her ultimate gathering: it cowers and shivers
             StepSteamShy(dt, ref pos, ref euler, ref scale);   // MonsterBounce.SteamShy: her cooling blade hisses: it flinches away
+            StepStarGaze(dt, ref pos, ref euler, ref scale);   // MonsterBounce.StarGaze: her star staff's dust: it watches it rise and fall
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over

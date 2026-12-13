@@ -37,6 +37,7 @@ namespace Morion.Player
             StarCasts++;
             var hf = HitFeedback.Instance;
             if (hf != null && P.StarStaffUp > 0) hf.Burst(transform.position + Vector3.up * 1.9f, P.StarStaffUp, P.StarStaffColor);
+            MonsterAI.StarWatch(transform.position, Mathf.Max(0f, P.StarStaffDelay));   // MMOTION_STARGAZE: creatures close by watch the dust
             StartCoroutine(StarFall(cost));
         }
 
