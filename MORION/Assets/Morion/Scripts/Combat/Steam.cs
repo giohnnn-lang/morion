@@ -71,7 +71,7 @@ namespace Morion.Combat
             return true;
         }
 
-        static void Puff(Vector3 at, int n, HitFeelData D, float spread)
+        internal static void Puff(Vector3 at, int n, HitFeelData D, float spread)
         {
             if (n <= 0) return;
             var go = new GameObject("SteamPuff");
