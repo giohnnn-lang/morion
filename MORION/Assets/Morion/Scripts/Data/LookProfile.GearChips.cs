@@ -1,0 +1,25 @@
+using UnityEngine;
+
+namespace Morion.Data
+{
+    public partial class LookProfile
+    {
+        [Header("Gear charm chips (UI/GearChips): small round chips over the parry slot while a worn gear's effect is at work")]
+        public bool GearChipsEnabled = true;
+        [Tooltip("Chip size (px), gap between chips, and where the row starts against the parry slot's centre (up is +y).")]
+        public float GearChipSize = 26f;
+        public float GearChipGap = 4f;
+        public Vector2 GearChipOffset = new Vector2(0f, 40f);
+        [Tooltip("Letter and colour of each chip: the moon blade awake at night, the fox charm's burst, the leaf circlet gathering, the spore ring resting.")]
+        public string GearChipMoonGlyph = "월";
+        public Color GearChipMoonColor = new Color(0.62f, 0.78f, 1f, 1f);
+        public string GearChipFoxGlyph = "여";
+        public Color GearChipFoxColor = new Color(1f, 0.62f, 0.28f, 1f);
+        public string GearChipLeafGlyph = "잎";
+        public Color GearChipLeafColor = new Color(0.55f, 0.88f, 0.42f, 1f);
+        public string GearChipSporeGlyph = "포";
+        public Color GearChipSporeColor = new Color(0.98f, 0.55f, 0.6f, 1f);
+        [Tooltip("A chip pops this much bigger as it appears.")]
+        public float GearChipPop = 1.25f;
+    }
+}
