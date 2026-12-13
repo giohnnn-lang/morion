@@ -10,7 +10,7 @@ namespace Morion.Combat
     // out over the ground one after another, sparkles rise in waves, and a "LEVEL UP" banner pops in at the top
     // of the screen with the new level, then fades. It watches the heroine's level, so every source of a level
     // (kills, quests) gets it without wiring. Colours, sizes and times come from LookProfile.LevelUp*.
-    public class LevelUpFx : MonoBehaviour
+    public partial class LevelUpFx : MonoBehaviour
     {
         public static LevelUpFx Instance { get; private set; }
         public int Plays { get; private set; }
@@ -23,6 +23,8 @@ namespace Morion.Combat
         Transform _beam; Material _beamInst; static Mesh _quad;
         RectTransform _banner; CanvasGroup _bannerGroup; Text _title, _sub;
         Coroutine _run;
+        int _fromLevel = -1;
+        partial void ShowGains(int level, int fromLevel);   // UI_LEVELGAINS: stat gains under the banner
 
         static LookProfile Look => Morion.UiSkin.Look;
 
@@ -57,7 +59,7 @@ namespace Morion.Combat
             }
             var st = _player.State;
             if (st == null) return;
-            if (_lastLevel >= 0 && st.Level > _lastLevel && Look.LevelUpFxEnabled) Play(st.Level);
+            if (_lastLevel >= 0 && st.Level > _lastLevel && Look.LevelUpFxEnabled) { _fromLevel = _lastLevel; Play(st.Level); }
             _lastLevel = st.Level;
         }
 
@@ -78,6 +80,8 @@ namespace Morion.Combat
             var col = L.LevelUpColor;
             _title.text = "LEVEL UP!";
             _sub.text = $"Lv.{level}";
+            ShowGains(level, _fromLevel > 0 && _fromLevel < level ? _fromLevel : level - 1);
+            _fromLevel = -1;
             _banner.gameObject.SetActive(_banner.parent != null);
             if (_beam != null) _beam.gameObject.SetActive(true);
 
