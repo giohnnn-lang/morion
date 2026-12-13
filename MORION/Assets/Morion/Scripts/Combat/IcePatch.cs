@@ -173,6 +173,18 @@ namespace Morion.Combat
             return n;
         }
 
+        // Is (x, z) on a live patch that is still clearly there (not melted below a third)?
+        public static bool Covers(Vector3 p)
+        {
+            foreach (var ip in _live)
+            {
+                if (ip == null || ip.Shown < 0.33f) continue;
+                Vector3 d = p - ip.transform.position; d.y = 0f;
+                if (d.magnitude <= ip.Radius) return true;
+            }
+            return false;
+        }
+
         internal void AgeForTest(float age) { _age = Mathf.Clamp(age, 0f, _life); Paint(Fade(_d, _age, _life)); }
     }
 }
