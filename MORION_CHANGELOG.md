@@ -171,3 +171,5 @@
 - 돌진·반격·보스 슬램·서리·회오리 적용: 몬스터 돌진을 피하면 어지러워져 반격하고, 보스는 젤리 슬램, 아이스 노바와 회오리 스킬에 파편·바람 리본 연출. CHARGE/COUNTER/BOSSSLAM/FROSTNOVA/WHIRLVORTEX PASS, OVERALL PASS(addon 200종).
 - 전투 패키지 적용: 엘리트 몬스터, 베기 웨이브·파이어볼·성광·섀도우 크로스 스킬, 궁극기 빛창, 크게 다친 몬스터 도주. ELITE/SLASHWAVE/FIREBLAST/HOLYLIGHT/SHADOWCROSS/DAWNLANCE/FLEE PASS, OVERALL PASS(addon 207종).
 - 매복 패키지 적용: 슬라임 매복, 보스 격노, 여우 옆걸음·우회, 배리어 피격 연출, 관통 화살, 보스 젤리 탄막, 버섯 포자구름과 기침, 여우 뒤치기. AMBUSH/ENRAGE/SIDESTEP/BARRIERHIT/ARROWPIERCE/GLOBS/SPORECLOUD/SPORECOUGH/FLANK PASS, OVERALL PASS(addon 216종).
+- 원소·회피 연계 적용: 스킬 연계, 저스트 회피와 응시, 화상·냉기·증기·동결, 여우 페이크, 불 확산·불회오리, 공중 띄우기. SKILLLINK/JUSTDODGE/BURN/CHILL/JUSTGLANCE/FEINT/STEAM/FREEZE/FIRESPREAD/FIREWHIRL/LAUNCH PASS, OVERALL PASS(addon 227종).
+- 공포·궁극기 자세 적용: 궁극기 모으는 동안 몬스터가 움츠러들고, 불붙은 몬스터가 패닉 질주하며, 주인공이 궁극기 자세를 취함. ULTDREAD/ULTPOSE/BURNPANIC PASS, OVERALL PASS(addon 230종).
