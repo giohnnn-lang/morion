@@ -60,6 +60,7 @@ namespace Morion.Player
                     if (was < 1f && ChargeLevel >= 1f)
                     {
                         ChargeReadies++;
+                        _chFullAt = Time.time;   // PlayerController.ChargePerfect: the window opens
                         var hf = HitFeedback.Instance;
                         if (hf != null && P.ChargeReadySparks > 0) hf.Burst(BladeTip(), P.ChargeReadySparks, Color.Lerp(P.ChargeColor, Color.white, 0.4f));
                         if (P.ChargeReadyRing > 0f) CombatFx.Ring(transform.position, P.ChargeColor, P.ChargeReadyRing);
@@ -77,6 +78,7 @@ namespace Morion.Player
 
         partial void ChargeImpactFx(Vector3 ground);
         partial void StepChargeGauge(float dt);
+        partial void ChargePerfect(ref bool crit);
 
         Vector3 BladeTip()
         {
@@ -89,6 +91,7 @@ namespace Morion.Player
             var P = MP;
             ChargeReleases++;
             bool crit = Random.value < stats.CritChance;
+            ChargePerfect(ref crit);   // PlayerController.ChargePerfect: let go right as it fills, and it is sure to crit
             float raw = stats.Attack * Mathf.Max(0f, P.ChargeDamageMul) * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
             LastChargeRaw = raw;
             LastChargeRadius = Mathf.Max(0.1f, P.ChargeRadius);
