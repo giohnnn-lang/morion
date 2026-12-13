@@ -41,6 +41,8 @@ namespace Morion.Combat
                 if (!FlyPounceDue(P.FlyPounceEnabled, true, d.magnitude, P.FlyPounceRange, above, _energy, P.FlyPounceMaxEnergy, dead, Time.time, _fpNext)) return;
                 _fpT = 0f;
                 FlyPounces++;
+                var fly = !FlyPounceSpotForTest.HasValue && _ai != null ? _ai.WatchedFly : null;   // FX_BUTTERFLYDART: it darts off
+                if (fly != null && Morion.Systems.Butterflies.Instance != null) Morion.Systems.Butterflies.Instance.Dart(fly, transform.position);
                 _fpNext = Time.time + Mathf.Max(0f, P.FlyPounceCooldown);
             }
             _fpT += dt;

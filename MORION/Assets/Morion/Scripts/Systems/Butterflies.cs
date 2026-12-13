@@ -154,12 +154,14 @@ namespace Morion.Systems
                 if (off.magnitude > r * 1.4f && PickSpot(hp, D, out var re, out float rgy)) { f.Pos = re; f.Target = re; f.BaseY = rgy; f.Scale = 0f; }
 
                 Vector3 toHero = f.Pos - hp; toHero.y = 0f;
-                f.Fleeing = toHero.magnitude < D.ButterflyFleeRadius;
+                bool darting = DartStep(f, D, dt);              // Butterflies.Dart: a creature sprang at it
+                f.Fleeing = toHero.magnitude < D.ButterflyFleeRadius || darting;
                 if (f.Fleeing)
                 {
                     f.RestLeft = 0f;                             // startled off its flower
                     Vector3 away = toHero.sqrMagnitude > 1e-4f ? toHero.normalized : Random.insideUnitSphere;
-                    f.Target = f.Pos + away * 4f + Vector3.up * 0.8f;
+                    if (darting) away = f.DartAway;
+                    f.Target = f.Pos + away * (darting ? D.ButterflyDartDistance : 4f) + Vector3.up * (darting ? D.ButterflyDartLift : 0.8f);
                     if (WaterPonds.GroundHeight(f.Target.x, f.Target.z, out float tgy)) f.BaseY = tgy;
                 }
                 else if (RestStep(f, D, dt)) continue;           // sitting on a flower (Butterflies.Rest)
