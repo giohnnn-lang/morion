@@ -458,6 +458,7 @@ namespace Morion.Combat
             if (StepKnockdown()) return;   // MonsterAI.Knockdown: knocked flat by her ultimate
             if (StepBreak()) return;       // MonsterAI.Break: the boss stands groggy after its break gauge fills
             if (StepDread()) return;    // MonsterAI.Dread: cowering while her ultimate gathers
+            TickRockfall();             // MonsterAI.Rockfall: enraged, the boss brings rocks down around her
             if (Time.time < _staggerUntil && SlamNow != SlamPhase.Air)   // a hit never stops a boss slam in mid-air
             {
                 // reel backwards, then recover
