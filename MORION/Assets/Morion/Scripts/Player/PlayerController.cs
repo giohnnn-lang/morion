@@ -464,8 +464,8 @@ namespace Morion.Player
             float restored;
             if (red)
             {
-                if (State.RedPotions <= 0) { loop?.Log("빨간 포션이 없어요"); return false; }
-                if (_body.HP >= stats.MaxHP) { loop?.Log("체력이 가득 찼어요"); return false; }
+                if (State.RedPotions <= 0) { loop?.Log("빨간 포션이 없어요"); PotionRefusedNow(true, true); return false; }
+                if (_body.HP >= stats.MaxHP) { loop?.Log("체력이 가득 찼어요"); PotionRefusedNow(true, false); return false; }
                 State.RedPotions--;
                 float hp0 = _body.HP;
                 _body.Heal(stats.MaxHP * 0.4f);
@@ -474,8 +474,8 @@ namespace Morion.Player
             }
             else
             {
-                if (State.BluePotions <= 0) { loop?.Log("파란 포션이 없어요"); return false; }
-                if (State.CurrentMP >= stats.MaxMP) { loop?.Log("마나가 가득 찼어요"); return false; }
+                if (State.BluePotions <= 0) { loop?.Log("파란 포션이 없어요"); PotionRefusedNow(false, true); return false; }
+                if (State.CurrentMP >= stats.MaxMP) { loop?.Log("마나가 가득 찼어요"); PotionRefusedNow(false, false); return false; }
                 State.BluePotions--;
                 float mp0 = State.CurrentMP;
                 State.CurrentMP = Mathf.Min(stats.MaxMP, State.CurrentMP + stats.MaxMP * 0.4f);
