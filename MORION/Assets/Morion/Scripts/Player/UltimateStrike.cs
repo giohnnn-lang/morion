@@ -137,6 +137,7 @@ namespace Morion.Player
         {
             var D = F;
             if (c == null || dmg <= 0f || !D.UltEnabled || Now != Phase.Ready) return;   // the bloom's own hits never refill it
+            if (OnlyForTest != null && !OnlyForTest.Contains(c)) return;   // self-tests: stray hits elsewhere in the scene don't feed it
             Gauge = Gain(Gauge, D, c.IsPlayer, crit, killed);
         }
 
