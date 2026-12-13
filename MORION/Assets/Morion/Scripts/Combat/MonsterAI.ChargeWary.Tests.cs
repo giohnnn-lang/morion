@@ -52,13 +52,30 @@ namespace Morion.Combat
                         float g0 = Time.time, r0 = Time.realtimeSinceStartup;
                         while (!pick.Wary && Time.time - g0 < 1.5f && Time.realtimeSinceStartup - r0 < 4f && pick.RunsForTest) yield return null;
                         bool started = pick.Wary && pick.Waries == w0 + 1;
+                        // Once braced, set it well inside the keep distance (so it backs off at full share), wherever it
+                        // had got to; whether it gives ground is read from its own back-off speed as well as from the
+                        // distance, so a fence or a rock behind it cannot fail the check.
+                        if (started)
+                        {
+                            Vector3 a = pick.transform.position - her.transform.position; a.y = 0f;
+                            if (a.sqrMagnitude < 0.01f) a = away;
+                            float keep = Mathf.Max(0.5f, M.WaryKeepDistance);
+                            pick.ResetForTest(her.transform.position + a.normalized * Mathf.Clamp(keep * 0.45f, 1.2f, 2f), true);
+                            yield return null;
+                        }
                         Vector3 d = pick.transform.position - her.transform.position; d.y = 0f;
                         float d0 = d.magnitude;
+                        float peakAway = 0f;
                         g0 = Time.time; r0 = Time.realtimeSinceStartup;
-                        while (pick.Wary && Time.time - g0 < 0.7f && Time.realtimeSinceStartup - r0 < 4f) yield return null;
+                        while (pick.Wary && Time.time - g0 < 0.7f && Time.realtimeSinceStartup - r0 < 4f)
+                        {
+                            peakAway = Mathf.Max(peakAway, pick.WaryAwaySpeed);
+                            yield return null;
+                        }
                         bool braced = pick.Wary && pick.PoseScale.y < 1f - M.WaryCrouch * 0.6f && pick.PoseTilt < -M.WaryLeanDeg * 0.6f;
                         d = pick.transform.position - her.transform.position; d.y = 0f;
-                        bool gaveGround = d.magnitude > d0 + 0.1f;
+                        float wantAway = pick.Data.MoveSpeed * Mathf.Max(0f, M.WaryBackSpeedShare);
+                        bool gaveGround = wantAway <= 0.01f || d.magnitude > d0 + 0.1f || peakAway > wantAway * 0.3f;
                         g0 = Time.time; r0 = Time.realtimeSinceStartup;
                         while (pick.WaryBreaks == b0 && Time.time - g0 < M.WaryMaxSeconds + 0.5f && Time.realtimeSinceStartup - r0 < M.WaryMaxSeconds + 4f && pick.RunsForTest) yield return null;
                         bool broke = pick.WaryBreaks == b0 + 1 && !pick.Wary;
@@ -69,7 +86,7 @@ namespace Morion.Combat
                         pick.WaryReadyForTest = false;
                         pick.ResetForTest(home, aware);
                         liveOk = started && braced && gaveGround && broke && !rebraced;
-                        live = $"started={started} braced={braced}({pick.PoseScale.y:0.##}) gaveGround={gaveGround}({d0:0.0}->{d.magnitude:0.0}) broke={broke} rebraced={rebraced}";
+                        live = $"started={started} braced={braced}({pick.PoseScale.y:0.##}) gaveGround={gaveGround}({d0:0.0}->{d.magnitude:0.0},v{peakAway:0.0}/{wantAway:0.0}) broke={broke} rebraced={rebraced}";
                     }
                     finally
                     {
