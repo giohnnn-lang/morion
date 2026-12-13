@@ -8,7 +8,7 @@ namespace Morion.Combat
     // struck, then turns back to her as usual. Not the heavy ones, not while frozen. Numbers: CreatureMotionProfile.JustSpin*.
     public partial class MonsterAI
     {
-        float _jsStart = -1f, _jsDone, _jsSign = 1f;
+        float _jsStart = -1f, _jsDone, _jsSign = 1f, _jsDeg, _jsLen;   // _jsDeg/_jsLen: this spin's turn (MonsterAI.ShadowReel spins its own)
         public int JustSpins { get; private set; }
         public bool JustSpinning => _jsStart >= 0f;
 
@@ -23,8 +23,15 @@ namespace Morion.Combat
 
         void StartJustSpin(CreatureMotionProfile M)
         {
-            if (M == null || !M.JustSpinEnabled || Heavy || FrozenNow || M.JustSpinDeg == 0f) return;
-            _jsStart = Time.time; _jsDone = 0f;
+            if (M == null || !M.JustSpinEnabled) return;
+            StartSpin(M.JustSpinDeg, M.JustSpinSeconds);
+        }
+
+        // A reeling spin of `deg` over `seconds`, away from her side. False when it can't spin (heavy, frozen, no turn).
+        bool StartSpin(float deg, float seconds)
+        {
+            if (Heavy || FrozenNow || deg == 0f) return false;
+            _jsStart = Time.time; _jsDone = 0f; _jsDeg = deg; _jsLen = Mathf.Max(0f, seconds);
             // turn away from her blade's side: the way that takes its face away from her first
             _jsSign = 1f;
             if (_target != null)
@@ -33,6 +40,7 @@ namespace Morion.Combat
                 if (to.sqrMagnitude > 1e-4f) _jsSign = Vector3.Cross(transform.forward, to).y > 0f ? -1f : 1f;
             }
             JustSpins++;
+            return true;
         }
 
         void TickJustSpin()
@@ -41,10 +49,10 @@ namespace Morion.Combat
             var M = Motion;
             if (M == null || (_body != null && _body.IsDead) || FrozenNow) { _jsStart = -1f; return; }
             float t = Time.time - _jsStart;
-            float a = JustSpinAngle(t, M.JustSpinSeconds, M.JustSpinDeg);
+            float a = JustSpinAngle(t, _jsLen, _jsDeg);
             transform.Rotate(0f, (a - _jsDone) * _jsSign, 0f, Space.World);
             _jsDone = a;
-            if (t >= M.JustSpinSeconds) _jsStart = -1f;
+            if (t >= _jsLen) _jsStart = -1f;
         }
 
         // for tests: a just parry's reel and spin now
@@ -55,5 +63,6 @@ namespace Morion.Combat
             StartJustSpin(Motion);
         }
         internal void JustSpinStopForTest() { _jsStart = -1f; }
+        internal float SpinTurnedForTest => _jsDone;   // degrees turned by the latest spin
     }
 }
