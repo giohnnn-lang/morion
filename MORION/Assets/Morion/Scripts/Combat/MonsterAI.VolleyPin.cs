@@ -14,6 +14,7 @@ namespace Morion.Combat
         public int VolleyPins { get; private set; }
         public bool Pinned => _vpStart >= 0f && (_body == null || !_body.IsDead);
         public int VolleyCount => _vpCount;
+        public float PinLeft01 => Pinned && Motion != null ? Mathf.Clamp01(1f - (Time.time - _vpStart) / Mathf.Max(0.05f, Motion.VolleyPinSeconds)) : 0f;
 
         internal static bool VolleyPinLiveForTest;
         static bool VolleyPinLive => AutoRuns || VolleyPinLiveForTest;
