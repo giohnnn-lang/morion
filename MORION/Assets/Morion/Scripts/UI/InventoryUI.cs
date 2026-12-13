@@ -272,6 +272,7 @@ namespace Morion
             Line(stats, "이동", a.MoveSpeed, b.MoveSpeed, 1f, "");
             Line(stats, "공속", a.AttackSpeed, b.AttackSpeed, 100f, "%");
             sb.Append(stats).Append('\n');
+            sb.Append(GearSets.Lines(st, it.Data.Id));   // GEAR_SETS
             if (it.Enhance >= GameState.MaxEnhance)
                 sb.Append($"<color=#FFD966>강화 +{it.Enhance} (최대) · 보너스 +{Mathf.RoundToInt((ItemInstance.BonusScale(it.Enhance) - 1f) * 100f)}%</color>\n");
             else
