@@ -84,6 +84,7 @@ namespace Morion.Player
         partial void StepBladeAdmire(float dt);    // her iron blade at full heat: a pleased glance down at it
         partial void StepStarGlance(float dt);     // her star staff's dust: she watches it rise and fall
         partial void StepLuckCheer(float dt);      // her wooden sword's lucky blow: a delighted wiggle
+        partial void StepBloomBask(float dt);      // standing on her heal's blessed patch: she basks in its light
         partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
@@ -244,6 +245,7 @@ namespace Morion.Player
                 StepBladeAdmire(dt);    // HeroineMotion.BladeAdmire: the iron blade hits full heat: she glances at it
                 StepStarGlance(dt);     // HeroineMotion.StarGlance: star staff cast: she watches the dust go up and come down
                 StepLuckCheer(dt);      // HeroineMotion.LuckCheer: lucky blow landed: she wiggles, delighted
+                StepBloomBask(dt);      // HeroineMotion.BloomBask: on her blessed patch: face tipped up to the warm light
                 StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
