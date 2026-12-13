@@ -16,7 +16,7 @@ namespace Morion
         {
             UiSkin.Text(LogText); UiSkin.Text(HelpText);
             if (HelpText != null)
-                HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격 · 숫자키 1-8 스킬 · Tab 직업전환 · I 인벤토리 · P 스킬 · C 도감 · E 상호작용 · R/F 포션\nF5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
+                HelpText.text = "WASD 이동 · Shift 달리기 · Space 회피 · Alt 점프 · 좌클릭/J 공격(길게 눌러 모아베기) · L 막기 · 숫자키 1-8 스킬 · Tab 직업전환 · I 인벤토리 · P 스킬 · C 도감 · E 상호작용 · R/F 포션\nF5 저장 · F9 불러오기 · 우클릭 드래그 카메라 · 휠 줌";
         }
 
         public void PushLog(string msg)
