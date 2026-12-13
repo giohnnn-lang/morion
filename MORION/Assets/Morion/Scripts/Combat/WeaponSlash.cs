@@ -10,7 +10,7 @@ namespace Morion.Combat
     // silver glints and the star staff a broad golden sweep with star sparks. The finisher keeps its own colour,
     // tinted a little toward the weapon's. Rarity and enhancement add glints along the arc, and each enhancement
     // level brightens it. No weapon (or the look switched off): the plain slash. Numbers: LookProfile.WeaponSlash.
-    public static class WeaponSlash
+    public static partial class WeaponSlash
     {
         public static ItemInstance OverrideForTest;   // self-tests: swing as if holding this
         public static bool UseOverrideForTest;
