@@ -28,7 +28,7 @@ namespace Morion.Combat
             ShowRiposteStars(M);   // MonsterAI.RiposteStars
         }
 
-        void RiposteTaken() { _riposteUsed = true; RipostesTaken++; }
+        void RiposteTaken() { _riposteUsed = true; RipostesTaken++; RiposteStrikeFx(); }   // MonsterAI.RiposteStrike
 
         internal void RiposteOpenForTest(float seconds) { _riposteUntil = Time.time + seconds; _riposteUsed = false; }
         internal void OpenRiposteForTest() { if (Motion != null) OpenRiposte(Motion); }
