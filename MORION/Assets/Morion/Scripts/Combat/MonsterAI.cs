@@ -462,6 +462,7 @@ namespace Morion.Combat
             TickPackCall();
             TickAffixFx();              // MonsterAI.AffixFx: an elite's trait shows (wind streaks, stone chips)
             TickRattle();               // MonsterAI.Rattle: nervous drops while it has lost its nerve
+            TickJustSpin();             // MonsterAI.JustSpin: a just parry spins it half round
             if (StepFrozen()) return;   // MonsterAI.Freeze: frozen solid by the ice nova
             if (StepLaunch()) return;   // MonsterAI.Launch: popped into the air by a heavy hit
             if (StepKnockdown()) return;   // MonsterAI.Knockdown: knocked flat by her ultimate

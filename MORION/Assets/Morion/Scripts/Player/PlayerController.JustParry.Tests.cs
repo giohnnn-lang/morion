@@ -34,6 +34,7 @@ namespace Morion.Player
                 Quaternion rot = ctl.transform.rotation;
                 Vector3 front = ctl.transform.position + ctl.transform.forward * 1.5f;
                 MonsterAI pick = null;
+                Quaternion pickRot = Quaternion.identity;
                 try
                 {
                     ctl.ParryChainResetForTest();
@@ -58,6 +59,7 @@ namespace Morion.Player
                     }
                     if (pick != null)
                     {
+                        pickRot = pick.transform.rotation;   // a just parry also spins it (MonsterAI.JustSpin)
                         float len = pick.Motion.RiposteSeconds;
                         pick.RiposteOpenForTest(len);
                         pick.JustParryStretchForTest();
@@ -74,7 +76,7 @@ namespace Morion.Player
                     ctl.ParryResetForTest();
                     ctl.transform.rotation = rot;
                     if (g0 >= 0f && ult != null) ult.SetGaugeForTest(g0);
-                    if (pick != null) pick.ParryClearForTest();
+                    if (pick != null) { pick.JustSpinStopForTest(); pick.ParryClearForTest(); pick.transform.rotation = pickRot; }
                 }
             }
             bool ok = rules && liveOk;
