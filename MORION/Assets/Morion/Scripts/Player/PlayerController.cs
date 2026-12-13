@@ -324,7 +324,8 @@ namespace Morion.Player
                 DoAttack(stats);
             }
             _attackFresh = false;
-            StepCharge(Time.deltaTime, !menu && (Input.GetMouseButton(0) || Input.GetKey(KeyCode.J)), stats);   // PlayerController.ChargeSlash: hold to wind up
+            StepCharge(Time.deltaTime, !menu && (Input.GetMouseButton(0) || Input.GetKey(KeyCode.J)), stats);
+            StepParry(Time.deltaTime, !menu && Input.GetKeyDown(KeyCode.L));   // PlayerController.Parry: a quick raised blade   // PlayerController.ChargeSlash: hold to wind up
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
             if (!menu && Input.GetKeyDown(KeyCode.K))
             {
@@ -620,6 +621,7 @@ namespace Morion.Player
 
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
+        partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
