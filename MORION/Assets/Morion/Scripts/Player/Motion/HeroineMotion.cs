@@ -70,6 +70,7 @@ namespace Morion.Player
         partial void StepBreath(float dt);
         partial void StepStretch(float dt);        // after the sigh: a stretch after standing a while
         partial void StepSigh(float dt);           // after the breath: one sigh when a fight ends
+        partial void StepTwirl(float dt);          // after the sigh: she spins her sword once in hand
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
@@ -130,11 +131,13 @@ namespace Morion.Player
             if (_body != null) _body.OnDamaged -= OnHurt;
             DisableConnect();
             DisableSquint();
+            if (Twirling) EndTwirl(false);   // put the sword back at rest
         }
 
         void OnHurt(Combatant c, float dmg, bool crit)
         {
             if (dmg <= 0f || c.IsDead) return;
+            if (Twirling) EndTwirl(true);   // a hit cuts a sword twirl short
             HurtReact(dmg, crit);
             HurtBreath(dmg, crit);
             HurtBlink(dmg, crit);
@@ -187,7 +190,7 @@ namespace Morion.Player
             RestoreIfNotAnimated();
             CapturePre();
             Measure(dt);
-            if (_body != null && _body.IsDead) OnDeadFrame();
+            if (_body != null && _body.IsDead) { OnDeadFrame(); if (Twirling) EndTwirl(true); }
             else
             {
                 StepGroundPelvis(dt);
@@ -200,6 +203,7 @@ namespace Morion.Player
                 StepWeary(dt);
                 StepBreath(dt);
                 StepSigh(dt);
+                StepTwirl(dt);
                 StepStretch(dt);
                 StepCatch(dt);
                 StepWade(dt);
