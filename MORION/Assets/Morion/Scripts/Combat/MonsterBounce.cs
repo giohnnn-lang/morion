@@ -54,6 +54,7 @@ namespace Morion.Combat
         partial void StepRecoil(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
         // Shared (all species) hurt gait at low HP, MonsterBounce.Hurt.cs.
         partial void StepHurt(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);
+        partial void StepRainShake(float dt);   // MonsterBounce.RainShake: before the shake-off, starts it once the rain stops
         partial void StepShakeOff(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.ShakeOff
         partial void StepThawShake(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.ThawShake
         partial void DrowsyBreath(ref float rate, ref float amp);
@@ -147,6 +148,7 @@ namespace Morion.Combat
             StepFox(dt, ref pos, ref euler, ref scale);
             StepShroom(dt, ref pos, ref euler, ref scale);
             StepHurt(dt, ref pos, ref euler, ref scale);
+            StepRainShake(dt);
             StepShakeOff(dt, ref pos, ref euler, ref scale);
             StepThawShake(dt, ref pos, ref euler, ref scale);
             StepDrowsy(dt, ref pos, ref euler, ref scale);
