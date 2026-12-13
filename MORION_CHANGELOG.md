@@ -173,3 +173,4 @@
 - 매복 패키지 적용: 슬라임 매복, 보스 격노, 여우 옆걸음·우회, 배리어 피격 연출, 관통 화살, 보스 젤리 탄막, 버섯 포자구름과 기침, 여우 뒤치기. AMBUSH/ENRAGE/SIDESTEP/BARRIERHIT/ARROWPIERCE/GLOBS/SPORECLOUD/SPORECOUGH/FLANK PASS, OVERALL PASS(addon 216종).
 - 원소·회피 연계 적용: 스킬 연계, 저스트 회피와 응시, 화상·냉기·증기·동결, 여우 페이크, 불 확산·불회오리, 공중 띄우기. SKILLLINK/JUSTDODGE/BURN/CHILL/JUSTGLANCE/FEINT/STEAM/FREEZE/FIRESPREAD/FIREWHIRL/LAUNCH PASS, OVERALL PASS(addon 227종).
 - 공포·궁극기 자세 적용: 궁극기 모으는 동안 몬스터가 움츠러들고, 불붙은 몬스터가 패닉 질주하며, 주인공이 궁극기 자세를 취함. ULTDREAD/ULTPOSE/BURNPANIC PASS, OVERALL PASS(addon 230종).
+- 해빙 흔들기·궁극기 넉다운·무기별 궤적 적용: 얼음에서 풀린 몬스터가 몸을 털어내고, 궁극기가 남은 적을 쓰러뜨리며, 무기마다 다른 베기 궤적과 등급·강화 반짝임. THAWSHAKE/ULTKNOCKDOWN/WEAPON_SLASHSTYLE PASS, OVERALL PASS(addon 233종).
