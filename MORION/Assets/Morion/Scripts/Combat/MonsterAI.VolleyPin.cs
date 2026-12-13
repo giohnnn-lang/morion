@@ -11,6 +11,11 @@ namespace Morion.Combat
     public partial class MonsterAI
     {
         int _vpCount; float _vpFirst = -99f, _vpStart = -1f; Vector3 _vpDir;
+        bool _vpCountered;
+        // COMBAT_PINCOUNTER: the first blow on a pinned creature is a counter (Combatant.Counter), like on a dizzy one.
+        public bool PinExposed => Pinned && !_vpCountered && Motion != null && Motion.VolleyPinCounter;
+        void PinCountered() { _vpCountered = true; PinCounters++; }
+        public int PinCounters { get; private set; }
         public int VolleyPins { get; private set; }
         public bool Pinned => _vpStart >= 0f && (_body == null || !_body.IsDead);
         public int VolleyCount => _vpCount;
@@ -54,7 +59,7 @@ namespace Morion.Combat
             var M = Motion;
             dir.y = 0f;
             _vpDir = dir.sqrMagnitude > 1e-4f ? dir.normalized : -transform.forward;
-            _vpStart = Time.time;
+            _vpStart = Time.time; _vpCountered = false;
             _attackStart = -1f;
             if (Feinting) EndFeint(false);
             if (Flanking) EndFlank(false);

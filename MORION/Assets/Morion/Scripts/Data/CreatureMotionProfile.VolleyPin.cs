@@ -21,5 +21,7 @@ namespace Morion.Data
         [Tooltip("Ring at its feet when pinned (radius m, 0 = none) and its colour.")]
         public float VolleyPinRing = 1f;
         public Color VolleyPinColor = new Color(0.7f, 0.95f, 1f, 1f);
+        [Tooltip("The first blow on a pinned creature is a counter (CounterMul, crit, '반격!'), like on a dizzy one.")]
+        public bool VolleyPinCounter = true;
     }
 }
