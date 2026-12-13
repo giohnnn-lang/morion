@@ -23,6 +23,7 @@ namespace Morion.Player
             if (hm != null && hm.BonesFound && hm.Profile != null && hm.Profile.ParryPoseEnabled && ctl != null && Time.timeScale >= 0.05f && !Morion.PauseMenu.IsOpen)
             {
                 Quaternion rot = ctl.transform.rotation;
+                float ult0 = UltimateStrike.Instance != null ? UltimateStrike.Instance.Gauge : -1f;   // PlayerController.ParryGain feeds it
                 try
                 {
                     ctl.ParryResetForTest();
@@ -43,7 +44,7 @@ namespace Morion.Player
                     liveOk = raised && jolted && eased;
                     live = $"raised={raised} jolted={jolted} eased={eased}";
                 }
-                finally { ctl.ParryResetForTest(); ctl.transform.rotation = rot; }
+                finally { ctl.ParryResetForTest(); ctl.transform.rotation = rot; if (ult0 >= 0f && UltimateStrike.Instance != null) UltimateStrike.Instance.SetGaugeForTest(ult0); }
             }
             bool ok = rule && liveOk;
             results.Add($"HMOTION_PARRYPOSE rule={rule} live[{live}] {(ok ? "PASS" : "FAIL")}");

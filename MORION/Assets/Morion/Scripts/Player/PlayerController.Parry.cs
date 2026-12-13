@@ -49,6 +49,7 @@ namespace Morion.Player
             Parries++;
             int chain = ParryChainStep(P);   // PlayerController.ParryChain
             float k = ParryChainScale(chain, P.ParryChainGrow, P.ParryChainMax);
+            ParryGain(P, chain);   // PlayerController.ParryGain: the ultimate gauge fills a little
             _parryUntil = -99f;
             _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
             try

@@ -30,6 +30,7 @@ namespace Morion.Player
                 && her != null && !her.IsDead && Time.timeScale >= 0.05f && !Morion.PauseMenu.IsOpen)
             {
                 Quaternion rot = ctl.transform.rotation;
+                float ult0 = UltimateStrike.Instance != null ? UltimateStrike.Instance.Gauge : -1f;   // PlayerController.ParryGain feeds it
                 Vector3 front = ctl.transform.position + ctl.transform.forward * 1.5f;
                 try
                 {
@@ -49,6 +50,7 @@ namespace Morion.Player
                     ctl.ParryChainResetForTest();
                     ctl.ParryResetForTest();
                     ctl.transform.rotation = rot;
+                    if (ult0 >= 0f && UltimateStrike.Instance != null) UltimateStrike.Instance.SetGaugeForTest(ult0);
                 }
             }
             bool ok = rule && liveOk;
