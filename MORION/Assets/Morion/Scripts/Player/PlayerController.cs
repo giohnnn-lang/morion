@@ -587,6 +587,7 @@ namespace Morion.Player
             CombatFx.Slash(transform, swing);
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
             HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
+            if (swing == 2) FinisherEcho(transform.position + transform.forward * reach, raw, crit);   // PlayerController.Echo: some weapons strike again
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
             GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
             Wading.StrikeSplash(transform.position + transform.forward * reach, swing, transform.position.y);
