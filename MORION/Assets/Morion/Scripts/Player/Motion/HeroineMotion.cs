@@ -86,6 +86,7 @@ namespace Morion.Player
         partial void StepHitReact(float dt);
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
         partial void StepCastPose(float dt);       // after the swing: draw back on a skill wind-up, lean into its release
+        partial void StepChargePose(float dt);     // after the cast pose: coil back while she winds up a charged slash
         partial void EnableConnect();
         partial void EnableThunderStartle();       // HeroineMotion.ThunderStartle: listens for thunder
         partial void DisableThunderStartle();
@@ -211,6 +212,7 @@ namespace Morion.Player
                 StepSwing(dt);
                 StepConnect(dt);
                 StepCastPose(dt);
+                StepChargePose(dt);
                 StepWeary(dt);
                 StepBreath(dt);
                 StepSigh(dt);
