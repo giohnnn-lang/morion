@@ -10,11 +10,11 @@ namespace Morion
     // the heroine or the boss, who has its own bar), follows it on screen, pops a little on each hit, keeps the
     // lost part as a pale trail for a moment, and fades out MonsterBarHold s after the last hit or soon after
     // the monster falls. One overlay canvas, pooled bars, so the cost stays a couple of UI batches.
-    public class MonsterBars : MonoBehaviour
+    public partial class MonsterBars : MonoBehaviour
     {
         public static MonsterBars Instance { get; private set; }
 
-        class Bar
+        partial class Bar
         {
             public Combatant Target; public Renderer[] Rends;
             public RectTransform Rt; public CanvasGroup Group; public Image Fill, Trail;
@@ -119,6 +119,7 @@ namespace Morion
             back.sprite = UiSkin.Rounded(6f, 0f, true, 0f); back.type = Image.Type.Sliced; back.color = L.MonsterBarBack; back.raycastTarget = false;
             b.Trail = Part("Trail", b.Rt, L.MonsterBarTrail);
             b.Fill = Part("Fill", b.Rt, L.MonsterBarFill);
+            MakeEliteTag(b, back);   // MonsterBars.Elite: an elite's name over its bar
             return b;
         }
 
@@ -168,6 +169,7 @@ namespace Morion
                 }
                 top += Vector3.up * L.MonsterBarHeadroom;
                 Vector3 sp = cam != null ? cam.WorldToScreenPoint(top) : new Vector3(-999f, -999f, -1f);
+                StepEliteTag(b, c);   // MonsterBars.Elite
                 b.Visible = sp.z > 0.1f;
                 b.Rt.gameObject.SetActive(b.Visible);
                 if (!b.Visible) continue;
@@ -188,6 +190,9 @@ namespace Morion
                 b.Group.alpha = alpha;
             }
         }
+
+        partial void MakeEliteTag(Bar b, Image back);
+        partial void StepEliteTag(Bar b, Combatant c);
 
         static void Set(Image img, float frac)
         {
