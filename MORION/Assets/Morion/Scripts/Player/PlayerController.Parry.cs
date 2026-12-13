@@ -26,6 +26,7 @@ namespace Morion.Player
         {
             var P = MP;
             if (_parryCd > 0f) _parryCd -= dt;
+            pressed = ParryBufferStep(P, pressed);   // PlayerController.ParryBuffer: a press just before it is ready still counts
             if (!pressed || !ParryOpens(P.ParryEnabled, _parryCd, _body != null && _body.IsDead)) return;
             OpenParry(P);
         }
@@ -74,6 +75,6 @@ namespace Morion.Player
         }
 
         internal void ParryPressForTest() => StepParry(0f, true);
-        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; }
+        internal void ParryResetForTest() { ParryHoldForTest = false; _parryUntil = -99f; _parryCd = 0f; _parryBufUntil = -99f; }
     }
 }
