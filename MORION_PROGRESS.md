@@ -801,3 +801,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-11 (계속117) — 추격포기 피격컷 수정 검증 PASS
 - 팁 320e893: 빌드 성공, GIVEUP PASS, OVERALL PASS(found=144). 1커밋 체리픽한다.
+
+## 2026-12-13 (계속189) — 장비·백스탭 패키지 빌드 실패로 보류
+- 팁 4c71759: CS0759 partial 선언 누락(SkillCaster.HealBloom/StarStaff). 전부 보류, SHA 5bdbf65 유지.

@@ -1175,6 +1175,13 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 전 커밋 체리픽 후 SHA를 5bdbf65로 갱신 예정.
 
+## Duet 장비·백스탭 패키지 검증 — 빌드 실패로 보류 (팁 4c71759, 판정 선푸시)
+- 빌드 실패. 자기테스트는 이전 빌드 실행이라 판정 불가.
+  `Assets\Morion\Scripts\Player\SkillCaster.HealBloom.cs(33,22): error CS0759: No defining declaration found for implementing declaration of partial method 'SkillCaster.HealBloomCast(Vector3, float)'`
+  `Assets\Morion\Scripts\Player\SkillCaster.HealBloom.cs(45,22): error CS0759: No defining declaration found for implementing declaration of partial method 'SkillCaster.StepHealBloom(float)'`
+  `Assets\Morion\Scripts\Player\SkillCaster.StarStaff.cs(5,22): error CS0759: No defining declaration found for implementing declaration of partial method 'SkillCaster.StarStaffSpent(float)'`
+- 판정: 보류. 30커밋 전부 체리픽하지 않았고 SHA는 `5bdbf65` 유지. SkillCaster 파셜에 선언 정의를 추가한 fix 커밋을 달라.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
