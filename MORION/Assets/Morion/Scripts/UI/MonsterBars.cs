@@ -121,6 +121,7 @@ namespace Morion
             b.Fill = Part("Fill", b.Rt, L.MonsterBarFill);
             MakeEliteTag(b, back);   // MonsterBars.Elite: an elite's name over its bar
             MakeBreakStrip(b);       // MonsterBars.EliteBreak: an elite's break gauge under its bar
+            MakeStatus(b);           // MonsterBars.Status: burn / chill / frozen pips beside its bar
             return b;
         }
 
@@ -149,6 +150,7 @@ namespace Morion
                 var c = b.Target;
                 if (c == null || !c.gameObject.activeInHierarchy || !L.MonsterBarsEnabled) { Release(b); continue; }
                 if (c.IsDead && b.DiedAt < 0f) b.DiedAt = now;
+                KeepForStatus(b, c, now);   // MonsterBars.Status: a burning or chilled monster keeps its bar up
                 float since = now - b.LastHit;
                 float fadeLen = Mathf.Max(0.05f, L.MonsterBarFade);
                 float alpha = b.DiedAt >= 0f
@@ -190,6 +192,7 @@ namespace Morion
                 b.Rt.localScale = new Vector3(b.Pop, b.Pop, 1f);
                 b.Group.alpha = alpha;
                 StepBreakStrip(b, scale, now);   // MonsterBars.EliteBreak
+                StepStatus(b, scale, now);       // MonsterBars.Status
             }
         }
 
@@ -197,6 +200,9 @@ namespace Morion
         partial void StepEliteTag(Bar b, Combatant c);
         partial void MakeBreakStrip(Bar b);
         partial void StepBreakStrip(Bar b, float scale, float now);
+        partial void MakeStatus(Bar b);
+        partial void KeepForStatus(Bar b, Combatant c, float now);
+        partial void StepStatus(Bar b, float scale, float now);
 
         static void Set(Image img, float frac)
         {
