@@ -19,6 +19,9 @@ namespace Morion.Data
         public Color GearChipLeafColor = new Color(0.55f, 0.88f, 0.42f, 1f);
         public string GearChipSporeGlyph = "포";
         public Color GearChipSporeColor = new Color(0.98f, 0.55f, 0.6f, 1f);
+        [Tooltip("The guardian shield's ward after a parry (UI_WARDCHIP).")]
+        public string GearChipWardGlyph = "수";
+        public Color GearChipWardColor = new Color(0.45f, 0.75f, 0.98f, 1f);
         [Tooltip("A chip pops this much bigger as it appears.")]
         public float GearChipPop = 1.25f;
     }

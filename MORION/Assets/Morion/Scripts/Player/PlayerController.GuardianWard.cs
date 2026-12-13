@@ -20,6 +20,8 @@ namespace Morion.Player
         public int GuardWards { get; private set; }
         public int GuardSoftened { get; private set; }
         public float WardLeft => Mathf.Max(0f, _wardUntil - Time.time);
+        float _wardLen = 1f;
+        public float WardShare => _wardLen > 0f ? Mathf.Clamp01(WardLeft / _wardLen) : 0f;   // UI GearChips: 1 as it starts, 0 when spent
 
         public static bool IsWardGear(HeroineMotionProfile P, string id)
         {
@@ -45,6 +47,7 @@ namespace Morion.Player
             float secs = WardSeconds(P.GuardianWardSeconds, just, P.GuardianWardJustMul);
             if (secs <= 0f) return;
             _wardUntil = Time.time + secs;
+            _wardLen = secs;
             GuardWards++;
             try
             {
