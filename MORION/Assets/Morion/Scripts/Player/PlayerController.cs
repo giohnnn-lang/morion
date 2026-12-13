@@ -254,7 +254,7 @@ namespace Morion.Player
                 Vector3 wanted = moveDir * stats.MoveSpeed * (sprint ? MP.SprintMultiplier : 1f) * (_lungeTimer > -MP.SwingSettleSeconds ? MP.SwingMoveShare : 1f) * SlowNow;   // PlayerController.Slow
                 _moveVel = Vector3.SmoothDamp(_moveVel, wanted, ref _moveAccel, Mathf.Max(0.005f, hasInput ? MP.MoveSmoothTime : MP.StopSmoothTime));
                 velocity = _moveVel;
-                if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed * _lungeBoost, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);   // PlayerController.RunStrike: longer out of a sprint
+                if (_lungeTimer > 0f) velocity += transform.forward * LungeSpeedAt(_lungeTimer, MP.LungeSpeed, MP.LungeSeconds);
             }
             if (_dodgeTimer > 0f) _moveVel = velocity;
             _lungeTimer -= Time.deltaTime;
@@ -423,8 +423,7 @@ namespace Morion.Player
             _squashVel += (-P.SquashStiffness * _squash - P.SquashDamping * _squashVel) * Time.deltaTime;
             _squash = Mathf.Clamp(_squash + _squashVel * Time.deltaTime, -0.35f, 1f);
 
-            WhirlSpinPose(out float spinYaw, out float spinLean);   // PlayerController.WhirlSpin: the whirlwind turns her body round
-            _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch - spinLean, spinYaw, _roll);
+            _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch, 0f, _roll);
             _visual.localPosition = _visualRestPos + new Vector3(0f, hopY, 0f);
             float q = _squash;
             _visual.localScale = new Vector3(
@@ -529,9 +528,8 @@ namespace Morion.Player
             float mult = 1f + _comboStep * 0.25f;
             bool crit = Random.value < stats.CritChance;
             float raw = stats.Attack * mult * (crit ? 1.8f : 1f) * (State.CurrentJob?.BasicAttackMultiplier ?? 1f);
-            RunStrikeCheck(swing, stats.MoveSpeed, ref raw);   // PlayerController.RunStrike
             AimAtNearest(MP.AimRange);
-            _lungeTimer = Mathf.Max(0.01f, _lungeSecs > 0f ? _lungeSecs : MP.LungeSeconds);
+            _lungeTimer = Mathf.Max(0.01f, MP.LungeSeconds);
             Swung?.Invoke(swing);
             StartCoroutine(Strike(swing, raw, crit));
         }
@@ -588,11 +586,7 @@ namespace Morion.Player
             if (_body != null && _body.IsDead) yield break;
             CombatFx.Slash(transform, swing);
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
-            WeaponReach(ref reach, ref radius);   // PlayerController.WeaponReach: the hit follows the weapon's arc
-            RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
-            Combatant.FinisherBlow = swing == 2;   // Combatant.Execute: the finisher can finish off a nearly beaten creature
-            try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
-            finally { Combatant.FinisherBlow = false; }
+            HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
             if (swing == 2) FinisherEcho(transform.position + transform.forward * reach, raw, crit);   // PlayerController.Echo: some weapons strike again
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
             GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
