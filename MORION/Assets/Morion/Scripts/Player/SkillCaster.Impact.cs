@@ -18,6 +18,7 @@ namespace Morion
         public int Waves { get; private set; }
         public int FireBlasts { get; private set; }
         public int Pillars { get; private set; }
+        public int Dazzled { get; private set; }   // creatures her holy light dazzled (MonsterAI.HolyDazzle)
         public int Crosses { get; private set; }
         public int Pierces { get; private set; }
         public int Burns { get; private set; }
@@ -47,6 +48,7 @@ namespace Morion
                 }
                 if (s.Kind == SkillKind.Single && Combat.SlashWave.Spawn(transform.position, transform.forward, s.EffectColor) != null) Waves++;
                 if (s.Kind == SkillKind.Heal && Combat.LightPillar.Spawn(transform, s.EffectColor) != null) Pillars++;
+                if (s.Kind == SkillKind.Heal) Dazzled += Combat.MonsterAI.DazzleAround(transform.position);   // MonsterAI.HolyDazzle
             }
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the skill
         }

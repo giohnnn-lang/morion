@@ -161,7 +161,7 @@ namespace Morion.Combat
         // one-off reset (death, respawn): no blend, since nothing calls SetPose again to finish it
         void SnapPose() { _poseSrc = 0; _blendT = 1f; PoseOffset = Vector3.zero; PoseScale = Vector3.one; PoseTilt = 0f; }
 
-        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank), 17 feint (MonsterAI.Feint), 18 launched (MonsterAI.Launch), 19 cowering before her ultimate (MonsterAI.Dread), 20 panicking on fire (MonsterAI.BurnPanic), 21 knocked flat by her ultimate (MonsterAI.Knockdown), 22 groggy after a boss break (MonsterAI.Break), 23 mushroom ducking under its cap (MonsterAI.ShroomDuck), 24 bracing before her charged slash (MonsterAI.ChargeWary).
+        // Every pose goes through here. src: 0 idle/move, 1 attack, 2 stagger, 3 notice (MonsterAI.Notice), 4 give up (MonsterAI.GiveUp), 5 packmate fell (MonsterAI.Fallen), 6 watching a butterfly (MonsterAI.WatchFly), 7 drinking at a pond (MonsterAI.Drink), 8 charging (MonsterAI.Charge), 9 boss slam (MonsterAI.Slam), 10 fleeing (MonsterAI.Flee), 11 sidestep hop (MonsterAI.Sidestep), 12 boss roar (MonsterAI.Enrage), 13 lying in wait / springing (MonsterAI.Ambush), 14 jelly barrage (MonsterAI.Globs), 15 spore puff (MonsterAI.SporeCloud), 16 flanking (MonsterAI.Flank), 17 feint (MonsterAI.Feint), 18 launched (MonsterAI.Launch), 19 cowering before her ultimate (MonsterAI.Dread), 20 panicking on fire (MonsterAI.BurnPanic), 21 knocked flat by her ultimate (MonsterAI.Knockdown), 22 groggy after a boss break (MonsterAI.Break), 23 mushroom ducking under its cap (MonsterAI.ShroomDuck), 24 bracing before her charged slash (MonsterAI.ChargeWary), 25 dazzled by her holy light (MonsterAI.HolyDazzle).
         // A change of source starts a short blend from what was on screen, so a hit mid-crouch or the end of an
         // attack no longer jumps.
         void SetPose(int src, Vector3 offset, Vector3 scale, float tilt)
@@ -469,6 +469,7 @@ namespace Morion.Combat
             if (StepBreak()) return;       // MonsterAI.Break: the boss stands groggy after its break gauge fills
             if (StepShroomDuck()) return;  // MonsterAI.ShroomDuck: a hurt mushroom hides under its cap
             if (StepDread()) return;    // MonsterAI.Dread: cowering while her ultimate gathers
+            if (StepDazzle()) return;   // MonsterAI.HolyDazzle: dazzled by her holy light, it shields its eyes
             TickRockfall();             // MonsterAI.Rockfall: enraged, the boss brings rocks down around her
             if (Time.time < _staggerUntil && SlamNow != SlamPhase.Air)   // a hit never stops a boss slam in mid-air
             {
