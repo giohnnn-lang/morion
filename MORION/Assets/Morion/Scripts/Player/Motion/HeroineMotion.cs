@@ -78,6 +78,7 @@ namespace Morion.Player
         partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
+        partial void StepThunderStartle(float dt); // before the startle: a near thunderclap starts her
         partial void StepStartle(float dt);        // a close monster notices her: a little start
         partial void StepJustGlance(float dt);     // after the startle: a snap look at the creature she dodged perfectly
         partial void StepUltPose(float dt);        // after the glance: fold in through her ultimate's gather, arch back as it blooms
@@ -85,6 +86,8 @@ namespace Morion.Player
         partial void StepConnect(float dt);        // after the swing: her blade landing kicks back into her chest
         partial void StepCastPose(float dt);       // after the swing: draw back on a skill wind-up, lean into its release
         partial void EnableConnect();
+        partial void EnableThunderStartle();       // HeroineMotion.ThunderStartle: listens for thunder
+        partial void DisableThunderStartle();
         partial void DisableConnect();
         partial void EnableSquint();               // HeroineMotion.Squint: eyes narrow into a swing
         partial void DisableSquint();
@@ -126,6 +129,7 @@ namespace Morion.Player
             EnableConnect();
             EnableSquint();
             EnableVictory();
+            EnableThunderStartle();
         }
 
         void OnDisable()
@@ -134,6 +138,7 @@ namespace Morion.Player
             DisableConnect();
             DisableSquint();
             DisableVictory();
+            DisableThunderStartle();
             if (Twirling) EndTwirl(false);   // put the sword back at rest
         }
 
@@ -216,6 +221,7 @@ namespace Morion.Player
                 StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
+                StepThunderStartle(dt);
                 StepStartle(dt);
                 StepJustGlance(dt);
                 StepUltPose(dt);

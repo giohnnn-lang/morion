@@ -130,6 +130,7 @@ namespace Morion.Player
                 ThreatScore(m, ref score);   // HeroineMotion.LookThreat: one attacking her draws the eye first
                 if (score < bestScore) { bestScore = score; best = m.transform; bestOff = m.transform.InverseTransformPoint(p); }
             }
+            if (best == null) TrySky(eye, ref best, ref bestOff, ref bestScore);   // HeroineMotion.ThunderStartle: a clap draws her eyes up
             if (best == null) TryLoot(eye, ref best, ref bestOff, ref bestScore);
             if (best == null) TryBirds(eye, ref best, ref bestOff, ref bestScore);   // HeroineMotion.LookBirds
             if (best == null) TrySplash(eye, ref best, ref bestOff, ref bestScore);   // HeroineMotion.LookSplash
