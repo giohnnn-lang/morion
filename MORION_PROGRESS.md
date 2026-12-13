@@ -547,6 +547,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-11 (계속116) — 기지개 스트레치 검증 PASS
 - 팁 dd7ea11: 빌드 성공, PROVOKE 1차 FAIL 후 재실행 OVERALL PASS(found=144). STRETCH PASS. 1커밋 체리픽한다.
 
+## 2026-12-12 (계속174) — 장비 세트·보스 브레이크 패키지 검증 PASS
+- 팁 265e12c: 빌드 성공, GEAR_SETS/DMG_SIZEBYHIT/ENHANCEGLOW/SETFX/BOSS_BREAK/BOSSBREAK/WEAPON_IMPACT PASS, 플레이키 후 재실행 OVERALL PASS(found=240). 7커밋 체리픽한다.
+
 ## 2026-12-12 (계속172) — CHARGE·FEINT 간섭 판정 수정 검증 PASS
 - 팁 842a428: 빌드 성공, CHARGE/FEINT PASS, OVERALL PASS(found=230). 보류분 포함 6커밋 체리픽한다.
 

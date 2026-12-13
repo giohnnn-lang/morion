@@ -1028,6 +1028,18 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 3커밋 체리픽 후 SHA를 96697b9로 갱신 예정.
 
+## Duet 장비 세트·보스 브레이크 패키지 검증 (팁 265e12c, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 플레이키를 거쳐 OVERALL PASS (addon found=240).
+  `[MORION-SELFTEST] GEAR_SETS count=True tiers=True both=True off=True text=True two=True(0.3) full=True(atk 3 crit 0.04) back=True shown=True PASS`
+  `[MORION-SELFTEST] DMG_SIZEBYHIT rule=True parse=True avg=True big=True(1.35) longer=True small=True(0.80) moved=True label=True PASS`
+  `[MORION-SELFTEST] GEAR_ENHANCEGLOW rule=True tier=True shed=True(11) colour=True gleam=True(2) quiet=True(0) PASS`
+  `[MORION-SELFTEST] GEAR_SETFX rule=True one=True(0) two=True(1) banner=True quiet=True(1) PASS`
+  `[MORION-SELFTEST] BOSS_BREAK gain=True drain=True pose=True on=slime_king filled=True(0.20) broke=True pose=True still=True harder=True(+5.0) ended=True cooled=True PASS`
+  `[MORION-SELFTEST] UI_BOSSBREAK shown=True half=True(0.50) emptied=True(0.00) PASS`
+  `[MORION-SELFTEST] WEAPON_IMPACT mix=True window=True plain=True named=True sword=True(6->8) staff=True(4->6pts 0.55->0.66) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 7커밋 체리픽 후 SHA를 265e12c로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
