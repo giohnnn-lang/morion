@@ -38,6 +38,7 @@ namespace Morion.Systems
         partial void BindDof(VolumeProfile p);
         partial void ComposeSeason(ref float temperature, ref float saturation, ref float exposure);
         partial void ComposeWeather(ref float temperature, ref float saturation, ref float exposure, ref float bloom);
+        partial void ComposeThunder(float unscaledDt, ref float temperature, ref float saturation, ref float exposure);
         partial void StepDof(float unscaledDt);
         partial void ComposeTone(float noon, float night, ref float temperature, ref float saturation, ref float exposure, ref float vignette);
         partial void ComposeCombat(float unscaledDt, ref float exposure, ref float saturation, ref float vignette, ref Color vignetteColor);
@@ -135,6 +136,7 @@ namespace Morion.Systems
             ComposeTone(Mathf.Clamp01(1f - _dusk - _night), _night, ref temp, ref sat, ref exp, ref vig);
             ComposeSeason(ref temp, ref sat, ref exp);
             ComposeWeather(ref temp, ref sat, ref exp, ref bloom);
+            ComposeThunder(Time.unscaledDeltaTime, ref temp, ref sat, ref exp);   // LookDirector.Thunder
             ComposeCombat(Time.unscaledDeltaTime, ref exp, ref sat, ref vig, ref vigColor);
             ComposeUltimate(ref exp, ref sat, ref vig, ref vigColor);
 
