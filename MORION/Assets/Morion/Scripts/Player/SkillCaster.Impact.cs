@@ -39,6 +39,7 @@ namespace Morion
             {
                 if (s.Kind == SkillKind.Nova && Combat.FrostBurst.Spawn(transform.position, s.Radius, s.EffectColor) != null) FrostBursts++;
                 if (s.Kind == SkillKind.Nova) TryIcePatch(s);   // SkillCaster.IcePatch: wet ground or a pond freezes over
+                if (s.Kind == SkillKind.Projectile && _player != null) _player.BeginEmberEdge();   // PlayerController.EmberEdge: the blade keeps the fire a while
                 if (s.Kind == SkillKind.Nova && _player != null) _player.BeginFrostEdge();   // PlayerController.FrostEdge: the blade stays frosted
                 if (s.Kind == SkillKind.AoE)
                 {

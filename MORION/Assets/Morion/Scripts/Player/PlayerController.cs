@@ -621,6 +621,7 @@ namespace Morion.Player
         }
 
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
+        partial void EmberHit(Combatant c, float dealt);   // PlayerController.EmberEdge
         partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepParry(float dt, bool pressed);   // PlayerController.Parry
         partial void ExtraVelocity(ref Vector3 velocity);   // PlayerController.ParrySkid
@@ -635,6 +636,7 @@ namespace Morion.Player
                 if (c.TryEvade()) continue;   // a creature hopping aside (MonsterAI.Sidestep) slips the blade
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knockback, prefix.StartsWith("CRIT"));
                 BladeHit(c, dealt);   // PlayerController.FrostEdge: a frosted blade chills
+                EmberHit(c, dealt);   // PlayerController.EmberEdge: an ember blade sets it alight
                 BladeLanded(c, dealt);   // PlayerController.ChargeLaunch: the charged slash pops creatures into the air
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
