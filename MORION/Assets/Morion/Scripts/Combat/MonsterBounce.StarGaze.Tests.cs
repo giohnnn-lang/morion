@@ -20,7 +20,7 @@ namespace Morion.Combat
             bool rule = MonsterBounce.StarGazeUp(0f, 1f) == 0f && MonsterBounce.StarGazeUp(1f, 1f) == 0f && MonsterBounce.StarGazeUp(0.6f, 1f) == 1f
                         && MonsterBounce.StarGazeUp(0.1f, 1f) > 0f && MonsterBounce.StarGazeUp(0.1f, 1f) < 1f
                         && MonsterBounce.StarGazeDown(0.5f, 1f, 0.4f) == 0f && MonsterBounce.StarGazeDown(1.2f, 1f, 0.4f) > 0.99f
-                        && MonsterBounce.StarGazeDown(1.4f, 1f, 0.4f) == 0f;
+                        && MonsterBounce.StarGazeDown(1.5f, 1f, 0.4f) == 0f && MonsterBounce.StarGazeDown(1.399f, 1f, 0.4f) < 0.02f;   // 1.4f - 1f is a hair under 0.4 in float
 
             string hook = "hook=(not judged: no heroine)"; bool hookOk = true;
             var ctl = Object.FindAnyObjectByType<PlayerController>();
