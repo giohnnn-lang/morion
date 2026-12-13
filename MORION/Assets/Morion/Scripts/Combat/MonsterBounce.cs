@@ -64,6 +64,7 @@ namespace Morion.Combat
         partial void StepWindupTremble(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.Tremble
         partial void StepChill(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);   // MonsterBounce.Chill: frozen by the ice nova
         partial void StepTumble(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Tumble
+        partial void StepSquish(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Squish: pressed creatures flatten where they touch
 
         void Start()
         {
@@ -153,6 +154,7 @@ namespace Morion.Combat
             StepWindupTremble(dt, ref pos, ref euler, ref scale);
             StepChill(dt, ref pos, ref euler, ref scale);
             StepRecoil(dt, ref pos, ref euler, ref scale);
+            StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
 
             Vector3 offset = _ai != null ? _ai.PoseOffset : Vector3.zero;
