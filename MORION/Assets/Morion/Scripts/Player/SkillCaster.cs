@@ -133,6 +133,7 @@ namespace Morion
             }
 
             st.CurrentMP -= mpCost;
+            StarStaffSpent(mpCost);   // SkillCaster.StarStaff: the star staff sends part of it back as falling stardust
             HotbarPress(hb);
             OnCastBegin(s, CastDelay(s.Kind));
             (_animator ??= GetComponentInChildren<Animator>())?.SetTrigger("Cast");
@@ -149,6 +150,7 @@ namespace Morion
         }
 
         partial void OnCastBegin(SkillData s, float delay);   // SkillCaster.Sigil.cs
+        partial void StarStaffSpent(float mpCost);   // SkillCaster.StarStaff
 
         static float CastDelay(SkillKind k) => k switch
         {
