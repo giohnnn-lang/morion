@@ -324,6 +324,7 @@ namespace Morion.Player
                 DoAttack(stats);
             }
             _attackFresh = false;
+            StepCharge(Time.deltaTime, !menu && (Input.GetMouseButton(0) || Input.GetKey(KeyCode.J)), stats);   // PlayerController.ChargeSlash: hold to wind up
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
             if (!menu && Input.GetKeyDown(KeyCode.K))
             {
@@ -618,6 +619,7 @@ namespace Morion.Player
         }
 
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
+        partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
         {
