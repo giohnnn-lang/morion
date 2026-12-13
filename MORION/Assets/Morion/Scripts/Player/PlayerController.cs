@@ -423,7 +423,8 @@ namespace Morion.Player
             _squashVel += (-P.SquashStiffness * _squash - P.SquashDamping * _squashVel) * Time.deltaTime;
             _squash = Mathf.Clamp(_squash + _squashVel * Time.deltaTime, -0.35f, 1f);
 
-            _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch, 0f, _roll);
+            WhirlSpinPose(out float spinYaw, out float spinLean);   // PlayerController.WhirlSpin: the whirlwind turns her body round
+            _visual.localRotation = _visualRest * Quaternion.Euler(_lean + dodgePitch - spinLean, spinYaw, _roll);
             _visual.localPosition = _visualRestPos + new Vector3(0f, hopY, 0f);
             float q = _squash;
             _visual.localScale = new Vector3(
