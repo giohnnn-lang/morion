@@ -47,6 +47,8 @@ namespace Morion.Player
         {
             var P = MP;
             Parries++;
+            int chain = ParryChainStep(P);   // PlayerController.ParryChain
+            float k = ParryChainScale(chain, P.ParryChainGrow, P.ParryChainMax);
             _parryUntil = -99f;
             _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
             try
@@ -55,12 +57,13 @@ namespace Morion.Player
                 var hf = HitFeedback.Instance;
                 if (hf != null)
                 {
-                    if (P.ParrySparks > 0) hf.Burst(mid, P.ParrySparks, P.ParryColor);
+                    if (P.ParrySparks > 0) hf.Burst(mid, Mathf.RoundToInt(P.ParrySparks * k), P.ParryColor);
                     if (P.ParryStop > 0f) hf.HitStop(P.ParryStop);
                     if (P.ParryShake > 0f) hf.ShakeCamera(P.ParryShake);
                 }
-                if (P.ParryRing > 0f) CombatFx.Ring(transform.position, P.ParryColor, P.ParryRing);
-                if (!string.IsNullOrEmpty(P.ParryText)) DamageNumber.Show(mid + Vector3.up * 0.5f, P.ParryText, DamageNumber.NumberKind.Guard);
+                if (P.ParryRing > 0f) CombatFx.Ring(transform.position, P.ParryColor, P.ParryRing * k);
+                string word = LastParryWord = ParryChainText(P.ParryText, chain, P.ParryChainFrom, P.ParryChainFormat);
+                if (!string.IsNullOrEmpty(word)) DamageNumber.Show(mid + Vector3.up * 0.5f, word, DamageNumber.NumberKind.Guard);
                 Vector3 to = biter - transform.position; to.y = 0f;
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);   // she turns square to what she caught
             }
