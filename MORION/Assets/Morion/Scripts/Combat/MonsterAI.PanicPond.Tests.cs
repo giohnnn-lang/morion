@@ -40,7 +40,7 @@ namespace Morion.Combat
                 foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsSortMode.None))
                 {
                     if (!ai.RunsForTest || ai.Heavy || ai.IsElite || ai.FreezeBusy || ai.FrozenNow || ai.Launching || ai.Dreading
-                        || ai.Panicking || ai.Fleeing || ai.FallenFlinching || ai.Noticing || ai.GivingUp || ai.Motion == null || ai.Data.MoveSpeed <= 0f || !ai.Motion.PanicPondEnabled) continue;
+                        || ai.Panicking || ai.Fleeing || ai.FallenFlinching || ai.Noticing || ai.GivingUp || ai.Lurking || ai.Charging || ai.Motion == null || ai.Data.MoveSpeed <= 0f || !ai.Motion.PanicPondEnabled) continue;
                     pick = ai; break;
                 }
                 if (pick != null)
@@ -77,7 +77,7 @@ namespace Morion.Combat
                         }
                         int steps = pick.PanicStepsForTest - steps0;
                         if (!pick.RunsForTest) live = "interrupted (not judged)";
-                        else if (steps < 3) live = $"panic held by another state, steps={steps} (not judged)";
+                        else if (steps < 3) live = $"panic held by another state, steps={steps} lurk={pick.Lurking} stag={pick.Staggered} notice={pick.Noticing} giveup={pick.GivingUp} atk={pick.Attacking} (not judged)";
                         else
                         {
                             Vector3 moved = pick.transform.position - home; moved.y = 0f;
