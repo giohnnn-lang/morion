@@ -170,6 +170,7 @@ namespace Morion
             {
                 case SkillKind.AoE:
                     HitSphere(transform.position, s.Radius, dmg, pfx, 7f, s);
+                    WhirlFollowUp(s, dmg, pfx);   // SkillCaster.WhirlTicks: a few more spins that gather the crowd
                     GrassReact(s.Kind, transform.position);
                     SpawnFlash(transform.position + Vector3.up * 0.8f, s.Radius, s.EffectColor);
                     Combat.CombatFx.Ring(transform.position, s.EffectColor, s.Radius);
@@ -229,6 +230,7 @@ namespace Morion
         }
 
         partial void OnSkillImpact(SkillData s);   // SkillCaster.Impact.cs: per-skill impact looks
+        partial void WhirlFollowUp(SkillData s, float dmg, string pfx);   // SkillCaster.WhirlTicks.cs
         partial void LinkCast(SkillData s, ref float dmg);   // SkillCaster.Link.cs
         partial void OnSkillLinked(SkillData s);              // SkillCaster.Link.cs: the link's look as it lands
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
