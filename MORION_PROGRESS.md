@@ -550,6 +550,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-12 (계속172) — CHARGE·FEINT 간섭 판정 수정 검증 PASS
 - 팁 842a428: 빌드 성공, CHARGE/FEINT PASS, OVERALL PASS(found=230). 보류분 포함 6커밋 체리픽한다.
 
+## 2026-12-12 (계속173) — 해빙 흔들기·궁극기 넉다운·무기별 궤적 검증 PASS
+- 팁 96697b9: 빌드 성공, THAWSHAKE/ULTKNOCKDOWN/WEAPON_SLASHSTYLE PASS, 플레이키 후 재실행 OVERALL PASS(found=233). 3커밋 체리픽한다.
+
 ## 2026-12-12 (계속172) — 전면 업그레이드 지시 발령
 - 사용자 지시로 그래픽·게임성·UI·장비·무기 전면 업그레이드를 메일함에 기록·푸시. Duet 다음 라운드부터 커밋 단위로 진행, PC가 검증·체리픽한다.
 

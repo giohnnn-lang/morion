@@ -1019,6 +1019,14 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 전부 통과. 보류분 포함 6커밋 체리픽(eb35e0a, 8f98fc4, d2d6c67, 8d3871d, a2fd0dc, 16fd53f) 완료, 재검증 1차 플레이키 후 재실행 OVERALL PASS(found=230). SHA를 842a428로 갱신(원소 패키지 보류분 포함) — 듀엣 팁 전 커밋 적용 완료.
 
+## Duet 해빙 흔들기·궁극기 넉다운·무기별 궤적 검증 (팁 96697b9, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 플레이키를 거쳐 OVERALL PASS (addon found=233).
+  `[MORION-SELFTEST] MMOTION_THAWSHAKE chips=True share=True on=fox started=True held=True twisted=True(18) chips=True(14) stood=True(0) ended=True PASS`
+  `[MORION-SELFTEST] MMOTION_ULTKNOCKDOWN rest=True flat=True hop=True total=True on=fox started=True pose=True lie=True tipped=True(-85) dust=True stars=True stayed=True(0) up=True cooled=True PASS`
+  `[MORION-SELFTEST] WEAPON_SLASHSTYLE found=True plain=True shapes=True(1.56<1.96) glints=True(7/10) brighter=True finisher=True off=True unknown=True built=True ids=True reach=True(1.79/1.96) glints=True(7/0) PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 3커밋 체리픽 후 SHA를 96697b9로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
