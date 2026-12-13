@@ -11,7 +11,7 @@ namespace Morion
     // pops over its head with a small rising pip; when she gets away (farther than sight x AlertLoseFactor for
     // AlertLoseSeconds) a '?' floats up instead. Watches MonsterAI from outside, so the AI is unchanged.
     // Same monster does not pop '!' again within AlertCooldown. Tunables: LookProfile.Alert*, SfxProfile.Alert.
-    public class MonsterAlerts : MonoBehaviour
+    public partial class MonsterAlerts : MonoBehaviour
     {
         public static MonsterAlerts Instance { get; private set; }
 
