@@ -19,6 +19,7 @@ namespace Morion.Player
         public int SporePuffs { get; private set; }
         public int SporeHeals { get; private set; }
         public int SporeTicks { get; private set; }
+        public int SporeSneezed { get; private set; }
 
         public static bool IsSporeGear(HeroineMotionProfile P, string id)
         {
@@ -46,6 +47,7 @@ namespace Morion.Player
             SporePuffs++;
             var hf = HitFeedback.Instance;
             if (hf != null && P.SporeRingPuff > 0) hf.Burst(transform.position + Vector3.up * 0.6f, P.SporeRingPuff, P.SporeRingColor);
+            SporeSneezed = MonsterBounce.SneezeAround(transform.position);   // MonsterBounce.SporeSneeze: the creatures close by sneeze
             if (!SporeLive) return;
             int ticks = Mathf.Clamp(P.SporeRingTicks, 1, 30);
             float each = SporeTickHeal(_body.MaxHP, P.SporeRingHeal, ticks);
