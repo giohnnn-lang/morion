@@ -589,7 +589,9 @@ namespace Morion.Player
             CombatFx.Slash(transform, swing);
             StrikeShape(MP, swing, out float reach, out float radius, out float knock);
             RunStrikeLand(swing, transform.position + transform.forward * reach, ref knock);   // PlayerController.RunStrike
-            HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock);
+            Combatant.FinisherBlow = swing == 2;   // Combatant.Execute: the finisher can finish off a nearly beaten creature
+            try { HitSphere(transform.position + transform.forward * reach, radius, raw, crit ? "CRIT " : "", knock); }
+            finally { Combatant.FinisherBlow = false; }
             if (swing == 2) FinisherEcho(transform.position + transform.forward * reach, raw, crit);   // PlayerController.Echo: some weapons strike again
             if (swing == 2) GrassField.Wave(transform.position + transform.forward * (reach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
             GrassField.Clip(transform.position + transform.forward * reach, swing, transform);
