@@ -56,6 +56,7 @@ namespace Morion.Player
             TemperCools++;
             var hf = HitFeedback.Instance;
             if (hf != null && MP.IronTemperSteam > 0) hf.Burst(BladeTip(), MP.IronTemperSteam, MP.IronTemperSteamColor);   // the hiss of a blade going cold
+            MonsterAI.SteamStartle(BladeTip());   // MMOTION_STEAMSHY: creatures close by flinch from the hiss
         }
 
         partial void TemperRaw(ref float raw)
