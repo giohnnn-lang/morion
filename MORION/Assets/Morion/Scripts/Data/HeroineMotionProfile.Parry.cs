@@ -6,6 +6,8 @@ namespace Morion.Data
     {
         [Header("Parry (PlayerController.Parry): L raises her blade briefly; a bite landing inside the window is turned aside")]
         public bool ParryEnabled = true;
+        [Tooltip("The key that raises her blade (the HUD's ParryHudKey and help line show it as L by default).")]
+        public KeyCode ParryKey = KeyCode.L;
         [Tooltip("How long the blade stays raised (s), and the wait before the next press (s).")]
         public float ParryWindow = 0.24f;
         public float ParryCooldown = 0.9f;

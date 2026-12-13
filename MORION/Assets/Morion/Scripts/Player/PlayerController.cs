@@ -325,7 +325,7 @@ namespace Morion.Player
             }
             _attackFresh = false;
             StepCharge(Time.deltaTime, !menu && (Input.GetMouseButton(0) || Input.GetKey(KeyCode.J)), stats);
-            StepParry(Time.deltaTime, !menu && Input.GetKeyDown(KeyCode.L));   // PlayerController.Parry: a quick raised blade   // PlayerController.ChargeSlash: hold to wind up
+            StepParry(Time.deltaTime, !menu && Input.GetKeyDown(MP.ParryKey));   // PlayerController.Parry: a quick raised blade   // PlayerController.ChargeSlash: hold to wind up
             // Skill 1 (K) — routed to SkillCaster when present (all-skills system)
             if (!menu && Input.GetKeyDown(KeyCode.K))
             {
