@@ -26,6 +26,7 @@ namespace Morion.Player
             {
                 MonsterAI pick = null;
                 Vector3 home = Vector3.zero; Quaternion rot = Quaternion.identity; bool aware = false;
+                float ult0 = UltimateStrike.Instance != null ? UltimateStrike.Instance.Gauge : -1f;   // PlayerController.ParryGain feeds it
                 try
                 {
                     // the window on its own
@@ -78,6 +79,7 @@ namespace Morion.Player
                 finally
                 {
                     ctl.ParryResetForTest();
+                    if (ult0 >= 0f && UltimateStrike.Instance != null) UltimateStrike.Instance.SetGaugeForTest(ult0);
                     if (pick != null) { pick.ParryClearForTest(); pick.ResetForTest(home, aware); pick.transform.rotation = rot; }
                 }
             }

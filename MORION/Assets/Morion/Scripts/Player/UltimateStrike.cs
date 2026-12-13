@@ -140,6 +140,14 @@ namespace Morion.Player
             Gauge = Gain(Gauge, D, c.IsPlayer, crit, killed);
         }
 
+        // PlayerController.ParryGain: a parry feeds the gauge though no damage was dealt. False when it can't take it.
+        public bool Feed(float add)
+        {
+            if (add <= 0f || !F.UltEnabled || Now != Phase.Ready) return false;
+            Gauge = Mathf.Clamp01(Gauge + add);
+            return true;
+        }
+
         // ---- cast -----------------------------------------------------------------------------------------------
         public bool TryCast()
         {
