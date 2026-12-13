@@ -32,6 +32,7 @@ namespace Morion.Player
         }
 
         partial void ShieldParry(HeroineMotionProfile P, ref float window);
+        partial void GuardianWardStart(HeroineMotionProfile P, bool just);   // PlayerController.GuardianWard
 
         void OpenParry(HeroineMotionProfile P)
         {
@@ -60,6 +61,7 @@ namespace Morion.Player
             float k = ParryChainScale(chain, P.ParryChainGrow, P.ParryChainMax);
             ParryGain(P, chain);   // PlayerController.ParryGain: the ultimate gauge fills a little
             bool just = JustParryNote(P);   // PlayerController.JustParry: caught right at the raise
+            GuardianWardStart(P, just);   // PlayerController.GuardianWard: the guardian shield's crest wards her for a moment
             _parryUntil = -99f;
             _parryCd = Mathf.Min(_parryCd, Mathf.Max(0f, P.ParryCooldown * (1f - Mathf.Clamp01(P.ParryRefund))));
             try
