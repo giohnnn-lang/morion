@@ -68,6 +68,8 @@ namespace Morion.Player
         // 0 with any other weapon.
         public static float LuckShare(int landed, int every) => every > 1 ? (Mathf.Max(0, landed) % every) / (float)(every - 1) : 0f;
         public float NoviceLuckShare => NoviceGearNow() ? LuckShare(_luckLanded, MP.NoviceLuckEvery) : 0f;
+        // WEAPON_LUCKGLINT: holding the wooden sword, the swing about to be made is the lucky one if it lands.
+        public bool LuckReadyNow => NoviceGearNow() && LuckyNext(_luckLanded, MP.NoviceLuckEvery);
 
         internal float NoviceRawForTest(float raw) { NoviceRaw(ref raw); return raw; }
         internal void NoviceHitForTest(Combatant c, float dealt) => NoviceHit(c, dealt);
