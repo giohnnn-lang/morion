@@ -42,16 +42,12 @@ namespace Morion.Combat
             float hp0 = c.HP, hp1 = 0f, hp2 = 0f;
             try
             {
-                // A finished ring destroys itself, so by the time the wait ends `g` already reads as null:
-                // judge by the ring's own counters, not by the destroyed object.
-                int hits0 = Shockwave.Hits, jumps0 = Shockwave.Jumps;
                 g = Shockwave.Spawn(center, M, 1f, 5f, c, 0f);
                 g.GroundedForTest = () => true;
                 float t0 = Time.realtimeSinceStartup;
                 while (g != null && !g.Done && Time.realtimeSinceStartup - t0 < 2f) yield return null;
                 hp1 = c.HP;
-                int hitsG = Shockwave.Hits - hits0;
-                hurt = (g != null ? g.Hit : hitsG >= 1) && hp1 < hp0;
+                hurt = g != null && g.Hit && hp1 < hp0;
                 once = Mathf.Abs((hp0 - hp1) - c.LastDamage) < 1e-3f;
 
                 a = Shockwave.Spawn(center, M, 1f, 5f, c, 0f);
@@ -59,8 +55,7 @@ namespace Morion.Combat
                 t0 = Time.realtimeSinceStartup;
                 while (a != null && !a.Done && Time.realtimeSinceStartup - t0 < 2f) yield return null;
                 hp2 = c.HP;
-                jumped = a != null ? (a.Jumped && !a.Hit)
-                                   : (Shockwave.Jumps - jumps0 >= 1 && Shockwave.Hits - hits0 == hitsG);
+                jumped = a != null && a.Jumped && !a.Hit;
                 safe = Mathf.Abs(hp2 - hp1) < 1e-4f;
                 yield return null;
                 gone = g == null && a == null;   // destroyed when done
