@@ -619,6 +619,7 @@ namespace Morion.Player
         }
 
         partial void BladeHit(Combatant c, float dealt);   // PlayerController.FrostEdge
+        partial void BladeLanded(Combatant c, float dealt);   // PlayerController.ChargeLaunch
         partial void StepCharge(float dt, bool held, Morion.Core.StatBlock stats);   // PlayerController.ChargeSlash
 
         void HitSphere(Vector3 center, float radius, float raw, string prefix, float knockback = 7f)
@@ -630,6 +631,7 @@ namespace Morion.Player
                 if (c.TryEvade()) continue;   // a creature hopping aside (MonsterAI.Sidestep) slips the blade
                 float dealt = c.TakeDamage(raw, hit.transform.position - transform.position, knockback, prefix.StartsWith("CRIT"));
                 BladeHit(c, dealt);   // PlayerController.FrostEdge: a frosted blade chills
+                BladeLanded(c, dealt);   // PlayerController.ChargeLaunch: the charged slash pops creatures into the air
                 GetComponent<GameLoop>()?.SpawnDamageNumber(hit.transform.position + Vector3.up * 1.6f, prefix + Mathf.RoundToInt(dealt).ToString());
             }
         }

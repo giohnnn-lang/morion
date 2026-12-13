@@ -124,8 +124,9 @@ namespace Morion.Player
             catch (System.Exception e) { Debug.LogException(e); }   // a look must never stop the hit
             if (ChargeNoHitForTest) yield break;
             Combatant.FinisherBlow = true;
+            _chargeLanding = true;
             try { HitSphere(at, Mathf.Max(0.1f, P.ChargeRadius), raw, crit ? "CRIT " : "", Mathf.Max(0f, P.ChargeKnockback)); }
-            finally { Combatant.FinisherBlow = false; }
+            finally { Combatant.FinisherBlow = false; _chargeLanding = false; }
             GrassField.Wave(transform.position + transform.forward * (P.ChargeReach * 0.5f), Morion.UiSkin.Look.GrassWaveBend);
         }
 
