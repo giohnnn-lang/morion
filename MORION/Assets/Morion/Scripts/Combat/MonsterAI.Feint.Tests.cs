@@ -12,6 +12,8 @@ namespace Morion.Combat
         // the bite's own; the twitch noses forward; the hop back rises and rears and ends at rest; the speed back
         // covers FeintBackDist). Live on a fox: made to feint, it reads as winding up (telegraph/rim/tremble see it),
         // shows pose 17, moves back from her, never hurts her, and ends by itself with its real bite due right after.
+        // "Never hurts her" is judged on the fox's own hits (bites, charge, slam); a hit from another creature during
+        // the feint is counted and shown as others=N, not blamed on the fox. It waits up to 3 s for the game to run.
         // It is put back where it was. Interference is not judged.
         [AddonSelfTest]
         static IEnumerator MonsterFeintTest(List<string> results)
@@ -40,6 +42,8 @@ namespace Morion.Combat
 
             string live = "no fox (not judged)"; bool liveOk = true;
             MonsterAI pick = null;
+            float waitFrom = Time.realtimeSinceStartup;
+            while (Time.timeScale < 0.05f && Time.realtimeSinceStartup - waitFrom < 3f) yield return null;
             if (Time.timeScale >= 0.05f)
                 foreach (var ai in Object.FindObjectsByType<MonsterAI>(FindObjectsInactive.Exclude))
                 {
@@ -60,8 +64,11 @@ namespace Morion.Combat
                 float hp0 = herBody != null ? herBody.HP : 0f;
                 Vector3 flat0 = pick.transform.position - ctl.transform.position; flat0.y = 0f;
                 int f0 = pick.Feints, d0 = pick.FeintsDone;
+                int own0 = pick.BitesLanded + pick.ChargeHits + pick.SlamHits, herHits = 0;
                 bool started = false, sawWind = false, sawPose = false, ended = false;
                 float maxProg = 0f, farthest = flat0.magnitude;
+                System.Action<Combatant, float, bool, bool> watch = (hc, hd, hcr, hk) => { if (hc == herBody && hd > 0.01f) herHits++; };
+                Combatant.AnyDamaged += watch;
                 try
                 {
                     started = pick.ForceFeintForTest() && pick.Feinting && pick.Feints == f0 + 1;
@@ -76,15 +83,22 @@ namespace Morion.Combat
                         farthest = Mathf.Max(farthest, f.magnitude);
                         if (!pick.Feinting) { ended = true; break; }
                     }
-                    bool unhurt = herBody == null || herBody.HP >= hp0 - 1e-3f;
+                    int own = pick.BitesLanded + pick.ChargeHits + pick.SlamHits - own0;
+                    int others = Mathf.Max(0, herHits - own);
+                    bool unhurt = own == 0 && (others > 0 || herBody == null || herBody.HP >= hp0 - 1e-3f);
                     bool movedBack = farthest - flat0.magnitude > PM.FeintBackDist * 0.3f;
                     bool done = pick.FeintsDone == d0 + 1;
                     bool interrupted = body.IsDead || pick.Vanished || (!sawPose && !ended) || (ended && !done);
                     liveOk = interrupted || (started && sawWind && maxProg > 0.5f && sawPose && ended && done && unhurt && movedBack);
                     live = interrupted ? "interrupted (not judged)"
-                        : $"on={pick.Data.Id} started={started} windup={sawWind}({maxProg:0.##}) pose={sawPose} back={farthest - flat0.magnitude:0.##}m unhurt={unhurt} ended={ended}";
+                        : $"on={pick.Data.Id} started={started} windup={sawWind}({maxProg:0.##}) pose={sawPose} back={farthest - flat0.magnitude:0.##}m unhurt={unhurt}(own={own} others={others}) ended={ended}";
                 }
-                finally { pick.ResetForTest(home, wasAware); }
+                finally
+                {
+                    Combatant.AnyDamaged -= watch;
+                    if (herBody != null && !herBody.IsDead && herBody.HP < hp0) herBody.Heal(hp0 - herBody.HP);
+                    pick.ResetForTest(home, wasAware);
+                }
             }
             bool ok = rules && liveOk;
             results.Add($"MMOTION_FEINT {ruleText} {live} {(ok ? "PASS" : "FAIL")}");
