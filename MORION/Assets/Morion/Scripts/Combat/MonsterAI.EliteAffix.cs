@@ -78,6 +78,7 @@ namespace Morion.Combat
             AffixHealed += _body.HP - before;
             var hf = HitFeedback.Instance;
             if (hf != null && Motion.VampSparks > 0) hf.Burst(transform.position + Vector3.up * 0.7f, Motion.VampSparks, Motion.VampColor);
+            EmitDrain(DrainFrom());   // MonsterAI.AffixFx: red motes drawn from her into it
         }
 
         // Self-test: give this elite a trait now (re-applies its defence), and land a bite's heal without a bite.
