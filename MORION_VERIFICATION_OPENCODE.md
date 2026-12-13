@@ -1075,6 +1075,29 @@
   `Assets\Morion\Scripts\Combat\CritCut.cs(96,23): error CS0234: The type or namespace name 'main' does not exist in the namespace 'Morion.Camera' (are you missing an assembly reference?)`
 - 판정: 보류. 14커밋 전부 체리픽하지 않았고 SHA는 `3043764` 유지. Camera.main 참조를 UnityEngine.Camera로 한정한 fix 커밋을 달라(9a6fb04와 동일 패턴).
 
+## Duet 콤보 연계 19커밋 검증 (팁 f4a84f1, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 OVERALL PASS (addon found=268).
+  `[MORION-SELFTEST] SKILL_WHIRLTICKS count=True share=True pull=True hurt=True(30.0/30.0) tug=True spared=True caught=True PASS`
+  `[MORION-SELFTEST] RUN_STRIKE rules=True harder=True(13.0/13.0) lunge=True shove=True plainWalk=True plainSecond=True PASS`
+  `[MORION-SELFTEST] KNOCK_BUMP rules=True hit=True pushed=True slowed=True(12.0->3.2) once=True noBack=True PASS`
+  `[MORION-SELFTEST] HIT_MATTER styles=True kill=True dir=True off=True jelly=True fur=True twice=True flying=True(18/5) PASS`
+  `[MORION-SELFTEST] UI_MULTIKILL words=True colors=True run=True fade=True shows=True big=True settles=True restart=True gone=True PASS`
+  `[MORION-SELFTEST] ULT_READYAURA ready=True step=True breath=True burst=True glow=True motes=True pulse=True lit=True dims=True own=True PASS`
+  `[MORION-SELFTEST] SKILL_HOMING gate=True cone=True steer=True bends=True(1.83/1.83deg) keeps=True limited=True waits=True ignoresBack=True offStill=True PASS`
+  `[MORION-SELFTEST] HIT_CRITCUT lines=True length=True timing=True slant=True quiet=True one=True two=True gone=True PASS`
+  `[MORION-SELFTEST] GROUND_CRACK open=True dark=True seam=True split=True(8) laid=True glows=True centreFirst=True refused=True capped=True gone=True PASS`
+  `[MORION-SELFTEST] KNOCK_TUMBLE species=fox turns=True axis=True angle=True rolls=True tips=True half=True(185) lands=True upright=True leans=True bossStill=True(no boss) PASS`
+  `[MORION-SELFTEST] MMOTION_SHOTDODGE path=True away=True delay=True species=fox quietRoll=True quietSide=True takes=True hopped=True evaded=True sideways=True(1.80/0.01) PASS`
+  `[MORION-SELFTEST] HMOTION_WHIRLSPIN angle=True pace=True starts=True mid=True(849deg) facing=True square=True offQuiet=True PASS`
+  `[MORION-SELFTEST] COMBAT_AIRJUGGLE mul=True lift=True cap=True on=slime harder=True(25.0/25.0) lifted=True(0.85->0.61) capped=True plain=True PASS`
+  `[MORION-SELFTEST] HMOTION_TWIRL spin was cut (rolling, attacking or off the ground: live not judged) back=True curve=True rising=True axis=True PASS`
+  `[MORION-SELFTEST] COMBAT_EXECUTE low=30.0/30.0(True) healthy=20.0(True) plain=20.0(True) kill=True cue=1 far=0 due=True boss=True mul=True cueRule=True PASS`
+  `[MORION-SELFTEST] UI_DMGTALLY sum=4 adds=True caught=True kill=True fresh=True pause=True cont=True roll=True color=True fade=True PASS`
+  `[MORION-SELFTEST] WEAPON_REACH reach iron=1.61 wood=1.29 bare=1.40 radius iron=1.65 ratio=True longer=True off=True rule=True PASS`
+  `[MORION-SELFTEST] COMBAT_ELITEBREAK rules=True breakable=True fills=True broke=True shorter=True strip=True fill=0.140/0.140 groggy=2.08s/2.08s PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 전부 통과. 보류분 포함 19커밋 체리픽 후 SHA를 f4a84f1로 갱신 예정.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
