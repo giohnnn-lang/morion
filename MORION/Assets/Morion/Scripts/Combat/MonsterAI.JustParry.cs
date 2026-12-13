@@ -14,9 +14,15 @@ namespace Morion.Combat
 
         void JustParryStretch(CreatureMotionProfile M)
         {
-            float mul = Mathf.Max(1f, M.JustParryStretch);
             JustParried++;
             StartJustSpin(M);   // MonsterAI.JustSpin
+            DauntPack(M);       // MonsterAI.JustDaunt: the ones close by flinch and hold back
+            StretchWindows(M);
+        }
+
+        void StretchWindows(CreatureMotionProfile M)
+        {
+            float mul = Mathf.Max(1f, M.JustParryStretch);
             if (mul <= 1f) return;
             float now = Time.time;
             _staggerUntil = JustStretchUntil(_staggerUntil, now, mul);
@@ -27,6 +33,7 @@ namespace Morion.Combat
             }
         }
 
-        internal void JustParryStretchForTest() { if (Motion != null) JustParryStretch(Motion); }
+        // for tests: only the longer reel and opening (no spin, no daunt on the creatures around)
+        internal void JustParryStretchForTest() { if (Motion != null) StretchWindows(Motion); }
     }
 }
