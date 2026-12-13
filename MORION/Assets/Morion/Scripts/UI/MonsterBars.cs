@@ -47,11 +47,13 @@ namespace Morion
             _canvas.sortingOrder = -5;   // under the HUD and menus
             _root = (RectTransform)transform;
             Combatant.AnyDamaged += OnAnyDamaged;
+            HookRiposte(true);       // MonsterBars.Riposte: a parried creature's bar comes up with its open window
         }
 
         void OnDestroy()
         {
             Combatant.AnyDamaged -= OnAnyDamaged;
+            HookRiposte(false);
             if (Instance == this) Instance = null;
         }
 
@@ -122,6 +124,7 @@ namespace Morion
             MakeEliteTag(b, back);   // MonsterBars.Elite: an elite's name over its bar
             MakeBreakStrip(b);       // MonsterBars.EliteBreak: an elite's break gauge under its bar
             MakeStatus(b);           // MonsterBars.Status: burn / chill / frozen pips beside its bar
+            MakeRiposteStrip(b);     // MonsterBars.Riposte: the parry's open window under its bar
             return b;
         }
 
@@ -151,6 +154,7 @@ namespace Morion
                 if (c == null || !c.gameObject.activeInHierarchy || !L.MonsterBarsEnabled) { Release(b); continue; }
                 if (c.IsDead && b.DiedAt < 0f) b.DiedAt = now;
                 KeepForStatus(b, c, now);   // MonsterBars.Status: a burning or chilled monster keeps its bar up
+                KeepForRiposte(b, now);     // MonsterBars.Riposte: an open creature keeps its bar up
                 float since = now - b.LastHit;
                 float fadeLen = Mathf.Max(0.05f, L.MonsterBarFade);
                 float alpha = b.DiedAt >= 0f
@@ -193,6 +197,7 @@ namespace Morion
                 b.Group.alpha = alpha;
                 StepBreakStrip(b, scale, now);   // MonsterBars.EliteBreak
                 StepStatus(b, scale, now);       // MonsterBars.Status
+                StepRiposteStrip(b, scale, now); // MonsterBars.Riposte
             }
         }
 
@@ -203,6 +208,10 @@ namespace Morion
         partial void MakeStatus(Bar b);
         partial void KeepForStatus(Bar b, Combatant c, float now);
         partial void StepStatus(Bar b, float scale, float now);
+        partial void HookRiposte(bool on);
+        partial void MakeRiposteStrip(Bar b);
+        partial void KeepForRiposte(Bar b, float now);
+        partial void StepRiposteStrip(Bar b, float scale, float now);
 
         static void Set(Image img, float frac)
         {
