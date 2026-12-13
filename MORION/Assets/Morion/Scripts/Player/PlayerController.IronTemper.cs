@@ -78,6 +78,8 @@ namespace Morion.Player
                 var hf = HitFeedback.Instance;
                 if (hf != null) hf.Burst(c.transform.position + Vector3.up * 0.9f, P.IronTemperSparks * steps, P.IronTemperColor);
             }
+            if (steps > 0 && dealt > 0f && P.IronTemperMax > 0 && c.TryGetComponent<MonsterBounce>(out var mb))
+                mb.EmberSting(steps / (float)P.IronTemperMax);   // MonsterBounce.EmberSting: it yelps and shakes off the heat
             if (dealt <= 0f) return;
             _temperSwing = false;
             _temper = TemperNext(steps, P.IronTemperMax);
