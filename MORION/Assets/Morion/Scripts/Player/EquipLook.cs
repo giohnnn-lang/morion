@@ -14,7 +14,7 @@ namespace Morion.Player
     //   few glowing motes.
     // - Putting a piece on plays a rarity ring at her feet and sparkles at the new piece.
     // Called from PlayerController.ApplyEquipTint. Tunables: LookProfile.Circlet*/Charm*/GearTint*/WeaponAura*/EquipBurst*.
-    public class EquipLook : MonoBehaviour
+    public partial class EquipLook : MonoBehaviour
     {
         Transform _head, _hip, _handR, _handL;
         float _height = 1.6f, _headH = 0.35f;
@@ -224,6 +224,8 @@ namespace Morion.Player
                 }
             }
 
+            StepEnhanceGlow(dt, L);   // enhanced weapons: tier-coloured motes and a blade gleam (EquipLook.Enhance.cs)
+
             for (int i = _motes.Count - 1; i >= 0; i--)
             {
                 var m = _motes[i];
@@ -238,6 +240,8 @@ namespace Morion.Player
                 _motes[i] = m;
             }
         }
+
+        partial void StepEnhanceGlow(float dt, LookProfile L);
 
         void Burst(ItemSlot slot, ItemData d, LookProfile L)
         {
