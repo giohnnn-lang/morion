@@ -454,6 +454,7 @@ namespace Morion.Combat
         {
             if (_body == null || _body.IsDead || _target == null || Data == null) return;
             TickPackCall();
+            TickAffixFx();              // MonsterAI.AffixFx: an elite's trait shows (wind streaks, stone chips)
             if (StepFrozen()) return;   // MonsterAI.Freeze: frozen solid by the ice nova
             if (StepLaunch()) return;   // MonsterAI.Launch: popped into the air by a heavy hit
             if (StepKnockdown()) return;   // MonsterAI.Knockdown: knocked flat by her ultimate
