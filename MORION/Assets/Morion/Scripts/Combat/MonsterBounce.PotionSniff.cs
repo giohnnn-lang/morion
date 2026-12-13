@@ -75,6 +75,8 @@ namespace Morion.Combat
             scale.y *= 1f / (1f + sw);
         }
 
+        // Something startled it (Combatant.SniffCatch): the sniffing stops at once.
+        internal void PotionSniffStop() => PotionSniffClearForTest();
         internal Vector3 PotionSniffHeadingForTest => HeadingDir();
         internal void PotionSniffClearForTest() { _psT = -1f; _psWait = 0f; PotionSniffPitchNow = 0f; PotionSniffPulseNow = 0f; PotionSniffTiltNow = 0f; }
     }
