@@ -1208,6 +1208,19 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류. 별 지팡이 환원·무소음 수정은 통과했으나 STARGAZE rule 게이트가 2회 연속 실패한다. 보류 목록 48커밋(46+fix+d808f44)으로 유지하고 SHA는 `5bdbf65` 유지.
 
+## Duet 스타글랜스+럭 패키지 검증 — PASS (팁 8d88cb5, 판정 선푸시)
+- 빌드 성공(errors=0). 자기테스트 재실행에서 OVERALL PASS(addon found=376). 신규 테스트 전부 PASS.
+  `[MORION-SELFTEST] MMOTION_STARGAZE rule=True hook=True far=True started=True up=True(20.0) dip=True(-8.0) over=True PASS`
+  `[MORION-SELFTEST] HMOTION_STARGLANCE sword=True started=True up=True(18.0) dip=True(-10.0) over=True PASS`
+  `[MORION-SELFTEST] GEAR_NOVICELUCK who=True rule=True plain=True miss=True lucky=True once=True after=True other=True PASS`
+  `[MORION-SELFTEST] HMOTION_LUCKCHEER started=True tilt=True(-12.0..12.0) lean=True(6.0) over=True reset=True rule=True PASS`
+  `[MORION-SELFTEST] MMOTION_LUCKDAZE rule=True quiet=True dazed=True started=True roll=True(-10.9..7.8) pitch=True(-5.6..7.5) over=True PASS`
+  `[MORION-SELFTEST] UI_LUCKCHIP rule=True on=True full=True empty=True PASS`
+  `[MORION-SELFTEST] COMBAT_STARSTING rule=True hit=True spared=True counted=True quiet=True PASS`
+  `[MORION-SELFTEST] WEAPON_LUCKGLINT plain=True gold=True(1.4) off=True golder=True brighter=True(1.04->1.45) counted=True early=True ready=True after=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 통과. 보류 57커밋(`5bdbf65` 이후 팁 `8d88cb5`까지)을 cherry-pick하고 재검증한 뒤 SHA를 `8d88cb5`로 갱신한다. (1회차 플레이키: BARRIERBRACE/CHARGE/SHOTDODGE/ULTIMATE noRefill — 재실행에서 해소)
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
