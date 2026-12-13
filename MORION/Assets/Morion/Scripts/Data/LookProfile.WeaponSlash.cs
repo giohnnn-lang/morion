@@ -16,6 +16,10 @@ namespace Morion.Data
         [Tooltip("Glints that twinkle along the arc after the swing, and their colour.")]
         public int Glints;
         public Color GlintColor = Color.white;
+        [Tooltip("Its hits (HitImpact): spark count multiplier, extra points on the impact star, and star size multiplier.")]
+        public float ImpactSprayMul = 1f;
+        public int ImpactPointsAdd;
+        public float ImpactStarMul = 1f;
 
         public WeaponSlashStyle() { }
         public WeaponSlashStyle(string id, Color c, float width, float sweep, float outer, float bright, float life, int glints, Color glint)
@@ -32,13 +36,13 @@ namespace Morion.Data
         public WeaponSlashStyle[] WeaponSlashes =
         {
             // a light wooden practice sword: a short, soft, warm arc
-            new WeaponSlashStyle("novice_sword", new Color(1f, 0.86f, 0.62f), 0.8f, 0.9f, 0.92f, 0.9f, 1f, 0, Color.white),
+            new WeaponSlashStyle("novice_sword", new Color(1f, 0.86f, 0.62f), 0.8f, 0.9f, 0.92f, 0.9f, 1f, 0, Color.white) { ImpactSprayMul = 0.85f, ImpactStarMul = 0.92f },
             // a tempered steel longsword: a long, wide, cold-white arc that reaches further
-            new WeaponSlashStyle("iron_longsword", new Color(0.8f, 0.9f, 1f), 1.12f, 1.05f, 1.15f, 1.15f, 1f, 0, Color.white),
+            new WeaponSlashStyle("iron_longsword", new Color(0.8f, 0.9f, 1f), 1.12f, 1.05f, 1.15f, 1.15f, 1f, 0, Color.white) { ImpactSprayMul = 1.3f, ImpactStarMul = 1.1f },
             // the moonlit blade: a pale blue arc that lingers, with silver glints left behind it
-            new WeaponSlashStyle("moonlit_blade", new Color(0.58f, 0.76f, 1f), 1f, 1.1f, 1.05f, 1.3f, 1.25f, 6, new Color(0.85f, 0.93f, 1f)),
+            new WeaponSlashStyle("moonlit_blade", new Color(0.58f, 0.76f, 1f), 1f, 1.1f, 1.05f, 1.3f, 1.25f, 6, new Color(0.85f, 0.93f, 1f)) { ImpactSprayMul = 1.1f, ImpactPointsAdd = 2, ImpactStarMul = 1.05f },
             // the star staff: a broad golden sweep, shorter in angle, scattering little star sparks
-            new WeaponSlashStyle("star_staff", new Color(1f, 0.88f, 0.45f), 1.3f, 0.85f, 0.95f, 1.2f, 1.1f, 8, new Color(1f, 0.95f, 0.6f)),
+            new WeaponSlashStyle("star_staff", new Color(1f, 0.88f, 0.45f), 1.3f, 0.85f, 0.95f, 1.2f, 1.1f, 8, new Color(1f, 0.95f, 0.6f)) { ImpactSprayMul = 0.8f, ImpactPointsAdd = 2, ImpactStarMul = 1.2f },
         };
         [Tooltip("Extra glints by rarity (Common, Fine, Rare, Epic, Legendary, Unique), added to the weapon's own.")]
         public int[] RarityGlints = { 0, 0, 1, 3, 5, 7 };

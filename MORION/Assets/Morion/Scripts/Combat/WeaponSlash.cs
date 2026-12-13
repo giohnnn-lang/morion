@@ -23,6 +23,8 @@ namespace Morion.Combat
         public static float LastBright { get; private set; }
         public static float LastLife { get; private set; }
         public static Color LastColor { get; private set; }
+        public static float LastSwingTime { get; private set; } = -99f;
+        internal static void NoteSwingForTest(string id, float at) { LastStyleId = id ?? ""; LastSwingTime = at; }
 
         // ---- pure rules -------------------------------------------------------------------------------------------
         public static WeaponSlashStyle Find(LookProfile L, string id)
@@ -77,6 +79,7 @@ namespace Morion.Combat
         {
             Applied++;
             LastStyleId = w != null && w.Data != null ? w.Data.Id : "";
+            LastSwingTime = Time.time;   // HitImpact.Weapon: hits right after her swing take the weapon's spark look
             LastSweep = sweep; LastOuter = outer; LastWidth = width; LastBright = bright; LastLife = life; LastColor = color; LastGlints = glints;
         }
 
