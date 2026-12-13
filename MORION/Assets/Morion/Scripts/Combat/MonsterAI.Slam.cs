@@ -206,6 +206,7 @@ namespace Morion.Combat
             CombatFx.Ring(at, M.SlamColor * 0.7f, M.SlamRadius * Mathf.Max(1f, M.SlamOuterRing));
             CombatFx.ImpactLight(at + Vector3.up * 0.5f, M.SlamColor, 6f);
             Morion.Systems.Footprints.LeaveScorch(at, true);   // a dusty dent stays where it landed (Footprints.Scorch)
+            GroundCrack.Spawn(at, M.SlamRadius * Mathf.Max(0f, Morion.UiSkin.Look.CrackSlamShare), Morion.UiSkin.Look.CrackSlamSeam);   // GroundCrack
             SendShockwaves(M, at);   // MonsterAI.Shockwave: enraged, the slam also sends rings out along the ground
             if (_target == null) { SlamMisses++; return; }
             Vector3 gap = _target.position - at; gap.y = 0f;
