@@ -277,6 +277,7 @@ namespace Morion.Player
                 _ => transform.position + Vector3.up * _height * 0.55f
             };
             StartGlint(slot, d, L);   // EquipLook.Glint
+            RaiseGearPutOn(slot, d);   // EquipLook.GearPutOn: she looks the new piece over (HeroineMotion.GearCheck)
             for (int i = 0; i < L.EquipBurstSparkles; i++)
             {
                 Vector3 off = Random.insideUnitSphere * _height * 0.12f;

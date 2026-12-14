@@ -92,6 +92,7 @@ namespace Morion.Player
         partial void StepRoarBrace(float dt);      // the boss roars into its second wind near her: she braces against it
         partial void StepBreathFog(float dt);      // cold night: each breath out leaves a puff of mist at her mouth
         partial void StepRespawnWake(float dt);    // back up after falling: she comes to slowly, with a groggy head shake
+        partial void StepGearCheck(float dt);      // a new piece put on: she looks it over
         partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
@@ -260,6 +261,7 @@ namespace Morion.Player
                 StepRoarBrace(dt);      // HeroineMotion.RoarBrace: the boss roars near her: lean back, tuck, hunch, shiver
                 StepBreathFog(dt);      // HeroineMotion.BreathFog: on cold nights her breath out mists at her mouth
                 StepRespawnWake(dt);    // HeroineMotion.RespawnWake: back up after falling: slumped, straightens, shakes her head
+                StepGearCheck(dt);      // HeroineMotion.GearCheck: a new piece put on: she looks it over
                 StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
