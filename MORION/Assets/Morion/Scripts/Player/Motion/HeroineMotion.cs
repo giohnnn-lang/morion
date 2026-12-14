@@ -77,6 +77,7 @@ namespace Morion.Player
         partial void StepCatch(float dt);          // after the breath: a caught drop lifts the chest
         partial void StepWade(float dt);           // pond water: lean and shoulders up; a shake on stepping out
         partial void StepRainHunch(float dt);      // rain: shoulders up, head down
+        partial void StepRainDry(float dt);        // soaked, the rain stops: she shakes herself dry
         partial void StepWindBrace(float dt);      // strong gusts: chest leans into the wind, head tucked, a sway with each gust
         partial void StepSneak(float dt);          // behind an unaware creature: hips low, chest forward, eyes up
         partial void StepStrideProud(float dt);    // the traveler's tunic's walking rhythm: chest up, chin up
@@ -250,6 +251,7 @@ namespace Morion.Player
                 StepCatch(dt);
                 StepWade(dt);
                 StepRainHunch(dt);
+                StepRainDry(dt);        // HeroineMotion.RainDry: soaked, then the rain stops: a puppy-like shake with droplets
                 StepWindBrace(dt);      // HeroineMotion.WindBrace: strong gusts: she leans into the wind
                 StepSneak(dt);          // HeroineMotion.Sneak: creeping up behind a creature that has not seen her
                 StepStrideProud(dt);    // HeroineMotion.StrideProud: a long calm walk in the traveler's tunic: she walks tall
