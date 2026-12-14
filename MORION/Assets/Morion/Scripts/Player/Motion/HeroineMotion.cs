@@ -89,6 +89,7 @@ namespace Morion.Player
         partial void StepPotionShrug(float dt);    // a potion refused (none left / already full): head shake and shrug
         partial void StepBeeDuck(float dt);        // a bee she startled zips past: she ducks her head away from it
         partial void StepChestPeek(float dt);      // a chest by her opens: she leans in to peek, then straightens up delighted
+        partial void StepHappySkip(float dt);      // after a good find or a level up: a spring in her step for a while
         partial void StepButterflyPerch(float dt); // standing still a long while: a butterfly lands on her; she looks at it (after the gaze)
         partial void StepRainSlip(float dt);       // stopping short from a run in the rain: she slips and catches her balance
         partial void StepRoarBrace(float dt);      // the boss roars into its second wind near her: she braces against it
@@ -256,6 +257,7 @@ namespace Morion.Player
                 StepWindBrace(dt);      // HeroineMotion.WindBrace: strong gusts: she leans into the wind
                 StepSneak(dt);          // HeroineMotion.Sneak: creeping up behind a creature that has not seen her
                 StepStrideProud(dt);    // HeroineMotion.StrideProud: a long calm walk in the traveler's tunic: she walks tall
+                StepHappySkip(dt);      // HeroineMotion.HappySkip: in a good mood: shoulders pop and head sways on each step
                 StepPotionSip(dt);      // HeroineMotion.PotionSip: a potion drunk: the swig and the nod
                 StepBladeAdmire(dt);    // HeroineMotion.BladeAdmire: the iron blade hits full heat: she glances at it
                 StepStarGlance(dt);     // HeroineMotion.StarGlance: star staff cast: she watches the dust go up and come down
