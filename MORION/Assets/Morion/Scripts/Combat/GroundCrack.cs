@@ -65,6 +65,8 @@ namespace Morion.Combat
             var g = go.AddComponent<GroundCrack>();
             g.Build(L, radius, seam, Seed(point));
             _live.Add(g); Last = g; Made++;
+            try { GroundDebris.Throw(point, normal, radius); }   // GroundDebris: chips of earth burst up out of it
+            catch (System.Exception e) { Debug.LogException(e); }
             return g;
         }
 
