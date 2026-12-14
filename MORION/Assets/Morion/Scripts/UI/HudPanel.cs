@@ -142,6 +142,7 @@ namespace Morion
             StepHealGlow(hpFrac, dt, first);   // HudPanel.HealGlow: HP she gets back glows green on the bar
             _hpText.text = $"{Mathf.CeilToInt(hp)} / {Mathf.RoundToInt(maxHp)}";
             _mpText.text = $"{Mathf.RoundToInt(mp)} / {Mathf.RoundToInt(maxMp)}";
+            StepMpShort(maxMp, dt);   // HudPanel.MpShort: a skill turned down for want of mana: bar shakes, the missing part blinks
 
             // level badge pops on level up (spring back to 1)
             if (!first && st.Level > _level) { _badgeScale = Mathf.Max(1f, L.HudLevelPop); _badgeVel = 0f; LevelPops++; }
@@ -168,6 +169,7 @@ namespace Morion
 
         partial void StepXpGain(Morion.Systems.GameState st, float dt, bool first);
         partial void StepHealGlow(float hpFrac, float dt, bool first);
+        partial void StepMpShort(float maxMp, float dt);
         partial void StepGoldPop(Morion.Systems.GameState st, float dt, bool first);
         partial void PotionLine(Morion.Systems.GameState st, float dt, bool first, ref string line);
 
