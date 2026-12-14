@@ -53,7 +53,7 @@ namespace Morion.Systems
         void OnDisable() { QuestGiver.Noted -= OnQuestNoted; DisableWatch(); DisableThunder(); }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
-        void ClearForScene() { _npcs.Clear(); _player = null; _rescan = 0f; }
+        void ClearForScene() { _npcs.Clear(); _player = null; _rescan = 0f; ClearLevelWorld(); }
 
         void OnQuestNoted(QuestGiver g, QuestGiver.QuestNote note)
         {
@@ -121,6 +121,7 @@ namespace Morion.Systems
             }
             if (!L.NpcLifeEnabled) { foreach (var n in _npcs) Rest(n); return; }
             Vector3? target = TargetForTest ?? (_player != null ? _player.position : (Vector3?)null);
+            StepLevelWorld(L, target);   // NpcLife.LevelCheer: she just levelled up? queue cheers in range
             StepRainWorld(L);   // NpcLife.Rain: a soaking just ended? queue each villager's shake
             foreach (var n in _npcs)
             {
@@ -132,6 +133,7 @@ namespace Morion.Systems
         public void Step(Npc n, LookProfile L, float dt, Vector3? target)
         {
             bool near = target.HasValue && (target.Value - n.Root.position).sqrMagnitude <= L.NpcFaceRange * L.NpcFaceRange;
+            StepLevelCheer(n, L, dt);   // NpcLife.LevelCheer: hop for joy at her level-up, then face her a while
             StepThunder(n, L, dt);   // NpcLife.Thunder: duck at a near rumble, then peek up at the sky
             StepRain(n, L, dt);   // NpcLife.Rain: hunch in the rain; shake the water off once it stops
             StepDoze(n, L, dt, near);   // NpcLife.Doze: night: nods off when left alone; startled awake when she comes near
@@ -171,6 +173,7 @@ namespace Morion.Systems
             n.RainW = 0f; n.RainShakeT = n.RainShakeWait = -1f; n.RainPitch = 0f; n.RainSag = 0f; n.RainRoll = 0f;
             n.WatchLeft = n.WatchCheerIn = n.WinceT = -1f; n.WatchPitch = 0f; n.WatchSag = 0f;
             n.ThunderT = n.ThunderWait = -1f; n.ThunderPitch = 0f; n.ThunderSag = 0f; n.ThunderRoll = 0f;
+            n.LevelCheerIn = -1f;
             n.Visual.localPosition = new Vector3(n.BasePos.x, n.Visual.localPosition.y, n.BasePos.z);
             n.Visual.localRotation = n.BaseRot;
             n.Visual.localScale = n.BaseScale;
@@ -186,6 +189,9 @@ namespace Morion.Systems
         partial void StepThunder(Npc n, LookProfile L, float dt);
         partial void EnableThunder();
         partial void DisableThunder();
+        partial void StepLevelWorld(LookProfile L, Vector3? her);
+        partial void StepLevelCheer(Npc n, LookProfile L, float dt);
+        partial void ClearLevelWorld();
 
         internal void RescanForTest() => Rescan();
         internal void CheerForTest(Npc n) => Cheer(n);
