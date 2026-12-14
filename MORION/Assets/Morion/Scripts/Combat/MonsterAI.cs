@@ -317,11 +317,14 @@ namespace Morion.Combat
             SnapPose();
             StartCoroutine(DeathRoutine());
             OnFell();   // MonsterAI.Fallen: the ones close by flinch
+            NoteBurnOut();    // MonsterAI.BurnOut: still on fire as it falls? (before the fire notices it fell)
             OnLeaderFell();   // MonsterAI.LeaderFall: an elite's fall shakes the light ones near it
         }
 
         partial void OnFell();
         partial void OnLeaderFell();
+        partial void NoteBurnOut();
+        partial void BurnOutLanded(Vector3 land, bool inWater);   // MonsterAI.BurnOut
         partial void BarrierRebuff(Combatant victim, int blowsBefore, int breaksBefore);
         partial void OverkillDeath(bool boss, ref float travel, ref float hop, ref float spin);   // MonsterAI.Overkill
         partial void SlamDropOnDeath();
@@ -378,6 +381,7 @@ namespace Morion.Combat
             if (hf != null) hf.Burst(land + Vector3.up * 0.4f, Mathf.Max(0, L.DeathPuffs), tint);
             bool wet = DeathGround(land, out var dustColor);
             EmitDeathDustAndMotes(land, tint, dustColor, wet);
+            BurnOutLanded(land, wet);   // MonsterAI.BurnOut: fell burning: embers and smoke where it lands (steam in water)
             SetVisible(false);
             Vanished = true;
 
