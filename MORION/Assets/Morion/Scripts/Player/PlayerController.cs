@@ -431,7 +431,7 @@ namespace Morion.Player
             float speed01 = Mathf.Clamp(flat.magnitude / Mathf.Max(0.1f, moveSpeed), 0f, 1.6f);
             float smooth = 1f - Mathf.Exp(-Mathf.Max(0.1f, P.BodyLeanSmoothing) * Time.deltaTime);
             _lean = Mathf.Lerp(_lean, speed01 * P.BodyLeanPerSpeed, smooth);
-            _roll = Mathf.Lerp(_roll, BankFor(P, TurnRate, speed01), smooth);
+            _roll = Mathf.Lerp(_roll, BankFor(P, TurnRate, speed01) + WallRunRoll(), smooth);   // + lean into the wall while wall running
 
             float dodgePitch = 0f, hopY = 0f;
             if (_dodgeTimer > 0f)

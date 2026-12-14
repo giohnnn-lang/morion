@@ -85,6 +85,7 @@ namespace Morion.Systems
         {
             if (_player == null) return false;
             if (_player.IsDodging) return true;
+            if (_player.IsAirDashing) return true;   // R1 air dash leaves the same glowing trail
             return Look.GhostOnDash && _caster != null && _caster.Dashing;
         }
 

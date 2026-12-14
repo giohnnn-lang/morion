@@ -197,6 +197,12 @@ namespace Morion
                 yield return new WaitForSeconds(0.08f);
                 ShotUI(dir, "double_jump", 1280, 720);
                 if (!hadDj) ctl.State.UnlockedAbilities.Remove(Morion.Systems.MovementAbility.DoubleJump);
+                // R1 wall run on a temporary slab: photographed mid-run (lean into the wall + sparks)
+                yield return new WaitForSeconds(0.9f);
+                var wl = new Morion.Player.PlayerAbilitiesTests.WallLive { OnRunning = () => ShotUI(dir, "wall_run", 1280, 720) };
+                var wr = Morion.Player.PlayerAbilitiesTests.LiveWallRun(ctl, wl);
+                while (wr.MoveNext()) yield return wr.Current;
+                Debug.Log($"[PLAY] wallrun {wl.Text} ok={wl.Ok}");
             }
             yield return new WaitForSeconds(0.7f);
             ctl.DebugAttack();

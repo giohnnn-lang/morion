@@ -30,6 +30,13 @@ namespace Morion.Player
         public int WallRuns { get; private set; }
         public int WallKicks { get; private set; }
         public int DoubleJumpRingsSpawned { get; private set; }
+        // Held-jump override for tests / scripted moves (the keyboard path reads LeftAlt).
+        public bool VirtualJumpHeld;
+
+        // Body roll toward the wall while running on it (feeds LeanBody's bank; + rolls left, so a wall on the
+        // right (+1) leans her right).
+        float WallRunRoll() => IsWallRunning ? -_wallSide * MP.WallRunTiltDeg : 0f;
+        public float WallRunRollTarget => WallRunRoll();
 
         // ---- pure rules (unit-tested independently of scene state) ----
         public static bool CanDoubleJump(bool unlocked, bool grounded, int airJumpsUsed, int limit)
@@ -155,7 +162,7 @@ namespace Morion.Player
                 velocity += _wallKickVel * k;
             }
 
-            bool holdingJump = !menu && Input.GetKey(KeyCode.LeftAlt);
+            bool holdingJump = !menu && (Input.GetKey(KeyCode.LeftAlt) || VirtualJumpHeld);
             StepWallRun(dt, holdingJump, moveDir, hasInput, ref velocity, ref gravityScale);
         }
 
@@ -229,6 +236,11 @@ namespace Morion.Player
             go.transform.position = pos;
             var fx = go.AddComponent<AbilityWindRingFx>();
             fx.Init(MP.DoubleJumpRingRadius, MP.DoubleJumpRingSeconds, MP.DoubleJumpRingColor);
+            // a second, smaller and brighter ring a little higher reads as a gust pushing her up
+            var inner = new GameObject("DoubleJumpRingInner");
+            inner.transform.position = pos + Vector3.up * 0.12f;
+            var c2 = Color.Lerp(MP.DoubleJumpRingColor, Color.white, 0.45f);
+            inner.AddComponent<AbilityWindRingFx>().Init(MP.DoubleJumpRingRadius * 0.62f, MP.DoubleJumpRingSeconds * 0.85f, c2);
             var hf = HitFeedback.Instance;
             if (hf != null) hf.Burst(pos, 8, MP.DoubleJumpRingColor);
         }
@@ -247,6 +259,7 @@ namespace Morion.Player
             _wallKickTimer = 0f; _wallKickVel = Vector3.zero;
             _airJumpsUsed = 0; _wallRunTime = 0f; _wallReattachCd = 0f;
             StopWallRun(false);
+            VirtualJumpHeld = false;
             _vy = 0f;
             if (_body != null) _body.EndEvade();
         }
