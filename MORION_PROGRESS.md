@@ -817,3 +817,6 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 ## 2026-12-13 (계속193) — 스타글랜스+럭 패키지 검증 통과
 - 팁 8d88cb5: STARGAZE fix·STARGLANCE·럭 6종 전부 PASS, 재실행 OVERALL PASS(found=376). cherry-pick+재검증 후 SHA 갱신 예정.
 - 보류 57커밋 cherry-pick(충돌 0) + visual 재검증 OVERALL PASS(found=376, 3회차). SHA를 8d88cb5로 갱신·푸시.
+
+## 2026-12-13 (계속194) — 울트 fix·블룸 PASS 적용, 큰 배치 빌드 오류 보류
+- 팁 27edf40: 앞부분 7커밋 PASS(ULTIMATE fix·블룸, found=382). 뒷 40커밋은 CS0619(Graze/Scratch)·CS1061(Butterflies.Dart.Tests) 빌드 실패로 보류, SHA 8d88cb5 유지.

@@ -1221,6 +1221,22 @@
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 통과. 보류 57커밋(`5bdbf65` 이후 팁 `8d88cb5`까지)을 cherry-pick하고 재검증한 뒤 SHA를 `8d88cb5`로 갱신한다. (1회차 플레이키: BARRIERBRACE/CHARGE/SHOTDODGE/ULTIMATE noRefill — 재실행에서 해소)
 
+## Duet 울트 fix+블룸 검증 — 앞부분 PASS·뒷부분 보류 (팁 27edf40, 판정 선푸시)
+- 앞부분 PASS: `a1b0ed9`(ULTIMATE fix) 1회차 OVERALL PASS, 블룸 6종(`13c158b`) 재실행 OVERALL PASS(found=382).
+  `[MORION-SELFTEST] COMBAT_ULTIMATE rule=True (gain=True slow=True wave=True fade=True petal=True) refused=True filled=True cast=True emptied=True slowed=True(0.03) shown=True petals=True order=True once=True dmg=True(60) farSafe=True cleared=True timeBack=True noRefill=True PASS`
+  `[MORION-SELFTEST] HMOTION_BLOOMBASK here=True far=True gone=True full=True up=True(8.0) back=True PASS`
+  `[MORION-SELFTEST] MMOTION_BLOOMLULL rule=True hook=True full=True droop=True(10.0) sway=True(6.0) back=True PASS`
+  `[MORION-SELFTEST] GEAR_PLANKSPLINTER rule=True hooked=True hit=True spared=True counted=True guardQuiet=True PASS`
+  `[MORION-SELFTEST] GEAR_LUCKGLEAM winks=True quiet=True PASS`
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 뒷부분 보류(팁 `27edf40`, 빌드 실패 2회 확인):
+  `Assets\Morion\Scripts\Combat\MonsterBounce.Graze.cs(76,22): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+  `Assets\Morion\Scripts\Combat\MonsterBounce.Graze.cs(138,52): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+  `Assets\Morion\Scripts\Combat\MonsterBounce.Scratch.cs(61,22): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+  `Assets\Morion\Scripts\Combat\MonsterBounce.Scratch.cs(93,56): error CS0619: 'Object.GetInstanceID()' is obsolete: 'Use GetEntityId instead.'`
+  `Assets\Morion\Scripts\Systems\Butterflies.Dart.Tests.cs(59,40): error CS1061: 'IReadOnlyList<Butterflies.Fly>' does not contain a definition for 'Contains' and no accessible extension method 'Contains' accepting a first argument of type 'IReadOnlyList<Butterflies.Fly>' could be found (are you missing a using directive or an assembly reference?)`
+- 판정: 앞부분 7커밋(`a1b0ed9`+블룸 6)만 cherry-pick하고 재검증한다. 나머지 40커밋(39커밋 배치+SWEATDROP)은 빌드 오류 fix 후 재검증. SHA는 `8d88cb5` 유지.
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
