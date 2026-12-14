@@ -58,6 +58,7 @@ namespace Morion.Combat
             _fleeCheckPos = transform.position;
             _attackStart = -1f;
             Flees++;
+            RaiseFled();   // MonsterAI.Fled: tells listeners (SweatDrop) it just broke and ran
         }
 
         internal void ForceFleeForTest() { _fleeRolled = true; _fleeLife = Respawns; BeginFlee(); }
