@@ -1250,6 +1250,11 @@
       원인: 테스트 시점 경계 가중치(`_guardW > P.GiggleMaxGuard`)로 `TryGiggle`이 거부됨(주변 몬스터 존재 시 재현).
   `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
 - 판정: 보류 3커밋(`ea80a15`, `0c60218`, `f87b6ce`)을 제외한 **75커밋**을 `visual-upgrade`에 cherry-pick하고 재검증한다. 위 3건 fix 커밋을 올리면 재검증 후 SHA 갱신 예정(SHA `8d88cb5` 유지).
+- 체리픽·재검증(`visual-upgrade` 통합본, 폴리시 1차 포함):
+  - 75커밋 cherry-pick 완료(폴리시 파일 충돌 0건, 스킵 3건 인접선 4곳 정리).
+  - 재빌드 성공(`errors=0`, `size=250600544`, `profiles reimported=7`, 로그 `unity_build_visual_dd2d8b1.log`).
+  - 자기테스트(`addon tests found=449`, 예외 0건): 1차 448/449 PASS(신규 75커밋 전부 PASS, 기존 플레이키 `COMBAT_CHARGE` 1건만 FAIL), 2차 446/449 PASS(플레이키 `COMBAT_CHARGE`·`MMOTION_ULTKNOCKDOWN`·`MMOTION_FIREFLYCHASE` 3건, 이 중 `FIREFLYCHASE`는 1차+듀엣 2회 통과).
+  - 플레이테스트 캡처(`MORION/Builds/visual_dd2d8b1_play`): `walkSpeed=2.98 sprintSpeed=5.32`, 접지 `idle gap=-0.003`, `hud_1080.png`/`attack.png`/`hud_final.png` 눈검수 정상. SHA는 3커밋 보류로 `8d88cb5` 유지.
 
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.

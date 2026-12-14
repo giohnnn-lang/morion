@@ -828,3 +828,8 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 장비: 검/방패 FBX 임포트 스케일 1→100(1cm로 보이지 않던 문제), SD 비율(검 0.68·방패 0.5), 머리띠 1m 고리→머리 크기로 매 프레임 배치.
 - 빌드: C# 기본값만 바뀐 프로필이 빌드에 반영 안 되던 문제 수정(WindowsBuilder가 프로필 재임포트).
 - 자기테스트 3회: 신규 실패 0, 플레이키만(KNOCK/FLANK/CHARGE/FEINT 각각 다른 회차에서 PASS).
+
+## 2026-12-14 (계속196) — Duet 78커밋 배치 검증·통과 75커밋 통합
+- 팁 `dd2d8b1`(`8d88cb5` 이후 78커밋, `faaee55` CS0619/CS1061 수정 포함): 빌드 성공(`errors=0`), 자기테스트 2회(`found=452`, 예외 0건)에서 3건(`ea80a15` `UI_GOLDPOP`, `0c60218` `UI_BOSSHITJOLT`, `f87b6ce` `HMOTION_GIGGLE`) 2회 연속 FAIL로 보류.
+- 판정 선푸시(`589eb2f`) 후 통과 75커밋을 `visual-upgrade`에 cherry-pick 완료(폴리시 1차 파일 충돌 0건).
+- 통합본 재빌드 성공(`errors=0`, `size=250MB`, `profiles reimported=7`), 자기테스트 1차 448/449 PASS(신규 75커밋 전원 PASS, 기존 플레이키 `COMBAT_CHARGE` 1건), 2차 446/449 PASS(플레이키 3건). 플레이테스트 캡처(`walkSpeed=2.98`, `idle gap=-0.003`, `hud_1080`/`attack`/`hud_final`) 눈검수 완료. SHA는 보류 3건 해소 전까지 `8d88cb5` 유지.
