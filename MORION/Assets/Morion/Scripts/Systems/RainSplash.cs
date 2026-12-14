@@ -7,7 +7,7 @@ namespace Morion.Systems
     // While it rains, drops bounce off the ground around the heroine (two or three tiny droplets each) and
     // dimple every pond in view with small rings (drawn by Wading). Both scale with WeatherSystem.Wet, so they
     // build up and die away with the shower. Tunables: LookProfile.RainSplash*.
-    public class RainSplash : MonoBehaviour
+    public partial class RainSplash : MonoBehaviour
     {
         public static RainSplash Instance { get; private set; }
 
@@ -48,6 +48,7 @@ namespace Morion.Systems
             var w = WeatherSystem.Instance;
             if (_player == null || w == null || w.Wet <= 0.01f) return;
             Step(Time.deltaTime, w.Wet, _player.position);
+            StepBodies(Time.deltaTime, w.Wet, _player.position);   // RainSplash.Bodies: drops bursting on heads and backs
         }
 
         public void Step(float dt, float wet, Vector3 center)
@@ -112,6 +113,8 @@ namespace Morion.Systems
                 ps.Emit(ep, 1);
             }
         }
+
+        partial void StepBodies(float dt, float wet, Vector3 center);
 
         internal void ResetCountsForTest() { GroundSplashes = 0; PondDimples = 0; SkippedOnWater = 0; _groundDebt = 0f; for (int i = 0; i < _pondDebt.Length; i++) _pondDebt[i] = 0f; }
     }
