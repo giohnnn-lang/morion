@@ -42,6 +42,7 @@ namespace Morion.Systems
             bool farNo = false, broke = false, paired = false;
             try
             {
+                life.NightForTest = 0f;   // by day: dozing villagers don't chat (NpcLife.Doze)
                 Vector3 c = new Vector3(0f, -640f, 0f);
                 ra.transform.position = c; ra.transform.rotation = Quaternion.identity;
                 rb.transform.position = c + new Vector3(3f, 0f, 3f); rb.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
@@ -70,7 +71,7 @@ namespace Morion.Systems
                 a.Near = false; a.AwayFor = 999f;
                 farNo = !life.ChatOkForTest(a, b);
             }
-            finally { Object.Destroy(ra); Object.Destroy(rb); }
+            finally { life.NightForTest = null; Object.Destroy(ra); Object.Destroy(rb); }
             bool live = paired && Mathf.Abs(wantA) > 20f && Mathf.Abs(yawA - wantA) < 6f && Mathf.Abs(wantB) > 20f && Mathf.Abs(yawB - wantB) < 6f
                 && swaps >= 2 && nodMax > L.NpcChatTalkDeg * 0.8f && broke && farNo;
             bool ok = rule && live;

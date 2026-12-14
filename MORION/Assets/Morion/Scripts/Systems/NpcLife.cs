@@ -145,9 +145,10 @@ namespace Morion.Systems
             float want = near ? FaceYaw(n.Root, target.Value, L.NpcMaxTurn) : (n.AwayFor >= L.NpcReturnDelay ? 0f : n.Yaw);
             float roll = 0f;
             StepChat(n, L, dt, near, ref want);   // NpcLife.Chat: face the partner and nod along, taking turns
+            StepBeckon(n, L, dt, target, near, ref want);   // NpcLife.Beckon: something for her? turn to her and wave her over with hops
             StepChest(n, L, dt, near, ref want);   // NpcLife.Chest: a chest opens nearby: turn, tiptoe, lean in for a look
             StepWatch(n, L, dt, near, ref want);   // NpcLife.Watch: turn to a fight nearby; cheer a win; wince when she is hurt
-            StepGlance(n, L, dt, !near && n.AwayFor >= L.NpcReturnDelay && !DozingOff(n) && !Watching(n) && n.ChestT < 0f && n.ChatWith == null, ref want, ref roll);   // NpcLife.Glance: idle glances, weight shift
+            StepGlance(n, L, dt, !near && n.AwayFor >= L.NpcReturnDelay && !DozingOff(n) && !Watching(n) && n.ChestT < 0f && n.ChatWith == null && n.BeckonW <= 0f, ref want, ref roll);   // NpcLife.Glance: idle glances, weight shift
             n.Yaw = Mathf.Lerp(n.Yaw, want, 1f - Mathf.Exp(-Mathf.Max(0.1f, L.NpcTurnRate) * dt));
 
             // second hop of the celebration
@@ -162,7 +163,7 @@ namespace Morion.Systems
             var turn = Quaternion.Euler(0f, n.Yaw, 0f);
             Vector3 p = turn * n.BasePos;
             n.Visual.localPosition = new Vector3(p.x, n.Visual.localPosition.y, p.z);
-            n.Visual.localRotation = turn * Quaternion.Euler(n.DozePitch + n.RainPitch + n.WatchPitch + n.ThunderPitch + n.ChestPitch + n.ChatPitch, 0f, roll + n.DozeRoll + n.RainRoll + n.ThunderRoll) * n.BaseRot;
+            n.Visual.localRotation = turn * Quaternion.Euler(n.DozePitch + n.RainPitch + n.WatchPitch + n.ThunderPitch + n.ChestPitch + n.ChatPitch + n.BeckonPitch, 0f, roll + n.DozeRoll + n.RainRoll + n.ThunderRoll) * n.BaseRot;
             float sag = n.DozeSag + n.RainSag + n.WatchSag + n.ThunderSag + n.ChestSag;
             float y = 1f + breath + n.Bounce - sag, xz = 1f - breath * 0.5f - n.Bounce * 0.45f + sag * 0.5f;
             n.Visual.localScale = new Vector3(n.BaseScale.x * xz, n.BaseScale.y * y, n.BaseScale.z * xz);
@@ -179,6 +180,7 @@ namespace Morion.Systems
             n.LevelCheerIn = -1f;
             n.ChestT = -1f; n.ChestPitch = 0f; n.ChestSag = 0f;
             ChatUnpair(n); n.ChatW = 0f; n.ChatPitch = 0f;
+            n.BeckonW = 0f; n.BeckonT = -1f; n.BeckonPitch = 0f;
             n.Visual.localPosition = new Vector3(n.BasePos.x, n.Visual.localPosition.y, n.BasePos.z);
             n.Visual.localRotation = n.BaseRot;
             n.Visual.localScale = n.BaseScale;
@@ -202,6 +204,7 @@ namespace Morion.Systems
         partial void DisableChest();
         partial void StepChatWorld(LookProfile L, float dt);
         partial void StepChat(Npc n, LookProfile L, float dt, bool near, ref float want);
+        partial void StepBeckon(Npc n, LookProfile L, float dt, Vector3? her, bool near, ref float want);
 
         internal void RescanForTest() => Rescan();
         internal void CheerForTest(Npc n) => Cheer(n);
