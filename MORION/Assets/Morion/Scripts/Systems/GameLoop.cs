@@ -9,7 +9,7 @@ using Morion.Core;
 namespace Morion
 {
     // Connects combat outcomes to progression / inventory / save / HUD.
-    public class GameLoop : MonoBehaviour
+    public partial class GameLoop : MonoBehaviour
     {
         public JobData[] Jobs;
         public string[] StartingItemIds = { ItemDefinitions.NoviceSwordId, ItemDefinitions.NoviceShieldId };
@@ -110,11 +110,13 @@ namespace Morion
         public void GiveItem(ItemInstance item, string source)
         {
             Sfx.PlayPickup();
-            if (item.Data.Id == "potion_red") { _player.State.RedPotions++; Log("빨간 포션 획득! (R 키로 사용)"); return; }
-            if (item.Data.Id == "potion_blue") { _player.State.BluePotions++; Log("파란 포션 획득! (F 키로 사용)"); return; }
+            if (item.Data.Id == "potion_red") { _player.State.RedPotions++; Log("빨간 포션 획득! (R 키로 사용)"); RaiseItemGiven(item, source, -1); return; }
+            if (item.Data.Id == "potion_blue") { _player.State.BluePotions++; Log("파란 포션 획득! (F 키로 사용)"); RaiseItemGiven(item, source, -1); return; }
             var st = _player.State;
             string label = $"[{ItemData.RarityName(item.Data.Rarity)}] {item.Data.DisplayName} Q{item.Quality}";
-            switch (st.Pickup(item))
+            var got = st.Pickup(item);
+            RaiseItemGiven(item, source, (int)got);   // GameLoop.ItemGiven: the loot feed (UI LootFeed)
+            switch (got)
             {
                 case GameState.PickupResult.Equipped: Log($"{source}: {label} 획득 — 빈 슬롯에 장착"); break;
                 case GameState.PickupResult.Better: Log($"{source}: {label} 획득 ▲ 더 좋은 장비! (I키로 장착)"); break;
