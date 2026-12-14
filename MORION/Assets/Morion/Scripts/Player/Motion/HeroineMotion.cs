@@ -90,6 +90,7 @@ namespace Morion.Player
         partial void StepBeeDuck(float dt);        // a bee she startled zips past: she ducks her head away from it
         partial void StepChestPeek(float dt);      // a chest by her opens: she leans in to peek, then straightens up delighted
         partial void StepGiggle(float dt);         // a creature in front of her plays (tail chase, nuzzle): she giggles
+        partial void StepButterflyPerch(float dt); // standing still a long while: a butterfly lands on her; she looks at it (after the gaze)
         partial void StepRainSlip(float dt);       // stopping short from a run in the rain: she slips and catches her balance
         partial void StepRoarBrace(float dt);      // the boss roars into its second wind near her: she braces against it
         partial void StepBreathFog(float dt);      // cold night: each breath out leaves a puff of mist at her mouth
@@ -286,6 +287,7 @@ namespace Morion.Player
                 StepLookSplash(dt);
                 StepLookBirds(dt);
                 StepLook(dt);
+                StepButterflyPerch(dt); // HeroineMotion.ButterflyPerch: a butterfly lands on her shoulder or head; she looks at it
                 StepSaccade(dt);
                 StepBlink(dt);
                 StepLegIK(dt);

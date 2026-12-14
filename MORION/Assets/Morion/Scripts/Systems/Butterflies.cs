@@ -155,15 +155,17 @@ namespace Morion.Systems
 
                 Vector3 toHero = f.Pos - hp; toHero.y = 0f;
                 bool darting = DartStep(f, D, dt);              // Butterflies.Dart: a creature sprang at it
-                f.Fleeing = toHero.magnitude < D.ButterflyFleeRadius || darting;
+                f.Fleeing = (toHero.magnitude < D.ButterflyFleeRadius && !f.Perched) || darting;   // Butterflies.Perch: not from her while on her
                 if (f.Fleeing)
                 {
                     f.RestLeft = 0f;                             // startled off its flower
+                    if (f.Perched) PerchDrop(f);                 // Butterflies.Perch: startled off her too
                     Vector3 away = toHero.sqrMagnitude > 1e-4f ? toHero.normalized : Random.insideUnitSphere;
                     if (darting) away = f.DartAway;
                     f.Target = f.Pos + away * (darting ? D.ButterflyDartDistance : 4f) + Vector3.up * (darting ? D.ButterflyDartLift : 0.8f);
                     if (WaterPonds.GroundHeight(f.Target.x, f.Target.z, out float tgy)) f.BaseY = tgy;
                 }
+                else if (PerchStep(f, D, dt)) continue;          // landing on / sitting on the heroine (Butterflies.Perch)
                 else if (RestStep(f, D, dt)) continue;           // sitting on a flower (Butterflies.Rest)
                 else if ((f.Target - f.Pos).magnitude < 0.4f || Random.value < dt * 0.15f)
                 {
