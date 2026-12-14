@@ -56,7 +56,8 @@ namespace Morion.Systems
                 g = Time.time; r = Time.realtimeSinceStartup;
                 while (pick.Darting && Time.time - g < len + 0.5f && Time.realtimeSinceStartup - r < len + 5f) yield return null;
                 ended = !pick.Darting;
-                bool moved = !bf.Flies.Contains(pick);
+                bool moved = true;
+                for (int k = 0; k < bf.Flies.Count; k++) if (bf.Flies[k] == pick) { moved = false; break; }
                 liveOk = moved || (darted && fled && away && ended);
                 live = moved ? "butterfly gone mid-test (not judged)" : $"darted={darted} fled={fled} away={away}({Vector3.Dot(pick.Pos - p0, side):0.00}m) ended={ended}";
             }

@@ -73,7 +73,7 @@ namespace Morion.Combat
             if (barred && !GrazeStillForTest) { _gzT = -1f; _gzStill = 0f; _gzNextAt = -1f; return; }
             if (!GrazeStillForTest && (_gzGroundAt < 0f || Time.time - _gzGroundAt > 1f)) { _gzGround = GrazeGroundHere(); _gzGroundAt = Time.time; }
             bool still = GrazeStillForTest || (_energy < 0.15f && _gzGround);
-            int id = GetInstanceID();
+            int id = IdleSeedId;
             if (!still) { _gzStill = 0f; _gzNextAt = -1f; if (!GrazeStillForTest) _gzT = -1f; }
             else
             {
@@ -135,7 +135,7 @@ namespace Morion.Combat
             }
         }
 
-        internal void GrazeForTest() => StartGraze(GetInstanceID());
+        internal void GrazeForTest() => StartGraze(IdleSeedId);
         internal void GrazeClearForTest() { GrazeStillForTest = false; _gzT = -1f; _gzStill = 0f; _gzNextAt = -1f; _gzBit = -1; GrazeDipNow = 0f; }
         internal bool GrazeGroundForTest() => GrazeGroundHere();
     }

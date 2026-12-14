@@ -58,7 +58,7 @@ namespace Morion.Combat
             bool barred = ScratchBarred();
             bool still = ScratchStillForTest || (_energy < 0.15f && !barred);
             if (barred && !ScratchStillForTest) { _scT = -1f; _scStill = 0f; _scNextAt = -1f; return; }
-            int id = GetInstanceID();
+            int id = IdleSeedId;
             if (!still) { _scStill = 0f; _scNextAt = -1f; }
             else
             {
@@ -90,7 +90,7 @@ namespace Morion.Combat
             _scNextAt = _scStill + Mathf.Max(0.1f, P.ScratchSeconds) + ScratchGap(P.ScratchEvery, ScratchSeed(id, _scN));
         }
 
-        internal void ScratchForTest() => StartScratch(GetInstanceID());
+        internal void ScratchForTest() => StartScratch(IdleSeedId);
         internal void ScratchDueSoonForTest() { ScratchStillForTest = true; _scT = -1f; if (_scNextAt < 0f) _scNextAt = 1f; _scStill = Mathf.Max(0f, _scNextAt - 0.05f); }
         internal void ScratchClearForTest() { ScratchStillForTest = false; _scT = -1f; _scStill = 0f; _scNextAt = -1f; ScratchRollNow = 0f; ScratchJiggleNow = 0f; }
         internal bool ScratchBarredForTest => ScratchBarred();
