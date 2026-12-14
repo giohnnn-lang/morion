@@ -103,6 +103,7 @@ namespace Morion
             StepBreakStrip();
             StepRage();   // BossBarUI.Rage: an enraged boss's bar burns orange
             StepHitJolt(frac);   // BossBarUI.HitJolt: the bar jolts when the boss is hurt, the lost chunk flashes
+            StepNotch(frac);   // BossBarUI.Notch: a mark where the boss will enrage, pulsing as HP nears it
             if (_fill == null) return;
             if (_trail == null) { _fill.fillAmount = frac; return; }
             // skinned: rounded bar glides down and leaves a pale trail (same feel as the HUD card)
@@ -122,6 +123,7 @@ namespace Morion
         partial void StepBreakStrip();
         partial void StepRage();
         partial void StepHitJolt(float frac);
+        partial void StepNotch(float frac);
 
         Image _trail;
         float _shown = 1f, _trailShown = 1f, _target = 1f, _trailWait;
