@@ -88,6 +88,7 @@ namespace Morion.Player
         partial void StepPotionShrug(float dt);    // a potion refused (none left / already full): head shake and shrug
         partial void StepBeeDuck(float dt);        // a bee she startled zips past: she ducks her head away from it
         partial void StepChestPeek(float dt);      // a chest by her opens: she leans in to peek, then straightens up delighted
+        partial void StepRainSlip(float dt);       // stopping short from a run in the rain: she slips and catches her balance
         partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
         partial void StepLandAbsorb(float dt);     // after the air pose: touchdown dip of chest and head
@@ -252,6 +253,7 @@ namespace Morion.Player
                 StepPotionShrug(dt);    // HeroineMotion.PotionShrug: reached for a potion she can't drink: shake and shrug
                 StepBeeDuck(dt);        // HeroineMotion.BeeDuck: a bee zips off right by her: she ducks away from it
                 StepChestPeek(dt);      // HeroineMotion.ChestPeek: a chest opens by her: peek in, then up delighted
+                StepRainSlip(dt);       // HeroineMotion.RainSlip: a run stopped short on wet ground: slip and catch
                 StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
