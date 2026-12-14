@@ -91,6 +91,7 @@ namespace Morion.Combat
         partial void StepHumSway(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.HumSway
         partial void StepNuzzle(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Nuzzle
         partial void StepChestCurious(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.ChestCurious
+        partial void StepTailChase(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.TailChase
 
         void Start()
         {
@@ -205,6 +206,7 @@ namespace Morion.Combat
             StepHumSway(dt, ref pos, ref euler, ref scale);     // MonsterBounce.HumSway: she taps her toe and hums: it bops along to her beat
             StepNuzzle(dt, ref pos, ref euler, ref scale);      // MonsterBounce.Nuzzle: calm neighbours now and then lean in and rub together
             StepChestCurious(dt, ref pos, ref euler, ref scale);   // MonsterBounce.ChestCurious: a chest pops open nearby: tiptoe, lean, hop
+            StepTailChase(dt, ref pos, ref euler, ref scale);   // MonsterBounce.TailChase: a playful fox spins after its tail, then wobbles dizzily
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
