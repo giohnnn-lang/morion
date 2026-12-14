@@ -100,6 +100,7 @@ namespace Morion.Combat
             _tcDir = (_tcN & 1) == 0 ? 1f : -1f;
             _tcN++;
             TailChases++;
+            PlayCue();   // MonsterBounce.PlayCue: she may find it funny
             _tcNextAt = _tcStill + Mathf.Max(0.2f, P.TailChaseSeconds) + Mathf.Max(0f, P.TailChaseDizzySeconds)
                         + Mathf.Max(0.5f, P.TailChaseEvery) * (0.6f + 0.8f * ScratchSeed(IdleSeedId + 307, _tcN));
         }

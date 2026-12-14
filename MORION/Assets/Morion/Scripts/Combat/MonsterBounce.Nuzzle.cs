@@ -98,6 +98,7 @@ namespace Morion.Combat
                 if (other == null) return;
                 NuzzleBegin(other, 1f);
                 other.NuzzleBegin(this, Mathf.Clamp01(P.NuzzleAnswerShare));
+                PlayCue();   // MonsterBounce.PlayCue: she may find it sweet
             }
             if (_nzWith == null || !_nzWith.isActiveAndEnabled) { NuzzleEnd(); return; }
             Vector3 d = _nzWith.transform.position - transform.position; d.y = 0f;
