@@ -58,7 +58,7 @@ namespace Morion.Combat
                     bool brighter = G.LuckGlintBright <= 0f || brLuck > brPlain * 1.01f;
                     bool counted = WeaponSlash.GlintedSwings == n0 + 1 && WeaponSlash.LastLuckGlint;
                     liveOk = golder && brighter && counted;
-                    live = $"golder={golder} brighter={brighter}({brPlain:0.##}->{brLuck:0.##}) counted={counted}";
+                    live = $"golder={golder}({colPlain.r - colPlain.b:0.###}->{colLuck.r - colLuck.b:0.###}) brighter={brighter}({brPlain:0.##}->{brLuck:0.##}) counted={counted}";
                 }
             }
             finally

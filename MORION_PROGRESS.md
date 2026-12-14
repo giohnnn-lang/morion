@@ -820,3 +820,11 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 
 ## 2026-12-13 (계속194) — 울트 fix·블룸 PASS 적용, 큰 배치 빌드 오류 보류
 - 팁 27edf40: 앞부분 7커밋 PASS(ULTIMATE fix·블룸, found=382). 뒷 40커밋은 CS0619(Graze/Scratch)·CS1061(Butterflies.Dart.Tests) 빌드 실패로 보류, SHA 8d88cb5 유지.
+
+## 2026-12-14 (계속195) — 실기 폴리시 1차: 접지·임팩트·몬스터 이동·장비 비율
+- 접지: CC skinWidth 8cm 부양 제거(SkinGround) + 발바닥 접지(SoleContact). 걷기 최저정점 gap +8.5~18.5cm → -1.5~+0.3cm(GroundingProbe 측정).
+- 임팩트: 슬래시 가산→알파 블렌드, 가장자리 흰색 0.7→0.3, 별 플래시 흰색 0.55→0.2·밝기 1.6→1.15, 스파크 크림→주황.
+- 몬스터: 중력 추가(이전엔 중력 없이 떠다님), CC 접지 보정.
+- 장비: 검/방패 FBX 임포트 스케일 1→100(1cm로 보이지 않던 문제), SD 비율(검 0.68·방패 0.5), 머리띠 1m 고리→머리 크기로 매 프레임 배치.
+- 빌드: C# 기본값만 바뀐 프로필이 빌드에 반영 안 되던 문제 수정(WindowsBuilder가 프로필 재임포트).
+- 자기테스트 3회: 신규 실패 0, 플레이키만(KNOCK/FLANK/CHARGE/FEINT 각각 다른 회차에서 PASS).

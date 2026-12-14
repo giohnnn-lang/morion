@@ -53,6 +53,7 @@ namespace Morion.Player
                 else if (t.name == "R_Hand") _handR = t;
                 else if (t.name == "L_Hand") _handL = t;
             }
+            FitGearProportions();
             SkinnedMeshRenderer body = null; int best = 0;
             foreach (var s in GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (s.sharedMesh != null && s.sharedMesh.vertexCount > best) { best = s.sharedMesh.vertexCount; body = s; }
@@ -99,14 +100,18 @@ namespace Morion.Player
             if (d == null || _head == null) return;
             _circlet = new GameObject("EquipLook_Circlet");
             var root = _circlet.transform;
-            Vector3 up = transform.up, fwd = transform.forward;
-            root.position = _head.position + up * (_headH * L.CircletHeight);
-            root.rotation = Quaternion.AngleAxis(L.CircletTilt, transform.right) * Quaternion.LookRotation(fwd, up);
-            root.SetParent(_head, true);
-            float R = _headH * L.CircletRadius;
+            // The head size is read off the renderer bounds, which the big hair puff and ponytail inflate: the band came out
+            // ~1 m across and ringed her whole body like a hoop. Its size is capped to a real head; its place on the head is
+            // set every frame (PlaceCirclet) because a pose taken once at build time (often before the first animated
+            // frame) left it hanging at her neck.
+            float hh = Mathf.Min(_headH, L.CircletMaxHeadSize);
+            _crownUp = _headH * L.CircletHeight;
+            root.SetParent(_head, false);
+            PlaceCirclet(L);
+            float R = hh * L.CircletRadius;
             bool leafy = d.Id.Contains("leaf") || d.Id.Contains("vine") || d.Id.Contains("flower");
             Color band = leafy ? Color.Lerp(new Color(0.42f, 0.3f, 0.18f), d.Tint, 0.25f) : Color.Lerp(new Color(1f, 0.86f, 0.5f), d.Tint, 0.35f);
-            Part(root, "Band", Torus(R, Mathf.Max(0.004f, _headH * L.CircletTube), 40, 8), Lit(band, leafy ? 0.25f : 0.75f, Color.black), Vector3.zero, Quaternion.identity, Vector3.one);
+            Part(root, "Band", Torus(R, Mathf.Max(0.004f, hh * L.CircletTube), 40, 8), Lit(band, leafy ? 0.25f : 0.75f, Color.black), Vector3.zero, Quaternion.identity, Vector3.one);
             int n = Mathf.Clamp(L.CircletLeaves, 0, 24);
             for (int i = 0; i < n; i++)
             {
@@ -116,14 +121,14 @@ namespace Morion.Player
                 {
                     // leaves lie along the vine, tipped up and out
                     var rot = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)), Vector3.up) * Quaternion.Euler(-35f, (i % 2 == 0 ? 20f : -20f), 0f);
-                    float s = _headH * L.CircletLeafSize * (0.8f + 0.4f * Mathf.Abs(Mathf.Sin(i * 2.3f)));
+                    float s = hh * L.CircletLeafSize * (0.8f + 0.4f * Mathf.Abs(Mathf.Sin(i * 2.3f)));
                     var c = Color.Lerp(d.Tint, Color.white, (i % 3) * 0.08f);
                     Part(root, "Leaf" + i, Leaf(), Lit(c, 0.35f, Color.black, true), p, rot, new Vector3(s * 0.55f, s, s));
                     if (i % 3 == 1) Part(root, "Bloom" + i, Gem(), Lit(Color.white, 0.5f, new Color(0.25f, 0.24f, 0.2f)), p + Vector3.up * s * 0.15f, Quaternion.identity, Vector3.one * s * 0.28f);
                 }
                 else if (i == 0 || i % 3 == 0)
                 {
-                    float s = _headH * L.CircletLeafSize * (i == 0 ? 0.6f : 0.35f);
+                    float s = hh * L.CircletLeafSize * (i == 0 ? 0.6f : 0.35f);
                     Part(root, "Gem" + i, Gem(), Lit(d.Tint, 0.9f, d.Tint * 0.35f), p, Quaternion.identity, Vector3.one * s);
                 }
             }
@@ -187,10 +192,45 @@ namespace Morion.Player
         }
 
         // ---- per-frame: charm swing, motes ---------------------------------------------------------------
-        float _auraTimer;
+        // The sword and shield models were sized for a full-height figure (0.95 m blade, 0.9 m shield); on the 1.1 m
+        // SD heroine the blade's tip went into the ground and the shield towered over her head. Scaled once, about the
+        // hand (sword: the grip stays in her palm) and about a point on her upper back (shield).
+        bool _gearFitted;
+        void FitGearProportions()
+        {
+            if (_gearFitted) return;
+            _gearFitted = true;
+            var L = Look;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "EquipSwordHD" && L.SwordScaleMul > 0f && !Mathf.Approximately(L.SwordScaleMul, 1f))
+                {
+                    t.localPosition *= L.SwordScaleMul;
+                    t.localScale *= L.SwordScaleMul;
+                }
+                else if (t.name == "EquipShieldHD" && L.ShieldScaleMul > 0f && !Mathf.Approximately(L.ShieldScaleMul, 1f))
+                {
+                    t.localScale *= L.ShieldScaleMul;
+                    var p = t.localPosition;
+                    p.y *= L.ShieldHeightMul;
+                    t.localPosition = p;
+                }
+            }
+        }
+
+        float _auraTimer, _crownUp;
+        void PlaceCirclet(LookProfile L)
+        {
+            if (_circlet == null || _head == null) return;
+            Vector3 up = transform.up, fwd = transform.forward;
+            _circlet.transform.SetPositionAndRotation(_head.position + up * _crownUp,
+                Quaternion.AngleAxis(L.CircletTilt, transform.right) * Quaternion.LookRotation(fwd, up));
+        }
+
         void LateUpdate()
         {
             var L = Look;
+            PlaceCirclet(L);
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (_charmBob != null && _hip != null)
             {

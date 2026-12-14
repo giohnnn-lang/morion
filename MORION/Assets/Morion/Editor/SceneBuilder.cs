@@ -246,6 +246,32 @@ namespace MorionEditor
             // FBX sub-materials regenerate as Standard on reimport; convert to URP Lit in this session before building.
             int converted = URPSetup.ConvertMaterials();
             Debug.Log($"[BUILD] URP materials converted={converted}");
+            // Tuning profiles (Look, Heroine motion, hit feel...) keep most fields as C# defaults, not in their YAML. Unity
+            // caches the imported object with the defaults of the code at import time and only re-imports on a field
+            // layout change, so a changed default alone shipped the OLD value. Force a fresh import of the profiles.
+            int reimported = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/Morion/Resources/MorionFeel", "Assets/Morion/Resources/MorionMotion" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                reimported++;
+                // A profile whose YAML holds no fields at all is "all defaults": refresh the loaded object from a fresh
+                // instance of the current code (in memory only; the file is not rewritten).
+                if (File.ReadAllLines(path).Length <= 16)
+                {
+                    var so = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+                    if (so != null)
+                    {
+                        string nm = so.name;
+                        var fresh = ScriptableObject.CreateInstance(so.GetType());
+                        EditorUtility.CopySerialized(fresh, so);
+                        so.name = nm;
+                        Object.DestroyImmediate(fresh);
+                        Debug.Log($"[BUILD] profile defaults refreshed: {path}");
+                    }
+                }
+            }
+            Debug.Log($"[BUILD] profiles reimported={reimported}");
             string outPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "MORION.exe"));
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             var opts = new BuildPlayerOptions

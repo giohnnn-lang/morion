@@ -99,6 +99,7 @@ namespace Morion.Player
         void Awake()
         {
             _cc = GetComponent<CharacterController>();
+            Morion.Core.SkinGround.Fit(_cc);   // soles on the ground, not skinWidth (8 cm) above it
             _body = GetComponent<Combatant>();
             _animator = GetComponentInChildren<Animator>();
             if (_animator != null)

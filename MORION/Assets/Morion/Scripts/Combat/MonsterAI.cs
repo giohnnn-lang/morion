@@ -80,6 +80,7 @@ namespace Morion.Combat
         {
             _body = GetComponent<Combatant>();
             _cc = GetComponent<CharacterController>();
+            Morion.Core.SkinGround.Fit(_cc);   // root (soles) on the ground, not skinWidth above it
             _home = transform.position;
             _homeRot = transform.rotation;
             _baseScale = transform.localScale;
@@ -558,8 +559,15 @@ namespace Morion.Combat
             SpacingSteer(ref move, toTarget, engaged, dist <= Data.AttackRange);   // MonsterAI.Spacing: room between packmates
 
             _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
-            if (_cc != null) _cc.Move(_moveVel * Time.deltaTime);
+            if (_cc != null)
+            {
+                // Gravity: before this monsters kept whatever height they had and floated over dips and slopes.
+                _fallVy = _cc.isGrounded ? -2f : Mathf.Max(_fallVy - 20f * Time.deltaTime, -20f);
+                _cc.Move((_moveVel + Vector3.up * _fallVy) * Time.deltaTime);
+            }
         }
+
+        float _fallVy;
 
         void Face(Vector3 dir)
         {

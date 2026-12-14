@@ -17,7 +17,9 @@ namespace Morion.Data
         [Tooltip("Short points as a fraction of the long ones (thinner star = smaller).")]
         [Range(0.05f, 0.6f)] public float ImpactStarInner = 0.16f;
         [Tooltip("Star brightness (additive; above 1 catches the bloom). The colour comes from the hit feel data's spark / crit / kill colours.")]
-        public float ImpactStarBrightness = 1.6f;
+        public float ImpactStarBrightness = 1.15f;
+        [Tooltip("How far the star's colour is lifted toward white (0 = pure spark/crit/kill colour)."), Range(0f, 1f)]
+        public float ImpactStarWhite = 0.2f;
         [Tooltip("Sparks sprayed along the blow: count per tier, speed (m/s), cone half-angle (deg) and how much they lift.")]
         public int ImpactSprayNormal = 6;
         public int ImpactSprayCrit = 10;

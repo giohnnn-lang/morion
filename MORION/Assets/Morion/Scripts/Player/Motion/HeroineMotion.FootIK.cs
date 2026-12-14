@@ -18,6 +18,8 @@ namespace Morion.Player
 
         public float FootIKWeight => _ikWeight;
         public float PelvisOffset => _pelvisOffset;
+        public float SoleContact => _soleContact;
+        float _soleContact;
         public float LastFootIKError { get; private set; }
 
         partial void StepGroundPelvis(float dt)
@@ -36,7 +38,18 @@ namespace Morion.Player
             // Pelvis only goes down (raising feet is done by bending the knee): take the lower foot's drop.
             float drop = Mathf.Min(0f, Mathf.Min(_lDelta, _rDelta)) * P.PelvisDropShare;
             _pelvisOffset = Mathf.Lerp(_pelvisOffset, drop, 1f - Mathf.Exp(-dt * P.PelvisSmoothing));
-            _hip.position += Vector3.up * (_pelvisOffset * _ikWeight);
+
+            // Sole contact: lower the whole body until the lower foot's sole meets the ground under it. Unlike the
+            // pelvis drop above, the feet are NOT held back by the IK targets, so this removes the clip's hover.
+            float contactWant = 0f;
+            if (P.SoleContactEnabled && (_lHit || _rHit))
+            {
+                float gl = _lHit ? _lFoot.position.y - P.AnkleHeight - (plane + _lDelta - P.FootSoleOffset) : float.MaxValue;
+                float gr = _rHit ? _rFoot.position.y - P.AnkleHeight - (plane + _rDelta - P.FootSoleOffset) : float.MaxValue;
+                contactWant = -Mathf.Clamp(Mathf.Min(gl, gr), 0f, P.SoleContactMaxSink);
+            }
+            _soleContact = Mathf.Lerp(_soleContact, contactWant, 1f - Mathf.Exp(-dt * P.SoleContactSmoothing));
+            _hip.position += Vector3.up * ((_pelvisOffset + _soleContact) * _ikWeight);
 
             // Targets are taken after the pelvis moved (feet moved with it), re-based onto the ground.
             float pw = _pelvisOffset * _ikWeight;

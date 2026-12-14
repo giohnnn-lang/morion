@@ -87,7 +87,7 @@ namespace Morion.Combat
             if (!L.ImpactEnabled) return;
             float size = (tier == 2 ? L.ImpactStarKillSize : tier == 1 ? L.ImpactStarCritSize : L.ImpactStarSize) * Mathf.Max(0.1f, sizeMul);
             int points = Mathf.Clamp((tier > 0 ? L.ImpactStarCritPoints : L.ImpactStarPoints) + addPoints, 3, 12);
-            ShowStar(at, size, points, Color.Lerp(col, Color.white, 0.55f) * Mathf.Max(0f, L.ImpactStarBrightness));
+            ShowStar(at, size, points, Color.Lerp(col, Color.white, Mathf.Clamp01(L.ImpactStarWhite)) * Mathf.Max(0f, L.ImpactStarBrightness));   // was 0.55: the star read as a white blot on bright ground
             int count = tier == 2 ? L.ImpactSprayKill : tier == 1 ? L.ImpactSprayCrit : L.ImpactSprayNormal;
             Spray(at, dir, Mathf.RoundToInt(count * Mathf.Max(0f, sprayMul)), col);
         }

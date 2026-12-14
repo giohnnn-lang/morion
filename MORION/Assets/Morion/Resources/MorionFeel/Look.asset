@@ -12,3 +12,1722 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3656adde5a284e1d9a33da1237deec34, type: 3}
   m_Name: Look
   m_EditorClassIdentifier: Assembly-CSharp::Morion.Data.LookProfile
+  AlertEnabled: 1
+  AlertGlyph: '!'
+  LostGlyph: '?'
+  AlertColor: {r: 1, g: 0.52, b: 0.32, a: 1}
+  LostColor: {r: 0.62, g: 0.8, b: 1, a: 1}
+  AlertOutline: {r: 0.35, g: 0.12, b: 0.05, a: 0.9}
+  AlertSize: 46
+  AlertHeadroom: 0.75
+  AlertSeconds: 0.95
+  LostSeconds: 1.2
+  AlertPop: 1.45
+  AlertRise: 22
+  AlertLoseFactor: 1.25
+  AlertLoseSeconds: 1.6
+  AlertCooldown: 6
+  AlertMaxDistance: 38
+  BeesEnabled: 1
+  BeeMax: 6
+  BeeRange: 12
+  BeeSize: 2.2
+  BeeHover: 0.1
+  BeeBuzz: 0.03
+  BeeBuzzHz: 2.6
+  BeeDwell: {x: 1.2, y: 3.5}
+  BeeHopReach: 3
+  BeeSpeed: 1.4
+  BeeLift: 0.25
+  BeeZig: 0.12
+  BeeZigHz: 2.2
+  BeeArriveFar: 3
+  BeeArriveHigh: 1.4
+  BeeFleeRadius: 1.2
+  BeeRunSpeed: 3.5
+  BeeRunMul: 1.7
+  BeeFleeSpeed: 2.4
+  BeeFleeSeconds: 1.2
+  BeeFleeRise: 0.6
+  BeeWingHz: 32
+  BeeWingDeg: 55
+  BeeFlyPitch: 14
+  BeeBody: {r: 0.98, g: 0.76, b: 0.2, a: 1}
+  BeeStripe: {r: 0.17, g: 0.12, b: 0.08, a: 1}
+  BeeWing: {r: 0.92, g: 0.95, b: 1, a: 1}
+  BirdsEnabled: 1
+  BirdsEvery: {x: 28, y: 65}
+  BirdsCount: {x: 4, y: 7}
+  BirdsHeight: {x: 9, y: 13}
+  BirdsSpeed: 8
+  BirdsDistance: 38
+  BirdsSideOffset: 10
+  BirdsSpacing: {x: 1.5, y: 1.3}
+  BirdsJitter: 0.5
+  BirdsFlapHz: 5.5
+  BirdsFlapAngle: 48
+  BirdsFlapSeconds: {x: 1.1, y: 2.2}
+  BirdsGlideSeconds: {x: 0.7, y: 1.5}
+  BirdsGlideAngle: 9
+  BirdsWeave: 0.5
+  BirdsBob: 0.25
+  BirdsSize: 1
+  BirdsColor: {r: 0.36, g: 0.31, b: 0.3, a: 1}
+  BirdsCastShadows: 1
+  BirdsMinDaylight: 0.35
+  BirdsSkipRegions:
+  - "\uC774\uB07C \uB3D9\uAD74"
+  BlobShadowsEnabled: 1
+  BlobColor: {r: 0.22, g: 0.2, b: 0.32, a: 0.4}
+  BlobSoftness: 0.6
+  BlobSizeMul: 2.4
+  BlobMinDiameter: 0.5
+  BlobMaxDiameter: 5
+  BlobFadeHeight: 2.5
+  BlobGrowPerMeter: 0.15
+  BlobDeathFade: 0.6
+  BlobFollowVisual: 1
+  BlobLiftShare: 1
+  BlobFollowXZShare: 1
+  BossBreakBarEnabled: 1
+  BossBreakBarHeight: 5
+  BossBreakBarGap: 3
+  BossBreakBarBack: {r: 0.16, g: 0.12, b: 0.1, a: 0.85}
+  BossBreakBarFill: {r: 0.98, g: 0.86, b: 0.52, a: 1}
+  BossBreakBarFull: {r: 1, g: 0.62, b: 0.28, a: 1}
+  BossBreakBarPulseHz: 3
+  BossBreakBarSpeed: 3
+  BossIntroEnabled: 1
+  BossBarFade: 0.35
+  BossBarSlide: 36
+  BossIntroSweep: 1.1
+  BossIntroSweepDelay: 0.25
+  BossIntroSeconds: 2.4
+  BossIntroY: -215
+  BossIntroNameSize: 46
+  BossIntroSubSize: 18
+  BossIntroSubtitle: "\uB3D9\uAD74 \uAE4A\uC740 \uACF3\uC758 \uC8FC\uC778"
+  BossIntroNameColor: {r: 1, g: 0.86, b: 0.62, a: 1}
+  BossIntroSubColor: {r: 1, g: 0.93, b: 0.82, a: 0.95}
+  BossIntroShadow: {r: 0.3, g: 0.1, b: 0.05, a: 0.85}
+  BossIntroRepeatGap: 45
+  BossRageEnabled: 1
+  BossRageColor: {r: 1, g: 0.42, b: 0.12, a: 1}
+  BossRagePulseHz: 1.6
+  BossRagePulse: 0.35
+  BossRageLabel: "{0} \xB7 \uBD84\uB178"
+  ButterfliesEnabled: 1
+  ButterflyCount: 8
+  ButterflyRadius: 14
+  ButterflyHeight: {x: 0.35, y: 1.5}
+  ButterflySpeed: 1.3
+  ButterflyTurn: 2.2
+  ButterflyFlapHz: 7
+  ButterflyFlapDeg: 65
+  ButterflySize: 0.2
+  ButterflyFleeRadius: 1.8
+  ButterflyColors:
+  - {r: 1, g: 0.85, b: 0.35, a: 1}
+  - {r: 0.98, g: 0.98, b: 0.95, a: 1}
+  - {r: 0.55, g: 0.78, b: 1, a: 1}
+  - {r: 1, g: 0.62, b: 0.78, a: 1}
+  ButterflyRestEnabled: 1
+  ButterflyRestChance: 0.45
+  ButterflyRestSeconds: {x: 2, y: 6}
+  ButterflyRestReach: 0.9
+  ButterflyRestPerch: 0.015
+  ButterflyRestHeight: 0.22
+  ButterflyRestGlide: 0.8
+  ButterflyRestFlapHz: 0.5
+  ButterflyRestFoldDeg: 82
+  ButterflyRestOpenDeg: 45
+  ButterflyRestBlendTime: 0.35
+  ButterflyRestHop: {x: 0.45, y: 0.25}
+  CamFightEnabled: 1
+  CamFightRange: 7
+  CamFightShare: 0.3
+  CamFightMaxShift: 1.4
+  CamFightZoomPerFoe: 0.5
+  CamFightZoomMax: 1.5
+  CamFightSmoothTime: 0.45
+  CamZoomEase: 1
+  CamZoomSmoothTime: 0.18
+  CamLeadPerSpeed: 0.22
+  CamLeadMax: 1.2
+  CamLeadSmoothTime: 0.35
+  CamFocusSmoothTime: 0.12
+  CamLookHeight: 1
+  CamWarpDistance: 12
+  CamSpeedFovFrom: 2.5
+  CamSpeedFovRange: 3
+  CamSpeedFovMax: 5
+  CamSpeedFovRate: 6
+  CamFovKickEase: 1
+  CamFovKickEaseRate: 9
+  CamFovKickDecay: 14
+  CamOrbitDegPerMouse: 3
+  CamPitchPerMouse: 2
+  CamPitchMin: 25
+  CamPitchMax: 60
+  CamKeyYawSpeed: 90
+  CamZoomStep: 2
+  CamZoomMin: 5
+  CamZoomMax: 15
+  ChestFxEnabled: 1
+  ChestWindup: 0.16
+  ChestSquash: 0.1
+  ChestOpenSeconds: 0.5
+  ChestOpenAngle: 105
+  ChestOvershoot: 1.5
+  ChestGlints: 26
+  ChestCoins: 10
+  ChestGlintRise: 3.2
+  ChestCoinToss: 1.8
+  ChestGlintColor: {r: 1, g: 0.88, b: 0.45, a: 1}
+  ChestCoinColor: {r: 1, g: 0.74, b: 0.22, a: 1}
+  ChestLightColor: {r: 1, g: 0.82, b: 0.5, a: 1}
+  ChestLightIntensity: 2.4
+  ChestLightRange: 4.5
+  ChestLightSeconds: 1.1
+  ChestRewardDelay: 0.28
+  ChestGoldColor: {r: 1, g: 0.84, b: 0.3, a: 1}
+  ChestGoldSize: 1.05
+  CloudFoliageShare: 0.8
+  CloudShadeEnabled: 1
+  CloudScale: 38
+  CloudWind: {x: 1.1, y: 0.5}
+  CloudShadeColor: {r: 0.78, g: 0.82, b: 0.9, a: 1}
+  CloudSunColor: {r: 1.05, g: 1.03, b: 0.98, a: 1}
+  CloudEdge: {x: 0.38, y: 0.58}
+  CloudNoiseCells: 3
+  CloudRainCover: 0.18
+  CloudGrassShare: 1
+  HurtPulseEnabled: 1
+  HurtVignette: 0.2
+  HurtVignetteColor: {r: 0.55, g: 0.05, b: 0.06, a: 1}
+  HurtChromatic: 0.35
+  HurtPulseSeconds: 0.4
+  HurtCritMul: 1.3
+  LowHpEnabled: 1
+  LowHpThreshold: 0.3
+  LowHpVignette: 0.14
+  LowHpDesaturation: -25
+  LowHpBeatHz: 1.2
+  LowHpBeatShare: 0.35
+  KillFlashEnabled: 1
+  KillFlashExposure: 0.12
+  KillFlashSeconds: 0.18
+  ComboEnabled: 1
+  ComboWindow: 2.4
+  ComboShowFrom: 2
+  ComboPosition: {x: -170, y: 90}
+  ComboNumberSize: 54
+  ComboLabelSize: 20
+  ComboPop: 1.35
+  ComboSpring: 260
+  ComboDamping: 16
+  ComboTier1: 5
+  ComboTier2: 10
+  ComboColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+  ComboColor1: {r: 1, g: 0.83, b: 0.38, a: 1}
+  ComboColor2: {r: 1, g: 0.55, b: 0.42, a: 1}
+  ComboShadow: {r: 0.32, g: 0.16, b: 0.08, a: 0.8}
+  ComboMilestones: 050000000a000000140000001e000000i
+  ComboCheers:
+  - "\uC88B\uC544\uC694!"
+  - "\uBA4B\uC838\uC694!"
+  - "\uCD5C\uACE0\uC608\uC694!"
+  - "\uC804\uC124\uC774\uC5D0\uC694!"
+  ComboCheerSeconds: 1.1
+  ComboMilestoneSfx: 1
+  ComboBarWidth: 120
+  ComboBarColor: {r: 1, g: 0.9, b: 0.7, a: 0.85}
+  CritCutEnabled: 1
+  CritCutLength: 1.6
+  CritCutBodyShare: 1.5
+  CritCutKillMul: 1.25
+  CritCutWidth: 0.07
+  CritCutDraw: 0.05
+  CritCutHold: 0.05
+  CritCutFade: 0.16
+  CritCutAngleMin: 25
+  CritCutAngleMax: 50
+  CritCutColor: {r: 3.2, g: 3, b: 2.6, a: 1}
+  CritCutKillColor: {r: 3.6, g: 2.4, b: 1.6, a: 1}
+  CritCutCrossDeg: 70
+  CritCutPool: 6
+  DmgSkinEnabled: 1
+  DmgColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  DmgCritColor: {r: 1, g: 0.8, b: 0.26, a: 1}
+  DmgHurtColor: {r: 1, g: 0.48, b: 0.42, a: 1}
+  DmgGuardColor: {r: 0.62, g: 0.84, b: 1, a: 1}
+  DmgOutline: {r: 0.22, g: 0.11, b: 0.05, a: 0.9}
+  DmgOutlineWidth: 0.028
+  DmgSize: 1
+  DmgCritSize: 1.5
+  DmgHurtSize: 1.05
+  DmgLife: 0.85
+  DmgCritLife: 1.1
+  DmgRise: 3.2
+  DmgSpread: 0.9
+  DmgGravity: 7
+  DmgPop: 1.9
+  DmgCritPop: 2.5
+  DmgPopTime: 0.12
+  DmgCritWobble: 9
+  DmgCritSuffix: '!'
+  DmgShowHurt: 1
+  DmgGuardText: GUARD
+  DmgStackSeconds: 0.18
+  DmgStackStep: 0.32
+  DmgHurtHeight: 1.7
+  DmgPool: 24
+  DappleEnabled: 1
+  DappleSpotSize: 0.55
+  DappleThreshold: 0.58
+  DappleSoftness: 0.12
+  DappleStrength: 0.8
+  DappleShimmerSpeed: 1.2
+  DappleWobble: 0.06
+  DappleRadiusMul: 0.9
+  DappleCrownHeight: 0.65
+  DappleMaxDistance: 45
+  SunNoonColor: {r: 1, g: 0.95, b: 0.82, a: 1}
+  SunDuskColor: {r: 1, g: 0.58, b: 0.3, a: 1}
+  SunNightColor: {r: 0.45, g: 0.55, b: 0.85, a: 1}
+  SunDuskShare: 0.75
+  SunIntensityNight: 0.1
+  SunIntensityDayAdd: 1.08
+  SunElevationMax: 62
+  SunYaw: -30
+  FogNightColor: {r: 0.06, g: 0.09, b: 0.16, a: 1}
+  FogDayColor: {r: 0.74, g: 0.85, b: 0.93, a: 1}
+  AmbientNight: 0.35
+  AmbientDayAdd: 0.65
+  TorchBoostDay: 0.55
+  TorchBoostNightAdd: 1.15
+  TorchFlickerA: 0.16
+  TorchFlickerB: 0.11
+  SkyZenithNight: {r: 0.015, g: 0.03, b: 0.09, a: 1}
+  SkyZenithDay: {r: 0.22, g: 0.48, b: 0.88, a: 1}
+  SkyZenithDusk: {r: 0.35, g: 0.3, b: 0.55, a: 1}
+  SkyZenithDuskShare: 0.35
+  SkyHorizonNight: {r: 0.05, g: 0.08, b: 0.16, a: 1}
+  SkyHorizonDay: {r: 0.74, g: 0.85, b: 0.95, a: 1}
+  SkyHorizonDusk: {r: 1, g: 0.55, b: 0.25, a: 1}
+  SkyHorizonDuskShare: 0.75
+  SkyGroundNight: {r: 0.05, g: 0.07, b: 0.1, a: 1}
+  SkyGroundDay: {r: 0.45, g: 0.55, b: 0.4, a: 1}
+  SkySunDiscNight: 0.25
+  SkySunDiscDayAdd: 0.95
+  SkyStarsBelowDay: 0.35
+  DeathGroundEnabled: 1
+  DeathStoneDustColor: {r: 0.8, g: 0.8, b: 0.82, a: 0.8}
+  DeathWoodDustColor: {r: 0.74, g: 0.62, b: 0.48, a: 0.8}
+  DeathGrassBend: 0.3
+  DeathWaterDroplets: 14
+  DeathWaterScale: 1.4
+  DmgScaleEnabled: 1
+  DmgScaleGain: 0.22
+  DmgScaleMin: 0.8
+  DmgScaleMax: 1.4
+  DmgScaleAvgRate: 0.15
+  DmgScaleBigRatio: 2
+  DmgScaleBigLife: 1.2
+  DmgTallyEnabled: 1
+  DmgTallyWindow: 2
+  DmgTallyMinHits: 2
+  DmgTallyHold: 1.1
+  DmgTallyFade: 0.5
+  DmgTallyFormat: "\uCD1D {0}"
+  DmgTallyFontSize: 34
+  DmgTallyPop: 1.35
+  DmgTallyRollRate: 12
+  DmgTallyRollMin: 40
+  DmgTallyHeight: 0.35
+  DmgTallyOffset: {x: 80, y: 6}
+  DmgTallyColorLow: {r: 1, g: 0.95, b: 0.82, a: 1}
+  DmgTallyColorHigh: {r: 1, g: 0.55, b: 0.2, a: 1}
+  DmgTallyHotAt: 300
+  DmgTallyKillColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  DofEnabled: 1
+  DofStartPastFocus: 7
+  DofRamp: 22
+  DofMaxRadius: 1.1
+  DofHighQuality: 0
+  DofFollow: 4
+  DragonfliesEnabled: 1
+  DragonflyCount: 3
+  DragonflyRange: 18
+  DragonflyHeight: {x: 0.25, y: 0.85}
+  DragonflyShoreReach: 0.8
+  DragonflyHover: {x: 0.6, y: 2.4}
+  DragonflyDartSpeed: 4.5
+  DragonflyDartMin: 0.15
+  DragonflyDartMinDistance: 0.8
+  DragonflyTurnDeg: 900
+  DragonflyPitchDeg: 14
+  DragonflyJitter: 0.015
+  DragonflyDipChance: 0.25
+  DragonflyDipTime: 0.35
+  DragonflyRingScale: 0.35
+  DragonflyFleeRadius: 1.6
+  DragonflyLength: 0.16
+  DragonflySpan: 0.2
+  DragonflyWingHz: 22
+  DragonflyWingDeg: 22
+  DragonflyWingAlpha: 0.35
+  DragonflyColors:
+  - {r: 0.15, g: 0.58, b: 0.62, a: 1}
+  - {r: 0.86, g: 0.32, b: 0.16, a: 1}
+  - {r: 0.22, g: 0.38, b: 0.84, a: 1}
+  DragonflyWingColor: {r: 0.86, g: 0.95, b: 1, a: 1}
+  DynResEnabled: 1
+  DynResInEditor: 0
+  DynResTargetFps: 60
+  DynResMinScale: 0.75
+  DynResMaxScale: 1
+  DynResStep: 0.05
+  DynResDownAfter: 1
+  DynResOverBy: 1.08
+  DynResUpAfter: 4
+  DynResHeadroom: 0.8
+  DynResSmoothing: 4
+  DynResIgnoreAbove: 0.25
+  EdgeBadgeEnabled: 1
+  EdgeBadgeSize: 28
+  EdgeBadgeGap: 6
+  EdgeBadgeFrost: {r: 0.72, g: 0.9, b: 1, a: 1}
+  EdgeBadgeEmber: {r: 1, g: 0.6, b: 0.25, a: 1}
+  EdgeBadgePop: 1.3
+  EdgeBadgeFrostCaption: "\uC11C\uB9AC"
+  EdgeBadgeEmberCaption: "\uBD88\uC528"
+  EliteBarEnabled: 1
+  EliteBarNameSize: 15
+  EliteBarNameGap: 2
+  EliteBarRim: {r: 1, g: 0.8, b: 0.36, a: 0.95}
+  EliteBreakBarEnabled: 1
+  EliteBreakBarHeight: 4
+  EliteBreakBarGap: 2
+  EliteBreakBarBack: {r: 0.08, g: 0.06, b: 0.04, a: 0.7}
+  EliteBreakBarFill: {r: 1, g: 0.82, b: 0.35, a: 1}
+  EliteBreakBarGroggy: {r: 1, g: 0.97, b: 0.8, a: 1}
+  EliteBreakBarFlashHz: 5
+  ProjEmbersEnabled: 1
+  ProjEmberRate: 55
+  ProjEmberLife: 0.32
+  ProjEmberSize: 0.085
+  ProjEmberSpread: 0.7
+  ProjEmberCarry: 0.12
+  ProjEmberRise: 0.6
+  ProjEmberWhite: 0.35
+  ProjFlicker: 0.12
+  ProjFlickerHz: 17
+  EnhanceGlowEnabled: 1
+  EnhanceGlowTiers:
+  - FromLevel: 3
+    Color: {r: 1, g: 0.86, b: 0.46, a: 1}
+    MotesPerSecond: 2
+    Gleam: 0
+    GleamEvery: 2.4
+    GleamMotes: 6
+  - FromLevel: 6
+    Color: {r: 1, g: 0.72, b: 0.32, a: 1}
+    MotesPerSecond: 3.5
+    Gleam: 1
+    GleamEvery: 2.4
+    GleamMotes: 6
+  - FromLevel: 9
+    Color: {r: 0.62, g: 0.86, b: 1, a: 1}
+    MotesPerSecond: 5
+    Gleam: 1
+    GleamEvery: 1.7
+    GleamMotes: 8
+  - FromLevel: 10
+    Color: {r: 1, g: 0.58, b: 0.86, a: 1}
+    MotesPerSecond: 6.5
+    Gleam: 1
+    GleamEvery: 1.3
+    GleamMotes: 10
+  EnhanceMoteLife: 0.8
+  EnhanceGleamLife: 0.35
+  EnhanceMoteRise: 0.3
+  EquipGlintEnabled: 1
+  EquipGlintDelay: 0.15
+  EquipGlintSeconds: 0.4
+  EquipGlintSteps: 7
+  EquipGlintStepSparks: 2
+  EquipGlintTipSparks: 9
+  EquipGlintWhite: 0.55
+  EquipGlintLight: 1.4
+  EquipLookEnabled: 1
+  CircletHeight: 0.6
+  CircletRadius: 0.72
+  CircletMaxHeadSize: 0.3
+  SwordScaleMul: 0.68
+  ShieldScaleMul: 0.5
+  ShieldHeightMul: 0.68
+  CircletTube: 0.045
+  CircletTilt: -14
+  CircletLeaves: 9
+  CircletLeafSize: 0.3
+  CharmOffset: {x: 0.1, y: -0.02, z: 0.05}
+  CharmSize: 0.045
+  CharmCord: 0.05
+  CharmSpring: 14
+  CharmDamping: 3.5
+  GearTintAmount: 0.35
+  WeaponAuraMinRarity: 2
+  WeaponAuraMotes: 5
+  EquipBurst: 1
+  EquipBurstSparkles: 10
+  FadeEnabled: 1
+  FadeColor: {r: 0.13, g: 0.08, b: 0.06, a: 1}
+  FadeOutSeconds: 0.7
+  FadeHoldSeconds: 0.25
+  FadeInSeconds: 0.8
+  FadeRespawnLine: "\uB9C8\uC744\uC5D0\uC11C \uB2E4\uC2DC \uC77C\uC5B4\uB098\uC694"
+  FadeLineSize: 26
+  FadeLineColor: {r: 1, g: 0.92, b: 0.8, a: 1}
+  FlowersEnabled: 1
+  FlowerDensity: 0.5
+  FlowerPatchSize: 9
+  FlowerPatchThreshold: 0.58
+  FlowerHeightMin: 0.26
+  FlowerHeightMax: 0.48
+  FlowerPetalRadius: 0.055
+  FlowerMax: 1600
+  PetalA: {r: 1, g: 0.62, b: 0.78, a: 1}
+  PetalB: {r: 1, g: 0.97, b: 0.92, a: 1}
+  PetalC: {r: 1, g: 0.86, b: 0.35, a: 1}
+  PetalWeights: {x: 0.5, y: 0.3, z: 0.2}
+  FlowerCenter: {r: 1, g: 0.82, b: 0.3, a: 1}
+  PrintsEnabled: 1
+  PrintMinSpeed: 0.4
+  PrintSize: {x: 0.12, y: 0.22}
+  PrintColor: {r: 0.3, g: 0.22, b: 0.15, a: 0.26}
+  PrintStay: 7
+  PrintFade: 3
+  PrintWetAlpha: 0.16
+  PrintWetStay: 6
+  PrintMax: 64
+  PrintLift: 0.012
+  PrintMaxSlope: 35
+  PrintSoftness: 0.18
+  PrintRim: 0.35
+  FramingEnabled: 0
+  FramingDistance: 10.5
+  FramingFovOffset: 5
+  GearChipsEnabled: 1
+  GearChipSize: 26
+  GearChipGap: 4
+  GearChipOffset: {x: 0, y: 40}
+  GearChipMoonGlyph: "\uC6D4"
+  GearChipMoonColor: {r: 0.62, g: 0.78, b: 1, a: 1}
+  GearChipFoxGlyph: "\uC5EC"
+  GearChipFoxColor: {r: 1, g: 0.62, b: 0.28, a: 1}
+  GearChipLeafGlyph: "\uC78E"
+  GearChipLeafColor: {r: 0.55, g: 0.88, b: 0.42, a: 1}
+  GearChipSporeGlyph: "\uD3EC"
+  GearChipSporeColor: {r: 0.98, g: 0.55, b: 0.6, a: 1}
+  GearChipWardGlyph: "\uC218"
+  GearChipWardColor: {r: 0.45, g: 0.75, b: 0.98, a: 1}
+  GearChipGlowGlyph: "\uBE5B"
+  GearChipGlowColor: {r: 1, g: 0.86, b: 0.5, a: 1}
+  GearChipHeatGlyph: "\uC5F4"
+  GearChipHeatColor: {r: 1, g: 0.48, b: 0.2, a: 1}
+  GearChipRoadGlyph: "\uAE38"
+  GearChipRoadColor: {r: 0.86, g: 0.74, b: 0.5, a: 1}
+  GearChipLuckGlyph: "\uC6B4"
+  GearChipLuckColor: {r: 0.62, g: 1, b: 0.5, a: 1}
+  GearChipPop: 1.25
+  GhostEnabled: 1
+  GhostOnDash: 1
+  GhostEvery: 0.045
+  GhostLife: 0.32
+  GhostMax: 10
+  GhostColor: {r: 0.62, g: 0.8, b: 1, a: 1}
+  GhostStartAlpha: 0.55
+  GhostFadePower: 1.6
+  GhostIntensity: 1.2
+  GhostRimPower: 2.5
+  GhostFill: 0.22
+  GhostRise: 0.18
+  GhostGrow: 0.04
+  GhostSkipTransparent: 1
+  GrassEnabled: 1
+  GrassRadius: 22
+  GrassFadeWidth: 5
+  GrassDensity: 2.6
+  GrassBladesPerTuft: 5
+  GrassMaxTufts: 7000
+  GrassCellSize: 10
+  GrassCellsPerFrame: 3
+  GrassGrowBudgetMs: 1.5
+  GrassHeightMin: 0.3
+  GrassHeightMax: 0.62
+  GrassBladeWidth: 0.045
+  GrassTuftSpread: 0.16
+  GrassBladeCurve: 0.18
+  GrassPathMargin: 0.35
+  GrassMinUp: 0.7
+  GrassGroundTint: {r: 1, g: 1, b: 1, a: 1}
+  GrassTipColor: {r: 0.78, g: 0.92, b: 0.45, a: 1}
+  GrassTipBlend: 0.35
+  GrassBaseShade: 0.62
+  GrassTipShade: 1.25
+  GrassHueJitter: 0.1
+  GrassWrap: 0.6
+  GrassShadowStrength: 0.75
+  GrassAmbient: 1
+  GrassSwayAmp: 0.1
+  GrassSwaySpeed: 1.6
+  GrassGustAmp: 0.08
+  GrassPushRadius: 0.9
+  GrassPushStrength: 0.35
+  GrassBacklitEnabled: 1
+  GrassBacklitStrength: 0.45
+  GrassBacklitPower: 3
+  GrassBacklitTint: {r: 1, g: 0.95, b: 0.6, a: 1}
+  GrassBacklitFlat: 1
+  GrassBacklitHighSunFade: 0.6
+  GrassClipsEnabled: 1
+  GrassClips: 4
+  GrassClipsFinisher: 7
+  GrassClipsSkill: 10
+  GrassClipColor: {r: 0.58, g: 0.82, b: 0.34, a: 1}
+  GrassClipColorDark: {r: 0.36, g: 0.6, b: 0.22, a: 1}
+  GrassClipLift: 0.15
+  GrassClipSize: 0.05
+  GrassClipSpeed: 2.2
+  GrassClipUp: 2.6
+  GrassClipLife: 0.75
+  GrassClipGravity: 1.1
+  GrassPushersEnabled: 1
+  GrassPushersMax: 6
+  GrassPushersRange: 18
+  GrassPushersPad: 0.35
+  GrassPushersStrength: 0.3
+  GrassPushersScan: 0.5
+  GrassWaveEnabled: 1
+  GrassWaveSpeed: 7
+  GrassWaveStartRadius: 0.4
+  GrassWaveLife: 0.45
+  GrassWaveWidth: 0.9
+  GrassWaveBend: 0.45
+  GrassWaveSkillBend: 0.6
+  GrassWaveLandBend: 0.3
+  GrassWaveLandMin: 0.35
+  GrassWaveBossBend: 0.8
+  GroundBirdsEnabled: 1
+  GroundBirdFlocks: 1
+  GroundBirdCount: {x: 3, y: 5}
+  GroundBirdSize: 1
+  GroundBirdSpread: 1.2
+  GroundBirdLandRange: {x: 7, y: 14}
+  GroundBirdLandStep: 1.5
+  GroundBirdMonsterClear: 4
+  GroundBirdReturn: {x: 12, y: 25}
+  GroundBirdArriveBack: 8
+  GroundBirdArriveHeight: 6
+  GroundBirdArriveSeconds: 2.4
+  GroundBirdIdle: {x: 0.3, y: 1.2}
+  GroundBirdPeckSeconds: 0.5
+  GroundBirdPeckDeg: 65
+  GroundBirdPeckBodyDeg: 18
+  GroundBirdHop: {x: 0.12, y: 0.35}
+  GroundBirdHopHeight: 0.06
+  GroundBirdHopSeconds: 0.18
+  GroundBirdLookDeg: 60
+  GroundBirdPeckShare: 0.5
+  GroundBirdHopShare: 0.3
+  GroundBirdStartle: 3.2
+  GroundBirdRunStartle: 5.5
+  GroundBirdRunSpeed: 3
+  GroundBirdMonsterStartle: 2.2
+  GroundBirdHitAlarm: 7
+  GroundBirdNightLeave: 0.6
+  GroundBirdFleeDelay: 0.15
+  GroundBirdFleeSpeed: 4.5
+  GroundBirdFleeClimb: 2.6
+  GroundBirdFleeSeconds: 5
+  GroundBirdFlapHz: 11
+  GroundBirdFlapDeg: 50
+  GroundBirdBody: {r: 0.55, g: 0.42, b: 0.3, a: 1}
+  GroundBirdHead: {r: 0.36, g: 0.27, b: 0.2, a: 1}
+  GroundBirdWing: {r: 0.44, g: 0.33, b: 0.24, a: 1}
+  GroundBirdBeak: {r: 0.85, g: 0.66, b: 0.3, a: 1}
+  CrackEnabled: 1
+  CrackBranches: 8
+  CrackSegments: 4
+  CrackJitterDeg: 22
+  CrackForkChance: 0.45
+  CrackWidth: 0.13
+  CrackSeamShare: 0.35
+  CrackOpen: 0.14
+  CrackStay: 2.2
+  CrackFade: 1.2
+  CrackSeamFade: 0.7
+  CrackSlamShare: 0.85
+  CrackUltShare: 0.6
+  CrackColor: {r: 0.16, g: 0.12, b: 0.09, a: 0.8}
+  CrackSlamSeam: {r: 1.1, g: 0.55, b: 0.22, a: 1}
+  CrackUltSeam: {r: 2.6, g: 2, b: 0.9, a: 1}
+  CrackReach: 2.5
+  CrackMax: 4
+  HealBloomEnabled: 1
+  HealBloomSeconds: 4
+  HealBloomRadius: 1.8
+  HealBloomShare: 0.3
+  HealBloomTick: 0.5
+  HealBloomPulseEvery: 1
+  HealBloomPuffEvery: 0.15
+  HealBloomPuff: 2
+  HealBloomColor: {r: 0.62, g: 1, b: 0.6, a: 1}
+  HitMatterEnabled: 1
+  HitMatterStyles:
+  - Id: slime
+    Color: {r: 0.55, g: 0.92, b: 0.62, a: 0.85}
+    Count: 6
+    Speed: 3.2
+    Life: 0.6
+    Size: 0.11
+    Heavy: 1
+    Along: 0.6
+  - Id: slime_king
+    Color: {r: 0.5, g: 0.85, b: 1, a: 0.85}
+    Count: 9
+    Speed: 3.8
+    Life: 0.75
+    Size: 0.16
+    Heavy: 1
+    Along: 0.5
+  - Id: fox
+    Color: {r: 1, g: 0.74, b: 0.46, a: 0.9}
+    Count: 5
+    Speed: 1.5
+    Life: 1.1
+    Size: 0.08
+    Heavy: 0
+    Along: 0.45
+  - Id: shroom
+    Color: {r: 0.93, g: 0.84, b: 0.96, a: 0.8}
+    Count: 6
+    Speed: 1.2
+    Life: 1.2
+    Size: 0.1
+    Heavy: 0
+    Along: 0.3
+  HitMatterHeavyGravity: 1.3
+  HitMatterLightGravity: 0.08
+  HitMatterLightWander: 0.35
+  HomingEnabled: 1
+  HomingTurnDeg: 110
+  HomingDelay: 0.06
+  HomingConeDeg: 35
+  HomingRange: 9
+  HotbarJuice: 1
+  HotbarPress: 0.84
+  HotbarReadyPop: 1.2
+  HotbarSpring: 260
+  HotbarDamping: 16
+  HotbarReadyGlow: {r: 1, g: 0.92, b: 0.62, a: 0.85}
+  HotbarReadyTime: 0.4
+  HotbarDenyShake: 6
+  HotbarDenyTime: 0.25
+  HudSkinEnabled: 1
+  HudOffset: {x: 14, y: -14}
+  HudSize: {x: 372, y: 128}
+  HudHp: {r: 0.93, g: 0.42, b: 0.38, a: 1}
+  HudHpLow: {r: 0.98, g: 0.3, b: 0.3, a: 1}
+  HudLowHp: 0.3
+  HudMp: {r: 0.38, g: 0.66, b: 0.95, a: 1}
+  HudXp: {r: 0.98, g: 0.8, b: 0.36, a: 1}
+  HudTrail: {r: 1, g: 0.9, b: 0.74, a: 0.95}
+  HudTrailDelay: 0.4
+  HudTrailSpeed: 0.7
+  HudBarBack: {r: 0.24, g: 0.15, b: 0.13, a: 0.9}
+  HudFillSharpness: 12
+  HudBadge: {r: 0.98, g: 0.82, b: 0.48, a: 1}
+  HudLevelPop: 1.35
+  HudGoldCountSeconds: 0.45
+  HurtDirEnabled: 1
+  HurtDirRadius: 135
+  HurtDirSize: 120
+  HurtDirChest: 0.9
+  HurtDirColor: {r: 1, g: 0.3, b: 0.22, a: 0.85}
+  HurtDirLife: 0.9
+  HurtDirFadeIn: 0.07
+  HurtDirPop: 1.25
+  HurtDirMergeDeg: 30
+  HurtDirMax: 4
+  HurtDirMinDamage: 0.5
+  CutoutItemIcons: 1
+  ImpactEnabled: 1
+  ImpactStarSize: 0.55
+  ImpactStarCritSize: 0.85
+  ImpactStarKillSize: 1.1
+  ImpactStarLife: 0.11
+  ImpactStarPoints: 4
+  ImpactStarCritPoints: 6
+  ImpactStarInner: 0.16
+  ImpactStarBrightness: 1.15
+  ImpactStarWhite: 0.2
+  ImpactSprayNormal: 6
+  ImpactSprayCrit: 10
+  ImpactSprayKill: 14
+  ImpactSpraySpeed: 7
+  ImpactSprayCone: 32
+  ImpactSprayLift: 0.25
+  ImpactHeroineSpray: 0.5
+  ImpactHeroineColor: {r: 1, g: 0.58, b: 0.52, a: 1}
+  InvJuice: 1
+  InvEquipPop: 1.32
+  InvEquipSpring: 240
+  InvEquipDamping: 14
+  InvEquipFlash: {r: 1, g: 0.9, b: 0.55, a: 0.85}
+  InvEquipFlashTime: 0.5
+  InvEquipSparkles: 14
+  InvEquipSparkleColor: {r: 1, g: 0.88, b: 0.5, a: 1}
+  InvDenyShake: 7
+  InvDenyTime: 0.28
+  InvEnhanceKick: 6
+  KillOrbsEnabled: 1
+  OrbBase: 4
+  OrbXpPerOrb: 10
+  OrbMax: 14
+  OrbGold: {r: 1, g: 0.8, b: 0.3, a: 1}
+  OrbXp: {r: 0.62, g: 0.9, b: 1, a: 1}
+  OrbSize: 0.2
+  OrbBurst: 3.2
+  OrbBurstUp: 3.4
+  OrbHang: 0.38
+  OrbHomeAccel: 46
+  OrbHomeSpeed: 16
+  OrbArrive: 0.45
+  OrbChest: 1
+  OrbMaxSeconds: 2.2
+  LeafSwirlsEnabled: 1
+  SwirlGust: 0.72
+  SwirlChance: 0.6
+  SwirlCooldown: 12
+  SwirlNightLimit: 0.7
+  SwirlRange: {x: 4, y: 9}
+  SwirlStep: 1.5
+  SwirlLeaves: {x: 8, y: 12}
+  SwirlLeafSize: 0.07
+  SwirlSeconds: 3.5
+  SwirlRise: 0.5
+  SwirlFade: 0.8
+  SwirlSpinDeg: 320
+  SwirlRadius: {x: 0.2, y: 0.6}
+  SwirlHeight: 1.2
+  SwirlDrift: 0.8
+  SwirlThrow: 0.5
+  SwirlLeafFall: 0.6
+  SwirlRest: 3
+  SwirlLeafFadeSeconds: 1
+  SwirlSmoothness: 0.2
+  LeafWindFollow: 1
+  LeafSwayFollow: 0.6
+  LevelUpGainsEnabled: 1
+  LevelUpGainLabels: "\uCCB4\uB825,\uB9C8\uB098,\uACF5\uACA9,\uBC29\uC5B4,\uCE58\uBA85"
+  LevelUpGainMax: 4
+  LevelUpGainsDelay: 0.35
+  LevelUpGainsStagger: 0.14
+  LevelUpGainPop: 1.25
+  LevelUpGainPopSeconds: 0.18
+  LevelUpGainsFontSize: 21
+  LevelUpGainsY: -66
+  LevelUpGainNameColor: {r: 1, g: 0.95, b: 0.86, a: 1}
+  LevelUpGainValueColor: {r: 0.62, g: 1, b: 0.55, a: 1}
+  LevelUpGainWholeFrom: 1
+  LevelUpFxEnabled: 1
+  LevelUpColor: {r: 1, g: 0.82, b: 0.42, a: 1}
+  LevelUpBeamHeight: 5.5
+  LevelUpBeamWidth: 1.6
+  LevelUpSeconds: 1.4
+  LevelUpRings: 2
+  LevelUpRingRadius: 2.2
+  LevelUpRingGap: 0.18
+  LevelUpSparkles: 34
+  LevelUpBannerSeconds: 2.2
+  LevelUpBannerPop: 1.6
+  LevelUpBannerY: -170
+  LootItemSize: 0.8
+  LootArcTime: 0.5
+  LootArcHeight: 1.3
+  LootScatter: 0.35
+  LootRestHeight: 0.42
+  LootBobHeight: 0.07
+  LootSwayDeg: 9
+  LootMagnetRadius: 2.6
+  LootMaxWait: 6
+  LootFlyTime: 0.4
+  LootGlowRadius: 0.75
+  LootGlowStrength: 1.2
+  LootBeamMinRarity: 2
+  LootBeamHeight: 2.4
+  LootWaterEnabled: 1
+  LootWaterDroplets: 8
+  LootWaterScale: 0.8
+  LootWaterRingEvery: 1.6
+  LootWaterRingScale: 0.6
+  LootWaterShadowShare: 0.35
+  LuckGlintEnabled: 1
+  LuckGlintTint: 0.7
+  LuckGlintBright: 0.4
+  LuckGlintLife: 0.15
+  LuckGlintColor: {r: 1, g: 0.86, b: 0.35, a: 1}
+  MonsterBarsEnabled: 1
+  MonsterBarSize: {x: 74, y: 9}
+  MonsterBarHeadroom: 0.3
+  MonsterBarHold: 4
+  MonsterBarFade: 0.4
+  MonsterBarHitPop: 1.18
+  MonsterBarFill: {r: 0.96, g: 0.52, b: 0.34, a: 1}
+  MonsterBarTrail: {r: 1, g: 0.92, b: 0.78, a: 0.95}
+  MonsterBarBack: {r: 0.22, g: 0.13, b: 0.11, a: 0.85}
+  MonsterBarMax: 12
+  DeathLaunch: 0.9
+  DeathPopSeconds: 0.22
+  DeathHop: 0.45
+  DeathSpin: 220
+  DeathSquashSeconds: 0.38
+  DeathSquashSpin: 300
+  DeathTilt: 18
+  DeathFlatten: 0.05
+  DeathPuffs: 26
+  DeathDust: 10
+  DeathDustSpeed: 2.2
+  DeathDustColor: {r: 0.86, g: 0.8, b: 0.68, a: 0.8}
+  DeathMotes: 8
+  DeathMoteRise: 1.5
+  DeathMoteLife: 1.1
+  DeathMoteSize: 0.11
+  DeathMoteWhiten: 0.55
+  RespawnPopSeconds: 0.35
+  RespawnOvershoot: 0.15
+  RespawnPuffs: 12
+  MonsterRimEnabled: 1
+  MonsterRimColor: {r: 0.86, g: 0.94, b: 1, a: 1}
+  MonsterRimStrength: 0.35
+  MonsterRimNightBoost: 0.6
+  MonsterRimPower: 3
+  MonsterRimWindColor: {r: 1, g: 0.55, b: 0.3, a: 1}
+  MonsterRimWindStrength: 1.1
+  MonsterRimWindPulses: 2
+  MonsterRimWarmRate: 8
+  MonsterRimScan: 0.5
+  MoonlightEnabled: 1
+  MoonlightWeapons:
+  - moonlit_blade
+  MoonlightBright: 0.4
+  MoonlightLife: 0.3
+  MoonlightMoteFrom: 0.25
+  MoonlightMoteEvery: 0.35
+  MoonlightMotes: 3
+  MoonlightColor: {r: 0.8, g: 0.9, b: 1, a: 1}
+  FirefliesEnabled: 1
+  FireflyCount: 46
+  FireflyRadius: 13
+  FireflyHeight: {x: 0.25, y: 2.2}
+  FireflySize: {x: 0.07, y: 0.13}
+  FireflyColor: {r: 0.86, g: 1, b: 0.42, a: 1}
+  FireflyWander: 0.45
+  FireflyRecycleSlack: 2
+  FireflyBlinks: 3
+  SunDustEnabled: 1
+  SunDustCount: 34
+  SunDustRadius: 9
+  SunDustSize: {x: 0.025, y: 0.05}
+  SunDustColor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  SunDustStrength: 0.55
+  LeavesEnabled: 1
+  LeavesPerTree: 0.22
+  LeafTreeRadius: 18
+  LeafMax: 60
+  LeafSize: {x: 0.12, y: 0.2}
+  LeafColorA: {r: 0.55, g: 0.78, b: 0.3, a: 1}
+  LeafColorB: {r: 0.85, g: 0.86, b: 0.38, a: 1}
+  LeafFallSpeed: 0.55
+  LeafSway: 0.6
+  LeafWind: 0.35
+  MultiKillEnabled: 1
+  MultiKillWindow: 1.3
+  MultiKillWords:
+  - "\uB354\uBE14 \uCC98\uCE58!"
+  - "\uD2B8\uB9AC\uD50C \uCC98\uCE58!"
+  - "\uCFFC\uB4DC \uCC98\uCE58!"
+  MultiKillMore: "{0}\uB9C8\uB9AC \uC5F0\uC18D \uCC98\uCE58!"
+  MultiKillColors:
+  - {r: 1, g: 0.9, b: 0.5, a: 1}
+  - {r: 1, g: 0.7, b: 0.35, a: 1}
+  - {r: 1, g: 0.52, b: 0.45, a: 1}
+  - {r: 1, g: 0.45, b: 0.7, a: 1}
+  MultiKillFontSize: 44
+  MultiKillHeight: 0.7
+  MultiKillPop: 1.6
+  MultiKillHold: 1.1
+  MultiKillFade: 0.35
+  NpcGlanceEnabled: 1
+  NpcGlanceWait: {x: 4, y: 10}
+  NpcGlanceHold: {x: 1, y: 2.2}
+  NpcGlanceMinDeg: 18
+  NpcGlanceMaxDeg: 40
+  NpcSwayDeg: 1.2
+  NpcSwayHz: 0.11
+  NpcLifeEnabled: 1
+  NpcFaceRange: 4.5
+  NpcReturnDelay: 1.5
+  NpcMaxTurn: 70
+  NpcTurnRate: 5
+  NpcBreathAmp: 0.012
+  NpcBreathHz: 0.32
+  NpcGreetBounce: 0.07
+  NpcGreetGap: 25
+  NpcCheerBounce: 0.12
+  NpcBounceSpring: 120
+  NpcBounceDamping: 7
+  OccluderHideEnabled: 1
+  OccluderHideDelay: 0.18
+  OccluderShowDelay: 0.5
+  OccluderRadiusScale: 0.55
+  OccluderHeadClear: 0.8
+  OutlineEnabled: 1
+  OutlineColor: {r: 1, g: 1, b: 0.97, a: 0.9}
+  OutlineWidthPx: 3
+  OutlineReach: 2.6
+  OutlineHintRadius: 5
+  OutlineHintAlpha: 0.35
+  OutlinePulse: 0.15
+  OutlinePulseHz: 1.1
+  OutlineFade: 10
+  OverkillEnabled: 1
+  OverkillShare: 0.6
+  OverkillFull: 2
+  OverkillTravelMul: 2.2
+  OverkillHopMul: 1.9
+  OverkillSpin: 540
+  OverkillSparks: 18
+  OverkillRing: 1.6
+  OverkillLight: 3
+  OverkillColor: {r: 1.6, g: 1.25, b: 0.7, a: 1}
+  OverkillText: "\uBC15\uC0B4!"
+  ParryHudEnabled: 1
+  ParryHudSize: 46
+  ParryHudOffset: {x: 16, y: 2}
+  ParryHudFill: {r: 0.55, g: 0.68, b: 0.82, a: 1}
+  ParryHudReadyFill: {r: 0.78, g: 0.9, b: 1, a: 1}
+  ParryHudFlash: {r: 0.86, g: 0.95, b: 1, a: 0.9}
+  ParryHudFlashSeconds: 0.35
+  ParryHudPop: 1.22
+  ParryHudKey: L
+  ParryHudCaption: "\uB9C9\uAE30"
+  PawPrintsEnabled: 1
+  PawPrintSpecies: fox
+  PawPrintSize: {x: 0.075, y: 0.085}
+  PawPrintGap: 0.09
+  PawPrintStrength: 0.8
+  PawPrintMax: 48
+  PawPrintsSoftOnly: 1
+  PetalPuffsEnabled: 1
+  PetalSize: 0.045
+  PetalMax: 90
+  PetalSmoothness: 0.35
+  PetalKickSpeed: 1.6
+  PetalKickRadius: 0.45
+  PetalKickChance: 0.7
+  PetalKickCount: {x: 2, y: 4}
+  PetalKickUp: 1.1
+  PetalKickCarry: 0.35
+  PetalClumpCooldown: 3.5
+  PetalHitRadius: 1
+  PetalHitClumps: 3
+  PetalHitCount: {x: 3, y: 5}
+  PetalKillExtra: 3
+  PetalHitPush: 1.4
+  PetalHitUp: 1.6
+  PetalSpread: 0.5
+  PetalGravity: 2
+  PetalFallSpeed: 0.42
+  PetalDrag: 2.2
+  PetalWindSpeed: 0.35
+  PetalWindDir: {x: 1, y: 0.55}
+  PetalFlutterAmp: 0.3
+  PetalFlutterHz: 1.5
+  PetalSpinDeg: 280
+  PetalSettleSeconds: 0.35
+  PetalRestSeconds: 5
+  PetalFadeSeconds: 1.5
+  PetalFloatDrift: 0.15
+  PetalRingScale: 0.15
+  PondFishEnabled: 1
+  PondFishInterval: {x: 6, y: 16}
+  PondFishRange: 16
+  PondFishKeepAway: 1.2
+  PondFishInset: 0.45
+  PondFishHeight: {x: 0.25, y: 0.5}
+  PondFishDistance: {x: 0.45, y: 0.9}
+  PondFishTime: {x: 0.45, y: 0.65}
+  PondFishLength: {x: 0.18, y: 0.28}
+  PondFishFlickDeg: 16
+  PondFishFlicks: 3
+  PondFishDropletsOut: 5
+  PondFishDropletsIn: 9
+  PondFishRingOut: 0.35
+  PondFishRingIn: 0.55
+  PondFishLooks:
+  - Back: {r: 0.26, g: 0.36, b: 0.42, a: 1}
+    Belly: {r: 0.86, g: 0.9, b: 0.88, a: 1}
+  - Back: {r: 0.72, g: 0.36, b: 0.16, a: 1}
+    Belly: {r: 0.98, g: 0.86, b: 0.62, a: 1}
+  PondFrogsEnabled: 1
+  FrogsPerPond: 2
+  FrogSize: 0.1
+  FrogColor: {r: 0.4, g: 0.6, b: 0.24, a: 1}
+  FrogThroatColor: {r: 0.9, g: 0.9, b: 0.66, a: 1}
+  FrogEyeColor: {r: 0.1, g: 0.08, b: 0.05, a: 1}
+  FrogCroakEvery: {x: 4, y: 9}
+  FrogCroakSeconds: 0.9
+  FrogCroakPuff: 1.3
+  FrogStartle: 2.2
+  FrogDiveLeap: 0.9
+  FrogDiveHeight: 0.22
+  FrogDiveSeconds: 0.45
+  FrogHide: {x: 6, y: 11}
+  FrogHopEvery: {x: 12, y: 25}
+  FrogHopReach: 1.4
+  FrogHopHeight: 0.15
+  FrogHopSeconds: 0.4
+  PondPlantsEnabled: 1
+  LilyPadsPerRadius: 3
+  LilyPadSize: {x: 0.2, y: 0.34}
+  LilyPadBand: {x: 0.35, y: 0.85}
+  LilyFlowerShare: 0.3
+  LilyFlowerSize: 0.11
+  LilyPadColor: {r: 0.3, g: 0.52, b: 0.22, a: 1}
+  LilyFlowerColor: {r: 1, g: 0.74, b: 0.84, a: 1}
+  LilyBob: 0.006
+  LilyBobHz: 0.35
+  LilyTurn: 2.5
+  LilyPushReach: 0.35
+  LilyPushMax: 0.3
+  LilyPushRate: 3
+  ReedClumpsPerRadius: 2.6
+  ReedBlades: 7
+  ReedHeight: {x: 0.7, y: 1.15}
+  ReedSpread: 0.22
+  ReedShoreBand: {x: -0.22, y: 0.12}
+  CattailShare: 0.5
+  ReedColor: {r: 0.36, g: 0.52, b: 0.22, a: 1}
+  CattailColor: {r: 0.42, g: 0.27, b: 0.15, a: 1}
+  ReedCastShadows: 1
+  ReedSwayDeg: 3.5
+  ReedSwayHz: 0.55
+  ReedGustDeg: 5
+  ReedPushReach: 0.7
+  ReedPushDeg: 26
+  ReedPushRate: 6
+  PondPlantsSeed: 0
+  PromptEnabled: 1
+  PromptGap: 0.3
+  PromptFontSize: 18
+  PromptPop: 0.7
+  PromptFade: 12
+  PromptBack: {r: 0.27, g: 0.17, b: 0.11, a: 0.88}
+  PromptText: {r: 1, g: 0.95, b: 0.84, a: 1}
+  PromptKeyBack: {r: 1, g: 0.93, b: 0.74, a: 1}
+  PromptKeyText: {r: 0.36, g: 0.2, b: 0.1, a: 1}
+  QuestMarkerEnabled: 1
+  MarkerSize: 46
+  MarkerGap: 0.55
+  MarkerMinScale: 0.6
+  MarkerHideDistance: 30
+  MarkerBob: 5
+  MarkerBobHz: 0.9
+  MarkerBounceEvery: 2.6
+  MarkerNew: {r: 1, g: 0.78, b: 0.25, a: 1}
+  MarkerReady: {r: 0.48, g: 0.86, b: 0.5, a: 1}
+  MarkerRim: {r: 0.42, g: 0.24, b: 0.1, a: 1}
+  MarkerGlyph: {r: 0.36, g: 0.2, b: 0.09, a: 1}
+  QuestFxEnabled: 1
+  QuestBannerY: -300
+  QuestBannerWidth: 560
+  QuestBannerSeconds: 2.6
+  QuestBannerDrop: 26
+  QuestBannerPop: 1.18
+  QuestBannerSpring: 230
+  QuestBannerDamping: 17
+  QuestBannerTitleSize: 34
+  QuestBannerLabelSize: 17
+  QuestBannerBack: {r: 0.99, g: 0.94, b: 0.82, a: 0.96}
+  QuestBannerRim: {r: 0.72, g: 0.5, b: 0.3, a: 1}
+  QuestBannerTitle: {r: 0.36, g: 0.2, b: 0.11, a: 1}
+  QuestLabelNew: {r: 0.27, g: 0.55, b: 0.42, a: 1}
+  QuestLabelReady: {r: 0.85, g: 0.52, b: 0.12, a: 1}
+  QuestLabelDone: {r: 0.78, g: 0.36, b: 0.24, a: 1}
+  QuestRewardColor: {r: 0.55, g: 0.36, b: 0.16, a: 1}
+  QuestTrackerPop: 1.22
+  QuestTrackerSpring: 260
+  QuestTrackerDamping: 15
+  QuestTrackerFlash: {r: 1, g: 0.86, b: 0.42, a: 1}
+  QuestTrackerFlashTime: 0.6
+  QuestTrackerReady: {r: 1, g: 0.82, b: 0.36, a: 1}
+  QuestTrackerReadyPulse: 0.8
+  QuestPointerEnabled: 1
+  QuestPointerNear: 10
+  QuestPointerHuntRange: 80
+  QuestPointerMargin: 70
+  QuestPointerArrowSize: 34
+  QuestPointerDiamondSize: 18
+  QuestPointerFontSize: 20
+  QuestPointerLabelGap: 30
+  QuestPointerTalkColor: {r: 1, g: 0.84, b: 0.38, a: 0.95}
+  QuestPointerHuntColor: {r: 0.98, g: 0.62, b: 0.45, a: 0.95}
+  QuestPointerFade: 0.2
+  QuestPointerFollow: 0.06
+  QuestPointerBob: 6
+  QuestPointerBobSpeed: 3.2
+  RainSplashEnabled: 1
+  RainSplashRate: 45
+  RainSplashRadius: 8
+  RainSplashDroplets: {x: 2, y: 3}
+  RainSplashBounce: 0.9
+  RainSplashLife: 0.2
+  RainSplashSize: 0.035
+  RainSplashColor: {r: 0.78, g: 0.88, b: 1, a: 0.7}
+  RainPondRingRate: 0.55
+  RainPondRange: 26
+  RainPondRingScale: 0.45
+  RegionsEnabled: 1
+  Regions:
+  - Name: "\uBAA8\uB9AC\uC628 \uB9C8\uC744"
+    Subtitle: "\uD587\uC0B4\uC774 \uBA38\uBB34\uB294 \uC791\uC740 \uB9C8\uC744"
+    Anchor: Villager
+    Offset: {x: 0, y: 0, z: 0}
+    Center: {x: 0, y: 0}
+    Radius: 16
+  - Name: "\uC774\uB07C \uB3D9\uAD74"
+    Subtitle: "\uC2AC\uB77C\uC784\uD0B9\uC774 \uC7A0\uB4E0 \uACF3"
+    Anchor: DungeonZone
+    Offset: {x: 0, y: 0, z: 0}
+    Center: {x: 0, y: 0}
+    Radius: 13
+  RegionFallbackName: "\uD478\uB978 \uCD08\uC6D0"
+  RegionFallbackSubtitle: "\uBC14\uB78C\uC774 \uC9C0\uB098\uAC00\uB294 \uB4E4\uD310"
+  RegionExitMargin: 3
+  RegionSettle: 0.6
+  RegionRepeatGap: 20
+  RegionStartDelay: 1.2
+  RegionTitleY: -128
+  RegionTitleSeconds: 3.2
+  RegionTitleSize: 42
+  RegionSubtitleSize: 18
+  RegionTitleColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  RegionSubtitleColor: {r: 0.98, g: 0.9, b: 0.74, a: 1}
+  RegionShadowColor: {r: 0.3, g: 0.17, b: 0.08, a: 0.75}
+  RegionLineColor: {r: 1, g: 0.9, b: 0.68, a: 0.9}
+  RegionLineLength: 150
+  RestoreFxEnabled: 1
+  RestoreHealColor: {r: 0.55, g: 0.95, b: 0.55, a: 1}
+  RestoreManaColor: {r: 0.55, g: 0.78, b: 1, a: 1}
+  RestoreRedSparkle: {r: 1, g: 0.62, b: 0.66, a: 1}
+  RestoreBlueSparkle: {r: 0.62, g: 0.82, b: 1, a: 1}
+  RestoreNumberSize: 1.05
+  RestoreNumberHeight: 1.9
+  RestoreMinShown: 0.5
+  RestoreSparkles: 22
+  RestoreRise: 3.2
+  RestoreRadius: 0.45
+  RestoreSparkleLife: 0.75
+  RestoreSparkleSize: 0.09
+  RestoreRingStart: 0.25
+  RestoreRingEnd: 1.25
+  RestoreRingSeconds: 0.55
+  RestoreRingWidth: 0.12
+  RestoreRingAlpha: 0.85
+  RiposteBarEnabled: 1
+  RiposteBarShowsBar: 1
+  RiposteBarHeight: 3
+  RiposteBarGap: 2
+  RiposteBarBack: {r: 0.08, g: 0.06, b: 0.04, a: 0.7}
+  RiposteBarFill: {r: 1, g: 0.86, b: 0.42, a: 1}
+  RiposteBarGlow: {r: 1, g: 0.98, b: 0.86, a: 1}
+  RiposteBarPulseHz: 4
+  RiposteBarPulseHzEnd: 10
+  RiposteBarPop: 1.2
+  RoutAlertEnabled: 1
+  RoutAlertGlyph: '!?'
+  RoutAlertColor: {r: 0.55, g: 0.86, b: 1, a: 1}
+  RoutAlertSeconds: 1.2
+  ScorchEnabled: 1
+  ScorchFireSize: 1.5
+  ScorchSlamSize: 2.3
+  ScorchFireColor: {r: 0.07, g: 0.05, b: 0.04, a: 0.55}
+  ScorchSlamColor: {r: 0.24, g: 0.19, b: 0.14, a: 0.42}
+  ScorchStay: 6
+  ScorchFade: 3
+  ScorchReach: 3.5
+  ScorchMax: 12
+  Autumn: 0
+  AutumnTemperature: 12
+  AutumnSaturation: 6
+  AutumnExposure: 0.03
+  AutumnGroundTint: {r: 1.18, g: 0.95, b: 0.62, a: 1}
+  AutumnGrassTint: {r: 1.15, g: 0.92, b: 0.6, a: 1}
+  AutumnGrassTip: {r: 1, g: 0.72, b: 0.3, a: 1}
+  AutumnLeafA: {r: 0.95, g: 0.55, b: 0.18, a: 1}
+  AutumnLeafB: {r: 0.86, g: 0.3, b: 0.16, a: 1}
+  AutumnLeafMul: 2.5
+  SetFxEnabled: 1
+  SetFxRingSize: 1.5
+  SetFxSparkles: 14
+  SetFxTextTwo: "{0} 2\uC138\uD2B8 \uD6A8\uACFC"
+  SetFxTextFull: "{0} \uC138\uD2B8 \uC644\uC131!"
+  SetFxTextHeight: 1.25
+  SetFxTextSize: 0.75
+  ShaftsEnabled: 1
+  ShaftMax: 10
+  ShaftMaxDistance: 26
+  ShaftLength: 8
+  ShaftWidth: {x: 0.9, y: 1.6}
+  ShaftColor: {r: 1, g: 0.92, b: 0.72, a: 1}
+  ShaftStrength: 0.16
+  ShaftLowSunBoost: 0.6
+  ShaftPulseSpeed: 0.12
+  ShaftPulseDepth: 0.35
+  SkidMarksEnabled: 1
+  SkidWidth: 0.16
+  SkidAlpha: 0.32
+  SkidStay: 5
+  SkidFade: 3
+  SkidMax: 80
+  SkidJoin: 0.25
+  SkidMinStep: 0.04
+  SkidMaxStep: 0.8
+  SkillBookEnabled: 1
+  SkillBookKey: 112
+  SkillBookSize: {x: 760, y: 500}
+  SkillBookRowHeight: 50
+  SkillBookRowIcon: 40
+  SkillBookDetailIcon: 96
+  SkillBookSelected: {r: 1, g: 0.86, b: 0.55, a: 0.28}
+  SkillBookReady: {r: 0.55, g: 0.92, b: 0.55, a: 1}
+  SkillBookLocked: {r: 0.95, g: 0.55, b: 0.5, a: 1}
+  SkillBookOtherJob: {r: 0.8, g: 0.74, b: 0.66, a: 1}
+  SlashSweepEnabled: 1
+  SlashLife: 0.24
+  SlashReveal: 0.075
+  SlashFinisherLife: 1.25
+  SlashTailStart: 0.15
+  SlashTailSoft: 0.55
+  SlashColor: {r: 0.4, g: 0.72, b: 1, a: 1}
+  SlashFinisherColor: {r: 1, g: 0.6, b: 0.18, a: 1}
+  SlashEdgeWhite: 0.3
+  SlashBrightness: 1.05
+  SlashAlphaBlend: 1
+  SlashBodyAlpha: 0.55
+  SlashEdgeAlpha: 0.9
+  SlashSweep: 150
+  SlashFinisherSweep: 250
+  SlashOuter: 1.7
+  SlashFinisherOuter: 2.1
+  SlashWidth: 0.75
+  SlimeTrailEnabled: 1
+  SlimeTrailSpecies: slime, slime_king
+  SlimeTrailSize: {x: 0.24, y: 0.28}
+  SlimeTrailMaxScale: 3
+  SlimeTrailStrength: 0.7
+  SlimeTrailStay: 2.5
+  SlimeTrailFade: 2.5
+  SlimeTrailMax: 40
+  SmokeEnabled: 1
+  SmokeHostPrefix: HouseHD
+  SmokeChimneyLocal: {x: 0.085, y: 0.14, z: 0.99}
+  SmokeRate: 2.2
+  SmokeLife: {x: 5, y: 7}
+  SmokeRise: {x: 0.35, y: 0.55}
+  SmokeSize: {x: 0.35, y: 0.6}
+  SmokeGrow: 2.6
+  SmokeAlpha: 0.5
+  SmokeColor: {r: 0.93, g: 0.92, b: 0.9, a: 1}
+  SmokeWind: {x: 0.28, y: 0.12}
+  SmokeWobble: 0.18
+  SmokeRainScale: 0.6
+  SmokeSoftness: 0.55
+  SmokeLumps: 0.18
+  SmokeSunLit: 0.6
+  SpeechEnabled: 1
+  SpeechCharsPerSec: 36
+  SpeechHoldBase: 1.6
+  SpeechHoldPerChar: 0.06
+  SpeechFade: 0.25
+  SpeechPop: 0.82
+  SpeechMaxWidth: 440
+  SpeechFontSize: 20
+  SpeechNameSize: 14
+  SpeechBack: {r: 0.99, g: 0.95, b: 0.86, a: 0.96}
+  SpeechTextColor: {r: 0.3, g: 0.18, b: 0.11, a: 1}
+  SpeechNameBack: {r: 0.55, g: 0.36, b: 0.27, a: 0.98}
+  SpeechNameColor: {r: 1, g: 0.93, b: 0.78, a: 1}
+  SpeechHeadGap: 0.35
+  SpeechHideDistance: 9
+  StatusPinEnabled: 1
+  StatusPinColor: {r: 0.7, g: 0.95, b: 1, a: 1}
+  StatusPipsEnabled: 1
+  StatusPipSize: 11
+  StatusPipGap: 3
+  StatusBurnColor: {r: 1, g: 0.55, b: 0.18, a: 1}
+  StatusChillColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  StatusFrozenColor: {r: 0.86, g: 0.96, b: 1, a: 1}
+  StatusPipBack: {r: 0.08, g: 0.06, b: 0.1, a: 0.75}
+  StatusChillFullSeconds: 3
+  StatusBurnFlickerHz: 7
+  StatusBurnFlicker: 0.25
+  StatusPipPop: 1.6
+  StatusKeepsBar: 1
+  TargetRingEnabled: 1
+  TargetRingRange: 3.2
+  TargetRingScale: 1.15
+  TargetRingPad: 0.25
+  TargetRingColor: {r: 1, g: 0.86, b: 0.5, a: 0.75}
+  TargetRingWarnColor: {r: 1, g: 0.45, b: 0.32, a: 0.85}
+  TargetRingFade: 0.12
+  TargetRingSlide: 0.08
+  TargetRingSpin: 0.9
+  TargetRingHitPulse: 1
+  TargetRingPulseFade: 0.25
+  TargetRingWidth: 0.09
+  TargetRingSoftness: 0.04
+  TargetRingDashes: 3
+  TargetRingDashFill: 0.55
+  TargetRingInnerFill: 0.08
+  TargetRingLift: 0.03
+  TelegraphEnabled: 1
+  TelegraphColor: {r: 1, g: 0.46, b: 0.24, a: 1}
+  TelegraphAngle: 80
+  TelegraphExtra: 0.6
+  TelegraphEdge: 0.55
+  TelegraphFill: 0.3
+  TelegraphFlash: 0.6
+  TelegraphFadeOut: 0.12
+  TelegraphBossScale: 1.6
+  TemperArcEnabled: 1
+  TemperArcTint: 0.65
+  TemperArcBright: 0.3
+  TemperArcLife: 0.2
+  TemperArcColor: {r: 1, g: 0.5, b: 0.16, a: 1}
+  ThunderEnabled: 1
+  ThunderMinWet: 0.75
+  ThunderEvery: {x: 14, y: 34}
+  ThunderFlashSeconds: 0.6
+  ThunderSecondFlash: 0.6
+  ThunderFlashExposure: 0.85
+  ThunderFlashTemperature: -16
+  ThunderFlashSaturation: -10
+  ThunderFarFlash: 0.5
+  ThunderRumbleDelay: {x: 0.5, y: 2.6}
+  ThunderRumbleSeconds: 3.4
+  ThunderVolume: 0.3
+  DayToneEnabled: 1
+  NoonSaturation: -10
+  NoonExposure: 0.12
+  NoonTemperature: -4
+  NoonShadowLift: 0.06
+  NoonShadowTint: {r: 0.96, g: 0.94, b: 1.06, a: 1}
+  NoonVignette: -0.06
+  HazeEnabled: 1
+  NoonFogStartMul: 0.7
+  NoonFogEndMul: 0.8
+  NightFogStartMul: 0.6
+  NightFogEndMul: 0.75
+  MorionToneEnabled: 1
+  ToneDayFog: {r: 0.86, g: 0.92, b: 0.97, a: 1}
+  ToneDayFogMix: 0.45
+  ToneHorizonToFog: 0.5
+  ToneDayZenith: {r: 0.4, g: 0.64, b: 0.93, a: 1}
+  ToneDayZenithMix: 0.35
+  ToneDayFogStartMul: 0.8
+  ToneDayFogEndMul: 0.85
+  ToneDaySaturation: -4
+  ToneDayExposure: 0.05
+  ToneDayContrast: -8
+  ToneDayShadowLift: 0.03
+  ToneNightFog: {r: 0.035, g: 0.075, b: 0.12, a: 1}
+  ToneNightFogMix: 0.6
+  ToneNightZenith: {r: 0.008, g: 0.025, b: 0.065, a: 1}
+  ToneNightZenithMix: 0.5
+  ToneNightAmbientMul: 0.85
+  ToneNightMoon: {r: 0.4, g: 0.56, b: 0.92, a: 1}
+  ToneNightMoonMix: 0.5
+  ToneNightTemperature: -6
+  ToneNightSaturation: -4
+  ToneNightExposure: -0.15
+  ToneNightVignette: 0.07
+  UiSkinEnabled: 1
+  UiPanel: {r: 0.43, g: 0.29, b: 0.26, a: 0.95}
+  UiPanelRim: {r: 0.98, g: 0.85, b: 0.63, a: 0.95}
+  UiPanelShade: 0.16
+  UiSlotFill: {r: 0.58, g: 0.42, b: 0.36, a: 0.92}
+  UiFrameSoften: 0.22
+  UiButton: {r: 0.58, g: 0.4, b: 0.34, a: 0.96}
+  UiTextShadow: {r: 0.22, g: 0.11, b: 0.08, a: 0.6}
+  UiPanelRadius: 22
+  UiSlotRadius: 14
+  UiPopScale: 0.93
+  UiPopTime: 0.16
+  UiSelectScale: 1.1
+  UiSelectSpring: 18
+  UiRowSlide: 10
+  UiDenyShake: 7
+  UiDenyShakeTime: 0.3
+  UiDoneFlash: {r: 1, g: 0.95, b: 0.75, a: 0.95}
+  UiDoneFlashTime: 0.35
+  UltGradeEnabled: 1
+  UltGradeDimIn: 0.35
+  UltGradeDimExposure: -0.45
+  UltGradeDimSaturation: -25
+  UltGradeDimVignette: 0.25
+  UltGradeDimVignetteColor: {r: 0.16, g: 0.08, b: 0.05, a: 1}
+  UltGradeFlashExposure: 0.6
+  UltGradeFlashSaturation: 12
+  UltGradeFlashSeconds: 0.25
+  UltHudEnabled: 1
+  UltHudSize: 66
+  UltHudOffset: {x: 48, y: 4}
+  UltHudRise: 6
+  UltHudFill: {r: 0.98, g: 0.72, b: 0.38, a: 1}
+  UltHudFullFill: {r: 1, g: 0.9, b: 0.62, a: 1}
+  UltHudGlow: {r: 1, g: 0.9, b: 0.6, a: 0.85}
+  UltHudPop: 1.25
+  UltHudPulse: 0.06
+  UltHudPulseHz: 1.4
+  UltHudKey: V
+  UltHudCaption: "\uD544\uC0B4\uAE30"
+  UltReadyEnabled: 1
+  UltReadyColor: {r: 1, g: 0.86, b: 0.55, a: 1}
+  UltReadyFadeIn: 0.4
+  UltReadyFadeOut: 0.15
+  UltReadyMotes: 8
+  UltReadyMoteRing: 0.55
+  UltReadyMoteRise: 0.9
+  UltReadyMoteLife: 1
+  UltReadyMoteSize: 0.06
+  UltReadyPulseEvery: 1.4
+  UltReadyPulseRadius: 0.9
+  UltReadyPulseBright: 0.7
+  UltReadyLight: 1
+  UltReadyLightRange: 2.6
+  UltReadyBreath: 1.6
+  UltReadyBurst: 14
+  UltReadyFlash: 4
+  WadeEnabled: 1
+  WadeInset: 0.2
+  WadeDroplets: 8
+  WadeRunDroplets: 13
+  WadeDropletSpread: 1.3
+  WadeDropletUp: 2.6
+  WadeDropletLife: 0.42
+  WadeDropletSize: 0.065
+  WadeDropletColor: {r: 0.8, g: 0.95, b: 1, a: 0.9}
+  WadeRingStart: 0.12
+  WadeRingEnd: 0.85
+  WadeRingSeconds: 0.9
+  WadeRingWidth: 0.14
+  WadeRingColor: {r: 0.86, g: 0.97, b: 1, a: 1}
+  WadeRingAlpha: 0.5
+  WadeIdleRingEvery: 1.8
+  WadeStride: 0.9
+  WadeMonsterScale: 0.8
+  WadeMaxRings: 32
+  WadeDripEnabled: 1
+  WadeDripSeconds: 2.5
+  WadeDripRate: 12
+  WadeDripHeight: 0.55
+  WadeDripRadius: 0.14
+  WadeDripSize: 0.55
+  WadeDripLife: 0.35
+  WadeStrikeEnabled: 1
+  WadeStrikeDroplets: 10
+  WadeStrikeFinisherDroplets: 16
+  WadeStrikeSkillDroplets: 22
+  WadeStrikeScale: 1.2
+  WadeStrikeFinisherScale: 1.6
+  WadeStrikeSkillScale: 2.2
+  WaterEnabled: 1
+  Ponds:
+  - Center: {x: -8.4, y: 4.6}
+    Radius: 2.3
+    Wobble: 0.2
+    Seed: 3
+  WaterShallow: {r: 0.62, g: 0.9, b: 0.84, a: 1}
+  WaterMid: {r: 0.2, g: 0.64, b: 0.68, a: 1}
+  WaterDeep: {r: 0.08, g: 0.3, b: 0.5, a: 1}
+  WaterSky: {r: 0.8, g: 0.92, b: 1, a: 1}
+  WaterMidAt: 0.55
+  WaterShoreFade: 0.16
+  WaterOpacity: 0.92
+  WaterRippleScale: 0.9
+  WaterRippleSpeed: 0.35
+  WaterRippleStrength: 0.35
+  WaterFresnel: 0.45
+  WaterGlint: 2.2
+  WaterSparkle: 0.35
+  WaterFoamWidth: 0.07
+  WaterLift: 0.04
+  WaterGrassMargin: 0.3
+  WaterWindRipple: 0.7
+  WaterCloudShare: 0.8
+  EchoEnabled: 1
+  EchoDelay: 0.2
+  EchoRadius: 1.7
+  EchoKnockback: 2.5
+  EchoRingBright: 1.1
+  EchoSparks: 10
+  EchoLight: 3
+  ImpactWeaponEnabled: 1
+  ImpactWeaponTint: 0.55
+  ImpactWeaponKillTint: 0.3
+  ImpactWeaponWindow: 0.35
+  WeaponSlashEnabled: 1
+  WeaponSlashes:
+  - WeaponId: novice_sword
+    Color: {r: 1, g: 0.76, b: 0.48, a: 1}
+    FinisherTint: 0.35
+    WidthMul: 0.8
+    SweepMul: 0.9
+    OuterMul: 0.92
+    BrightMul: 0.9
+    LifeMul: 1
+    Glints: 0
+    GlintColor: {r: 1, g: 1, b: 1, a: 1}
+    ImpactSprayMul: 0.85
+    ImpactPointsAdd: 0
+    ImpactStarMul: 0.92
+    FinisherEcho: 0
+    FinisherEchoSize: 1
+  - WeaponId: iron_longsword
+    Color: {r: 0.52, g: 0.76, b: 1, a: 1}
+    FinisherTint: 0.35
+    WidthMul: 1.12
+    SweepMul: 1.05
+    OuterMul: 1.15
+    BrightMul: 1.15
+    LifeMul: 1
+    Glints: 0
+    GlintColor: {r: 1, g: 1, b: 1, a: 1}
+    ImpactSprayMul: 1.3
+    ImpactPointsAdd: 0
+    ImpactStarMul: 1.1
+    FinisherEcho: 0.3
+    FinisherEchoSize: 0.9
+  - WeaponId: moonlit_blade
+    Color: {r: 0.58, g: 0.76, b: 1, a: 1}
+    FinisherTint: 0.35
+    WidthMul: 1
+    SweepMul: 1.1
+    OuterMul: 1.05
+    BrightMul: 1.3
+    LifeMul: 1.25
+    Glints: 6
+    GlintColor: {r: 0.85, g: 0.93, b: 1, a: 1}
+    ImpactSprayMul: 1.1
+    ImpactPointsAdd: 2
+    ImpactStarMul: 1.05
+    FinisherEcho: 0.35
+    FinisherEchoSize: 1.05
+  - WeaponId: star_staff
+    Color: {r: 1, g: 0.88, b: 0.45, a: 1}
+    FinisherTint: 0.35
+    WidthMul: 1.3
+    SweepMul: 0.85
+    OuterMul: 0.95
+    BrightMul: 1.2
+    LifeMul: 1.1
+    Glints: 8
+    GlintColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+    ImpactSprayMul: 0.8
+    ImpactPointsAdd: 2
+    ImpactStarMul: 1.2
+    FinisherEcho: 0.45
+    FinisherEchoSize: 1.25
+  RarityGlints: 000000000000000001000000030000000500000007000000i
+  EnhanceBrightPerLevel: 0.04
+  EnhanceGlintFrom: 7
+  EnhanceGlints: 3
+  DefaultGlintColor: {r: 1, g: 0.97, b: 0.85, a: 1}
+  WeatherFirstChange: {x: 35, y: 75}
+  WeatherChangeEvery: {x: 40, y: 90}
+  WeatherRainChance: 0.4
+  RainFadeIn: 4
+  RainFadeOut: 6
+  RainRate: 240
+  RainArea: 16
+  RainHeight: 13
+  RainColor: {r: 0.65, g: 0.78, b: 1, a: 0.45}
+  RainVolume: 0.13
+  RainExposure: -0.18
+  RainSaturation: -14
+  RainTemperature: -6
+  RainBloom: -0.1
+  WetFeetPrintsEnabled: 1
+  WetFeetSeconds: 10
+  WetFeetAlpha: 0.2
+  WetFeetStay: 4
+  GrassWetEnabled: 1
+  GrassWetDarkenScale: 1
+  GrassWetDroop: 0.06
+  GrassWetSwayDamp: 0.3
+  GrassWetSheen: 0.3
+  GrassWetSheenPower: 18
+  WetGroundEnabled: 1
+  WetGrassDarken: 0.16
+  WetDirtDarken: 0.32
+  WetGrassSmoothness: 0.22
+  WetDirtSmoothness: 0.4
+  PuddlesEnabled: 1
+  PuddleCover: 0.45
+  PuddleScale: 5.5
+  PuddleSmoothness: 0.9
+  PuddleTint: {r: 0.62, g: 0.7, b: 0.8, a: 1}
+  PuddleDarken: 0.35
+  WhirlTicksEnabled: 1
+  WhirlTicks: 2
+  WhirlTickGap: 0.16
+  WhirlTickShare: 0.2
+  WhirlTickRadiusMul: 0.9
+  WhirlPull: 1.8
+  WhirlPullNear: 1.2
+  WhirlTickSparks: 4
+  WhirlTickRingBright: 0.55
+  WindEnabled: 1
+  WindBase: 1
+  WindGustAmount: 0.35
+  WindGustPeriod: 9
+  WindRainBoost: 0.35
+  WindFloor: 0.45
+  XpGainEnabled: 1
+  XpGainJoin: 0.6
+  XpGainSeconds: 1.2
+  XpGainRise: 18
+  XpGainFormat: +{0} XP
+  XpGainFontSize: 13
+  XpGainColor: {r: 1, g: 0.9, b: 0.55, a: 1}
+  XpGainFlashSeconds: 0.5
+  XpGainFlashWidth: 10
+  XpGainFlashColor: {r: 1, g: 0.98, b: 0.85, a: 0.95}
+  XpGainBrighten: 0.45
+  AddTonemapping: 1
+  Tonemap: 1
+  TimeGradeEnabled: 1
+  DuskTemperature: 14
+  NightTemperature: -22
+  DuskSaturation: 8
+  NightSaturation: -18
+  DuskExposure: 0.05
+  NightExposure: -0.25
+  DuskBloom: 0.1
+  NightBloom: 0.35
+  NightVignette: 0.15
+  GradeSmoothing: 2

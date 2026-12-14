@@ -39,9 +39,9 @@ namespace Morion.Data
         public WeaponSlashStyle[] WeaponSlashes =
         {
             // a light wooden practice sword: a short, soft, warm arc
-            new WeaponSlashStyle("novice_sword", new Color(1f, 0.86f, 0.62f), 0.8f, 0.9f, 0.92f, 0.9f, 1f, 0, Color.white) { ImpactSprayMul = 0.85f, ImpactStarMul = 0.92f },
+            new WeaponSlashStyle("novice_sword", new Color(1f, 0.76f, 0.48f), 0.8f, 0.9f, 0.92f, 0.9f, 1f, 0, Color.white) { ImpactSprayMul = 0.85f, ImpactStarMul = 0.92f },
             // a tempered steel longsword: a long, wide, cold-white arc that reaches further
-            new WeaponSlashStyle("iron_longsword", new Color(0.8f, 0.9f, 1f), 1.12f, 1.05f, 1.15f, 1.15f, 1f, 0, Color.white) { ImpactSprayMul = 1.3f, ImpactStarMul = 1.1f, FinisherEcho = 0.3f, FinisherEchoSize = 0.9f },
+            new WeaponSlashStyle("iron_longsword", new Color(0.52f, 0.76f, 1f), 1.12f, 1.05f, 1.15f, 1.15f, 1f, 0, Color.white) { ImpactSprayMul = 1.3f, ImpactStarMul = 1.1f, FinisherEcho = 0.3f, FinisherEchoSize = 0.9f },
             // the moonlit blade: a pale blue arc that lingers, with silver glints left behind it
             new WeaponSlashStyle("moonlit_blade", new Color(0.58f, 0.76f, 1f), 1f, 1.1f, 1.05f, 1.3f, 1.25f, 6, new Color(0.85f, 0.93f, 1f)) { ImpactSprayMul = 1.1f, ImpactPointsAdd = 2, ImpactStarMul = 1.05f, FinisherEcho = 0.35f, FinisherEchoSize = 1.05f },
             // the star staff: a broad golden sweep, shorter in angle, scattering little star sparks

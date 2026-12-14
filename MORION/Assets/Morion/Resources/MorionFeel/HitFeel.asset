@@ -33,6 +33,6 @@ MonoBehaviour:
   SparkSpeed: 7
   SparkLifetime: 0.4
   SparkSize: 0.2
-  SparkColor: {r: 1, g: 0.95, b: 0.7, a: 1}
+  SparkColor: {r: 1, g: 0.8, b: 0.42, a: 1}
   CritColor: {r: 1, g: 0.7, b: 0.2, a: 1}
   KillColor: {r: 0.6, g: 1, b: 0.6, a: 1}

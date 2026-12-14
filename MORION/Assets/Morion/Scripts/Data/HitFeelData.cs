@@ -37,7 +37,7 @@ namespace Morion.Data
         public float SparkSpeed = 4.5f;
         public float SparkLifetime = 0.35f;
         public float SparkSize = 0.12f;
-        public Color SparkColor = new Color(1f, 0.95f, 0.7f);
+        public Color SparkColor = new Color(1f, 0.8f, 0.42f);
         public Color CritColor = new Color(1f, 0.7f, 0.2f);
         public Color KillColor = new Color(0.6f, 1f, 0.6f);
     }

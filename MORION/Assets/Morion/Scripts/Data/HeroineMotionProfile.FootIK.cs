@@ -30,5 +30,16 @@ namespace Morion.Data
         public float FootIKBlendRate = 10f;
         [Tooltip("Leg IK weight while dodging/rolling (0 = clip only).")]
         public float FootIKDodgeWeight = 0f;
+
+        [Header("Sole contact: the lower foot's sole sits on the ground")]
+        [Tooltip("The rig's clips hold the soles 8-18 cm above the root (measured: idle ankle 0.26 m, sole 0.19 m above it), " +
+                 "so she stood and walked on air. On: the whole body is lowered (from the hip) until the lower foot's sole " +
+                 "touches the ground under it. Feet keep their stride; only the hover goes.")]
+        public bool SoleContactEnabled = true;
+        [Tooltip("Ankle bone height above the sole of the foot (m), measured on the heroine mesh (idle 0.058, walk 0.052).")]
+        public float AnkleHeight = 0.055f;
+        [Tooltip("Most the sole contact may lower the body (m), and how fast it follows (1/s).")]
+        public float SoleContactMaxSink = 0.35f;
+        public float SoleContactSmoothing = 22f;
     }
 }

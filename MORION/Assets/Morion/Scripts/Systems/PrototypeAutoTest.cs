@@ -149,6 +149,8 @@ namespace Morion
             ShotUI(dir, "hud_1080", 1920, 1080);
             ShotUI(dir, "hud_720", 1280, 720);
 
+            yield return new WaitForSeconds(0.5f);
+            Debug.Log(Morion.Systems.GroundingProbe.Report("idle", ctl.transform));
             // Walk forward 2s (measured speed), then sprint 1s.
             ctl.VirtualMoveActive = true;
             ctl.VirtualMoveDir = Vector3.forward;
@@ -160,7 +162,10 @@ namespace Morion
             {
                 yield return new WaitForSeconds(0.18f);
                 RuntimeShots.Shot(dir, $"walk_f{i}");
+                Debug.Log(Morion.Systems.GroundingProbe.Report($"walk_f{i}", ctl.transform));
             }
+            foreach (var ai in FindObjectsByType<Combat.MonsterAI>(FindObjectsInactive.Exclude))
+                Debug.Log(Morion.Systems.GroundingProbe.Report("monster_" + ai.name, ai.transform));
             RuntimeShots.Shot(dir, "walk_b");
             Vector3 p1 = ctl.transform.position;
             float walkElapsed = Time.realtimeSinceStartup - t0;
@@ -227,10 +232,31 @@ namespace Morion
             {
                 var pcc = ctl.GetComponent<CharacterController>();
                 if (pcc != null) pcc.enabled = false;
-                ctl.transform.position = new Vector3(-14f, 0.1f, 4f);
+                // Side test starts where the player stands (a fixed point fell off the island and the shots showed
+                // the heroine in the sky under an upside-down world).
+                Vector3 sideStart = ctl.transform.position;
+                if (Morion.Systems.GroundingProbe.GroundY(ctl.transform, out float sgy)) sideStart.y = sgy + 0.05f;
+                ctl.transform.position = sideStart;
                 ctl.transform.rotation = Quaternion.LookRotation(Vector3.right);
                 if (pcc != null) pcc.enabled = true;
                 follow.enabled = false;
+                // Close-ups of the heroine standing (gear scale / placement review).
+                yield return new WaitForSeconds(0.6f);
+                foreach (var (nm, off) in new[] { ("hero_front", new Vector3(2.0f, 0.75f, 0f)), ("hero_34", new Vector3(1.5f, 0.9f, -1.5f)) })
+                {
+                    var hp = ctl.transform.position;
+                    mainCam.transform.position = hp + ctl.transform.rotation * new Vector3(off.z, off.y, off.x);
+                    mainCam.transform.LookAt(hp + Vector3.up * 0.55f);
+                    yield return null;
+                    RuntimeShots.Shot(dir, nm);
+                }
+                foreach (var t in ctl.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "EquipSwordHD" || t.name == "EquipShieldHD" || t.name == "EquipLook_Circlet" || t.name == "Head")
+                    {
+                        Bounds bb = default; bool any = false;
+                        foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds); }
+                        Debug.Log($"[GEAR] {t.name} active={t.gameObject.activeInHierarchy} pos={t.position - ctl.transform.position} lossy={t.lossyScale} bounds={(any ? bb.size.ToString("F3") : "none")} renderers={t.GetComponentsInChildren<Renderer>(true).Length}");
+                    }
                 ctl.VirtualMoveActive = true;
                 ctl.VirtualMoveDir = new Vector3(1f, 0f, 0f);
                 ctl.VirtualSprint = false;
@@ -243,6 +269,7 @@ namespace Morion
                     mainCam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, -0.55f, -4.6f).normalized, Vector3.up);
                     yield return null;
                     RuntimeShots.Shot(dir, $"side_walk_{i}");
+                    Debug.Log(Morion.Systems.GroundingProbe.Report($"side_walk_{i}", ctl.transform));
                     yield return new WaitForSeconds(0.12f);
                 }
                 ctl.VirtualSprint = true;

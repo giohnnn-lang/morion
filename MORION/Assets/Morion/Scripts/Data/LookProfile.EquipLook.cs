@@ -7,8 +7,14 @@ namespace Morion.Data
         [Header("Gear on the heroine: worn items add pieces to her (her own model stays as it is)")]
         public bool EquipLookEnabled = true;
         [Tooltip("Head gear: a circlet around the head. Height above the head bone, ring radius and leaf size are fractions of the head's height (head bone to the top of her hair).")]
-        public float CircletHeight = 0.5f;
+        public float CircletHeight = 0.6f;
         public float CircletRadius = 0.72f;
+        [Tooltip("Largest head size (m) the circlet is fitted to; the measured one includes the hair puff and ponytail.")]
+        public float CircletMaxHeadSize = 0.3f;
+        [Tooltip("SD proportions for the hand-held gear models: sword size (about the grip), shield size, and the shield's height on her back (share of its scene height).")]
+        public float SwordScaleMul = 0.68f;
+        public float ShieldScaleMul = 0.5f;
+        public float ShieldHeightMul = 0.68f;
         public float CircletTube = 0.045f;
         [Tooltip("Forward tilt of the circlet (degrees) and how many leaves (leafy circlets) or gems (others) sit on it.")]
         public float CircletTilt = -14f;

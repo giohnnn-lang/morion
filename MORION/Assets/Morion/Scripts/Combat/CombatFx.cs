@@ -107,7 +107,13 @@ namespace Morion.Combat
                 v[i * 3] = radial * (outer - width);
                 v[i * 3 + 1] = radial * (outer - 0.12f);
                 v[i * 3 + 2] = radial * outer;
-                unit[i * 3] = Color.black; unit[i * 3 + 1] = color; unit[i * 3 + 2] = edge;
+                if (L.SlashAlphaBlend)
+                {
+                    unit[i * 3] = new Color(color.r, color.g, color.b, 0f);
+                    unit[i * 3 + 1] = new Color(color.r, color.g, color.b, L.SlashBodyAlpha);
+                    unit[i * 3 + 2] = new Color(edge.r, edge.g, edge.b, L.SlashEdgeAlpha);
+                }
+                else { unit[i * 3] = Color.black; unit[i * 3 + 1] = color; unit[i * 3 + 2] = edge; }
                 along[i * 3] = along[i * 3 + 1] = along[i * 3 + 2] = k;
             }
             int t = 0;
@@ -125,12 +131,35 @@ namespace Morion.Combat
             var fx = go.AddComponent<CombatFx>();
             fx.Build(v, new Color[v.Length], tris, life);
             fx._unit = unit; fx._along = along;
+            if (L.SlashAlphaBlend)
+            {
+                var am = AlphaMaterial();
+                if (am != null) { fx.GetComponent<MeshRenderer>().sharedMaterial = am; fx._alpha = true; }
+            }
             fx._reveal = Mathf.Clamp(L.SlashReveal, 0.01f, life * 0.8f);
             fx._tailStart = Mathf.Clamp01(L.SlashTailStart); fx._tailSoft = Mathf.Clamp(L.SlashTailSoft, 0.05f, 1f);
             fx._grow0 = 0.94f; fx._grow1 = 1.06f; fx._spin = 0f;   // the sweep itself carries the motion now
             fx.Sweep(0f);
             WeaponSlash.Sparkle(go.transform, outer, sweep, dir, glints, glintColor);
             return fx;
+        }
+
+        // The spark material with straight alpha blending (same shader and keywords, only the blend state changes,
+        // so no extra shader variant is needed in the build).
+        bool _alpha;
+        static Material _alphaMat;
+        static Material AlphaMaterial()
+        {
+            if (_alphaMat != null) return _alphaMat;
+            var hf = HitFeedback.Instance;
+            if (hf == null || hf.Data == null || hf.Data.SparkMaterial == null) return null;
+            _alphaMat = new Material(hf.Data.SparkMaterial) { name = "SlashAlpha" };
+            _alphaMat.SetFloat("_Blend", 0f);
+            _alphaMat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            _alphaMat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            _alphaMat.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            _alphaMat.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            return _alphaMat;
         }
 
         // Self-test: light the arc as it would be at this age (does not move its clock).
@@ -157,8 +186,9 @@ namespace Morion.Combat
                     float toHead = head - k;
                     w = fromTail * fromTail * Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(toHead * 2.2f));
                 }
-                _colors[i] = _unit[i] * w;
-                if (w > 0.02f && _unit[i].maxColorComponent > 0f) lit++;
+                var u = _unit[i];
+                _colors[i] = _alpha ? new Color(u.r, u.g, u.b, u.a * w) : u * w;
+                if (w > 0.02f && (_alpha ? u.a : u.maxColorComponent) > 0f) lit++;
             }
             LitVertices = lit;
             _mesh.colors = _colors;

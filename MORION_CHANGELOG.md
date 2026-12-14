@@ -179,3 +179,6 @@
 - 콤보 연계 적용: 회오리 틱, 달리기 타격, 넉백 연쇄, 피격 파편, 멀티킬 배너, 궁극기 대기 오라, 추적 화살, 크리티컬 컷, 땅균열, 텀블, 발사 회피, 공중 저글, 마무리일격, 데미지 누적, 무기 리치, 엘리트 브레이크. WHIRLTICKS/RUN_STRIKE/KNOCK_BUMP/HIT_MATTER/MULTIKILL/ULTREADY/HOMING/CRITCUT/GROUNDCRACK/TUMBLE/SHOTDODGE/WHIRLSPIN/AIRJUGGLE/TWIRL/EXECUTE/DMGTALLY/WEAPONREACH/ELITEBREAK PASS, OVERALL PASS(addon 268종).
 - 천둥·얼음 패키지 적용: 먼 천둥 번개와 반응, 오버킬, 버섯 웅크림, 찌그러짐, 승리 자세, 불화살, 장비 반짝임, XP 상승 표시, 비 젖은 털떨기, 얼음 패치와 미끄러짐, 서리날. THUNDER/OVERKILL/SHROOMDUCK/SQUISH/VICTORY/FIREARROW/EQUIPGLINT/XPGAIN/RAINSHAKE/ICEPATCH/ICESLIP/FROSTEDGE/LEVELUP PASS, OVERALL PASS(addon 322종).
 - 장비·템퍼·스타·럭 패키지 적용: 백스탭·패리 장비, 템퍼 궤적, 별 지팡이 환원·무소음, 생물 별구경, 주인공 별빛 시선, 초보 운검(5타마다 행운)과 행운 연출 일체. STARGAZE/STARGLANCE/GEAR_STARSTAFF/GEAR_NOVICELUCK/HMOTION_LUCKCHEER/MOTION_LUCKDAZE/UI_LUCKCHIP/COMBAT_STARSTING/WEAPON_LUCKGLINT PASS, OVERALL PASS(addon 376종).
+
+## 2026-12-14 실기 폴리시 1차
+- 주인공·몬스터 공중부양 제거, 흰 임팩트 색 복원, 몬스터 중력, 검·방패·머리띠 크기/위치 수정, 프로필 기본값 빌드 반영.
