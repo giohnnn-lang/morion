@@ -95,6 +95,7 @@ namespace Morion.Combat
         partial void StepCopyStretch(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.CopyStretch
         partial void StepFireflyChase(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.FireflyChase
         partial void StepHuddle(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Huddle
+        partial void StepCopyHop(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.CopyHop
 
         void Start()
         {
@@ -213,6 +214,7 @@ namespace Morion.Combat
             StepCopyStretch(dt, ref pos, ref euler, ref scale); // MonsterBounce.CopyStretch: she stretches: calm creatures near her stretch along
             StepFireflyChase(dt, ref pos, ref euler, ref scale); // MonsterBounce.FireflyChase: night: its face follows a firefly, hops at it
             StepHuddle(dt, ref pos, ref euler, ref scale);       // MonsterBounce.Huddle: dozing pairs lean into each other and sway in time
+            StepCopyHop(dt, ref pos, ref euler, ref scale);      // MonsterBounce.CopyHop: she jumps: calm creatures near her hop along
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
