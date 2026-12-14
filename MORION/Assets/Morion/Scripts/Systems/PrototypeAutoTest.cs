@@ -188,6 +188,16 @@ namespace Morion
             ctl.DebugJump();
             yield return new WaitForSeconds(0.3f);
             RuntimeShots.Shot(dir, "jump");
+            // R1 double jump: midair second jump with the cyan wind ring under her feet.
+            if (ctl.State != null)
+            {
+                bool hadDj = ctl.State.HasAbility(Morion.Systems.MovementAbility.DoubleJump);
+                ctl.State.LearnAbility(Morion.Systems.MovementAbility.DoubleJump);
+                ctl.TryDoubleJump();
+                yield return new WaitForSeconds(0.08f);
+                ShotUI(dir, "double_jump", 1280, 720);
+                if (!hadDj) ctl.State.UnlockedAbilities.Remove(Morion.Systems.MovementAbility.DoubleJump);
+            }
             yield return new WaitForSeconds(0.7f);
             ctl.DebugAttack();
             yield return new WaitForSeconds(0.16f);
@@ -218,6 +228,11 @@ namespace Morion
             yield return null; yield return null;
             ShotUI(dir, "skillbook", 1280, 720);
             book.Close();
+            var abil = AbilityChoiceUI.Ensure();
+            abil.Open();
+            for (int f = 0; f < 10; f++) yield return null;
+            ShotUI(dir, "ability_choice", 1280, 720);
+            abil.Close();
             var pause = PauseMenu.Ensure();
             pause.TogglePause();
             yield return null;
@@ -322,6 +337,12 @@ namespace Morion
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 1f;
+            // Other root overlay canvases (ability modal, element bar, combo ribbon...) are not in the camera's
+            // render; switch them onto the camera too so the shot shows what the player sees.
+            var extras = new System.Collections.Generic.List<Canvas>();
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+                if (c != canvas && c.isRootCanvas && c.enabled && c.renderMode == RenderMode.ScreenSpaceOverlay) extras.Add(c);
+            foreach (var c in extras) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 0.9f; }
             var rt = new RenderTexture(w, h, 24);
             var prevTex = cam.targetTexture;
             cam.targetTexture = rt;
@@ -335,7 +356,8 @@ namespace Morion
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             Object.Destroy(tex); rt.Release(); Object.Destroy(rt);
             canvas.renderMode = prevMode; canvas.worldCamera = prevCam; canvas.planeDistance = prevPlane;
-            Debug.Log($"[PLAY] shot {name}");
+            foreach (var c in extras) { if (c != null) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; } }
+            Debug.Log($"[PLAY] shot {name} (+{extras.Count} overlay canvases)");
         }
 
         // Heroine animator: Jump/Dodge/Hurt triggers + IsDead bool wired, clips present in controller.

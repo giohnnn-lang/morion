@@ -14,3 +14,5 @@
 해결된 버그는 이 표에서 삭제하지 않고 해결일·방법을 남긴다.
 | B-009 | 캐릭터 몸체가 실제 위치(히트박스)와 다른 곳에 그려짐 — 슬라임은 원점 쪽, 여우·버섯은 약 10m, 주인공은 걷기 시작하면 4m, 이장 NPC는 원점 | SceneBuilder/ContentSetup이 Visual을 SetParent(월드 위치 유지)로 붙여 오프셋이 생겼고, HD 모델은 그 오프셋을 상쇄하도록 배치됨. 걷기/바운스가 Visual을 0으로 돌리는 순간 어긋남 | RESOLVED: FieldSetup으로 Visual 0 정렬 + HD 자식 보정, 빌더 코드 SetParent(..., false). 자기테스트 VISUAL_ALIGN(8개체) 추가 |
 | B-010 | 몬스터 사망 처리 함수가 이벤트에 연결되지 않아 죽은 몬스터가 제자리에 남음 | MonsterAI.HandleDeath 미구독 | RESOLVED: Awake에서 구독, 사망 연출+리스폰 구현, 자기테스트 DEATH |
+| B-011 | 플레이테스트 `ShotUI`가 `HUDCanvas`만 렌더해 별도 Overlay 캔버스(어빌리티 모달·원소 바)가 캡처에 안 나옴 | 캡처 함수가 단일 캔버스만 카메라 모드로 전환 | RESOLVED 2026-12-14: 활성 루트 Overlay 캔버스도 촬영 중 카메라 모드로 전환 후 복원 |
+| B-012 | 어빌리티 카드·원소 메달·자원 배지 배경이 투명 | `UiSkin.Rounded(r, 0, false, …)`는 채움·테두리 모두 없는 스프라이트 | RESOLVED 2026-12-14: `fill=true`로 교체, 캡처로 확인 |

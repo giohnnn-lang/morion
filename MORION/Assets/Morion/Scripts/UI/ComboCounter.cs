@@ -71,11 +71,24 @@ namespace Morion
             _group = go.GetComponent<CanvasGroup>(); _group.alpha = 0f; _group.blocksRaycasts = false; _group.interactable = false;
             var hud = FindAnyObjectByType<HudController>();
             Font font = hud != null && hud.LogText != null && hud.LogText.font != null ? hud.LogText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _num = MakeText("Number", font, L.ComboNumberSize, new Vector2(0f, 18f), TextAnchor.MiddleCenter);
+            // Slanted dark ink brush ribbon behind the gold combo label (JungleSilicon style).
+            var ribGo = new GameObject("Ribbon", typeof(RectTransform), typeof(Image));
+            ribGo.transform.SetParent(_root, false);
+            var rrt = (RectTransform)ribGo.transform;
+            rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0.5f, 0.5f);
+            rrt.anchoredPosition = new Vector2(0f, -18f);
+            rrt.sizeDelta = new Vector2(186f, 36f);
+            rrt.localRotation = Quaternion.Euler(0f, 0f, -3.5f);
+            var rimg = ribGo.GetComponent<Image>();
+            rimg.sprite = UiSkin.Rounded(6f, 0f, false, 0f);
+            rimg.type = Image.Type.Sliced;
+            rimg.color = new Color(0.06f, 0.08f, 0.12f, 0.86f);
+            rimg.raycastTarget = false;
+            _num = MakeText("Number", font, L.ComboNumberSize, new Vector2(0f, 22f), TextAnchor.MiddleCenter);
             _num.fontStyle = FontStyle.Bold;
             _num.rectTransform.pivot = new Vector2(0.5f, 0.35f);
             _label = MakeText("Label", font, L.ComboLabelSize, new Vector2(0f, -18f), TextAnchor.MiddleCenter);
-            _label.text = "HIT";
+            _label.text = "COMBO";
             _label.fontStyle = FontStyle.Bold;
             _cheer = MakeText("Cheer", font, L.ComboLabelSize, new Vector2(0f, -58f), TextAnchor.MiddleCenter);
             var bar = new GameObject("Bar", typeof(RectTransform), typeof(Image));
@@ -139,7 +152,7 @@ namespace Morion
             string fmt = hf != null && hf.Data != null ? hf.Data.ComboPowerLabel : null;
             string line = "";
             if (pct > 0 && !string.IsNullOrEmpty(fmt)) { try { line = string.Format(fmt, pct); } catch (System.FormatException) { line = "+" + pct + "%"; } }
-            _label.text = pct > 0 ? $"HIT  <size={Mathf.Max(8, Look.ComboLabelSize - 4)}>{line}</size>" : "HIT";
+            _label.text = pct > 0 ? $"COMBO  <size={Mathf.Max(8, Look.ComboLabelSize - 4)}>{line}</size>" : "COMBO";
         }
 
         void Update()

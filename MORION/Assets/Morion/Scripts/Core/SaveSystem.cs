@@ -7,7 +7,7 @@ namespace Morion.Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
         public int Version = CurrentVersion;
         public int Level = 1;
         public int XP;
@@ -36,6 +36,11 @@ namespace Morion.Core
         public string QuestId = "";
         public string QuestState = "";
         public int QuestBaseline;
+        // v4: learned movement abilities, active element, crystals & keys (absent in v1..v3 -> defaults).
+        public string[] UnlockedAbilities = Array.Empty<string>();
+        public int ActiveElement;
+        public int Crystals;
+        public int Keys;
     }
 
     public static class SaveSystem

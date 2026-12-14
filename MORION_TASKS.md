@@ -22,3 +22,5 @@
 
 ## 에이전트 분담 (동일 파일 동시수정 금지, 메인 에이전트 통합)
 Research / GameDesign / UnityArchitecture / Character / Environment / Combat / UIUX / AssetPipeline / QA / Performance / SecurityLicense — 상세는 MORION_AI_PIPELINE.md.
+| T-018 | R1 3택 어빌리티 카드 + 이동기 3종 + 원소/콤보 HUD | 1 | COMPLETED | 신규 자기테스트 5종 PASS + 모달/2단점프/HUD 캡처 | `r1c_play` 캡처 + selftest_r1c 로그 |
+| T-019 | R2 타격감·포이즈·3원소 스킬/무기 인챈트 | 1 | PLANNED | 히트스톱/포이즈 붕괴/원소 궤적 자기테스트 + 캡처 | |

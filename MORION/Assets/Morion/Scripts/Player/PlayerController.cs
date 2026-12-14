@@ -210,7 +210,11 @@ namespace Morion.Player
             // Dodge (buffered: Space pressed just before the cooldown ends still dodges)
             _dodgeBuf -= Time.deltaTime; _attackBuf -= Time.deltaTime;
             if (!menu && Input.GetKeyDown(KeyCode.Space) && Input.GetKey(KeyCode.LeftControl) == false && (hasInput || MP.DodgeWithoutInput))
-                QueueDodge(hasInput ? moveDir : transform.forward);
+            {
+                Vector3 dDir = hasInput ? moveDir : transform.forward;
+                if (_cc != null && !_cc.isGrounded) OnAbilityDodgePressed(dDir, menu);
+                else QueueDodge(dDir);
+            }
             if (menu) { _dodgeBuf = -1f; _attackBuf = -1f; }
             if (_dodgeBuf > 0f)
             {
@@ -227,9 +231,12 @@ namespace Morion.Player
             // Coyote time + buffered press (JumpGate): a press a moment after leaving the ground or a moment before
             // landing still jumps; letting go early while rising cuts the jump short (HeroineMotionProfile.Jump).
             _jump.Tick(Time.deltaTime, _cc.isGrounded, _vy);
-            if (!menu && Input.GetKeyDown(KeyCode.LeftAlt)) QueueJump();
+            bool jumpPressed = !menu && Input.GetKeyDown(KeyCode.LeftAlt);
+            if (jumpPressed) QueueJump();
             if (menu || (_body != null && _body.IsDead)) _jump.BufferLeft = -1f;
-            if (_jump.TryConsume(MP.JumpCoyoteSeconds, _vy)) StartJump(true);
+            bool jumpedGround = _jump.TryConsume(MP.JumpCoyoteSeconds, _vy);
+            if (jumpedGround) StartJump(true);
+            else if (jumpPressed) OnAbilityJumpPressed(false);
             _jump.Age(Time.deltaTime);
             if (_jumpFromKey && _vy > 0f && !Input.GetKey(KeyCode.LeftAlt))
             {
@@ -264,12 +271,15 @@ namespace Morion.Player
             _lungeTimer -= Time.deltaTime;
 
             float vyBefore = _vy;
+            float gravScale = FallGravityScale(_vy, _cc.isGrounded, MP.JumpFallGravityScale);
+            StepAbilitiesVelocity(Time.deltaTime, menu, moveDir, hasInput, ref velocity, ref gravScale);
             if (_cc.isGrounded && _vy < 0f) _vy = -1f;
-            _vy += Physics.gravity.y * FallGravityScale(_vy, _cc.isGrounded, MP.JumpFallGravityScale) * Time.deltaTime;
+            _vy += Physics.gravity.y * gravScale * Time.deltaTime;
             velocity.y = _vy;
             _cc.Move(velocity * Time.deltaTime);
             // footstep + landing dust
             bool groundedNow = _cc.isGrounded;
+            if (groundedNow) OnAbilitiesGroundedReset();
             if (groundedNow && !_wasGrounded && vyBefore < -MP.LandDustMinFallSpeed)
             {
                 float land = Mathf.Clamp01(-vyBefore / Mathf.Max(0.1f, MP.LandFullFallSpeed));
@@ -348,6 +358,11 @@ namespace Morion.Player
             }
             LeanBody(stats.MoveSpeed);
         }
+
+        partial void OnAbilitiesGroundedReset();
+        partial void OnAbilityJumpPressed(bool jumpedGround);
+        partial void OnAbilityDodgePressed(Vector3 dir, bool menu);
+        partial void StepAbilitiesVelocity(float dt, bool menu, Vector3 moveDir, bool hasInput, ref Vector3 velocity, ref float gravityScale);
 
         // Moving after an action's commit window blends straight into walk/run, so the body never
         // glides across the ground still holding a swing or cast pose.

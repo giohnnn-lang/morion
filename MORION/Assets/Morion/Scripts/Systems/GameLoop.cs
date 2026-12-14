@@ -28,6 +28,8 @@ namespace Morion
             BossBarUI.Ensure();
             CodexUI.Ensure();
             SkillBookUI.Ensure();
+            AbilityChoiceUI.Ensure();
+            ElementBarUI.Ensure();
             WindMaterials.Apply();
             WeatherSystem.Ensure();
             Catalog = ItemCatalog.Load();
@@ -187,6 +189,8 @@ namespace Morion
             Log($"보물상자! +{chest.RewardGold}골드");
             var item = Catalog.Create(chest.RewardItemId, chest.RewardQuality);
             if (item != null) GiveItem(item, "보물상자");
+            if (MonsterAI.AutoRuns && _player.State.UnlearnedAbilities().Count > 0)
+                AbilityChoiceUI.Ensure().Open(_player);
         }
 
         public void SwitchJobCycle()
@@ -220,8 +224,8 @@ namespace Morion
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen && !CodexUI.IsOpen && !SkillBookUI.IsOpen
-                && Time.frameCount != CodexUI.LastCloseFrame && Time.frameCount != SkillBookUI.LastCloseFrame) PauseMenu.Ensure().TogglePause();
+            if (Input.GetKeyDown(KeyCode.Escape) && !ShopUI.IsOpen && !InventoryUI.IsOpen && !CodexUI.IsOpen && !SkillBookUI.IsOpen && !AbilityChoiceUI.IsOpen
+                && Time.frameCount != CodexUI.LastCloseFrame && Time.frameCount != SkillBookUI.LastCloseFrame && Time.frameCount != AbilityChoiceUI.LastCloseFrame) PauseMenu.Ensure().TogglePause();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.Tab)) SwitchJobCycle();
             if (!MenuState.AnyOpen && Input.GetKeyDown(KeyCode.E)) TryInteract();
             if (Input.GetKeyDown(KeyCode.F5)) SaveNow();

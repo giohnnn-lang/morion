@@ -847,3 +847,11 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
   - `AuditPerf`: `renderers=110`, `drawCallProxy=113`(≤150 충족), **`totalTris=795,353`**(1,348,049 → -552,696 / **-41.0%**, Q1 ≤80만 예산 달성).
   - GPU 벤치(GTX 1050 Ti 1080p): `village 7.0→6.5ms(p95 7.5ms)` / `west 6.3→5.6ms(p95 5.9ms, -16.9%)` / `field 6.4→6.0ms(p95 6.4ms)` / `dungeon 5.6→5.4ms(p95 5.6ms)`.
   - 빌드 `250.6→234.2MB` (`errors=0`), 근접 캡처(`ShopStall`/`Villager`/`CaveHD`/`Slime`) + 플레이테스트 캡처(`q1done_play`) 눈검수 통과, 자기테스트 `WIND PASS`·`COMBAT_CHARGE PASS` 포함 447/449 PASS(예외 0건, 기존 플레이키 2건).
+
+## 2026-12-14 (계속199) — R1: 3택 어빌리티 카드 + 이동기 3종 + 원소/콤보 HUD
+- 데이터/상태: `HeroineMotionProfile.Abilities`(수치 SO), `GameState.Abilities`(습득 어빌리티·원소·크리스탈·열쇠), `SaveData` v4(v1~v3 기본값 마이그레이션).
+- 이동: `PlayerController.Abilities` — 2단점프(시안 바람 링 VFX), 공중대시(중력 0·회피 프레임), 벽달리기(점프 유지+이동, 벽 레이 판정)+벽차기. 착지 시 횟수 초기화.
+- UI: `AbilityChoiceUI`(남색·골드 3카드 모달, 방향키/1~3/Enter/클릭, Esc/B 닫기, 보물상자 연동), `ElementBarUI`(화염/빙결/번개 메달은 스킬바 왼쪽, 자원 배지는 상태카드 아래), `ComboCounter` 골드 리본.
+- 수정: 테두리 없이 채움도 꺼진 `UiSkin.Rounded(...,false,...)`라 카드·메달·배지 배경이 투명했던 문제 → 채움 스프라이트로 교체. `ShotUI`가 `HUDCanvas`만 찍어 새 Overlay 캔버스가 캡처에서 빠지던 문제 → 활성 루트 Overlay 캔버스도 함께 렌더. 이동 테스트가 대시·벽차기 잔여 속도와 회피 상태를 남기던 문제 → `ResetAbilityMotionForTest`.
+- 검증: 빌드 `errors=0`(234.2MB), 자기테스트 495/498 PASS(`UI_ABILITYCHOICE`/`UI_ELEMENTBAR`/`ABILITY_DOUBLEJUMP`/`ABILITY_AIRDASH`/`ABILITY_WALLRUN` PASS; 실패 `MMOTION_FIREFLYCHASE`/`HMOTION_HAPPYSKIP`/`HITFEEL_FLASHFADE`는 기존 불안정 테스트). 플레이테스트 캡처 `r1c_play`(`ability_choice`/`double_jump`/`hud_1080`) 눈검수 통과.
+- 다음: R2(타격감·히트스톱·포이즈·3원소 스킬/무기 인챈트).

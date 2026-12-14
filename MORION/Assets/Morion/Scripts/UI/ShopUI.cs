@@ -8,7 +8,7 @@ namespace Morion
 {
     public static class MenuState
     {
-        public static bool AnyOpen => InventoryUI.IsOpen || ShopUI.IsOpen || PauseMenu.IsOpen || CodexUI.IsOpen || SkillBookUI.IsOpen;
+        public static bool AnyOpen => InventoryUI.IsOpen || ShopUI.IsOpen || PauseMenu.IsOpen || CodexUI.IsOpen || SkillBookUI.IsOpen || AbilityChoiceUI.IsOpen;
     }
 
     // Merchant window: list of wares (icon, name, price), stat comparison against what is worn,

@@ -265,6 +265,7 @@ namespace Morion.Systems
                 EquippedIds = eqIds.ToArray(), EquippedQualities = eqQs.ToArray(), EquippedEnhances = eqEs.ToArray(),
                 InventoryItemIds = ids, InventoryItemQualities = qs, InventoryEnhances = es,
                 KillMonsterIds = killIds.ToArray(), KillCounts = killNs,
+                UnlockedAbilities = ExportAbilityIds(), ActiveElement = (int)Element, Crystals = Crystals, Keys = Keys,
                 PlayerPosition = playerPos
             };
         }
@@ -275,6 +276,7 @@ namespace Morion.Systems
         {
             Level = UnityEngine.Mathf.Max(1, save.Level); XP = save.XP; Gold = save.Gold;
             RedPotions = UnityEngine.Mathf.Max(0, save.RedPotions); BluePotions = UnityEngine.Mathf.Max(0, save.BluePotions);
+            ImportAbilityState(save);
             KillCounts.Clear();
             if (save.KillMonsterIds != null)
                 for (int i = 0; i < save.KillMonsterIds.Length; i++)
