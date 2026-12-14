@@ -4,7 +4,7 @@ using Morion.Data;
 
 namespace Morion.Systems
 {
-    public class GameState
+    public partial class GameState
     {
         public int Level = 1;
         public int XP;
@@ -158,7 +158,9 @@ namespace Morion.Systems
         public void RecordKill(string monsterId)
         {
             if (string.IsNullOrEmpty(monsterId)) return;
+            bool first = GetKills(monsterId) == 0;
             KillCounts[monsterId] = GetKills(monsterId) + 1;
+            if (first) RaiseFirstKill(monsterId);   // GameState.FirstKill: a new codex entry (UI CodexNew)
         }
 
         public int GetKills(string monsterId)
