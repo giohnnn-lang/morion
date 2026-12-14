@@ -8,7 +8,7 @@ namespace Morion.Combat
     // foxes, spores that float off mushrooms. Two small particle systems (heavy bits with gravity, light bits that
     // drift and wander) sharing the spark material, unscaled time so hit stop does not freeze them. Watches the
     // global damage feed; presentation only. Tunables: LookProfile.HitMatter*.
-    public class HitMatter : MonoBehaviour
+    public partial class HitMatter : MonoBehaviour
     {
         public static HitMatter Instance { get; private set; }
         ParticleSystem _heavy, _light;
@@ -60,6 +60,7 @@ namespace Morion.Combat
         void OnAnyDamaged(Combatant c, float dmg, bool crit, bool killed)
         {
             if (c == null || c.IsPlayer || dmg <= 0f) return;
+            RainSprayOnHit(c, crit, killed);   // HitMatter.RainSpray: in rain, a wet creature flings water off when struck
             var ai = c.GetComponent<MonsterAI>();
             var s = Find(Look, ai != null && ai.Data != null ? ai.Data.Id : null);
             if (s == null) return;
