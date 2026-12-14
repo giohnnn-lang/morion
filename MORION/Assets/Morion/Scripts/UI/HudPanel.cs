@@ -139,6 +139,7 @@ namespace Morion
             float pulse = low ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f) : 0f;
             _hpFill.color = low ? Color.Lerp(L.HudHpLow, Color.white, pulse * 0.25f) : L.HudHp;
             _mpFill.color = L.HudMp; _xpFill.color = L.HudXp;
+            StepHealGlow(hpFrac, dt, first);   // HudPanel.HealGlow: HP she gets back glows green on the bar
             _hpText.text = $"{Mathf.CeilToInt(hp)} / {Mathf.RoundToInt(maxHp)}";
             _mpText.text = $"{Mathf.RoundToInt(mp)} / {Mathf.RoundToInt(maxMp)}";
 
@@ -166,6 +167,7 @@ namespace Morion
         }
 
         partial void StepXpGain(Morion.Systems.GameState st, float dt, bool first);
+        partial void StepHealGlow(float hpFrac, float dt, bool first);
         partial void StepGoldPop(Morion.Systems.GameState st, float dt, bool first);
         partial void PotionLine(Morion.Systems.GameState st, float dt, bool first, ref string line);
 
