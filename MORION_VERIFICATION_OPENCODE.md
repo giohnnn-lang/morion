@@ -1237,6 +1237,20 @@
   `Assets\Morion\Scripts\Systems\Butterflies.Dart.Tests.cs(59,40): error CS1061: 'IReadOnlyList<Butterflies.Fly>' does not contain a definition for 'Contains' and no accessible extension method 'Contains' accepting a first argument of type 'IReadOnlyList<Butterflies.Fly>' could be found (are you missing a using directive or an assembly reference?)`
 - 판정: 앞부분 7커밋(`a1b0ed9`+블룸 6)만 cherry-pick하고 재검증한다. 나머지 40커밋(39커밋 배치+SWEATDROP)은 빌드 오류 fix 후 재검증. SHA는 `8d88cb5` 유지.
 
+## Duet 78커밋 배치 검증 — 75커밋 PASS·3커밋 보류 (팁 dd2d8b1, 판정 선푸시)
+- 빌드: 성공(`errors=0`, `size=250614688`, `faaee55` CS0619/CS1061 수정 확인).
+- 자기테스트 2회(`addon tests found=452`, 런타임 예외 0건):
+  - 1회차 FAIL 8건 중 5건(`COMBAT_EVADE`, `HMOTION_HAPPYSKIP`, `HMOTION_BARRIERBRACE`, `HMOTION_ULTPOSE`, `LOOK_HUD`)은 2회차에서 PASS(기존/타이밍 플레이키).
+  - 2회 연속 재현 FAIL 3건 (보류 대상):
+    - `UI_GOLDPOP` (`ea80a15`): `[MORION-SELFTEST] UI_GOLDPOP coin=True joins=True counted=True shown=False joined=False popped=True(1.35) gone=True spent=False FAIL`
+      원인: `GoldPopTests`가 `hud.Refresh(ctl)`를 같은 프레임에 호출해 `StepGoldPop`에서 `dt=0`이 되며 `_gpAge=0` → `XpLabelAlpha(0)=0`으로 `_gpLabel.enabled=false`가 되어 `_gpLabel.text`가 갱신되지 않음.
+    - `UI_BOSSHITJOLT` (`0c60218`): `[MORION-SELFTEST] UI_BOSSHITJOLT strength=True(0.34/1) shake=True(5.7>0.3) shown=True(shake 7.2 chunk 0.88) gone=True sensed=False riseQuiet=False FAIL`
+      원인: 보스 HP 1.0(`_bhPrev=1.0`) 상태에서 테스트가 `HitJoltSenseForTest(0.9f)`→`HitJoltSenseForTest(0.8f)`를 연속 호출해 `1.0→0.9`에서 이미 1회 졸트가 발생, `HitJolts == j1 + 2`가 되며 `sensed`/`riseQuiet`(`== j1 + 1`) 둘 다 FAIL.
+    - `HMOTION_GIGGLE` (`f87b6ce`): `[MORION-SELFTEST] HMOTION_GIGGLE rule=True front=False behindNo=True againNo=True moved=False over=True cue=True (heard=False) FAIL`
+      원인: 테스트 시점 경계 가중치(`_guardW > P.GiggleMaxGuard`)로 `TryGiggle`이 거부됨(주변 몬스터 존재 시 재현).
+  `[MOTION] heroine bones hip=Hip spine=True/True neck=NeckTwist01 head=True eyes=True/True clav=True/True legL=True/True/True legR=True/True/True animator=True`
+- 판정: 보류 3커밋(`ea80a15`, `0c60218`, `f87b6ce`)을 제외한 **75커밋**을 `visual-upgrade`에 cherry-pick하고 재검증한다. 위 3건 fix 커밋을 올리면 재검증 후 SHA 갱신 예정(SHA `8d88cb5` 유지).
+
 ## 다음 라운드 예고
 - 톤 라운드(L2) 지시서: `MORION_TONE_NOTES.md` 참조 (Tessera 공개 화면 톤 관찰 기반 클린룸 조정안, 복제 아님). Duet는 다음 라운드에서 이 문서의 목표 델타를 구현해라.
 
