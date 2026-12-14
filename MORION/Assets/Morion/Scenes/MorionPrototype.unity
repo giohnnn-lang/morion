@@ -662,6 +662,7 @@ MonoBehaviour:
   Visual: {fileID: 1144040358}
   BounceHeight: 0.16
   Frequency: 5
+  Profile: {fileID: 0}
 --- !u!1 &28211330
 GameObject:
   m_ObjectHideFlags: 0
@@ -3534,6 +3535,7 @@ MonoBehaviour:
   Visual: {fileID: 1151662148}
   BounceHeight: 0.18
   Frequency: 6
+  Profile: {fileID: 0}
 --- !u!114 &219423705
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3818,6 +3820,7 @@ MonoBehaviour:
   Visual: {fileID: 1291818745}
   BounceHeight: 0.16
   Frequency: 5
+  Profile: {fileID: 0}
 --- !u!1 &231719412
 GameObject:
   m_ObjectHideFlags: 0
@@ -8543,6 +8546,7 @@ MonoBehaviour:
   Visual: {fileID: 521884427}
   BounceHeight: 0.16
   Frequency: 5
+  Profile: {fileID: 0}
 --- !u!1 &621193007
 GameObject:
   m_ObjectHideFlags: 0
@@ -9346,6 +9350,7 @@ MonoBehaviour:
   Visual: {fileID: 2111389721}
   BounceHeight: 0.16
   Frequency: 5
+  Profile: {fileID: 0}
 --- !u!1 &672910943
 GameObject:
   m_ObjectHideFlags: 0
@@ -9397,6 +9402,7 @@ MonoBehaviour:
   Visual: {fileID: 1938632825}
   BounceHeight: 0.18
   Frequency: 6
+  Profile: {fileID: 0}
 --- !u!114 &672910946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13826,6 +13832,7 @@ MonoBehaviour:
   Visual: {fileID: 1135762915}
   BounceHeight: 0.18
   Frequency: 6
+  Profile: {fileID: 0}
 --- !u!114 &1101147976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19661,6 +19668,7 @@ MonoBehaviour:
   Visual: {fileID: 1065010527}
   BounceHeight: 0.16
   Frequency: 5
+  Profile: {fileID: 0}
 --- !u!1 &1377591558
 GameObject:
   m_ObjectHideFlags: 0
@@ -27547,6 +27555,7 @@ MonoBehaviour:
   Visual: {fileID: 1222800892}
   BounceHeight: 0.18
   Frequency: 6
+  Profile: {fileID: 0}
 --- !u!114 &2142223107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27711,6 +27720,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5912c0b3865a09547a14a4ffe749b3c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Morion.Combat.BossPulse
+  Profile: {fileID: 0}
 --- !u!114 &2146289890
 MonoBehaviour:
   m_ObjectHideFlags: 0

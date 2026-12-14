@@ -2,12 +2,14 @@
 original (for meshes whose UV atlas is too fragmented to survive plain decimation).
 Usage: blender -b --factory-startup --python bake_lowpoly.py -- <in.fbx> <out.fbx> <out_basecolor.jpg> <target_tris> <preview.png>"""
 import math
+import os
 import sys
 
 import bpy
 import mathutils
 
 src, dst, tex_out, target, preview = sys.argv[sys.argv.index("--") + 1:]
+src, dst, tex_out, preview = map(os.path.abspath, (src, dst, tex_out, preview))
 target = int(target)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -75,8 +77,8 @@ bpy.ops.object.select_all(action="DESELECT")
 high.select_set(True)
 low.select_set(True)
 bpy.context.view_layer.objects.active = low
-bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=size * 0.02,
-                    max_ray_distance=size * 0.06, margin=8)
+bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=size * 0.06,
+                    max_ray_distance=size * 0.15, margin=8)
 image.filepath_raw = tex_out
 image.file_format = "JPEG"
 image.save()

@@ -26,6 +26,58 @@ namespace MorionEditor
             Grade();
         }
 
+        // Rebuilds trimmed tree/rock and cleaned scatter meshes from updated source FBXs without touching lighting or grade.
+        public static void RefreshMeshes()
+        {
+            const string scenePath = "Assets/Morion/Scenes/MorionPrototype.unity";
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            TrimBases("TreeHD_", "TreeNoBase", 0.075f);
+            TrimBases("RockHD_", "RockNoBase", 0.16f);
+            CleanScatter("FieldBushHD", true);
+            CleanScatter("FieldBushWestHD", true);
+            CleanScatter("FieldGrassHD", true);
+            CleanScatter("FieldGrassWestHD", true);
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, scenePath);
+            WindSetup.ApplyWind();
+            Debug.Log("[POLISH] RefreshMeshes saved + wind restored");
+        }
+
+        public static void CaptureAuditCloseups()
+        {
+            const string scenePath = "Assets/Morion/Scenes/MorionPrototype.unity";
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var camGo = GameObject.Find("Main Camera");
+            var cam = camGo.GetComponent<Camera>();
+            var oldPos = camGo.transform.position; var oldRot = camGo.transform.rotation;
+            var targets = new[] { "ShopStall", "Villager", "CaveHD", "Slime" };
+            var rt = new RenderTexture(640, 480, 24);
+            var tex = new Texture2D(640, 480, TextureFormat.RGB24, false);
+            foreach (var name in targets)
+            {
+                var go = GameObject.Find(name);
+                if (go == null) continue;
+                var rs = go.GetComponentsInChildren<Renderer>();
+                if (rs.Length == 0) continue;
+                var b = rs[0].bounds;
+                for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+                float d = Mathf.Max(b.extents.magnitude * 2.2f, 2.2f);
+                camGo.transform.position = b.center + new Vector3(0.4f, 0.45f, -0.85f).normalized * d;
+                camGo.transform.LookAt(b.center);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, 640, 480), 0, 0); tex.Apply();
+                RenderTexture.active = null; cam.targetTexture = null;
+                var outPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", $"Preview_audit_{name}.png"));
+                System.IO.File.WriteAllBytes(outPath, tex.EncodeToPNG());
+                Debug.Log($"[AUDITSHOT] {name} -> {outPath}");
+            }
+            Object.DestroyImmediate(tex); Object.DestroyImmediate(rt);
+            camGo.transform.SetPositionAndRotation(oldPos, oldRot);
+        }
+
         static bool OnPath(Vector3 p, float margin)
         {
             bool northSouth = Mathf.Abs(p.x) < 1.9f + margin && Mathf.Abs(p.z) < 15f + margin;

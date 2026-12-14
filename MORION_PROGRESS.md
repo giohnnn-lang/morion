@@ -839,3 +839,11 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 슬라임 5cm 부양 제거(`SkinGround.cs`, `GroundingProbe.cs`): 캡슐 반높이를 `Mathf.Max(height*0.5f, radius)`로 보정해 `radius 0.55 > height/2 0.50` 슬라임 5마리 `rootGap 0.050 → 0.000` 해소. 비가독 메시 `bounds.min.y` 폴백으로 `lowY=NaN` 해소.
 - 검증: 빌드 `errors=0`, 자기테스트 `COMBAT_CHARGE PASS`(`hurt=True(3.0) recover=0.35s hits=1 misses=0`, 전체 447/449 PASS, 기존 플레이키 2건, 예외 0건), 플레이테스트 전 필드 몬스터 `rootGap=0.000`·캡처(`polish2_play`) 눈검수 완료.
 - 성능 실측(GTX 1050 Ti / i5-10400, 1080p): GPU 벤치 `village 7.0ms(p95 7.8ms)` / `west 6.3ms(7.1ms)` / `field 6.4ms(6.7ms)` / `dungeon 5.6ms(5.9ms)` (16.6ms 예산 충족). `AuditPerf`: `renderers=110`, `drawCallProxy=113`(≤150 충족), `totalTris=1,348,049`(정적 합계, Q1 80만 예산 초과 — 상위 홀더 WestZone 186k/DungeonZone 183k/TreeHD 150k/VillageHD 144k/ShopStall 100k).
+
+## 2026-12-14 (계속198) — Q1 성능 부채 상환: 정적 트라이 135만 → 79.5만 (80만 예산 달성)
+- 감량(원본 HD는 `ArtSource/` 보존, 게임용만 교체): 나무 `12k→4.5k`, 울타리 `3k→750`, 바위 `8k→2.8k`, 상점 노점 `60k→18k`, 포포 `40k→14k`, 이장 `41k→14k`, 던전 석벽 `75k→30k(15×2k)`, 기둥 `6k→2.2k`, 동굴 `12k→5k`, 덤불 산개 `35k+20k→12.6k+7.2k`, 풀 산개 수량 조정(`55→10` / `30→6`, GPU 잔디와 중복 정리), 슬라임 `bake_lowpoly.py` 절대경로 수정+`cage_extrusion` 보강 후 `15k→7k` 재베이크+민트 틴트. (보스/여우/버섯은 30k/16k 감량 시 구멍 발생 확인 후 즉시 원복해 미채용.)
+- 툴/배선: `VisualPolish.RefreshMeshes` + `WindSetup.ApplyWind()` 연계(메시 갱신 후 `Morion/WindLit` 유지), `bake_lowpoly.py` `os.path.abspath` 적용.
+- 검증:
+  - `AuditPerf`: `renderers=110`, `drawCallProxy=113`(≤150 충족), **`totalTris=795,353`**(1,348,049 → -552,696 / **-41.0%**, Q1 ≤80만 예산 달성).
+  - GPU 벤치(GTX 1050 Ti 1080p): `village 7.0→6.5ms(p95 7.5ms)` / `west 6.3→5.6ms(p95 5.9ms, -16.9%)` / `field 6.4→6.0ms(p95 6.4ms)` / `dungeon 5.6→5.4ms(p95 5.6ms)`.
+  - 빌드 `250.6→234.2MB` (`errors=0`), 근접 캡처(`ShopStall`/`Villager`/`CaveHD`/`Slime`) + 플레이테스트 캡처(`q1done_play`) 눈검수 통과, 자기테스트 `WIND PASS`·`COMBAT_CHARGE PASS` 포함 447/449 PASS(예외 0건, 기존 플레이키 2건).
