@@ -83,6 +83,7 @@ namespace Morion.Combat
         partial void StepDawnWake(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.DawnWake
         partial void StepPotionSniff(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.PotionSniff
         partial void StepFlyPounce(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.FlyPounce
+        partial void StepRageCheer(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.RageCheer
 
         void Start()
         {
@@ -189,6 +190,7 @@ namespace Morion.Combat
             StepDawnWake(dt, ref pos, ref euler, ref scale);   // MonsterBounce.DawnWake: dozed off in the night: wakes with a big stretch
             StepPotionSniff(dt, ref pos, ref euler, ref scale);   // MonsterBounce.PotionSniff: her potion's smell: nose up, a few sniffs
             StepFlyPounce(dt, ref pos, ref euler, ref scale);   // MonsterBounce.FlyPounce: a watched butterfly right over it: it hops up at it
+            StepRageCheer(dt, ref pos, ref euler, ref scale);   // MonsterBounce.RageCheer: the boss roared into its second wind: fired-up hops
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
