@@ -261,6 +261,8 @@ namespace Morion
         // LidAnimatedElsewhere, and the instant lid flip below is skipped.
         public static event System.Action<Interactable> Opened;
         public bool LidAnimatedElsewhere { get; set; }
+        // Self-tests: raise Opened for this chest without opening it (no reward, not consumed).
+        internal static void OpenedForTest(Interactable chest) { try { Opened?.Invoke(chest); } catch (System.Exception e) { Debug.LogException(e); } }
         public void Trigger(GameLoop loop)
         {
             if (Consumed) return;
