@@ -20,7 +20,7 @@ namespace Morion
         private Animator _animator;
         private readonly Dictionary<string, float> _cdEnd = new();
 
-        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public float Born; public Color Col; public bool Crit; public SkillData Skill; public bool Fire; public Combatant FireFrom; public float Heat; }   // Fire*: SkillCaster.FireArrow
+        class Proj { public Transform T; public Vector3 Vel; public float Dmg; public float LifeEnd; public float Born; public Color Col; public bool Crit; public SkillData Skill; public bool Fire; public Combatant FireFrom; public float Heat; public float Hiss; }   // Fire*: SkillCaster.FireArrow; Hiss: SkillCaster.ShotHiss
         class Fx { public Transform T; public float End; public float Life; public Vector3 From; public Vector3 To; public Material Mat; public Color Base; public bool Pulse; }
         class Pending { public float At; public System.Action Act; }
         private readonly List<Proj> _projs = new();
@@ -243,6 +243,7 @@ namespace Morion
         partial void OnProjectileHit(SkillData s, Vector3 at, Vector3 dir, Combatant hit);
         partial void HomeProjectile(Proj p);   // SkillCaster.Homing.cs
         partial void ArrowCatchFire(Proj p);   // SkillCaster.FireArrow.cs
+        partial void ShotHiss(Proj p);         // SkillCaster.ShotHiss.cs
         partial void FireArrowHit(Proj p, Combatant c, float dealt);   // SkillCaster.FireArrow.cs
         partial void OnNovaHit(Combatant c);
         partial void WetFreeze(Combatant c, MonsterAI ai);   // SkillCaster.WetFreeze.cs
@@ -414,6 +415,7 @@ namespace Morion
                 HomeProjectile(p);   // SkillCaster.Homing.cs
                 p.T.position += p.Vel * Time.deltaTime;
                 ArrowCatchFire(p);   // SkillCaster.FireArrow: flying past a burning creature lights it
+                ShotHiss(p);         // SkillCaster.ShotHiss: a fire shot hisses steam in the rain
                 bool dead = false;
                 foreach (var c in FindObjectsByType<Combatant>(FindObjectsInactive.Exclude))
                 {
