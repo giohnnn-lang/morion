@@ -86,6 +86,7 @@ namespace Morion.Combat
         partial void StepRageCheer(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.RageCheer
         partial void StepRainSkid(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.RainSkid
         partial void StepScratch(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Scratch
+        partial void StepHiccupPerk(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.HiccupPerk
 
         void Start()
         {
@@ -195,6 +196,7 @@ namespace Morion.Combat
             StepRageCheer(dt, ref pos, ref euler, ref scale);   // MonsterBounce.RageCheer: the boss roared into its second wind: fired-up hops
             StepRainSkid(dt, ref pos, ref euler, ref scale);    // MonsterBounce.RainSkid: stopping short on rain-soaked ground: skid and wobble
             StepScratch(dt, ref pos, ref euler, ref scale);     // MonsterBounce.Scratch: standing idle: now and then a quick sideways scratch
+            StepHiccupPerk(dt, ref pos, ref euler, ref scale);  // MonsterBounce.HiccupPerk: her hiccup: a startled hop, a curious tilt toward her
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
