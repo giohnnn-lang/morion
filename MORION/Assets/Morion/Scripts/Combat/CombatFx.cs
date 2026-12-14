@@ -141,6 +141,7 @@ namespace Morion.Combat
             fx._grow0 = 0.94f; fx._grow1 = 1.06f; fx._spin = 0f;   // the sweep itself carries the motion now
             fx.Sweep(0f);
             WeaponSlash.Sparkle(go.transform, outer, sweep, dir, glints, glintColor);
+            WeaponSlash.RainFlick(L, go.transform, outer, sweep, dir, finisher, WeaponSlash.HeatOf(owner));   // WEAPON_RAINFLICK: in rain the wet blade flings water off the arc
             return fx;
         }
 
