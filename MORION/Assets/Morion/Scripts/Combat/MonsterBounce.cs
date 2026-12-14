@@ -93,6 +93,7 @@ namespace Morion.Combat
         partial void StepChestCurious(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.ChestCurious
         partial void StepTailChase(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.TailChase
         partial void StepCopyStretch(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.CopyStretch
+        partial void StepFireflyChase(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.FireflyChase
 
         void Start()
         {
@@ -209,6 +210,7 @@ namespace Morion.Combat
             StepChestCurious(dt, ref pos, ref euler, ref scale);   // MonsterBounce.ChestCurious: a chest pops open nearby: tiptoe, lean, hop
             StepTailChase(dt, ref pos, ref euler, ref scale);   // MonsterBounce.TailChase: a playful fox spins after its tail, then wobbles dizzily
             StepCopyStretch(dt, ref pos, ref euler, ref scale); // MonsterBounce.CopyStretch: she stretches: calm creatures near her stretch along
+            StepFireflyChase(dt, ref pos, ref euler, ref scale); // MonsterBounce.FireflyChase: night: its face follows a firefly, hops at it
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
