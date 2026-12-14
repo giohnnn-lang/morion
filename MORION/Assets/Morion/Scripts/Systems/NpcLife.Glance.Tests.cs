@@ -33,6 +33,7 @@ namespace Morion.Systems
             int glances = 0; float maxYaw = 0f, minBetween = 999f, maxRoll = 0f, nearYaw = 0f; bool dropped = false;
             try
             {
+                life.NightForTest = 0f;   // by day: a dozing villager doesn't glance about (NpcLife.Doze)
                 root.transform.position = new Vector3(0f, -500f, 0f);
                 vis.transform.SetParent(root.transform, false);
                 var n = new NpcLife.Npc { Root = root.transform, Visual = vis.transform, BasePos = Vector3.zero, BaseRot = Quaternion.identity, BaseScale = Vector3.one };
@@ -55,7 +56,7 @@ namespace Morion.Systems
                 dropped = n.GlanceLeft <= 0f;
                 nearYaw = n.Yaw;
             }
-            finally { Object.Destroy(root); }
+            finally { life.NightForTest = null; Object.Destroy(root); }
             float faceYaw = Mathf.Atan2(1.2f, 2f) * Mathf.Rad2Deg;
             bool live = glances >= 2 && maxYaw > L.NpcGlanceMinDeg * 0.8f && maxYaw <= Mathf.Min(L.NpcGlanceMaxDeg, L.NpcMaxTurn) + 0.5f
                 && minBetween < 6f && maxRoll > L.NpcSwayDeg * 0.5f && dropped && Mathf.Abs(nearYaw - faceYaw) < 3f;
