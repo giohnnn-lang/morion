@@ -91,6 +91,7 @@ namespace Morion.Player
         partial void StepRainSlip(float dt);       // stopping short from a run in the rain: she slips and catches her balance
         partial void StepRoarBrace(float dt);      // the boss roars into its second wind near her: she braces against it
         partial void StepBreathFog(float dt);      // cold night: each breath out leaves a puff of mist at her mouth
+        partial void StepColdShiver(float dt);     // cold night, standing about: a shiver now and then, ended with a 'brr'
         partial void StepRespawnWake(float dt);    // back up after falling: she comes to slowly, with a groggy head shake
         partial void StepGearCheck(float dt);      // a new piece put on: she looks it over
         partial void StepHiccup(float dt);         // potions gulped back to back: a short fit of hiccups
@@ -263,6 +264,7 @@ namespace Morion.Player
                 StepRainSlip(dt);       // HeroineMotion.RainSlip: a run stopped short on wet ground: slip and catch
                 StepRoarBrace(dt);      // HeroineMotion.RoarBrace: the boss roars near her: lean back, tuck, hunch, shiver
                 StepBreathFog(dt);      // HeroineMotion.BreathFog: on cold nights her breath out mists at her mouth
+                StepColdShiver(dt);     // HeroineMotion.ColdShiver: cold night, standing about: shoulders up, tremble, 'brr'
                 StepRespawnWake(dt);    // HeroineMotion.RespawnWake: back up after falling: slumped, straightens, shakes her head
                 StepGearCheck(dt);      // HeroineMotion.GearCheck: a new piece put on: she looks it over
                 StepHiccup(dt);         // HeroineMotion.Hiccup: potions gulped back to back: chest jolts, shoulders hop
