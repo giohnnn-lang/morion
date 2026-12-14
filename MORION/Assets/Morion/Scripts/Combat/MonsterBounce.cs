@@ -89,6 +89,7 @@ namespace Morion.Combat
         partial void StepHiccupPerk(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.HiccupPerk
         partial void StepGraze(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Graze
         partial void StepHumSway(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.HumSway
+        partial void StepNuzzle(float dt, ref Vector3 pos, ref Vector3 euler, ref Vector3 scale);  // MonsterBounce.Nuzzle
 
         void Start()
         {
@@ -201,6 +202,7 @@ namespace Morion.Combat
             StepHiccupPerk(dt, ref pos, ref euler, ref scale);  // MonsterBounce.HiccupPerk: her hiccup: a startled hop, a curious tilt toward her
             StepGraze(dt, ref pos, ref euler, ref scale);       // MonsterBounce.Graze: standing idle on the meadow: a few nibbles of grass
             StepHumSway(dt, ref pos, ref euler, ref scale);     // MonsterBounce.HumSway: she taps her toe and hums: it bops along to her beat
+            StepNuzzle(dt, ref pos, ref euler, ref scale);      // MonsterBounce.Nuzzle: calm neighbours now and then lean in and rub together
             StepRecoil(dt, ref pos, ref euler, ref scale);
             StepSquish(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Squish: soft contact with a neighbour or her
             StepTumble(dt, ref pos, ref euler, ref scale);   // MonsterBounce.Tumble: a hard knock rolls it over
