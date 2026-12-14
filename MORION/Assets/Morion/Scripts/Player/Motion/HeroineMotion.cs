@@ -94,6 +94,7 @@ namespace Morion.Player
         partial void StepRespawnWake(float dt);    // back up after falling: she comes to slowly, with a groggy head shake
         partial void StepGearCheck(float dt);      // a new piece put on: she looks it over
         partial void StepHiccup(float dt);         // potions gulped back to back: a short fit of hiccups
+        partial void StepGreetBow(float dt);       // a villager's welcome: a small polite bow back
         partial void StepFootTap(float dt);        // standing about a long while: she taps her toe (after leg IK)
         partial void StepSporeCough(float dt);     // in a spore cloud: face aside, shoulders up, a cough now and then
         partial void StepAirPose(float dt);        // in the air: chin up rising, eyes on the landing falling
@@ -265,6 +266,7 @@ namespace Morion.Player
                 StepRespawnWake(dt);    // HeroineMotion.RespawnWake: back up after falling: slumped, straightens, shakes her head
                 StepGearCheck(dt);      // HeroineMotion.GearCheck: a new piece put on: she looks it over
                 StepHiccup(dt);         // HeroineMotion.Hiccup: potions gulped back to back: chest jolts, shoulders hop
+                StepGreetBow(dt);       // HeroineMotion.GreetBow: a villager's welcome bounce: she bows back
                 StepSporeCough(dt);
                 StepAirPose(dt);
                 StepLandAbsorb(dt);
