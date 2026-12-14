@@ -49,6 +49,8 @@ namespace Morion.Combat
             if (!string.IsNullOrEmpty(M.EnrageText))
                 DamageNumber.Show(transform.position + Vector3.up * 2.6f, M.EnrageText, DamageNumber.NumberKind.Crit);
             Object.FindAnyObjectByType<Morion.GameLoop>()?.Log($"{ShownName} {M.EnrageText}");
+            try { RageCheerAround(transform.position, this); }   // MMOTION_RAGECHEER: the small ones round it get fired up
+            catch (System.Exception e) { Debug.LogException(e); }
         }
 
         internal void ForceEnrageForTest() { _enrageLife = Respawns; BeginEnrage(); }
