@@ -12,8 +12,12 @@ namespace Morion.Player
     {
         float _hiccupT = -1f;
         float _hiccupLastDrink = float.NegativeInfinity;
-        int _hiccupStreak;
+        int _hiccupStreak, _hiccupLastIdx = -1;
         bool _hiccupHooked;
+        // Each hiccup as it pops (MonsterBounce.HiccupPerk: creatures close by perk up at the sound): who, and where
+        // her head is. Only the heroine's own fit raises it.
+        public static event System.Action<HeroineMotion, Vector3> HiccupJolted;
+        public static int HiccupJoltsRaised { get; private set; }
         public int Hiccups { get; private set; }               // hiccup fits started
         public bool Hiccuping => _hiccupT >= 0f;
         public int HiccupStreakNow => _hiccupStreak;
@@ -73,6 +77,7 @@ namespace Morion.Player
             if (_hiccupStreak < Mathf.Max(2, P.HiccupDrinks)) return false;
             _hiccupStreak = 0;
             _hiccupT = 0f;
+            _hiccupLastIdx = -1;
             Hiccups++;
             return true;
         }
@@ -89,6 +94,7 @@ namespace Morion.Player
             if (!P.HiccupEnabled || down || dodging || _hiccupT >= len) { _hiccupT = -1f; HiccupZero(); return; }
 
             int i = HiccupIndex(_hiccupT, P.HiccupCount, P.HiccupDelay, P.HiccupGap);
+            if (i >= 0 && i != _hiccupLastIdx) { _hiccupLastIdx = i; RaiseHiccupJolt(); }
             float p = HiccupFit(_hiccupT, P.HiccupCount, P.HiccupDelay, P.HiccupGap, P.HiccupAttack, P.HiccupDecay);
             HiccupPulseNow = p;
             HiccupChestNow = P.HiccupChestDeg * p;
@@ -109,6 +115,15 @@ namespace Morion.Player
             }
         }
 
+        void RaiseHiccupJolt()
+        {
+            if (_ctl == null) return;
+            HiccupJoltsRaised++;
+            Vector3 at = _head != null ? _head.position : transform.position + Vector3.up * 1.4f;
+            try { HiccupJolted?.Invoke(this, at); }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
         void HiccupZero()
         {
             HiccupPulseNow = 0f; HiccupChestNow = 0f; HiccupShoulderNow = 0f; HiccupTiltNow = 0f;
@@ -116,7 +131,7 @@ namespace Morion.Player
 
         internal bool HiccupDrinkForTest(float now) => NoteHiccupDrink(now);
         internal void HiccupHookForTest(PlayerController who) => OnHiccupDrink(who, true, 10f);
-        internal void HiccupClearForTest() { _hiccupT = -1f; _hiccupStreak = 0; _hiccupLastDrink = float.NegativeInfinity; HiccupZero(); }
+        internal void HiccupClearForTest() { _hiccupT = -1f; _hiccupStreak = 0; _hiccupLastIdx = -1; _hiccupLastDrink = float.NegativeInfinity; HiccupZero(); }
         internal PlayerController HiccupCtlForTest => _ctl;
     }
 }
