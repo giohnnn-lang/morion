@@ -157,6 +157,7 @@ namespace Morion
             _goldT = Mathf.Min(1f, _goldT + dt / Mathf.Max(0.05f, L.HudGoldCountSeconds));
             _goldValue = Mathf.Lerp(_goldFrom, _goldTo, 1f - (1f - _goldT) * (1f - _goldT));
             _goldText.text = $"{Mathf.RoundToInt(_goldValue):N0}G";
+            StepGoldPop(st, dt, first);   // HudPanel.GoldPop: "+N G" rises from the count, the coin bounces
             string line = $"<color=#F08070>●</color> {st.RedPotions} <size=11>R</size>   <color=#78B4F0>●</color> {st.BluePotions} <size=11>F</size>   가방 {st.Inventory.Count}";
             PotionLine(st, dt, first, ref line);   // HudPanel.PotionPop: a potion count that changes flashes, an empty one greys
             _items.text = line;
@@ -165,6 +166,7 @@ namespace Morion
         }
 
         partial void StepXpGain(Morion.Systems.GameState st, float dt, bool first);
+        partial void StepGoldPop(Morion.Systems.GameState st, float dt, bool first);
         partial void PotionLine(Morion.Systems.GameState st, float dt, bool first, ref string line);
 
         static void Fill(Image img, float frac)
