@@ -51,6 +51,7 @@ namespace Morion.Combat
             Object.FindAnyObjectByType<Morion.GameLoop>()?.Log($"{ShownName} {M.EnrageText}");
             try { RageCheerAround(transform.position, this); }   // MMOTION_RAGECHEER: the small ones round it get fired up
             catch (System.Exception e) { Debug.LogException(e); }
+            RaiseRoared(transform.position, Mathf.Max(0.1f, M.EnrageRoarSeconds), false);   // HMOTION_ROARBRACE: she braces against the roar
         }
 
         internal void ForceEnrageForTest() { _enrageLife = Respawns; BeginEnrage(); }
