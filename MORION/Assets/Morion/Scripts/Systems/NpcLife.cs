@@ -49,8 +49,8 @@ namespace Morion.Systems
             DontDestroyOnLoad(gameObject);
         }
 
-        void OnEnable() { QuestGiver.Noted += OnQuestNoted; }
-        void OnDisable() { QuestGiver.Noted -= OnQuestNoted; }
+        void OnEnable() { QuestGiver.Noted += OnQuestNoted; EnableWatch(); }
+        void OnDisable() { QuestGiver.Noted -= OnQuestNoted; DisableWatch(); }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         void ClearForScene() { _npcs.Clear(); _player = null; _rescan = 0f; }
@@ -140,7 +140,8 @@ namespace Morion.Systems
 
             float want = near ? FaceYaw(n.Root, target.Value, L.NpcMaxTurn) : (n.AwayFor >= L.NpcReturnDelay ? 0f : n.Yaw);
             float roll = 0f;
-            StepGlance(n, L, dt, !near && n.AwayFor >= L.NpcReturnDelay && !DozingOff(n), ref want, ref roll);   // NpcLife.Glance: idle glances, weight shift
+            StepWatch(n, L, dt, near, ref want);   // NpcLife.Watch: turn to a fight nearby; cheer a win; wince when she is hurt
+            StepGlance(n, L, dt, !near && n.AwayFor >= L.NpcReturnDelay && !DozingOff(n) && !Watching(n), ref want, ref roll);   // NpcLife.Glance: idle glances, weight shift
             n.Yaw = Mathf.Lerp(n.Yaw, want, 1f - Mathf.Exp(-Mathf.Max(0.1f, L.NpcTurnRate) * dt));
 
             // second hop of the celebration
@@ -155,8 +156,8 @@ namespace Morion.Systems
             var turn = Quaternion.Euler(0f, n.Yaw, 0f);
             Vector3 p = turn * n.BasePos;
             n.Visual.localPosition = new Vector3(p.x, n.Visual.localPosition.y, p.z);
-            n.Visual.localRotation = turn * Quaternion.Euler(n.DozePitch + n.RainPitch, 0f, roll + n.DozeRoll + n.RainRoll) * n.BaseRot;
-            float sag = n.DozeSag + n.RainSag;
+            n.Visual.localRotation = turn * Quaternion.Euler(n.DozePitch + n.RainPitch + n.WatchPitch, 0f, roll + n.DozeRoll + n.RainRoll) * n.BaseRot;
+            float sag = n.DozeSag + n.RainSag + n.WatchSag;
             float y = 1f + breath + n.Bounce - sag, xz = 1f - breath * 0.5f - n.Bounce * 0.45f + sag * 0.5f;
             n.Visual.localScale = new Vector3(n.BaseScale.x * xz, n.BaseScale.y * y, n.BaseScale.z * xz);
         }
@@ -167,6 +168,7 @@ namespace Morion.Systems
             n.Yaw = 0f; n.Bounce = 0f; n.BounceVel = 0f;
             n.DozeW = 0f; n.DozeShakeT = -1f; n.DozePitch = 0f; n.DozeSag = 0f; n.DozeRoll = 0f;
             n.RainW = 0f; n.RainShakeT = n.RainShakeWait = -1f; n.RainPitch = 0f; n.RainSag = 0f; n.RainRoll = 0f;
+            n.WatchLeft = n.WatchCheerIn = n.WinceT = -1f; n.WatchPitch = 0f; n.WatchSag = 0f;
             n.Visual.localPosition = new Vector3(n.BasePos.x, n.Visual.localPosition.y, n.BasePos.z);
             n.Visual.localRotation = n.BaseRot;
             n.Visual.localScale = n.BaseScale;
@@ -176,6 +178,9 @@ namespace Morion.Systems
         partial void StepDoze(Npc n, LookProfile L, float dt, bool near);
         partial void StepRain(Npc n, LookProfile L, float dt);
         partial void StepRainWorld(LookProfile L);
+        partial void StepWatch(Npc n, LookProfile L, float dt, bool near, ref float want);
+        partial void EnableWatch();
+        partial void DisableWatch();
 
         internal void RescanForTest() => Rescan();
         internal void CheerForTest(Npc n) => Cheer(n);
