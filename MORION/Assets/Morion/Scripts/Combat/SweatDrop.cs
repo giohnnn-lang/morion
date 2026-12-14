@@ -230,7 +230,7 @@ namespace Morion.Combat
             for (int i = 0; i < ring.Length; i++) tr.AddRange(new[] { c0, c0 + 1 + i, c0 + 1 + (i + 1) % ring.Length });
         }
 
-        static Material DropMat()
+        internal static Material DropMat()   // also used by AngerMark (same alpha-blended unlit look)
         {
             if (_mat != null) return _mat;
             var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
