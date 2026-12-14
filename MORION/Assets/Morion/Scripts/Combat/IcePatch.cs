@@ -9,7 +9,7 @@ namespace Morion.Combat
     // additive telegraph material. Creatures on it are slowed (the nova's own slow, so they shiver and frost over
     // through MonsterAI.Chill) for a moment after stepping off. It fades in, lasts a while, then melts away.
     // Game time. Numbers: HitFeelData.IcePatch.
-    public class IcePatch : MonoBehaviour
+    public partial class IcePatch : MonoBehaviour
     {
         const int Seg = 40;
         static readonly List<IcePatch> _live = new List<IcePatch>();
@@ -67,6 +67,8 @@ namespace Morion.Combat
             Last = p;
             return p;
         }
+
+        partial void StepIceMist(float dt);
 
         void OnEnable() { _live.Add(this); }
         void OnDisable() { _live.Remove(this); }
@@ -143,6 +145,7 @@ namespace Morion.Combat
             if (_age >= _life) { Destroy(gameObject); return; }
             float glint = 1f + 0.08f * Mathf.Sin(_age * 3.1f) * Mathf.Sin(_age * 1.3f + 0.8f);
             Paint(Fade(_d, _age, _life) * glint);
+            StepIceMist(dt);   // IcePatch.IceMist: cold mist creeping low over the ice
             _tick -= dt;
             if (_tick > 0f) return;
             _tick = Mathf.Max(0.05f, _d.IcePatchTick);
