@@ -131,7 +131,7 @@ namespace Morion.Systems
         public void Step(Npc n, LookProfile L, float dt, Vector3? target)
         {
             bool near = target.HasValue && (target.Value - n.Root.position).sqrMagnitude <= L.NpcFaceRange * L.NpcFaceRange;
-            if (near && !n.Near && Time.time - n.LastGreet >= L.NpcGreetGap) { n.LastGreet = Time.time; Greets++; Kick(n, L.NpcGreetBounce); }
+            if (near && !n.Near && Time.time - n.LastGreet >= L.NpcGreetGap) { n.LastGreet = Time.time; Greets++; Kick(n, L.NpcGreetBounce); RaiseGreeted(n.Root.position, target.Value); }
             n.Near = near;
             n.AwayFor = near ? 0f : n.AwayFor + dt;
 
