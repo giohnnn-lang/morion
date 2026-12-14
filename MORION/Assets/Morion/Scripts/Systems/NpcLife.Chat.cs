@@ -37,6 +37,7 @@ namespace Morion.Systems
 
         bool ChatOk(Npc a, Npc b, LookProfile L)
             => a != b && a.Root != null && b.Root != null
+               && a.BeckonW <= 0f && b.BeckonW <= 0f   // one waving her over isn't free to chat (NpcLife.Beckon)
                && ChatPairOk(FlatDist(a, b), L.NpcChatRange, a.Near, b.Near, a.AwayFor, b.AwayFor, L.NpcReturnDelay, DozingOff(a), DozingOff(b));
 
         void ChatPair(Npc a, Npc b, LookProfile L)
