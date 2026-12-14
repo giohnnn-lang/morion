@@ -833,3 +833,9 @@ BACKLOG / RESEARCH / PLANNED / IN_PROGRESS / REVIEW / TESTING / COMPLETED / BLOC
 - 팁 `dd2d8b1`(`8d88cb5` 이후 78커밋, `faaee55` CS0619/CS1061 수정 포함): 빌드 성공(`errors=0`), 자기테스트 2회(`found=452`, 예외 0건)에서 3건(`ea80a15` `UI_GOLDPOP`, `0c60218` `UI_BOSSHITJOLT`, `f87b6ce` `HMOTION_GIGGLE`) 2회 연속 FAIL로 보류.
 - 판정 선푸시(`589eb2f`) 후 통과 75커밋을 `visual-upgrade`에 cherry-pick 완료(폴리시 1차 파일 충돌 0건).
 - 통합본 재빌드 성공(`errors=0`, `size=250MB`, `profiles reimported=7`), 자기테스트 1차 448/449 PASS(신규 75커밋 전원 PASS, 기존 플레이키 `COMBAT_CHARGE` 1건), 2차 446/449 PASS(플레이키 3건). 플레이테스트 캡처(`walkSpeed=2.98`, `idle gap=-0.003`, `hud_1080`/`attack`/`hud_final`) 눈검수 완료. SHA는 보류 3건 해소 전까지 `8d88cb5` 유지.
+
+## 2026-12-14 (계속197) — 실기 폴리시 2차: 돌진 명중·중력 버그 수정 + 슬라임 접지 + 성능 실측
+- 돌진 명중 버그 수정(`MonsterAI.Charge.cs`, `MonsterAI.cs`): 고속 돌진 프레임에서 `_cc.Move` 직후 플레이어 캡슐에 막히면 `TryChargeHit` 없이 `bumped`→빗나감+어지러움으로 오판되던 실기 버그 수정(이동 후 재판정 추가) + 돌진/스키드 이동에 `MoveWithGravity` 적용. `MonsterAI.Charge.Tests.cs` 2차 서브런 전 몬스터 원위치 보강.
+- 슬라임 5cm 부양 제거(`SkinGround.cs`, `GroundingProbe.cs`): 캡슐 반높이를 `Mathf.Max(height*0.5f, radius)`로 보정해 `radius 0.55 > height/2 0.50` 슬라임 5마리 `rootGap 0.050 → 0.000` 해소. 비가독 메시 `bounds.min.y` 폴백으로 `lowY=NaN` 해소.
+- 검증: 빌드 `errors=0`, 자기테스트 `COMBAT_CHARGE PASS`(`hurt=True(3.0) recover=0.35s hits=1 misses=0`, 전체 447/449 PASS, 기존 플레이키 2건, 예외 0건), 플레이테스트 전 필드 몬스터 `rootGap=0.000`·캡처(`polish2_play`) 눈검수 완료.
+- 성능 실측(GTX 1050 Ti / i5-10400, 1080p): GPU 벤치 `village 7.0ms(p95 7.8ms)` / `west 6.3ms(7.1ms)` / `field 6.4ms(6.7ms)` / `dungeon 5.6ms(5.9ms)` (16.6ms 예산 충족). `AuditPerf`: `renderers=110`, `drawCallProxy=113`(≤150 충족), `totalTris=1,348,049`(정적 합계, Q1 80만 예산 초과 — 상위 홀더 WestZone 186k/DungeonZone 183k/TreeHD 150k/VillageHD 144k/ShopStall 100k).

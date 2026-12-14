@@ -12,8 +12,9 @@ namespace Morion.Core
         {
             if (cc == null) return false;
             float sy = Mathf.Max(1e-4f, Mathf.Abs(cc.transform.lossyScale.y));
+            float halfHeight = Mathf.Max(cc.height * 0.5f, cc.radius);
             var c = cc.center;
-            float want = cc.height * 0.5f + cc.skinWidth / sy;
+            float want = halfHeight + cc.skinWidth / sy;
             if (Mathf.Abs(c.y - want) < 1e-4f) return false;
             c.y = want;
             bool was = cc.enabled;

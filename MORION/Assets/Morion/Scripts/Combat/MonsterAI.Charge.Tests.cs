@@ -66,9 +66,12 @@ namespace Morion.Combat
                 // (1) she evades: it misses and gets dizzy
                 var one = RunOne(pick, ctl, cc, me, true, r => miss = r, ok => missOk = ok, bad => interfered |= bad);
                 while (one.MoveNext()) yield return one.Current;
-                // (2) she does not: it hits her
+                // (2) she does not: it hits her (reset creature to its start so the same clear lane is tested)
                 if (!interfered)
                 {
+                    if (mcc != null) mcc.enabled = false;
+                    pick.transform.position = itHome;
+                    if (mcc != null) mcc.enabled = true;
                     var two = RunOne(pick, ctl, cc, me, false, r => hit = r, ok => hitOk = ok, bad => interfered |= bad);
                     while (two.MoveNext()) yield return two.Current;
                 }

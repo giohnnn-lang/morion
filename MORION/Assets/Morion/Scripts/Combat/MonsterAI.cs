@@ -563,15 +563,20 @@ namespace Morion.Combat
             SpacingSteer(ref move, toTarget, engaged, dist <= Data.AttackRange);   // MonsterAI.Spacing: room between packmates
 
             _moveVel = Vector3.Lerp(_moveVel, move, 1f - Mathf.Exp(-Mathf.Max(0.1f, Motion.MoveSmoothing) * Time.deltaTime));
-            if (_cc != null)
-            {
-                // Gravity: before this monsters kept whatever height they had and floated over dips and slopes.
-                _fallVy = _cc.isGrounded ? -2f : Mathf.Max(_fallVy - 20f * Time.deltaTime, -20f);
-                _cc.Move((_moveVel + Vector3.up * _fallVy) * Time.deltaTime);
-            }
+            if (_cc != null) MoveWithGravity(_moveVel * Time.deltaTime, Time.deltaTime);
         }
 
+        const float GroundStickSpeed = -2f;
+        const float GravityAccel = 20f;
+        const float MaxFallSpeed = -20f;
         float _fallVy;
+
+        void MoveWithGravity(Vector3 horizontalStep, float dt)
+        {
+            // Gravity: keeps monsters grounded over dips, curbs and slopes instead of floating.
+            _fallVy = _cc.isGrounded ? GroundStickSpeed : Mathf.Max(_fallVy - GravityAccel * dt, MaxFallSpeed);
+            _cc.Move(horizontalStep + Vector3.up * (_fallVy * dt));
+        }
 
         void Face(Vector3 dir)
         {

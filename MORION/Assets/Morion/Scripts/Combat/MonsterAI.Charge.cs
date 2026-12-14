@@ -196,7 +196,8 @@ namespace Morion.Combat
                     if (!_chHit && !_chMissed) TryChargeHit(M);
                     Vector3 before = transform.position;
                     Vector3 step = _chDir * Mathf.Max(0f, M.ChargeSpeed) * dt;
-                    if (_cc != null && _cc.enabled) _cc.Move(step); else transform.position += step;
+                    if (_cc != null && _cc.enabled) MoveWithGravity(step, dt); else transform.position += step;
+                    if (!_chHit && !_chMissed) TryChargeHit(M);   // catch direct impact on the frame the capsule stops against her
                     Vector3 moved = transform.position - before; moved.y = 0f;
                     _chTravel += moved.magnitude;
                     bool bumped = _chT > 0.1f && moved.magnitude < step.magnitude * 0.25f;
@@ -213,7 +214,7 @@ namespace Morion.Combat
                     float k = _chT / Mathf.Max(0.01f, M.ChargeSkidSeconds);
                     float speed = Mathf.Max(0f, M.ChargeSpeed) * Mathf.Clamp01(1f - k) * (_chHit ? 0.3f : 0.6f);
                     Vector3 step = _chDir * speed * dt;
-                    if (_cc != null && _cc.enabled) _cc.Move(step); else transform.position += step;
+                    if (_cc != null && _cc.enabled) MoveWithGravity(step, dt); else transform.position += step;
                     ChargePose(M, ChargePhase.Skid, k, _chT, 1f, out var o, out var s, out var tl);
                     SetPose(8, o, s, tl);
                     Dust(M, 3);

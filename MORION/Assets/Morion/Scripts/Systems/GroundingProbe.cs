@@ -42,9 +42,17 @@ namespace Morion.Systems
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
             {
                 var r = mf.GetComponent<MeshRenderer>();
-                if (r == null || !r.enabled || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
-                var m = mf.transform.localToWorldMatrix;
-                foreach (var v in mf.sharedMesh.vertices) { float wy = m.MultiplyPoint3x4(v).y; if (wy < min) min = wy; }
+                if (r == null || !r.enabled || mf.sharedMesh == null) continue;
+                if (mf.sharedMesh.isReadable)
+                {
+                    var m = mf.transform.localToWorldMatrix;
+                    foreach (var v in mf.sharedMesh.vertices) { float wy = m.MultiplyPoint3x4(v).y; if (wy < min) min = wy; }
+                }
+                else
+                {
+                    float wy = r.bounds.min.y;
+                    if (wy < min) min = wy;
+                }
             }
             return min;
         }
